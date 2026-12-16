@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>iswink · 首页设计对比</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;height:100vh;height:100dvh;background:#e9e9e7;color:#f6f6f4;font:14px/1.4 -apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei',sans-serif;display:flex;flex-direction:column}
+header,nav,aside,.mode,button,a,span{display:flex;align-items:center}
+header{background:#202223;justify-content:space-between;gap:18px;padding:12px 20px}
+strong{font-size:17px;letter-spacing:-.04em}small{margin-left:10px;color:#b9bcbe;font-size:13px}
+button,a{cursor:pointer;border:0;color:#c1c4c5;font:inherit;background:none;justify-content:center;text-decoration:none;border-radius:7px;height:35px;padding:0 14px;gap:8px;white-space:nowrap}
+button:hover,a:hover{background:#ffffff12;color:white}
+button[aria-pressed=true]{background:#f8f8f5;color:#121516;font-weight:600}
+nav,.mode{background:#111314;border-radius:10px;padding:3px;gap:4px}
+aside{gap:14px}
+aside button{width:40px;padding:0}
+svg{fill:none;stroke:currentColor;stroke-width:1.65;stroke-linejoin:round;stroke-linecap:round;width:19px;height:19px}
+main{flex:1 1 0;min-height:0;display:flex;align-items:center;justify-content:center}
+iframe{width:100%;height:100%;background:white;border:0;display:block}
+main.phone{padding:12px 0}
+main.phone iframe{width:min(390px,100%);height:min(844px,100%);border-radius:18px;box-shadow:0 0 0 5px #232626,0 9px 35px #2222}
+aside a{padding-inline:8px}
+@media(max-width:950px){small{display:none}header{gap:10px;padding:10px}button{padding-inline:10px}aside{gap:6px}nav{gap:1px}}
+@media(max-width:780px){header{display:grid;grid-template-columns:1fr auto;padding:8px 12px;gap:7px}nav{grid-row:2;grid-column:span 2}nav button{flex:1;min-width:0;padding:0;font-size:13px}small{display:inline}aside a{font-size:12px}aside button{height:30px;width:35px}main.phone iframe{border-radius:0;box-shadow:none}main.phone{padding:0}}
+@media(max-width:480px){.mode{display:none}nav button{font-size:12px}small{font-size:12px}}
+</style>
+</head>
+<body>
+<header>
+  <span><strong>iswink</strong><small>首页概念预览</small></span>
+  <nav aria-label="设计方案">
+    <button data-page="a" aria-pressed="true">A　山水旅刊</button>
+    <button data-page="b" aria-pressed="false">B　路线探索</button>
+    <button data-page="c" aria-pressed="false">C　在地陪同</button>
+  </nav>
+  <aside aria-label="预览方式">
+    <div class="mode">
+      <button data-mode="wide" aria-label="适应窗口" aria-pressed="true" title="适应窗口"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 21h8m-4-3v3"/></svg></button>
+      <button data-mode="phone" aria-label="手机预览" aria-pressed="false" title="手机预览"><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 19h2"/></svg></button>
+    </div>
+    <a target="_blank" rel="noopener" href="a.html">单独打开 <svg viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+  </aside>
+</header>
+<main><iframe title="iswink 首页设计" src="a.html"></iframe></main>
+<script>
+const frame=document.querySelector('iframe')
+const pages=[...document.querySelectorAll('[data-page]')]
+const modes=[...document.querySelectorAll('[data-mode]')]
+function setDesign(page){
+ if(!['a','b','c'].includes(page))page='a'
+ const file=page+'.html'
+ if(frame.getAttribute('src')!==file)frame.src=file
+ pages.forEach(btn=>btn.setAttribute('aria-pressed', String(page===btn.dataset.page)))
+ document.querySelector('aside a').href=file
+}
+function setMode(mode){
+ document.querySelector('main').className=mode
+ modes.forEach(btn=>btn.setAttribute('aria-pressed', String(mode===btn.dataset.mode)))
+}
+pages.forEach(btn=>btn.onclick=()=>{location.hash=btn.dataset.page})
+modes.forEach(btn=>btn.onclick=()=>setMode(btn.dataset.mode))
+window.addEventListener('hashchange',()=>setDesign(location.hash.slice(1)))
+setDesign(location.hash.slice(1))
+</script>
+</body>
+</html>
