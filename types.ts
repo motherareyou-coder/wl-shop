@@ -139,6 +139,10 @@ export interface Product {
 	vipPrice: number
 	stock: number
 	salesCount: number
+	/** 导航三级内容的类型：guide = 攻略，trip = 示例行程；商品没有 */
+	kind?: 'guide' | 'trip'
+	/** 链接地址（旅行版三级内容：攻略 /articles/{id}、行程 /case/{id}）；商品为空，按 detailPath 拼 */
+	path?: string
 }
 
 export interface Recommend {

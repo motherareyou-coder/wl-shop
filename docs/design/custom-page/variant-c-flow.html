@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>变体 C · 流式上下结构 — iswink 定制页</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ============ 变体 C：流式·上下结构 ============
+   解法：放弃左右分栏——目的地横向卡片带（scroll-snap）+ 全宽表单分区（左核心右偏好），
+   PC 与移动同构，无 sticky、无嵌套滚动 */
+:root {
+	--gold: #A16207; --gold-light: #CA8A04; --gold-pale: #FAF2E0;
+	--ink: #191919; --ink-2: #6B6B6B; --grey: #F5F5F5; --line: #E5E5E5;
+	--dark: #1C1917; --dark2: #292524;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Inter', 'PingFang SC', 'Microsoft YaHei', sans-serif; color: var(--ink); background: #fff; font-size: 15px; line-height: 1.65; }
+a { text-decoration: none; }
+.wrap { max-width: 1200px; margin: 0 auto; padding: 0 32px; }
+
+/* ===== Hero：带目的地预览的深黑金 ===== */
+.hero { background: linear-gradient(135deg, var(--dark), var(--dark2) 60%, var(--dark)); position: relative; overflow: hidden; padding: 110px 0 130px; }
+.hero::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 30% 20%, rgba(161,98,7,.3), transparent 50%); }
+.hero .wrap { position: relative; z-index: 1; text-align: center; }
+.hero .badge { display: inline-block; background: rgba(202,138,4,.15); border: 1px solid rgba(202,138,4,.4); border-radius: 999px; color: var(--gold-light); font-size: 12px; font-weight: 600; letter-spacing: 2px; padding: 6px 16px; margin-bottom: 24px; }
+.hero h1 { font-size: clamp(34px, 4.5vw, 48px); font-weight: 700; color: #fff; margin-bottom: 16px; }
+.hero h1 span { color: var(--gold-light); }
+.hero p { color: rgba(255,255,255,.65); max-width: 480px; margin: 0 auto 36px; }
+.hero-cta { display: inline-flex; align-items: center; gap: 8px; background: linear-gradient(135deg, var(--gold), var(--gold-light)); color: #fff; font-size: 16px; font-weight: 600; padding: 17px 52px; border-radius: 999px; border: none; cursor: pointer; box-shadow: 0 8px 24px rgba(161,98,7,.4); }
+.hero-cta:hover { transform: translateY(-2px); }
+
+/* ===== 横向目的地带（紧贴 Hero 底部，向上叠压卡片）===== */
+.strip-zone { position: relative; z-index: 2; margin-top: -72px; padding-bottom: 24px; }
+.strip { display: flex; gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 8px 32px 24px; scrollbar-width: thin; scrollbar-color: var(--gold) transparent; max-width: 1264px; margin: 0 auto; }
+.strip::-webkit-scrollbar { height: 6px; }
+.strip::-webkit-scrollbar-thumb { background: rgba(161,98,7,.35); border-radius: 3px; }
+.scard { flex: 0 0 280px; scroll-snap-align: start; background: #fff; border-radius: 16px; box-shadow: 0 8px 32px rgba(28,25,23,.14); cursor: pointer; transition: transform .25s; }
+.scard:hover { transform: translateY(-4px); }
+.scard .vis { height: 120px; border-radius: 16px 16px 0 0; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, var(--gold-pale), #EEDDB5); }
+.scard .vis span { font-size: 26px; font-weight: 700; color: var(--gold); letter-spacing: 6px; }
+.scard .body { padding: 18px 22px 22px; }
+.scard h3 { font-size: 17px; font-weight: 600; }
+.scard small { display: block; color: var(--ink-2); font-size: 13px; margin: 4px 0 12px; }
+.scard .meta { display: flex; justify-content: space-between; align-items: center; padding-top: 12px; border-top: 1px solid var(--grey); font-size: 13px; }
+.scard .price { color: var(--gold); font-weight: 700; }
+.scard .go { color: var(--ink-2); font-size: 12px; }
+.strip-hint { text-align: center; color: var(--ink-2); font-size: 13px; padding-top: 4px; }
+
+/* ===== 全宽表单分区：左核心 + 右偏好 ===== */
+#form-sec { padding: 96px 0; background: linear-gradient(180deg, #fff, #FBFAF8); }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; }
+.form-col-core h2 { font-size: 30px; font-weight: 700; margin: 8px 0 8px; }
+.form-col-core .lead { color: var(--ink-2); margin-bottom: 32px; }
+.eyebrow { color: var(--gold); font-size: 12px; font-weight: 700; letter-spacing: 2.5px; }
+.field { margin-bottom: 18px; }
+.field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 7px; }
+.field label i { font-style: normal; color: var(--gold); }
+.field input { width: 100%; border: 1px solid var(--line); border-radius: 12px; padding: 13px 15px; font-size: 15px; transition: border-color .2s, box-shadow .2s; }
+.field input:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(161,98,7,.12); }
+.frow { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.submit { width: 100%; background: linear-gradient(135deg, var(--gold), var(--gold-light)); color: #fff; font-size: 16px; font-weight: 600; padding: 16px; border-radius: 999px; border: none; cursor: pointer; margin-top: 6px; }
+.submit:hover { box-shadow: 0 12px 32px rgba(161,98,7,.35); }
+.core-trust { color: var(--ink-2); font-size: 13px; text-align: center; margin-top: 14px; }
+/* 右列：偏好面板（浅金底） */
+.pref-panel { background: var(--gold-pale); border-radius: 20px; padding: 32px; align-self: start; }
+.pref-panel h3 { font-size: 17px; font-weight: 700; margin-bottom: 4px; }
+.pref-panel .hint { color: var(--ink-2); font-size: 13px; margin-bottom: 22px; }
+.pref-panel label { font-size: 13px; font-weight: 600; }
+.prow { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+.pill { border: 1px solid rgba(161,98,7,.3); background: #fff; border-radius: 999px; padding: 7px 15px; font-size: 13px; color: var(--ink-2); cursor: pointer; transition: all .15s; }
+.pill:hover { border-color: var(--gold); }
+.pill.on { background: linear-gradient(135deg, var(--gold), var(--gold-light)); border-color: transparent; color: #fff; font-weight: 600; }
+.pref-panel textarea { width: 100%; border: 1px solid rgba(161,98,7,.3); border-radius: 12px; padding: 12px 14px; font-size: 14px; font-family: inherit; background: #fff; resize: vertical; }
+.pref-panel textarea:focus { outline: none; border-color: var(--gold); }
+.escort { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink); margin-top: 4px; }
+.escort input { accent-color: var(--gold); width: 15px; height: 15px; }
+
+/* ===== 案例 ===== */
+.cases { background: var(--grey); padding: 88px 0; }
+.sec-head { text-align: center; margin-bottom: 48px; }
+.sec-head .eyebrow { letter-spacing: 2.5px; }
+.sec-head h2 { font-size: 30px; font-weight: 700; margin: 10px 0 6px; }
+.sec-head p { color: var(--ink-2); font-size: 15px; }
+.case-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.case { background: #fff; border-radius: 14px; padding: 24px; display: flex; flex-direction: column; gap: 12px; }
+.case .who { display: flex; align-items: center; gap: 10px; }
+.ava { width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(135deg, var(--dark2), var(--dark)); color: var(--gold-light); display: flex; align-items: center; justify-content: center; font-weight: 700; }
+.who b { font-size: 14px; }
+.who small { color: var(--ink-2); font-size: 12px; display: block; }
+.who .r { margin-left: auto; color: var(--gold); font-weight: 700; font-size: 13px; }
+.ba-pair { display: grid; gap: 8px; }
+.ba { border-radius: 10px; padding: 12px 14px; font-size: 13px; line-height: 1.6; }
+.ba.b { background: var(--grey); color: var(--ink-2); }
+.ba.a { background: var(--gold-pale); }
+.ba span { display: block; font-size: 10px; font-weight: 700; letter-spacing: 1.5px; margin-bottom: 3px; }
+.ba.b span { color: var(--ink-2); }
+.ba.a span { color: var(--gold); }
+.case .link { color: var(--gold); font-size: 13px; font-weight: 600; }
+
+/* ===== 流程保障横条（深色）===== */
+.flowbar { background: var(--dark); padding: 72px 0; }
+.flowbar .wrap { display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; }
+.fstep { text-align: center; }
+.fstep .n { width: 44px; height: 44px; margin: 0 auto 12px; border-radius: 50%; border: 2px solid var(--gold); color: var(--gold-light); display: flex; align-items: center; justify-content: center; font-weight: 700; }
+.fstep b { display: block; color: #fff; font-size: 15px; margin-bottom: 4px; }
+.fstep small { color: rgba(255,255,255,.5); font-size: 13px; }
+
+/* ===== FAQ ===== */
+.faq { padding: 88px 0; }
+.faq-wrap { max-width: 780px; margin: 0 auto; }
+.faq-item { border-bottom: 1px solid var(--grey); }
+.faq-item summary { list-style: none; cursor: pointer; padding: 20px 0; font-size: 16px; font-weight: 600; display: flex; justify-content: space-between; }
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-item summary::after { content: '+'; color: var(--gold); font-size: 20px; }
+.faq-item[open] summary::after { content: '−'; }
+.faq-item p { padding-bottom: 20px; color: var(--ink-2); font-size: 14px; }
+
+/* ===== 底部 CTA ===== */
+.end { background: linear-gradient(135deg, var(--dark), var(--dark2), var(--dark)); position: relative; overflow: hidden; padding: 110px 0; text-align: center; }
+.end::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 50% 70%, rgba(161,98,7,.25), transparent 55%); }
+.end .wrap { position: relative; z-index: 1; }
+.end h2 { color: #fff; font-size: 34px; font-weight: 700; margin-bottom: 10px; }
+.end p { color: rgba(255,255,255,.6); margin-bottom: 32px; }
+
+@media (max-width: 900px) {
+	.hero { padding: 80px 0 120px; }
+	.form-grid { grid-template-columns: 1fr; gap: 40px; }
+	.case-grid { grid-template-columns: 1fr; }
+	.flowbar .wrap { grid-template-columns: 1fr 1fr; }
+	.frow { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- ① Hero -->
+<header class="hero">
+	<div class="wrap">
+		<div class="badge">✦ 中国私人定制旅行专家</div>
+		<h1>开启您的<span>专属中国之旅</span></h1>
+		<p>资深规划师 1 对 1 服务，从灵感探索到落地全程跟进 · 前期咨询免费</p>
+		<button class="hero-cta" onclick="document.getElementById('form-sec').scrollIntoView({behavior:'smooth'})">免费定制行程 ↓</button>
+	</div>
+</header>
+
+<!-- ② 目的地横向卡片带（scroll-snap，PC/移动同构）-->
+<div class="strip-zone">
+	<div class="strip">
+		<div class="scard"><div class="vis"><span>北京</span></div><div class="body"><h3>北京</h3><small>皇家古都 · 长城故宫</small><div class="meta"><span>5 天起</span><span class="price">¥4,000 起</span></div></div></div>
+		<div class="scard"><div class="vis"><span>云南</span></div><div class="body"><h3>云南</h3><small>少数民族 · 风花雪月</small><div class="meta"><span>8 天起</span><span class="price">¥6,000 起</span></div></div></div>
+		<div class="scard"><div class="vis"><span>西藏</span></div><div class="body"><h3>西藏</h3><small>高原圣境 · 心灵朝圣</small><div class="meta"><span>10 天起</span><span class="price">¥10,000 起</span></div></div></div>
+		<div class="scard"><div class="vis"><span>丝路</span></div><div class="body"><h3>丝绸之路</h3><small>千年文明 · 西安敦煌</small><div class="meta"><span>12 天起</span><span class="price">¥8,000 起</span></div></div></div>
+		<div class="scard"><div class="vis"><span>新疆</span></div><div class="body"><h3>新疆</h3><small>大漠丝路 · 天山秘境</small><div class="meta"><span>10 天起</span><span class="price">¥9,000 起</span></div></div></div>
+		<div class="scard"><div class="vis"><span>成都</span></div><div class="body"><h3>成都</h3><small>天府之国 · 熊猫美食</small><div class="meta"><span>4 天起</span><span class="price">¥4,500 起</span></div></div></div>
+		<div class="scard"><div class="vis"><span>桂林</span></div><div class="body"><h3>桂林</h3><small>山水甲天下 · 漓江竹筏</small><div class="meta"><span>5 天起</span><span class="price">¥5,000 起</span></div></div></div>
+		<div class="scard"><div class="vis"><span>海南</span></div><div class="body"><h3>海南</h3><small>热带海岛 · 阳光沙滩</small><div class="meta"><span>5 天起</span><span class="price">¥5,500 起</span></div></div></div>
+	</div>
+	<div class="strip-hint">← 横向滑动浏览 12 个目的地，点击卡片带入表单 · 查看全部 →</div>
+</div>
+
+<!-- ③ 全宽表单分区：左核心 3 字段 / 右偏好面板 -->
+<section id="form-sec">
+	<div class="wrap">
+		<div class="form-grid">
+			<div class="form-col-core">
+				<div class="eyebrow">FREE CONSULTATION</div>
+				<h2>免费定制行程</h2>
+				<p class="lead">只填最必要的 3 项，规划师 24 小时内联系您</p>
+				<div class="field"><label>联系邮箱 <i>*</i></label><input type="email" placeholder="您的邮箱（用于接收方案）"></div>
+				<div class="frow">
+					<div class="field"><label>出发日期 <i>*</i></label><input type="text" placeholder="选择日期"></div>
+					<div class="field"><label>目的地 <i>*</i></label><input type="text" value="北京" placeholder="点击上方卡片或输入"></div>
+				</div>
+				<button class="submit">免费定制行程</button>
+				<div class="core-trust">✓ 免费咨询　✓ 无隐藏费用　✓ 24 小时内回复</div>
+			</div>
+			<aside class="pref-panel">
+				<h3>完善旅行偏好</h3>
+				<p class="hint">全部选填——填写后可获得更精准的初版方案</p>
+				<label style="display:block;margin-bottom:8px">旅行风格</label>
+				<div class="prow">
+					<span class="pill on">深度探索</span><span class="pill">休闲度假</span><span class="pill">文化艺术</span><span class="pill">美食之旅</span><span class="pill">浪漫蜜月</span><span class="pill">亲子时光</span><span class="pill">商务出行</span>
+				</div>
+				<label style="display:block;margin-bottom:8px">预算（每人）</label>
+				<div class="prow">
+					<span class="pill">¥3,000-6,000</span><span class="pill on">¥6,000-12,000</span><span class="pill">¥12,000+</span>
+				</div>
+				<label style="display:block;margin-bottom:8px">附加服务</label>
+				<div class="prow">
+					<span class="pill">专车</span><span class="pill">翻译</span><span class="pill">旅拍</span><span class="pill">保险</span><span class="pill">签证</span><span class="pill">餐饮</span>
+				</div>
+				<label style="display:block;margin-bottom:8px">特殊需求</label>
+				<textarea rows="2" placeholder="饮食禁忌、语言偏好、儿童座椅等"></textarea>
+				<label class="escort"><input type="checkbox"> 需要随行翻译 / 导游 / 陪同服务</label>
+			</aside>
+		</div>
+	</div>
+</section>
+
+<!-- ④ 案例 -->
+<section class="cases">
+	<div class="wrap">
+		<div class="sec-head">
+			<div class="eyebrow">REAL STORIES</div>
+			<h2>他们这样旅行</h2>
+			<p>定制前后的真实对比，全部可验证订单</p>
+		</div>
+		<div class="case-grid">
+			<div class="case">
+				<div class="who"><div class="ava">张</div><div><b>张先生</b><small>丝绸之路 · 12 天 · 2大1小</small></div><span class="r">★ 5.0</span></div>
+				<div class="ba-pair">
+					<div class="ba b"><span>BEFORE</span>自己查攻略两周仍不放心，跟团孩子听不进讲解</div>
+					<div class="ba a"><span>AFTER</span>本地向导定制"文化慢线"，壁画工坊亲手体验，孩子说明年还要来</div>
+				</div>
+				<a class="link" href="#">查看完整故事 →</a>
+			</div>
+			<div class="case">
+				<div class="who"><div class="ava">王</div><div><b>王先生夫妇</b><small>西藏朝圣 · 10 天 · 2人</small></div><span class="r">★ 4.9</span></div>
+				<div class="ba-pair">
+					<div class="ba b"><span>BEFORE</span>担心高反越查越怕，怕导游讲解太浅</div>
+					<div class="ba a"><span>AFTER</span>提前一周高反预防指南+随车氧气，布宫清晨专场没人挤</div>
+				</div>
+				<a class="link" href="#">查看完整故事 →</a>
+			</div>
+			<div class="case">
+				<div class="who"><div class="ava">L</div><div><b>Linda Chen</b><small>云南秘境 · 8 天 · 情侣</small></div><span class="r">★ 5.0</span></div>
+				<div class="ba-pair">
+					<div class="ba b"><span>BEFORE</span>Language barriers, unfamiliar platforms — overwhelmed</div>
+					<div class="ba a"><span>AFTER</span>双语管家全程在线，白族院落住宿，临时改行程 2h 搞定</div>
+				</div>
+				<a class="link" href="#">查看完整故事 →</a>
+			</div>
+		</div>
+	</div>
+</section>
+
+<!-- ⑤ 流程保障横条 -->
+<section class="flowbar">
+	<div class="wrap">
+		<div class="fstep"><div class="n">1</div><b>提交需求</b><small>免费无规划费</small></div>
+		<div class="fstep"><div class="n">2</div><b>匹配方案</b><small>24h 内联系您</small></div>
+		<div class="fstep"><div class="n">3</div><b>确认行程</b><small>无限改至满意</small></div>
+		<div class="fstep"><div class="n">4</div><b>落地服务</b><small>7×24 管家</small></div>
+	</div>
+</section>
+
+<!-- ⑥ FAQ -->
+<section class="faq">
+	<div class="wrap faq-wrap">
+		<div class="sec-head">
+			<div class="eyebrow">FAQ</div>
+			<h2>常见问题</h2>
+		</div>
+		<details class="faq-item" open><summary>私人定制旅行怎么收费？</summary><p>免费的行程规划咨询，确认行程后才收取实际服务费用。直连本地旅行社，价格比市面低 20-30%，无隐藏费用。</p></details>
+		<details class="faq-item"><summary>定制行程一般需要多久？</summary><p>规划师 24 小时内联系，2-3 天初版方案，通常 3-7 天敲定。</p></details>
+		<details class="faq-item"><summary>如何保证旅行安全？</summary><p>资金第三方托管、7×24 中文管家、持牌资质、灵活退改。</p></details>
+		<details class="faq-item"><summary>支持哪些目的地？</summary><p>中国 200+ 城市：北京、云南、西藏、丝绸之路沿线、江浙沪、川渝等。</p></details>
+	</div>
+</section>
+
+<!-- ⑦ 底部 CTA -->
+<footer class="end">
+	<div class="wrap">
+		<h2>还在犹豫？前期咨询完全免费</h2>
+		<p>提交需求，规划师 24 小时内为您量身打造专属方案</p>
+		<button class="hero-cta" onclick="document.getElementById('form-sec').scrollIntoView({behavior:'smooth'})">立即免费定制 ↑</button>
+	</div>
+</footer>
+
+</body>
+</html>

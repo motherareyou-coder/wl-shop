@@ -3,7 +3,7 @@ import { fmtYuan, parseItinerary, PRE_ORDER_STATUS_NUM_MAP } from '~/types/trave
 
 const route = useRoute()
 const id = Number(route.params.id)
-definePageMeta({ title: 'Pre-Order Details', showBread: true })
+definePageMeta({ title: 'Pre-Order Details', showBread: true, layout: 'travel' })
 useSEO({ title: $t('travel.preorder.seo'), noIndex: true })
 
 const dayjs = useDayjs()
@@ -88,168 +88,176 @@ function fmtDateTime(d?: string) {
 			<div class="user-main">
 				<div v-if="loading" class="sk-block sk-block--lg"></div>
 				<div v-else-if="error" class="empty">
-			<p>{{ $t('travel.common.loadFailed') }}</p><button class="ghost-btn" @click="load">
-				{{ $t('travel.common.retry') }}
-			</button>
-		</div>
-
-		<template v-else-if="detail">
-			<!-- 头部 -->
-			<section class="info-block">
-				<header class="info-block__header">
-					<div>
-						<h1>{{ $t('travel.preorder.titlePrefix') }} {{ detail.no || `#${detail.id}` }}</h1>
-						<span class="meta-text">{{ fmtDateTime(detail.createTime) }}</span>
-					</div>
-					<span class="status-badge" :style="{ color: statusInfo.color, borderColor: statusInfo.color }">{{ statusInfo.label }}</span>
-				</header>
-				<NuxtLink class="ghost-btn ghost-btn--sm" :to="$path('/user/my-travel?tab=preorder')">
-					← {{ $t('travel.common.backToList') }}
-				</NuxtLink>
-			</section>
-
-			<!-- 行程概览 -->
-			<section v-if="detail.itinerarySummary" class="info-block">
-				<h2 class="block-title">
-					{{ $t('travel.common.itineraryOverview') }}
-				</h2>
-				<p class="block-text">
-					{{ detail.itinerarySummary }}
-				</p>
-			</section>
-
-			<!-- 第三方收款信息 -->
-			<section v-if="detail.thirdPartyName" class="info-block">
-				<h2 class="block-title">
-					{{ $t('travel.common.thirdParty') }}
-				</h2>
-				<div class="info-row">
-					<span>{{ $t('travel.common.payee') }}</span><span>{{ detail.thirdPartyName }}</span>
-				</div>
-				<div v-if="detail.thirdPartyInfo" class="info-row">
-					<span>{{ $t('travel.common.payeeInfo') }}</span><span>{{ detail.thirdPartyInfo }}</span>
-				</div>
-			</section>
-
-			<!-- 订单行明细 -->
-			<section v-if="lines.length" class="info-block">
-				<h2 class="block-title">
-					{{ $t('travel.common.serviceDetails') }}
-				</h2>
-				<div v-for="line in lines" :key="line.id" class="line-section">
-					<div class="line-section__head">
-						<span class="line-type-tag">{{ lineTypeLabel(line.lineType) }}</span>
-						<span v-if="line.destination" class="line-dest">{{ line.destination }}</span>
-						<span v-if="line.startDate" class="line-date">{{ fmtDate(line.startDate) }} ~ {{ fmtDate(line.endDate) }}</span>
-					</div>
-
-					<!-- 行程详情（JSON 按天展示） -->
-					<div v-if="itineraryDays(line.itineraryDetail).length" class="itinerary-days">
-						<div v-for="(day, di) in itineraryDays(line.itineraryDetail)" :key="di" class="day-item">
-							<span class="day-item__no">Day{{ day.day || di + 1 }}</span>
-							<div class="day-item__content">
-								<span v-if="day.title" class="day-item__title">{{ day.title }}</span>
-								<span v-if="day.desc" class="day-item__desc">{{ day.desc }}</span>
-							</div>
-						</div>
-					</div>
-
-					<!-- 自有行程描述 -->
-					<p v-if="line.ownItineraryDesc" class="block-text">
-						{{ line.ownItineraryDesc }}
-					</p>
-
-					<!-- 随行人员分配 -->
-					<div v-if="line.assignments?.length" class="assign-table">
-						<div class="assign-table__head">
-							<span>{{ $t('travel.preorder.date') }}</span><span>{{ $t('travel.preorder.timeSlot') }}</span><span>{{ $t('travel.preorder.staff') }}</span><span>{{ $t('travel.preorder.serviceType') }}</span><span>{{ $t('travel.preorder.price') }}</span>
-						</div>
-						<div v-for="a in line.assignments" :key="a.id" class="assign-table__row">
-							<span>{{ fmtDate(a.serviceDate) }}</span>
-							<span>{{ slotLabel(a.timeSlot) }}</span>
-							<span>{{ a.serviceProviderId ? `${$t('travel.preorder.staffNo')}#${a.serviceProviderId}` : $t('travel.preorder.toBeAssigned') }}</span>
-							<span>{{ a.serviceType || '--' }}</span>
-							<span class="price-cell">{{ a.actualPrice ? fmtYuan(a.actualPrice) : '--' }}</span>
-						</div>
-					</div>
-
-					<!-- 金额信息 -->
-					<div class="line-amount">
-						<div class="amount-row">
-							<span>{{ $t('travel.preorder.amount') }}</span><span class="amount-val">{{ fmtYuan(line.amount) }}</span>
-						</div>
-						<div class="amount-row">
-							<span>{{ $t('travel.preorder.payMethod') }}</span><span>{{ payTypeLabel(line.paymentType) }}</span>
-						</div>
-						<div v-if="line.paymentType === 2" class="amount-row">
-							<span>{{ $t('travel.preorder.prepayRatio') }}</span><span>{{ line.prepaymentRatio }}%</span>
-						</div>
-						<div v-if="line.prepaymentAmount" class="amount-row">
-							<span>{{ $t('travel.preorder.prepayAmount') }}</span><span class="amount-val">{{ fmtYuan(line.prepaymentAmount) }}</span>
-						</div>
-						<div v-if="line.remainingAmount" class="amount-row">
-							<span>{{ $t('travel.preorder.remainingAmount') }}</span><span class="amount-val">{{ fmtYuan(line.remainingAmount) }}</span>
-						</div>
-						<div v-if="line.thirdPartyName" class="amount-row">
-							<span>{{ $t('travel.preorder.thirdPartyPayee') }}</span><span>{{ line.thirdPartyName }}</span>
-						</div>
-					</div>
-
-					<!-- ESCORT 行的支付按钮（状态为用户确认后且需要线上支付） -->
-					<div v-if="(line.lineType === 2 || line.lineType === 3) && (line.paymentType === 2 || line.paymentType === 3) && canConfirm" class="line-pay">
-						<NuxtLink class="pay-btn" :to="$path(`/user/payment/${line.id}?preOrderId=${detail.id}`)">
-							{{ $t('travel.preorder.goPay') }}
-						</NuxtLink>
-					</div>
-				</div>
-			</section>
-
-			<!-- 总金额 -->
-			<section v-if="detail.totalAmount" class="info-block">
-				<h2 class="block-title">
-					{{ $t('travel.common.feeSummary') }}
-				</h2>
-				<div class="amount-row amount-row--total">
-					<span>{{ $t('travel.common.total') }}</span><span class="amount-val amount-val--lg">{{ fmtYuan(detail.totalAmount) }}</span>
-				</div>
-			</section>
-
-			<!-- 沟通记录 -->
-			<section class="info-block">
-				<h2 class="block-title">
-					{{ $t('travel.common.communicationLog') }}
-				</h2>
-				<TravelTimeline :logs="logs" />
-			</section>
-
-			<!-- 用户操作 -->
-			<section v-if="canConfirm || canCancel" class="info-block actions-block">
-				<h2 class="block-title">
-					{{ $t('travel.common.actions') }}
-				</h2>
-				<div v-if="canConfirm" class="confirm-form">
-					<input v-model="confirmRemark" class="text-input" :placeholder="$t('travel.preorder.remark')">
-					<input v-model="confirmProof" class="text-input" :placeholder="$t('travel.preorder.proofUrl')">
-				</div>
-				<div class="actions-btns">
-					<button v-if="canConfirm" class="btn btn--primary" :disabled="confirming" @click="doConfirm">
-						{{ confirming ? $t('travel.preorder.confirming') : $t('travel.preorder.confirm') }}
-					</button>
-					<button v-if="canCancel" class="btn btn--danger" :disabled="cancelling" @click="doCancel">
-						{{ cancelling ? $t('travel.preorder.cancelling') : $t('travel.preorder.cancel') }}
+					<p>{{ $t('travel.common.loadFailed') }}</p><button class="ghost-btn" @click="load">
+						{{ $t('travel.common.retry') }}
 					</button>
 				</div>
-			</section>
 
-			<!-- 已转订单 -->
-			<section v-if="statusNum === 4 && detail.orderId" class="info-block">
-				<div class="order-notice">
-					✓ {{ $t('travel.preorder.convertedNotice') }} <NuxtLink class="order-link" :to="$path(`/user/travel-order/${detail.orderId}`)">
-						{{ $t('travel.preorder.viewOrder') }} →
+				<!-- 接口对不存在/无权的记录返回 null（不抛错），没有这一分支页面会整块空白 -->
+				<div v-else-if="!detail" class="empty">
+					<p>{{ $t('travel.common.notFound') }}</p>
+					<NuxtLink class="ghost-btn ghost-btn--sm" :to="$path('/user/my-travel?tab=preorder')">
+						{{ $t('travel.common.backToList') }}
 					</NuxtLink>
 				</div>
-			</section>
-		</template>
+
+				<template v-else-if="detail">
+					<!-- 头部 -->
+					<section class="info-block">
+						<header class="info-block__header">
+							<div>
+								<h1>{{ $t('travel.preorder.titlePrefix') }} {{ detail.no || `#${detail.id}` }}</h1>
+								<span class="meta-text">{{ fmtDateTime(detail.createTime) }}</span>
+							</div>
+							<span class="status-badge" :style="{ color: statusInfo.color, borderColor: statusInfo.color }">{{ statusInfo.label }}</span>
+						</header>
+						<NuxtLink class="ghost-btn ghost-btn--sm" :to="$path('/user/my-travel?tab=preorder')">
+							← {{ $t('travel.common.backToList') }}
+						</NuxtLink>
+					</section>
+
+					<!-- 行程概览 -->
+					<section v-if="detail.itinerarySummary" class="info-block">
+						<h2 class="block-title">
+							{{ $t('travel.common.itineraryOverview') }}
+						</h2>
+						<p class="block-text">
+							{{ detail.itinerarySummary }}
+						</p>
+					</section>
+
+					<!-- 第三方收款信息 -->
+					<section v-if="detail.thirdPartyName" class="info-block">
+						<h2 class="block-title">
+							{{ $t('travel.common.thirdParty') }}
+						</h2>
+						<div class="info-row">
+							<span>{{ $t('travel.common.payee') }}</span><span>{{ detail.thirdPartyName }}</span>
+						</div>
+						<div v-if="detail.thirdPartyInfo" class="info-row">
+							<span>{{ $t('travel.common.payeeInfo') }}</span><span>{{ detail.thirdPartyInfo }}</span>
+						</div>
+					</section>
+
+					<!-- 订单行明细 -->
+					<section v-if="lines.length" class="info-block">
+						<h2 class="block-title">
+							{{ $t('travel.common.serviceDetails') }}
+						</h2>
+						<div v-for="line in lines" :key="line.id" class="line-section">
+							<div class="line-section__head">
+								<span class="line-type-tag">{{ lineTypeLabel(line.lineType) }}</span>
+								<span v-if="line.destination" class="line-dest">{{ line.destination }}</span>
+								<span v-if="line.startDate" class="line-date">{{ fmtDate(line.startDate) }} ~ {{ fmtDate(line.endDate) }}</span>
+							</div>
+
+							<!-- 行程详情（JSON 按天展示） -->
+							<div v-if="itineraryDays(line.itineraryDetail).length" class="itinerary-days">
+								<div v-for="(day, di) in itineraryDays(line.itineraryDetail)" :key="di" class="day-item">
+									<span class="day-item__no">Day{{ day.day || di + 1 }}</span>
+									<div class="day-item__content">
+										<span v-if="day.title" class="day-item__title">{{ day.title }}</span>
+										<span v-if="day.desc" class="day-item__desc">{{ day.desc }}</span>
+									</div>
+								</div>
+							</div>
+
+							<!-- 自有行程描述 -->
+							<p v-if="line.ownItineraryDesc" class="block-text">
+								{{ line.ownItineraryDesc }}
+							</p>
+
+							<!-- 随行人员分配 -->
+							<div v-if="line.assignments?.length" class="assign-table">
+								<div class="assign-table__head">
+									<span>{{ $t('travel.preorder.date') }}</span><span>{{ $t('travel.preorder.timeSlot') }}</span><span>{{ $t('travel.preorder.staff') }}</span><span>{{ $t('travel.preorder.serviceType') }}</span><span>{{ $t('travel.preorder.price') }}</span>
+								</div>
+								<div v-for="a in line.assignments" :key="a.id" class="assign-table__row">
+									<span>{{ fmtDate(a.serviceDate) }}</span>
+									<span>{{ slotLabel(a.timeSlot) }}</span>
+									<span>{{ a.serviceProviderId ? `${$t('travel.preorder.staffNo')}#${a.serviceProviderId}` : $t('travel.preorder.toBeAssigned') }}</span>
+									<span>{{ a.serviceType || '--' }}</span>
+									<span class="price-cell">{{ a.actualPrice ? fmtYuan(a.actualPrice) : '--' }}</span>
+								</div>
+							</div>
+
+							<!-- 金额信息 -->
+							<div class="line-amount">
+								<div class="amount-row">
+									<span>{{ $t('travel.preorder.amount') }}</span><span class="amount-val">{{ fmtYuan(line.amount) }}</span>
+								</div>
+								<div class="amount-row">
+									<span>{{ $t('travel.preorder.payMethod') }}</span><span>{{ payTypeLabel(line.paymentType) }}</span>
+								</div>
+								<div v-if="line.paymentType === 2" class="amount-row">
+									<span>{{ $t('travel.preorder.prepayRatio') }}</span><span>{{ line.prepaymentRatio }}%</span>
+								</div>
+								<div v-if="line.prepaymentAmount" class="amount-row">
+									<span>{{ $t('travel.preorder.prepayAmount') }}</span><span class="amount-val">{{ fmtYuan(line.prepaymentAmount) }}</span>
+								</div>
+								<div v-if="line.remainingAmount" class="amount-row">
+									<span>{{ $t('travel.preorder.remainingAmount') }}</span><span class="amount-val">{{ fmtYuan(line.remainingAmount) }}</span>
+								</div>
+								<div v-if="line.thirdPartyName" class="amount-row">
+									<span>{{ $t('travel.preorder.thirdPartyPayee') }}</span><span>{{ line.thirdPartyName }}</span>
+								</div>
+							</div>
+
+							<!-- ESCORT 行的支付按钮（状态为用户确认后且需要线上支付） -->
+							<div v-if="(line.lineType === 2 || line.lineType === 3) && (line.paymentType === 2 || line.paymentType === 3) && canConfirm" class="line-pay">
+								<NuxtLink class="pay-btn" :to="$path(`/user/payment/${line.id}?preOrderId=${detail.id}`)">
+									{{ $t('travel.preorder.goPay') }}
+								</NuxtLink>
+							</div>
+						</div>
+					</section>
+
+					<!-- 总金额 -->
+					<section v-if="detail.totalAmount" class="info-block">
+						<h2 class="block-title">
+							{{ $t('travel.common.feeSummary') }}
+						</h2>
+						<div class="amount-row amount-row--total">
+							<span>{{ $t('travel.common.total') }}</span><span class="amount-val amount-val--lg">{{ fmtYuan(detail.totalAmount) }}</span>
+						</div>
+					</section>
+
+					<!-- 沟通记录 -->
+					<section class="info-block">
+						<h2 class="block-title">
+							{{ $t('travel.common.communicationLog') }}
+						</h2>
+						<TravelTimeline :logs="logs" />
+					</section>
+
+					<!-- 用户操作 -->
+					<section v-if="canConfirm || canCancel" class="info-block actions-block">
+						<h2 class="block-title">
+							{{ $t('travel.common.actions') }}
+						</h2>
+						<div v-if="canConfirm" class="confirm-form">
+							<input v-model="confirmRemark" class="text-input" :placeholder="$t('travel.preorder.remark')">
+							<input v-model="confirmProof" class="text-input" :placeholder="$t('travel.preorder.proofUrl')">
+						</div>
+						<div class="actions-btns">
+							<button v-if="canConfirm" class="btn btn--primary" :disabled="confirming" @click="doConfirm">
+								{{ confirming ? $t('travel.preorder.confirming') : $t('travel.preorder.confirm') }}
+							</button>
+							<button v-if="canCancel" class="btn btn--danger" :disabled="cancelling" @click="doCancel">
+								{{ cancelling ? $t('travel.preorder.cancelling') : $t('travel.preorder.cancel') }}
+							</button>
+						</div>
+					</section>
+
+					<!-- 已转订单 -->
+					<section v-if="statusNum === 4 && detail.orderId" class="info-block">
+						<div class="order-notice">
+							✓ {{ $t('travel.preorder.convertedNotice') }} <NuxtLink class="order-link" :to="$path(`/user/travel-order/${detail.orderId}`)">
+								{{ $t('travel.preorder.viewOrder') }} →
+							</NuxtLink>
+						</div>
+					</section>
+				</template>
 			</div>
 		</div>
 	</div>

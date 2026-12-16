@@ -1,7 +1,14 @@
 <script setup lang="ts">
+import { tripsForCategory } from '~/config/destinations'
 import type { CartItem, Category } from '~/types'
 
 defineOptions({ name: 'AppHeader' })
+
+const props = defineProps({
+	/** travel = 旅游站导航：文章分类数据 + 案例/团队快捷入口，其余结构与商城完全一致 */
+	mode: { type: String as () => 'mall' | 'travel', default: 'mall' },
+})
+const isTravel = computed(() => props.mode === 'travel')
 
 const appStore = useAppStore()
 const userStore = useUserStore()
@@ -11,13 +18,68 @@ const searchShow = ref(false)
 userStore.getInfo()
 
 // 使用异步数据加载，避免阻塞渲染
-const { data: categories, pending } = await useAPI<Category[]>(
-	'product/category/list/top',
-	{
-		params: { num: 5 },
-		lazy: false,
-		dedupe: 'defer',
+// 商城：商品分类；旅游：文章分类（childArticle/title 结构，需映射为 AppMenu 兼容格式）
+// 旅行版还要行程库：分类下已发布的攻略不满 5 条时，用同分类的示例行程补作三级缩略图
+const [categoryRes, tripList] = await Promise.all([
+	useAPI<any[]>(
+		isTravel.value ? 'promotion/mall-article-category/list/top' : 'product/category/list/top',
+		{
+			params: isTravel.value ? { num: 6 } : { num: 5 },
+			lazy: false,
+			dedupe: 'defer',
+		},
+	),
+	isTravel.value ? useAllTrips() : Promise.resolve([] as any[]),
+])
+const { data: rawCategories, pending } = categoryRes
+
+/** 导航右侧每个二级分类最多展示的内容数 */
+const MENU_ITEM_COUNT = 5
+
+/** 递归映射：文章分类 childArticle → childProduct，title → name */
+function mapArticleToProduct(node: any): Category {
+	// 三级内容：这个分类下已发布的攻略在前；不满 5 条时用示例行程补齐
+	// （目的地分类按行程标题里的地名归属，主题分类按出行场景归属），各带自己的详情链接
+	const guides = (node.childArticle || []).map((a: any) => ({
+		id: a.id,
+		name: a.title,
+		introduction: a.introduction || '',
+		categoryId: node.id,
+		picUrl: a.picUrl || '',
+		sliderPicUrls: [],
+		specType: false,
+		price: 0,
+		kind: 'guide',
+		path: `/articles/${a.id}`,
+	}))
+	const trips = tripsForCategory(node.name, tripList, MENU_ITEM_COUNT - guides.length).map((t: any) => ({
+		id: t.id,
+		name: t.title,
+		introduction: t.introduction || '',
+		categoryId: node.id,
+		picUrl: t.picUrl || '',
+		sliderPicUrls: [],
+		specType: false,
+		price: 0,
+		kind: 'trip',
+		path: `/case/${t.id}`,
+	}))
+	const childCategory = (node.childCategory || []).map(mapArticleToProduct)
+	const childProduct = [...guides, ...trips]
+	return {
+		id: node.id,
+		parentId: node.parentId || 0,
+		name: node.name,
+		picUrl: node.picUrl || '',
+		childCategory: childCategory.length ? childCategory : undefined,
+		childProduct: childProduct.length ? childProduct : undefined,
 	}
+}
+
+const categories = computed<Category[] | null>(() =>
+	isTravel.value
+		? (rawCategories.value || []).map(mapArticleToProduct)
+		: rawCategories.value,
 )
 
 const cartStore = useCartStore()
@@ -51,7 +113,13 @@ function handleDelete(p: CartItem) {
 </script>
 
 <template>
-	<MobileMenu v-if="showMobileMenu" v-model="sideShow" :data="categories" />
+	<MobileMenu
+		v-if="showMobileMenu"
+		v-model="sideShow"
+		:data="categories"
+		:mode="mode"
+		:empty-label="isTravel ? $t('tour.guide.menuEmpty') : undefined"
+	/>
 	<header class="site-header site-header--sticky">
 		<nav class="site-container site-header__navigation">
 			<!-- 移动端汉堡菜单按钮 -->
@@ -64,18 +132,41 @@ function handleDelete(p: CartItem) {
 				<i class="micon micon-menu"></i>
 			</button>
 			<div class="navigation__logo">
-				<nuxt-link class="logo__link" :to="$path('/')" aria-label="loginLink">
-					<Icon name="icon:shop" size="32px" class="logo__mi" />
+				<!-- 品牌图形「线路 w」（原来这里是模板自带的商店图标，2026-12-14 换掉；12-15 按用户意见从整词字标改为图形）。
+					图形、颜色、大小都由 components/BrandLogo/ 自己定，这里只负责把它放上去 -->
+				<nuxt-link class="logo__link" :to="$path('/')" aria-label="iswink home">
+					<BrandLogo />
 				</nuxt-link>
 			</div>
 			<!-- 分类数据加载中显示骨架屏 -->
 			<div v-if="pending" class="navigation__group-wrapper skeleton-menu">
-				<div class="skeleton-menu-item" v-for="i in 5" :key="i" />
+				<div v-for="i in 5" :key="i" class="skeleton-menu-item"></div>
 			</div>
-			<AppMenu v-else class="navigation__group-wrapper" :data="categories" />
+			<AppMenu
+				v-else
+				class="navigation__group-wrapper"
+				:data="categories"
+				:detail-path="isTravel ? '/articles' : undefined"
+				:category-path="isTravel ? '/articles' : undefined"
+				:all-label="isTravel ? $t('tour.guide.viewAll') : undefined"
+				:empty-label="isTravel ? $t('tour.guide.menuEmpty') : undefined"
+			/>
 			<div class="navigation__separator"></div>
 			<ul class="navigation__group navigation__shortcut">
-				<li v-if="appStore.isPC" class="navigation__item shortcut__item">
+				<!-- 旅游模式：案例分享 + 服务团队；商城模式：Discover -->
+				<template v-if="isTravel">
+					<li v-if="appStore.isPC" class="navigation__item shortcut__item">
+						<nuxt-link class="navigation__link" :to="$path('/case')">
+							{{ $t('tour.nav.tripIdeas') }}
+						</nuxt-link>
+					</li>
+					<li v-if="appStore.isPC" class="navigation__item shortcut__item">
+						<nuxt-link class="navigation__link" :to="$path('/staff')">
+							{{ $t('tour.nav.team') }}
+						</nuxt-link>
+					</li>
+				</template>
+				<li v-else-if="appStore.isPC" class="navigation__item shortcut__item">
 					<nuxt-link class="navigation__link" :to="$path('/articles')">
 						{{ $t('Discover') }}
 					</nuxt-link>
@@ -87,16 +178,18 @@ function handleDelete(p: CartItem) {
 						</div>
 					</div>
 				</li>
-				<li class="navigation__item shortcut__item">
+				<!-- 商城暂停期间旅行版不显示商品搜索（搜的是商品，对旅行客户是死路） -->
+				<li v-if="!isTravel" class="navigation__item shortcut__item">
 					<div class="navigation__link" @click="searchShow = true">
 						<div class="shortcut__item--wrapper">
 							<i class="micon micon-search-glass shortcut__icon"></i>
 						</div>
 					</div>
 				</li>
-				<li class="navigation__item shortcut__item">
+				<!-- 购物车是商城功能：旅行版不显示 -->
+				<li v-if="!isTravel" class="navigation__item shortcut__item">
 					<!-- el-popover 内部用 <Teleport> 到 #mi-popper-container，SSR 下该容器不存在
-						 会触发 hydration mismatch。整体包 ClientOnly，SSR 用 fallback 渲染图标，避免闪烁 -->
+							会触发 hydration mismatch。整体包 ClientOnly，SSR 用 fallback 渲染图标，避免闪烁 -->
 					<ClientOnly>
 						<el-popover
 							placement="top-end"
@@ -106,8 +199,8 @@ function handleDelete(p: CartItem) {
 							:offset="0"
 							@show="getCartList"
 						>
-					<!-- 购物车数据依赖 client store/接口，SSR 时 cartCount=0 与客户端可能不一致，
-						 整个 el-popover 已被外层 ClientOnly 包裹，内容无需再包 -->
+							<!-- 购物车数据依赖 client store/接口，SSR 时 cartCount=0 与客户端可能不一致，
+							整个 el-popover 已被外层 ClientOnly 包裹，内容无需再包 -->
 							<div v-if="cartCount" v-loading="loading">
 								<ul class="cart__list">
 									<li v-for="p in validList" :key="p.id" class="cart__item">
@@ -159,22 +252,22 @@ function handleDelete(p: CartItem) {
 								</div>
 							</div>
 							<span v-else>{{ $t('Your cart is empty') }}</span>
-						<template #reference>
-							<nuxt-link class="navigation__link" :to="$path('/user/cart')">
-								<!-- ssr模式下刷新页面角标消失，暂时用client-only解决 -->
-								<client-only>
-									<el-badge
-										:show-zero="false"
-										:is-dot="appStore.isMobile"
-										:value="cartCount"
-										color="#A16207"
-										class="shortcut__item--wrapper"
-									>
-										<i class="micon micon-shopping-cart shortcut__icon"></i>
-									</el-badge>
-								</client-only>
-							</nuxt-link>
-						</template>
+							<template #reference>
+								<nuxt-link class="navigation__link" :to="$path('/user/cart')">
+									<!-- ssr模式下刷新页面角标消失，暂时用client-only解决 -->
+									<client-only>
+										<el-badge
+											:show-zero="false"
+											:is-dot="appStore.isMobile"
+											:value="cartCount"
+											color="#A16207"
+											class="shortcut__item--wrapper"
+										>
+											<i class="micon micon-shopping-cart shortcut__icon"></i>
+										</el-badge>
+									</client-only>
+								</nuxt-link>
+							</template>
 						</el-popover>
 						<!-- SSR 降级：直接渲染购物车图标，保证首屏可见、客户端接管后升级为 popover -->
 						<template #fallback>
@@ -185,7 +278,7 @@ function handleDelete(p: CartItem) {
 					</ClientOnly>
 				</li>
 				<!-- el-popover 内部 <Teleport> 在 SSR 下无目标容器，触发 hydration mismatch。
-					 整体包 ClientOnly，SSR 用 fallback 渲染账号图标，客户端接管后升级为 popover -->
+						整体包 ClientOnly，SSR 用 fallback 渲染账号图标，客户端接管后升级为 popover -->
 				<ClientOnly>
 					<el-popover
 						v-if="appStore.isPC"

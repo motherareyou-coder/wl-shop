@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>风格 C · 暗夜奢金 — iswink 定制区配色</title>
+<style>
+/* ============ 风格 C：暗夜奢金（整块沉浸）=============
+   逻辑：整个定制区块改深黑底（同 Hero/流程条家族），所有卡片深色玻璃 + 金描边
+   - 黑金沉浸最强、最"奢"；表单输入深色化
+   - 代价：页面深色块从 3 块变 4 块，滚动明暗节奏更密 */
+:root { --gold:#A16207; --gold-l:#CA8A04; --ink:#191919; --dark:#1C1917; --dark2:#292524; --card:#2E2925; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'Inter','PingFang SC','Microsoft YaHei',sans-serif; font-size:14px; line-height:1.6; background:#fff; }
+.zone { background:linear-gradient(135deg,var(--dark) 0%,var(--dark2) 50%,var(--dark) 100%); padding:64px 0 80px; position:relative; overflow:hidden; }
+.zone::before { content:''; position:absolute; inset:0; background:radial-gradient(circle at 20% 10%, rgba(161,98,7,.16), transparent 50%); pointer-events:none; }
+.wrap { max-width:1200px; margin:0 auto; padding:0 32px; position:relative; z-index:1; }
+.eyebrow { color:var(--gold-l); font-size:12px; font-weight:700; letter-spacing:2.5px; text-align:center; }
+h2.sec { font-size:28px; font-weight:700; text-align:center; margin:10px 0 6px; color:#fff; }
+p.lead { color:rgba(255,255,255,.55); text-align:center; margin-bottom:40px; }
+
+.strip { display:flex; gap:20px; overflow-x:auto; padding-bottom:14px; }
+.card { flex:0 0 270px; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.12); border-radius:14px; overflow:hidden; cursor:pointer; transition:transform .25s,border-color .25s,background .25s; }
+.card:hover { transform:translateY(-4px); border-color:rgba(202,138,4,.5); }
+.card.on { border:2px solid var(--gold-l); background:rgba(161,98,7,.14); transform:translateY(-4px); }
+.card .vis { height:96px; display:flex; align-items:center; justify-content:center; position:relative; }
+.card .vis::before { content:attr(data-en); position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:36px; font-weight:800; letter-spacing:4px; color:rgba(255,255,255,.05); }
+.card .vis b { font-size:21px; color:var(--gold-l); letter-spacing:6px; font-weight:700; }
+.card .bd { padding:12px 18px 16px; }
+.card .bd small { color:rgba(255,255,255,.5); display:block; margin:0 0 8px; font-size:12.5px; }
+.card .meta { display:flex; justify-content:space-between; padding-top:8px; border-top:1px solid rgba(255,255,255,.1); font-size:12.5px; color:rgba(255,255,255,.5); }
+.card .meta b { color:var(--gold-l); }
+.check { position:absolute; top:10px; right:10px; width:22px; height:22px; border-radius:50%; background:linear-gradient(135deg,var(--gold),var(--gold-l)); color:#fff; font-size:12px; display:none; align-items:center; justify-content:center; }
+.card.on .check { display:flex; }
+.hint { text-align:center; color:rgba(255,255,255,.4); font-size:12.5px; margin:10px 0 40px; }
+
+.grid { display:grid; grid-template-columns:1fr 1fr; gap:32px; align-items:stretch; }
+.core, .pref { background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.12); border-radius:20px; padding:32px 36px; }
+.core { display:flex; flex-direction:column; justify-content:center; }
+.f { margin-bottom:14px; }
+label { display:block; color:#fff; font-size:12.5px; font-weight:600; margin-bottom:6px; }
+input, textarea { width:100%; background:rgba(0,0,0,.3); border:1px solid rgba(255,255,255,.16); border-radius:9px; padding:11px 13px; color:#fff; font-size:14px; font-family:inherit; }
+input::placeholder, textarea::placeholder { color:rgba(255,255,255,.35); }
+input:focus, textarea:focus { outline:none; border-color:var(--gold-l); box-shadow:0 0 0 3px rgba(161,98,7,.25); }
+textarea { resize:none; }
+.row2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.btn { width:100%; background:linear-gradient(135deg,var(--gold),var(--gold-l)); color:#fff; border:none; border-radius:10px; padding:13px; font-size:15px; font-weight:600; cursor:pointer; margin-top:6px; box-shadow:0 8px 24px rgba(161,98,7,.35); }
+.trust { display:flex; justify-content:center; gap:16px; color:rgba(255,255,255,.5); font-size:12px; margin-top:14px; }
+.promise { display:flex; gap:10px; align-items:center; margin-top:16px; padding:12px 14px; background:rgba(161,98,7,.12); border:1px solid rgba(161,98,7,.3); border-radius:10px; }
+.promise span { color:rgba(255,255,255,.75); font-size:12.5px; }
+.promise i { color:var(--gold-l); font-style:normal; font-size:16px; }
+.pref h3 { font-size:16px; margin-bottom:2px; color:#fff; }
+.pref .sub { color:rgba(255,255,255,.5); font-size:12.5px; margin-bottom:16px; }
+.g { margin-bottom:14px; }
+.g > span { display:block; font-size:12.5px; font-weight:600; margin-bottom:7px; color:#fff; }
+.pills { display:flex; flex-wrap:wrap; gap:7px; }
+.pill { border:1px solid rgba(255,255,255,.18); background:rgba(0,0,0,.25); border-radius:999px; padding:5px 13px; font-size:12.5px; color:rgba(255,255,255,.6); cursor:pointer; }
+.pill.on { background:linear-gradient(135deg,var(--gold),var(--gold-l)); border-color:transparent; color:#fff; font-weight:600; }
+.inline { display:flex; justify-content:space-between; align-items:center; }
+.inline input { width:170px; }
+label.esc { display:flex; gap:8px; align-items:center; font-size:12.5px; margin-top:10px; color:rgba(255,255,255,.75); }
+.esc input { accent-color:var(--gold-l); width:15px; }
+</style>
+</head>
+<body>
+<div class="zone">
+	<div class="wrap">
+		<div class="eyebrow">PLAN YOUR TRIP</div>
+		<h2 class="sec">三步，定制你的专属旅程</h2>
+		<p class="lead">点击目的地卡快速带入，只需填写 3 项即可提交</p>
+
+		<div class="strip">
+			<div class="card on"><div class="vis" data-en="BEIJING"><b>北京</b></div><span class="check">✓</span><div class="bd"><small>皇家古都 · 长城故宫</small><div class="meta"><span>5天起</span><b>¥4,000起</b></div></div></div>
+			<div class="card"><div class="vis" data-en="YUNNAN"><b>云南</b></div><span class="check">✓</span><div class="bd"><small>少数民族 · 风花雪月</small><div class="meta"><span>8天起</span><b>¥6,000起</b></div></div></div>
+			<div class="card"><div class="vis" data-en="TIBET"><b>西藏</b></div><span class="check">✓</span><div class="bd"><small>高原圣境 · 心灵朝圣</small><div class="meta"><span>10天起</span><b>¥10,000起</b></div></div></div>
+			<div class="card"><div class="vis" data-en="SILK ROAD"><b>丝路</b></div><span class="check">✓</span><div class="bd"><small>千年文明 · 西安敦煌</small><div class="meta"><span>12天起</span><b>¥8,000起</b></div></div></div>
+			<div class="card"><div class="vis" data-en="HANGZHOU"><b>杭州</b></div><span class="check">✓</span><div class="bd"><small>人间天堂 · 西湖龙井</small><div class="meta"><span>4天起</span><b>¥4,000起</b></div></div></div>
+		</div>
+		<p class="hint">按住拖动或点击箭头浏览 12 个目的地 · 点选卡片填入表单</p>
+
+		<div class="grid">
+			<div class="core">
+				<div class="f"><label>联系邮箱</label><input placeholder="您的邮箱（用于接收方案）"></div>
+				<div class="f row2">
+					<div><label>出发日期</label><input placeholder="选择日期"></div>
+					<div><label>目的地偏好</label><input value="北京"></div>
+				</div>
+				<div class="f"><label>个性化简述</label><textarea rows="3" placeholder="用一句话描述您理想中的旅程：和谁同行、想体验什么…"></textarea></div>
+				<button class="btn">免费定制行程</button>
+				<div class="trust"><span>✓ 免费咨询</span><span>✓ 无隐藏费用</span><span>✓ 24h回复</span></div>
+				<div class="promise"><i>◆</i><span>提交后 24 小时内匹配资深规划师（平均 8 年经验 · 1 对 1）</span></div>
+			</div>
+			<aside class="pref">
+				<h3>完善旅行偏好</h3>
+				<p class="sub">全部选填 · 填写后可获得更精准的初版方案</p>
+				<div class="g"><span>旅行风格</span><div class="pills"><span class="pill on">深度探索</span><span class="pill">休闲度假</span><span class="pill">文化艺术</span><span class="pill">美食之旅</span><span class="pill">浪漫蜜月</span><span class="pill">亲子时光</span><span class="pill">商务出行</span></div></div>
+				<div class="g"><span>预算范围（每人）</span><div class="pills"><span class="pill">¥3,000-6,000</span><span class="pill on">¥6,000-12,000</span><span class="pill">¥12,000+</span></div></div>
+				<div class="g inline"><span>出行人数</span><input placeholder="如：2 大 1 小"></div>
+				<div class="g"><span>附加服务</span><div class="pills"><span class="pill">专车</span><span class="pill">翻译</span><span class="pill">旅拍</span><span class="pill">保险</span><span class="pill">签证</span><span class="pill">餐饮</span></div>
+					<label class="esc"><input type="checkbox"> 需要随行翻译 / 导游 / 陪同服务</label></div>
+			</aside>
+		</div>
+	</div>
+</div>
+</body>
+</html>

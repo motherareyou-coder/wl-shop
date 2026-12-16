@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>iswink 全套尊享服务 - 版本2 · 对比选型版</title>
+<style>
+/* ============ 版本2：对比选型版 ============
+   核心创意：承接首页「灵活订购」——Hero 下方直接三列套餐选型卡
+   （仅行程 → /custom ｜ 全套金边高亮 → 本页 ｜ 仅陪侍 → /companion），
+   本页即「选中全套后的展开详情」。
+   区块：Hero → 三套餐选型 → 服务内容2×2 → 管家4步 → 双团队 → 表单 → FAQ */
+:root {
+  --gold: #A16207; --gold-80: #CA8A04; --gold-70: #D4A437; --gold-10: #FAF2E0; --gold-30: #F0DEA0;
+  --ink: #191919; --text-2: #898989; --bg-base: #f7f7f7; --bg-card: #fff; --bg-grey: #f5f5f5;
+  --font: 'MiSans Latin', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: var(--font); background: var(--bg-base); color: var(--ink); line-height: 1.65; font-size: 16px; -webkit-font-smoothing: antialiased; }
+a { text-decoration: none; color: inherit; }
+button { font-family: inherit; cursor: pointer; border: none; background: none; }
+.container { max-width: 1240px; margin: 0 auto; padding: 0 40px; }
+.preview-banner { background: var(--ink); color: #E8C878; text-align: center; padding: 9px; font-size: 12px; letter-spacing: 1px; }
+.preview-banner b { color: #F5D896; }
+
+/* ===== ① Hero（黑金 560，规格同 /custom） ===== */
+.hero { position: relative; min-height: 560px; display: flex; align-items: center; padding: 110px 0 120px; background: linear-gradient(135deg, #1C1917 0%, #292524 50%, #1C1917 100%); overflow: hidden; }
+.hero::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 30% 40%, rgba(161, 98, 7, .25), transparent 50%); }
+.hero__inner { position: relative; z-index: 1; width: 100%; max-width: 1240px; margin: 0 auto; padding: 0 40px; color: #fff; display: flex; justify-content: flex-end; }
+.hero__content { max-width: 600px; }
+.hero__badge { display: inline-block; padding: 6px 16px; background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .28); border-radius: 999px; color: rgba(255, 255, 255, .78); font-size: 13px; font-weight: 600; letter-spacing: 2px; margin-bottom: 22px; }
+.hero h1 { font-size: clamp(34px, 4.5vw, 48px); font-weight: 700; line-height: 1.25; margin: 0 0 14px; letter-spacing: -.5px; }
+.hero h1 span { color: var(--gold-80); }
+.hero p { font-size: 17px; opacity: .8; margin: 0 0 30px; max-width: 560px; }
+.btn-gold { display: inline-flex; align-items: center; justify-content: center; padding: 15px 40px; font-size: 16px; font-weight: 600; border-radius: 999px; background: var(--gold); color: #fff; box-shadow: 0 8px 24px rgba(161, 98, 7, .4); transition: all .4s; }
+.btn-gold:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(161, 98, 7, .5); background: var(--gold-80); }
+
+.sec { padding: 72px 0; }
+.sec--grey { background: var(--bg-grey); }
+.sec-head { text-align: center; margin-bottom: 44px; }
+.sec-head h2 { font-size: 26px; font-weight: 700; margin: 0 0 8px; }
+.sec-head h2 em { font-style: normal; color: var(--gold); }
+.sec-head p { font-size: 15px; color: var(--text-2); margin: 0; }
+
+/* ===== ② 三套餐选型卡（页首即选型，全套高亮） ===== */
+.plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.plan { background: var(--bg-card); border-radius: 16px; padding: 30px 28px; border: 1px solid #f0ebe0; display: flex; flex-direction: column; transition: all .3s; }
+.plan:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(0, 0, 0, .1); }
+.plan--full { border: 2px solid var(--gold); position: relative; box-shadow: 0 16px 40px rgba(161, 98, 7, .14); }
+.plan--full:hover { box-shadow: 0 20px 48px rgba(161, 98, 7, .2); }
+.plan--full::before { content: '✦ 一站式推荐'; position: absolute; top: -13px; left: 50%; transform: translateX(-50%); background: linear-gradient(135deg, var(--gold), var(--gold-80)); color: #fff; font-size: 12px; font-weight: 600; padding: 3px 16px; border-radius: 999px; white-space: nowrap; }
+.plan h3 { font-size: 19px; font-weight: 700; margin: 0 0 4px; }
+.plan .p-desc { font-size: 13px; color: var(--text-2); margin: 0 0 16px; }
+.plan ul { list-style: none; flex: 1; margin-bottom: 20px; }
+.plan li { font-size: 13.5px; padding-left: 20px; position: relative; margin-bottom: 8px; color: #44403C; }
+.plan li::before { content: '✓'; position: absolute; left: 0; color: var(--gold); font-weight: 700; }
+.plan li.off { color: #C8C4BC; }
+.plan li.off::before { content: '–'; color: #C8C4BC; }
+.plan__price { font-size: 13px; color: var(--text-2); border-top: 1px solid #f0ebe0; padding-top: 14px; margin-bottom: 14px; }
+.plan__price b { color: var(--gold); font-size: 17px; }
+.plan__cta { text-align: center; padding: 12px; border-radius: 999px; font-size: 14px; font-weight: 600; transition: all .25s; }
+.plan__cta--ghost { border: 1px solid #d6d0c0; color: var(--text-2); }
+.plan__cta--ghost:hover { border-color: var(--gold); color: var(--gold); }
+.plan__cta--gold { background: linear-gradient(135deg, var(--gold), var(--gold-80)); color: #fff; box-shadow: 0 6px 18px rgba(161, 98, 7, .3); }
+.plan__cta--gold:hover { transform: translateY(-2px); }
+
+/* ===== ③ 服务内容 2×2（行程2项 + 陪侍2项，图标角标区分） ===== */
+.svc-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+.svc { background: var(--bg-card); border-radius: 16px; padding: 30px; display: flex; gap: 18px; transition: all .3s; }
+.svc:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(0, 0, 0, .1); }
+.svc__icon { width: 52px; height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0; }
+.svc--custom .svc__icon { background: #ECEFF3; }
+.svc--comp .svc__icon { background: var(--gold-10); }
+.svc h3 { font-size: 17px; font-weight: 700; margin: 0 0 6px; display: flex; align-items: center; gap: 8px; }
+.svc__tag { font-size: 10.5px; letter-spacing: 1.5px; padding: 2px 9px; border-radius: 999px; font-weight: 600; }
+.svc--custom .svc__tag { background: #ECEFF3; color: #57534E; }
+.svc--comp .svc__tag { background: var(--gold-10); color: var(--gold); }
+.svc p { font-size: 13.5px; color: var(--text-2); margin: 0; }
+
+/* ===== ④ 管家 4 步（金渐变圆号 + 连线） ===== */
+.flow-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; position: relative; }
+.flow-grid::before { content: ''; position: absolute; top: 36px; left: 12%; right: 12%; height: 2px; background: linear-gradient(90deg, var(--gold-30), var(--gold), var(--gold-30)); z-index: 0; }
+.flow-step { position: relative; z-index: 1; text-align: center; }
+.flow-no { display: inline-flex; align-items: center; justify-content: center; width: 72px; height: 72px; border-radius: 50%; background: linear-gradient(135deg, var(--gold), var(--gold-80)); color: #fff; font-size: 22px; font-weight: 700; box-shadow: 0 0 0 8px var(--bg-grey); }
+.flow-step h4 { font-size: 17px; font-weight: 600; margin: 18px 0 6px; }
+.flow-step p { font-size: 13.5px; color: var(--text-2); margin: 0 auto; max-width: 220px; line-height: 1.55; }
+
+/* ===== ⑤ 双团队精选（4 列：规划师×2 + 陪侍师×2 混排） ===== */
+.team-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.team-card { background: var(--bg-card); border-radius: 16px; overflow: hidden; border: 1px solid #f0ebe0; box-shadow: 0 2px 10px rgba(0, 0, 0, .05); transition: all .3s; }
+.team-card:hover { transform: translateY(-3px); box-shadow: 0 12px 32px rgba(0, 0, 0, .1); }
+.team-card__photo { height: 170px; position: relative; background: linear-gradient(135deg, #1C1917, #292524); display: flex; align-items: center; justify-content: center; }
+.team-card__photo::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 50% 35%, rgba(161, 98, 7, .28), transparent 65%); }
+.team-card__avatar { position: relative; z-index: 1; width: 60px; height: 60px; border-radius: 50%; border: 1px solid rgba(212, 164, 55, .45); background: rgba(212, 164, 55, .12); color: rgba(212, 164, 55, .85); font-size: 24px; display: flex; align-items: center; justify-content: center; }
+.team-card__badge { position: absolute; top: 10px; left: 10px; padding: 2px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; z-index: 1; }
+.team-card--custom .team-card__badge { background: rgba(87, 83, 78, .85); color: #fff; }
+.team-card--comp .team-card__badge { background: rgba(161, 98, 7, .9); color: #fff; }
+.team-card__body { padding: 15px 16px 17px; text-align: center; }
+.team-card__body h4 { font-size: 15.5px; font-weight: 700; margin: 0 0 2px; }
+.team-card__body .role { font-size: 12px; color: var(--gold); margin-bottom: 6px; }
+.team-card__body .meta { font-size: 12px; color: var(--text-2); }
+
+/* ===== ⑥ 表单（全宽白模块，灰底） ===== */
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 14px; max-width: 860px; margin: 0 auto; }
+.field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+.field label b { color: var(--gold); }
+.field input, .field select, .field textarea { width: 100%; border: 1px solid #e0dbcd; background: var(--bg-card); padding: 11px 14px; font-size: 14px; font-family: inherit; border-radius: 10px; outline: none; }
+.field--full { grid-column: 1 / -1; }
+.chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.chip { padding: 6px 14px; border: 1px solid #d6d0c0; border-radius: 999px; background: var(--bg-card); font-size: 13px; color: #666; cursor: pointer; }
+.chip.on { background: var(--gold); color: #fff; border-color: var(--gold); }
+
+/* ===== ⑦ FAQ ===== */
+.faq { max-width: 800px; margin: 0 auto; }
+.faq details { background: var(--bg-card); border-radius: 12px; padding: 0 20px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(0, 0, 0, .04); }
+.faq summary { list-style: none; cursor: pointer; padding: 16px 0; font-size: 15px; font-weight: 600; display: flex; justify-content: space-between; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: '+'; color: var(--gold); font-size: 20px; }
+.faq details[open] summary::after { content: '−'; }
+.faq .a { padding: 0 0 16px; font-size: 14px; color: var(--text-2); }
+
+.footer { padding: 26px 0; text-align: center; font-size: 12.5px; color: var(--text-2); background: var(--bg-card); border-top: 1px solid #f0ebe0; margin-top: 56px; }
+
+@media (max-width: 1024px) {
+  .plans, .svc-grid { grid-template-columns: 1fr; }
+  .team-grid { grid-template-columns: repeat(2, 1fr); }
+  .flow-grid { grid-template-columns: repeat(2, 1fr); gap: 36px 28px; }
+  .flow-grid::before { display: none; }
+  .hero__inner { justify-content: flex-start; }
+}
+@media (max-width: 720px) {
+  .container { padding: 0 20px; }
+  .form-grid, .team-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="preview-banner">全套尊享服务 · <b>版本2 · 对比选型版</b>｜核心创意：承接首页「灵活订购」，三套餐选型卡页首前置（全套金边高亮），本页 = 选中全套后的展开详情</div>
+
+<!-- ① Hero（文字右置，同 /custom 版式） -->
+<header class="hero">
+  <div class="hero__inner">
+    <div class="hero__content">
+      <div class="hero__badge">✦ FULL SERVICE · 全套尊享</div>
+      <h1>行程 + 陪侍<br>一个管家，<span>全程搞定</span></h1>
+      <p>本地旅行社定制行程，认证陪侍师随行服务，双团队协同，从出发到返回 7×24 无忧。</p>
+      <a href="#plans" class="btn-gold">查看服务组合</a>
+    </div>
+  </div>
+</header>
+
+<!-- ② 三套餐选型 -->
+<section class="sec" id="plans"><div class="container">
+  <div class="sec-head">
+    <h2>灵活订购<em> · 按需选择</em></h2>
+    <p>三种方式自由组合，所有开支透明清晰，拒绝捆绑销售</p>
+  </div>
+  <div class="plans">
+    <div class="plan">
+      <h3>仅定制私人行程</h3>
+      <p class="p-desc">不含陪侍，专注行程规划与本地资源对接</p>
+      <ul>
+        <li>资深规划师 1 对 1</li>
+        <li>24h 内匹配本地旅行社</li>
+        <li>电子路书 · 自主灵活出行</li>
+        <li class="off">专属陪侍师随行</li>
+      </ul>
+      <div class="plan__price"><b>免费</b> 开始规划 · 出行再付费</div>
+      <a href="/custom" class="plan__cta plan__cta--ghost">进入行程定制 →</a>
+    </div>
+    <div class="plan plan--full">
+      <h3>全套尊享服务</h3>
+      <p class="p-desc">行程定制 + 陪侍服务一站式，全程无忧</p>
+      <ul>
+        <li>行程规划全包含</li>
+        <li>认证陪侍师随行</li>
+        <li>双团队协同 · 无缝衔接</li>
+        <li>7×24 中文管家全程跟进</li>
+      </ul>
+      <div class="plan__price"><b>行程 ¥0 服务费</b> 起 + 陪侍 ¥800 起/次</div>
+      <a href="#form" class="plan__cta plan__cta--gold">免费定制全套方案</a>
+    </div>
+    <div class="plan">
+      <h3>仅需私人情感助理</h3>
+      <p class="p-desc">不含行程，专注专属陪侍与情感陪伴</p>
+      <ul>
+        <li>2h 内匹配认证陪侍师</li>
+        <li>四大场景 · 六语种</li>
+        <li>隐私保护 · 满意付款</li>
+        <li class="off">行程规划与地接</li>
+      </ul>
+      <div class="plan__price"><b>¥800</b> 起 / 次</div>
+      <a href="/companion" class="plan__cta plan__cta--ghost">预约陪侍服务 →</a>
+    </div>
+  </div>
+</div></section>
+
+<!-- ③ 服务内容 2×2 -->
+<section class="sec sec--grey"><div class="container">
+  <div class="sec-head">
+    <h2>全套里，<em>包含什么</em></h2>
+    <p>两种专业能力，四项核心内容</p>
+  </div>
+  <div class="svc-grid">
+    <div class="svc svc--custom">
+      <div class="svc__icon">🗺️</div>
+      <div>
+        <h3>行程定制 <span class="svc__tag">行程部分</span></h3>
+        <p>资深规划师 1 对 1 设计路线，本地旅行社直连资源，酒店交通门票全安排，报价透明。</p>
+      </div>
+    </div>
+    <div class="svc svc--custom">
+      <div class="svc__icon">🧭</div>
+      <div>
+        <h3>地接与路书 <span class="svc__tag">行程部分</span></h3>
+        <p>电子路书全程指引，行中可灵活调整，7×24 管家协调资源变更。</p>
+      </div>
+    </div>
+    <div class="svc svc--comp">
+      <div class="svc__icon">💝</div>
+      <div>
+        <h3>陪侍服务 <span class="svc__tag">陪侍部分</span></h3>
+        <p>四大场景按需匹配认证陪侍师（浪漫/商务/文化/特色），中英日韩法德多语种。</p>
+      </div>
+    </div>
+    <div class="svc svc--comp">
+      <div class="svc__icon">🛡️</div>
+      <div>
+        <h3>隐私与保障 <span class="svc__tag">陪侍部分</span></h3>
+        <p>三轮筛选持证上岗，保密协议信息加密，资金第三方托管，满意再付款。</p>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<!-- ④ 管家 4 步 -->
+<section class="sec"><div class="container">
+  <div class="sec-head">
+    <h2>提交后，<em>管家接管一切</em></h2>
+  </div>
+  <div class="flow-grid">
+    <div class="flow-step"><span class="flow-no">01</span><h4>提交综合需求</h4><p>行程偏好与陪侍需求一次提交，无需分步</p></div>
+    <div class="flow-step"><span class="flow-no">02</span><h4>匹配专业团队</h4><p>本地旅行社与陪侍师双重匹配，协同安排</p></div>
+    <div class="flow-step"><span class="flow-no">03</span><h4>确认全程方案</h4><p>行程与陪侍无缝衔接，每个细节确认到位</p></div>
+    <div class="flow-step"><span class="flow-no">04</span><h4>全程管家服务</h4><p>出发到返回，7×24 中文管家全程跟进</p></div>
+  </div>
+</div></section>
+
+<!-- ⑤ 双团队精选 -->
+<section class="sec sec--grey"><div class="container">
+  <div class="sec-head">
+    <h2>双团队，<em>为您协同服务</em></h2>
+    <p>规划师设计旅程 · 陪侍师温暖随行</p>
+  </div>
+  <div class="team-grid">
+    <div class="team-card team-card--custom">
+      <div class="team-card__photo"><span class="team-card__badge">规划师</span><span class="team-card__avatar">林</span></div>
+      <div class="team-card__body"><h4>林之翰</h4><div class="role">资深旅行规划师 · 9年</div><div class="meta">深耕西南西北 · 300+ 方案</div></div>
+    </div>
+    <div class="team-card team-card--custom">
+      <div class="team-card__photo"><span class="team-card__badge">规划师</span><span class="team-card__avatar">苏</span></div>
+      <div class="team-card__body"><h4>苏映雪</h4><div class="role">文化路线规划师 · 7年</div><div class="meta">博物馆与非遗路线专家</div></div>
+    </div>
+    <div class="team-card team-card--comp">
+      <div class="team-card__photo"><span class="team-card__badge">陪侍师</span><span class="team-card__avatar">王</span></div>
+      <div class="team-card__body"><h4>王晓雯</h4><div class="role">高级旅行陪伴师 · 8年</div><div class="meta">★4.9 · 126单 · 英/日</div></div>
+    </div>
+    <div class="team-card team-card--comp">
+      <div class="team-card__photo"><span class="team-card__badge">陪侍师</span><span class="team-card__avatar">张</span></div>
+      <div class="team-card__body"><h4>张明辉</h4><div class="role">专业商务陪同 · 7年</div><div class="meta">★4.9 · 112单 · 英/韩</div></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- ⑥ 组合表单 -->
+<section class="sec" id="form"><div class="container">
+  <div class="sec-head">
+    <h2>一次提交，<em>双团队响应</em></h2>
+    <p>行程偏好与陪侍需求一起告诉我们</p>
+  </div>
+  <div class="form-grid">
+    <div class="field"><label>目的地 <b>*</b></label><input placeholder="想去的城市 / 地区"></div>
+    <div class="field"><label>出行人数</label><input type="number" value="2"></div>
+    <div class="field"><label>出发日期 <b>*</b></label><input type="date"></div>
+    <div class="field"><label>返回日期 <b>*</b></label><input type="date"></div>
+    <div class="field"><label>预算范围</label><select><option>请选择</option><option>¥1 万以内 / 人</option><option>¥1 - 3 万 / 人</option><option>¥3 万以上 / 人</option></select></div>
+    <div class="field"><label>出行偏好</label><select><option>请选择</option><option>文化深度</option><option>休闲度假</option><option>商务考察</option><option>家庭亲子</option></select></div>
+    <div class="field field--full"><label>陪侍场景（可多选）</label>
+      <div class="chips"><span class="chip on">文化导览</span><span class="chip">浪漫时刻</span><span class="chip">商务陪同</span><span class="chip">特色体验</span></div>
+    </div>
+    <div class="field field--full"><label>语言需求</label>
+      <div class="chips"><span class="chip on">中文</span><span class="chip">英语</span><span class="chip">日语</span><span class="chip">韩语</span></div>
+    </div>
+    <div class="field field--full"><label>特殊要求</label><textarea rows="3" placeholder="行程偏好、着装要求、特殊场景说明等"></textarea></div>
+    <div style="grid-column:1/-1;text-align:center;margin-top:8px;">
+      <button class="btn-gold" style="border:none;">提交需求 · 2 小时内响应</button>
+      <p style="font-size:12.5px;color:var(--text-2);margin-top:12px;">前期咨询完全免费 · 无需预付 · 方案确认后再付款</p>
+    </div>
+  </div>
+</div></section>
+
+<!-- ⑦ FAQ -->
+<section class="sec" style="padding-top:0;"><div class="container">
+  <div class="sec-head"><h2>常见<em>问题</em></h2></div>
+  <div class="faq">
+    <details open><summary>全套服务和分别下单有什么区别？</summary><div class="a">一次提交、一次确认、一个管家对接全程。行程与陪侍由双团队协同设计，衔接无缝，价格也更优。</div></details>
+    <details><summary>可以只要部分陪侍天数吗？</summary><div class="a">可以，注明需要陪侍的日期段即可，其余时间按路书自主出行。</div></details>
+    <details><summary>行程和陪侍的收费怎么算？</summary><div class="a">行程按定制方案报价（透明可查），陪侍按场景与服务时长计费（¥800 起 / 次），费用明细分项列出。</div></details>
+  </div>
+</div></section>
+
+<footer class="footer">iswink · 中国私人定制旅行 · 全套尊享服务</footer>
+</body>
+</html>

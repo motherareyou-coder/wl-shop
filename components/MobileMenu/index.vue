@@ -1,11 +1,21 @@
 <script setup lang="ts">
+import { smallPhotoUrl } from '~/config/trip-photos'
 import type { Category } from '~/types'
 
 defineOptions({ name: 'MobileMenu' })
 const props = defineProps({
 	data: { type: Array as () => Category[] | null, default: () => [] },
+	/** travel = 旅游站菜单：数据是文章分类，链接指向攻略 / 行程 / 团队，而不是商品 */
+	mode: { type: String as () => 'mall' | 'travel', default: 'mall' },
+	/** 二级分类下一条内容都没有时的提示语；不传则不显示 */
+	emptyLabel: { type: String, default: '' },
 })
 const data = toRef(props, 'data')
+// 模板里按模式切换链接地址
+const isTravel = computed(() => props.mode === 'travel')
+
+// 手机端缩略图只有 68 像素：同名的 -800 小图够用；不符合命名约定的地址原样返回
+const thumbUrl = (url: string) => smallPhotoUrl(url) || url
 
 const currentCat = ref()
 const activeName = ref()
@@ -93,7 +103,9 @@ watch(
 								<nuxt-link
 									:to="
 										$path(
-											`/product-list?categoryId=${m.id}`,
+											isTravel
+												? `/articles?categoryId=${m.id}`
+												: `/product-list?categoryId=${m.id}`,
 										)
 									"
 									@click.stop
@@ -102,7 +114,8 @@ watch(
 								</nuxt-link>
 								<el-icon><ElIconArrowRight /></el-icon>
 							</li>
-							<li class="nav__link">
+							<!-- 商城：Discover；旅行：行程参考 / 服务团队 / 全部攻略 -->
+							<li v-if="!isTravel" class="nav__link">
 								<nuxt-link
 									class="navigation__link"
 									:to="$path('/articles')"
@@ -110,6 +123,23 @@ watch(
 									{{ $t('Discover') }}
 								</nuxt-link>
 							</li>
+							<template v-else>
+								<li class="nav__link">
+									<nuxt-link class="navigation__link" :to="$path('/case')">
+										{{ $t('tour.nav.tripIdeas') }}
+									</nuxt-link>
+								</li>
+								<li class="nav__link">
+									<nuxt-link class="navigation__link" :to="$path('/staff')">
+										{{ $t('tour.nav.team') }}
+									</nuxt-link>
+								</li>
+								<li class="nav__link">
+									<nuxt-link class="navigation__link" :to="$path('/articles')">
+										{{ $t('tour.nav.guides') }}
+									</nuxt-link>
+								</li>
+							</template>
 						</ul>
 					</div>
 				</div>
@@ -119,7 +149,41 @@ watch(
 				>
 					<el-collapse v-if="currentCat" v-model="activeName" accordion>
 						<el-collapse-item v-for="cat in currentCat.childCategory" :key="cat.id" :title="cat.name" :name="cat.id" class="submenu__item">
-							<div class="submenu-product submenu-product-mobile">
+							<!-- 旅行：二级分类下的内容 = 已发布的攻略 + 示例行程（封面 + 标题），各链到自己的详情页 -->
+							<div v-if="isTravel" class="submenu-product submenu-product-mobile">
+								<div v-if="cat.childProduct && cat.childProduct.length" class="flex flex-col">
+									<nuxt-link
+										v-for="item in cat.childProduct"
+										:key="`${item.kind || 'product'}-${item.id}`"
+										:to="$path(item.path || `/articles/${item.id}`)"
+										class="header-product-item header-product-item-mobile"
+									>
+										<app-image class="mi-image header-product-item__image" :src="thumbUrl(item.picUrl)" :alt="item.name" />
+										<div class="header-product-item__info">
+											<div class="header-product-item__title">
+												{{ item.name }}
+											</div>
+											<div v-if="item.kind === 'trip'" class="header-product-item__kind">
+												{{ $t('tour.caseList.sampleBadge') }}
+											</div>
+										</div>
+									</nuxt-link>
+									<div class="submenu-footer submenu-footer-mobile">
+										<nuxt-link class="submenu-footer__item" :to="$path(`/articles?categoryId=${cat.id}`)">
+											{{ $t('tour.guide.viewAll') }}
+											<el-icon>
+												<ElIconArrowRight />
+											</el-icon>
+										</nuxt-link>
+									</div>
+								</div>
+								<!-- 还没有内容的分类：如实提示 -->
+								<div v-else-if="props.emptyLabel" class="submenu__empty">
+									{{ props.emptyLabel }}
+								</div>
+							</div>
+							<!-- 商城：子分类下的商品 -->
+							<div v-else class="submenu-product submenu-product-mobile">
 								<div class="flex flex-col">
 									<nuxt-link v-for="item in cat.childProduct" :key="item.id" :to="$path(`/product/${item.id}`)" class="header-product-item header-product-item-mobile">
 										<app-image class="mi-image header-product-item__image" :src="item.picUrl" :alt="item.name" />

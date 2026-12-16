@@ -24,7 +24,7 @@ const messages = {
 		home: 'Home',
 		custom: 'Custom Trip',
 		articles: 'Travel Guide',
-		shop: 'Gift Shop',
+		shop: 'Shop',
 	},
 	zh: {
 		notFoundTitle: '页面走丢了',
@@ -57,6 +57,15 @@ const t = computed(() => messages[locale.value as 'en' | 'zh'] || messages.en)
 const pageTitle = computed(() => (is404.value ? t.value.notFoundTitle : t.value.errorTitle))
 const pageDesc = computed(() => (is404.value ? t.value.notFoundDesc : t.value.errorDesc))
 
+// 错误页一律不收录：404 / 500 页面不能带 index 标记（品牌后缀由 SEO 模块自动追加）
+useHead({
+	title: pageTitle,
+	meta: [
+		{ name: 'robots', content: 'noindex, nofollow' },
+		{ name: 'description', content: pageDesc },
+	],
+})
+
 // 热门链接（双语）
 const links = computed(() => [
 	{ label: t.value.home, path: '/' },
@@ -88,7 +97,7 @@ function goCustom() {
 
 <template>
 	<div class="error-page">
-		<div class="error-page__bg" />
+		<div class="error-page__bg"></div>
 		<div class="error-page__content">
 			<!-- 大号 404 / 错误码 -->
 			<div class="error-page__code">

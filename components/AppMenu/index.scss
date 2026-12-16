@@ -236,11 +236,12 @@
 	width: 270px
 }
 
+/* 二级分类之间留 16px：分类多的时候（如 10 多个目的地）列表不至于比右侧面板高出一大截 */
 .submenu__wrapper .submenu__item-title {
 	display: flex;
 	font-size: 14px;
 	font-weight: 700;
-	margin-top: 26px
+	margin-top: 16px
 }
 
 .submenu__wrapper .submenu__item-title i {
@@ -559,11 +560,73 @@
     margin-inline-start:12px}
 
 .submenu-footer.submenu-footer-mobile .submenu-footer__item div {
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    display: box;
-    display: -webkit-box;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    word-break: break-word
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	display: box;
+	display: -webkit-box;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	word-break: break-word
+}
+
+/* 旅行版导航的三级内容：攻略封面 / 行程照片卡。
+   照片铺满卡片上半部分（没有商品图的内边距），标题在下面，示例行程带一行小字标注 */
+.header-product-item.header-product-item--photo {
+	overflow: hidden;
+	text-align: start
+}
+
+.header-product-item.header-product-item--photo .header-product-item__image {
+	aspect-ratio: 3/2;
+	display: block;
+	object-fit: cover;
+	padding: 0;
+	width: 100%
+}
+
+.header-product-item.header-product-item--photo .header-product-item__title {
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	display: -webkit-box;
+	font-size: 13px;
+	font-weight: 500;
+	line-height: 1.45;
+	margin: 12px 14px 0;
+	overflow: hidden;
+	text-align: start;
+	word-break: break-word
+}
+
+.header-product-item.header-product-item--photo .header-product-item__kind {
+	color: #A16207;
+	color: var(--text-primary);
+	font-size: 12px;
+	line-height: 1.4;
+	margin: 4px 14px 14px
+}
+
+/* 照片已经铺满卡片，鼠标移上去不再整体上移（上移会在卡片底部露出空白），改成加投影 */
+.site-header .navigation-submenu .submenu__product-group--show .header-product-item.header-product-item--photo:hover .header-product-item__image {
+	transform: none
+}
+
+.header-product-item.header-product-item--photo:hover {
+	box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08)
+}
+
+.header-product-item.header-product-item-mobile .header-product-item__kind {
+	color: #A16207;
+	color: var(--text-primary);
+	font-size: 11px;
+	line-height: 1.4;
+	margin-top: 4px
+}
+
+/* 这个分类下还没有内容时的提示 */
+.submenu__wrapper .submenu__empty {
+	color: #898989;
+	color: var(--text-secondary);
+	font-size: 14px;
+	line-height: 1.6;
+	padding: 40px 0
 }

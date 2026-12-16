@@ -1,6 +1,10 @@
 import { defineStore } from 'pinia'
 import type { AuthToken, UserInfo } from '~/types'
 
+/** 本会话已执行过邮箱归集的账号（避免每次 getInfo 重复请求） */
+let boundEmailFor: number | null = null
+const EMAIL_RE = /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/
+
 export const useUserStore = defineStore('UserStore', {
 	state: () => {
 		return {
@@ -30,9 +34,29 @@ export const useUserStore = defineStore('UserStore', {
 					// 登陆时将临时购物车的数据通过接口加入购物车
 					this.needAddCart && useCartStore().addToBackEnd()
 					this.needAddCart = false
+					this.bindAnonymousInquiries()
 					return res
 				})
 				.catch(() => this.reset(false))
+		},
+		/**
+		 * 匿名诉求归集（设计文档 product-spec-travel-escort-service §2.1）：
+		 * 游客以邮箱提交的诉求 member_user_id 为空，登录后用账号邮箱调 bind-email，
+		 * 后端把该邮箱下未归属的诉求挂到当前账号（幂等，仅在浏览器端执行）。
+		 * 注册流程把登录标识存在 account 列、email 列可能为空，故 email 为空时回退用形如邮箱的 account
+		 */
+		bindAnonymousInquiries() {
+			if (!import.meta.client)
+				return
+			const info = this.info as UserInfo & { account?: string } | null
+			const email = (info?.email || '').trim()
+				|| (EMAIL_RE.test(info?.account || '') ? info!.account.trim() : '')
+			if (!this.id || !email || boundEmailFor === this.id)
+				return
+			boundEmailFor = this.id
+			useNuxtApp()
+				.$api('travel/inquiry/bind-email', { method: 'post', params: { email } })
+				.catch(() => {})
 		},
 		setToken({ accessToken, refreshToken, expiresTime }: AuthToken) {
 			this.accessToken = accessToken

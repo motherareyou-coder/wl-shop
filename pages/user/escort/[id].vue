@@ -1,7 +1,7 @@
 <script setup lang="ts">
 const route = useRoute()
 const id = Number(route.params.id)
-definePageMeta({ title: 'Escort Inquiry Details', showBread: true })
+definePageMeta({ title: 'Escort Inquiry Details', showBread: true, layout: 'travel' })
 useSEO({ title: $t('travel.escort.seo'), noIndex: true })
 
 const dayjs = useDayjs()
@@ -57,6 +57,14 @@ function dateRange() {
 						{{ $t('travel.common.retry') }}
 					</button>
 				</div>
+				<!-- 接口对不存在/无权的记录返回 null（不抛错），没有这一分支页面会整块空白 -->
+				<div v-else-if="!detail" class="empty">
+					<p>{{ $t('travel.common.notFound') }}</p>
+					<NuxtLink class="ghost-btn" :to="$path('/user/my-travel?tab=escort')">
+						{{ $t('travel.common.backToList') }}
+					</NuxtLink>
+				</div>
+
 				<section v-else-if="detail" class="info-block">
 					<header class="info-block__header">
 						<h1>{{ detail.destination }}</h1>
@@ -104,8 +112,8 @@ function dateRange() {
 					</div>
 				</section>
 
-				<!-- 关联预订单 -->
-				<section v-if="detail.preOrderId" class="info-block">
+				<!-- 关联预订单（在 detail 判空块之外，必须可选链，否则记录不存在时整页渲染报错进 500） -->
+				<section v-if="detail?.preOrderId" class="info-block">
 					<header class="info-block__header">
 						<h2 class="info-block__title info-block__title--sm">
 							{{ $t('travel.common.relatedPreOrder') }}

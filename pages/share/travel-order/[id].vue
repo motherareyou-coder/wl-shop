@@ -1,14 +1,16 @@
 <script setup lang="ts">
-import { ORDER_STATUS_NUM_MAP, ORDER_TYPE_MAP, fmtYuan, parseItinerary } from '~/types/travel'
+import { ORDER_TYPE_MAP, parseItinerary } from '~/types/travel'
 
 const route = useRoute()
 const id = Number(route.params.id)
-definePageMeta({ title: '旅行订单分享' })
+definePageMeta({ title: 'Travel Itinerary' })
 
 const { domain } = useRuntimeConfig().public
+// 分享页一个订单一个地址，属于私人内容，不收录
 useSEO({
-	title: 'iswink 旅行服务',
-	description: '查看这个精彩的旅行行程，来 iswink 定制您的专属中国之旅',
+	title: $t('share.metaTitle'),
+	description: $t('share.metaDescription'),
+	noIndex: true,
 	breadcrumbs: [{ name: 'Home', url: domain }],
 })
 
@@ -17,34 +19,47 @@ const loading = ref(true)
 const detail = ref<any>()
 
 async function load() {
-	try { detail.value = await getOrder(id) } catch {}
+	try {
+		detail.value = await getOrder(id)
+	}
+	catch {}
 	finally { loading.value = false }
 }
 // 分享页不要求登录，但后端需要归属校验——匿名访问可能返回空
 // 后续后端需提供匿名可访问的分享详情接口
 await load()
 
-const orderTypeLabel = computed(() => ORDER_TYPE_MAP[Number(detail.value?.orderType)] || '旅行服务')
-function itineraryDays(json?: string) { return parseItinerary(json) }
+const orderTypeLabel = computed(() => ORDER_TYPE_MAP[Number(detail.value?.orderType)] || $t('share.defaultType'))
+function itineraryDays(json?: string) {
+	return parseItinerary(json)
+}
 const firstLine = computed(() => detail.value?.lines?.[0])
 </script>
 
 <template>
 	<div class="share-page">
-		<div v-if="loading" class="share-loading">加载中...</div>
+		<div v-if="loading" class="share-loading">
+			{{ $t('share.loading') }}
+		</div>
 		<div v-else-if="!detail" class="share-fallback">
-			<div class="share-fallback__icon">✈️</div>
-			<h1>精彩的旅行行程</h1>
-			<p>来 iswink 定制您的专属中国之旅</p>
-			<NuxtLink class="cta-btn" :to="$path('/custom')">免费定制行程</NuxtLink>
+			<div class="share-fallback__icon">
+				✈️
+			</div>
+			<h1>{{ $t('share.fallbackTitle') }}</h1>
+			<p>{{ $t('share.fallbackDesc') }}</p>
+			<NuxtLink class="cta-btn" :to="$path('/custom')">
+				{{ $t('share.cta') }}
+			</NuxtLink>
 		</div>
 		<div v-else class="share-content">
 			<!-- Hero -->
 			<div class="share-hero">
-				<div class="share-hero__bg" />
+				<div class="share-hero__bg"></div>
 				<div class="share-hero__inner">
 					<span class="share-hero__type">{{ orderTypeLabel }}</span>
-					<h1 class="share-hero__title">{{ detail.itinerarySummary || '精彩旅行行程' }}</h1>
+					<h1 class="share-hero__title">
+						{{ detail.itinerarySummary || $t('share.defaultTitle') }}
+					</h1>
 					<div v-if="firstLine" class="share-hero__meta">
 						<span>{{ firstLine.destination }}</span>
 						<span v-if="firstLine.startDate">{{ firstLine.startDate }}</span>
@@ -54,7 +69,9 @@ const firstLine = computed(() => detail.value?.lines?.[0])
 
 			<!-- 行程安排 -->
 			<div v-if="firstLine && itineraryDays(firstLine.itineraryDetail).length" class="share-section">
-				<h2 class="share-section__title">行程安排</h2>
+				<h2 class="share-section__title">
+					{{ $t('share.itinerary') }}
+				</h2>
 				<div v-for="(day, di) in itineraryDays(firstLine.itineraryDetail)" :key="di" class="share-day">
 					<span class="share-day__no">Day{{ day.day || di + 1 }}</span>
 					<div><span v-if="day.title" class="share-day__title">{{ day.title }}</span><span v-if="day.desc" class="share-day__desc">{{ day.desc }}</span></div>
@@ -63,9 +80,11 @@ const firstLine = computed(() => detail.value?.lines?.[0])
 
 			<!-- CTA -->
 			<div class="share-cta">
-				<h2>想要这样的旅行？</h2>
-				<p>iswink 专业定制您的专属中国之旅</p>
-				<NuxtLink class="cta-btn" :to="$path('/custom')">免费定制行程 →</NuxtLink>
+				<h2>{{ $t('share.ctaTitle') }}</h2>
+				<p>{{ $t('share.ctaDesc') }}</p>
+				<NuxtLink class="cta-btn" :to="$path('/custom')">
+					{{ $t('share.cta') }} →
+				</NuxtLink>
 			</div>
 		</div>
 	</div>

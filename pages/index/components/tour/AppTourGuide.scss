@@ -33,39 +33,6 @@
 		gap: var(--mid-gap);
 	}
 
-	&__skeleton {
-		aspect-ratio: 5 / 4;
-		border-radius: 12px;
-		background: linear-gradient(90deg, var(--background-grey) 25%, var(--border-light) 50%, var(--background-grey) 75%);
-		background-size: 200% 100%;
-		animation: tour-guide-loading 1.5s infinite;
-	}
-
-	&__error {
-		text-align: center;
-		padding: var(--large-gap);
-
-		p {
-			color: var(--text-secondary);
-			margin: 0 0 var(--mid-gap);
-		}
-	}
-
-	&__retry {
-		padding: var(--small-gap) var(--large-gap);
-		background: var(--brand-orange);
-		color: #fff;
-		color: var(--text-reverse);
-		border: none;
-		border-radius: 8px;
-		cursor: pointer;
-		font-size: var(--default-font-size);
-
-		&:hover {
-			opacity: 0.9;
-		}
-	}
-
 	&__card {
 		display: block;
 		background: var(--background-white);
@@ -141,11 +108,6 @@
 		padding: 0 var(--small-gap);
 		line-height: 1.5;
 	}
-}
-
-@keyframes tour-guide-loading {
-	0% { background-position: 200% 0; }
-	100% { background-position: -200% 0; }
 }
 
 @media screen and (max-width: 1024px) {

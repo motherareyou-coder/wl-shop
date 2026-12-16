@@ -8,10 +8,14 @@ import AppTourFloatCta from './components/tour/AppTourFloatCta.vue'
 import AppTourGuide from './components/tour/AppTourGuide.vue'
 import AppTourPackages from './components/tour/AppTourPackages.vue'
 import AppTourProcess from './components/tour/AppTourProcess.vue'
-import AppTourShopEntry from './components/tour/AppTourShopEntry.vue'
+// AppTourShopEntry（礼物商城入口）：商城暂停期间不在首页展示，恢复商城时把 import 和 <AppTourShopEntry /> 加回来即可
 import AppTourTrust from './components/tour/AppTourTrust.vue'
 
 defineOptions({ name: 'TourHome' })
+
+definePageMeta({
+	layout: 'travel',
+})
 
 const { domain } = useRuntimeConfig().public
 
@@ -35,14 +39,14 @@ useSEO({
 		<!-- ② 核心优势（3列·建立信任） -->
 		<AppTourAdvantage />
 
-		<!-- ③ 需求定制（左文案+右深黑渐变表单）+ 客户案例（4列网格）
-		     保留 site-grid 背景风格，位于原自定义行程块位置 -->
+		<!-- ③ 需求定制（左文案+右深黑渐变表单）+ 行程参考（4列网格）
+				保留 site-grid 背景风格，位于原自定义行程块位置 -->
 		<AppTourCustom />
 
 		<!-- ④ 业务B：情感陪伴服务 -->
 		<AppTourCompanion />
 
-		<!-- ⑤ 特色玩法套餐（3-4卡片） -->
+		<!-- ⑤ 特色路线（4 条旗舰示例行程，链到行程详情） -->
 		<AppTourPackages />
 
 		<!-- ⑥ 定制流程（HowTo schema） -->
@@ -57,8 +61,7 @@ useSEO({
 		<!-- ⑨ FAQ（FAQPage schema·AI引用率高） -->
 		<AppTourFaq />
 
-		<!-- ⑩ 礼物商城入口（附属业务，次要） -->
-		<AppTourShopEntry />
+		<!-- ⑩ 礼物商城入口：商城暂停期间隐藏（见顶部 import 处说明） -->
 
 		<!-- ⑫ 悬浮"立即定制"按钮（全程常驻） -->
 		<AppTourFloatCta />
@@ -75,7 +78,7 @@ useSEO({
 .tour-home {
 	width: 100%;
 	/* Banner 用 100vw 全宽突破父容器，100vw 含垂直滚动条宽度会多出十几像素，
-	   这里 overflow-x:hidden 兜底截断，消除底部水平滚动条 */
+		这里 overflow-x:hidden 兜底截断，消除底部水平滚动条 */
 	overflow-x: hidden;
 }
 </style>

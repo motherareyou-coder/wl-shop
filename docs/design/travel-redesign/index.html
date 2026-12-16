@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>/custom 定制页 · 对比稿 — iswink</title>
+<style>
+:root { --ink: #191919; --ink-3: #898989; --bg: #f5f5f5; --card: #fff; --line: #e7e7e7; --accent: #A16207; --accent-tint: #FAF2E0; --dark: #1C1917; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: "MiSans Latin", "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 16px; line-height: 1.6; color: var(--ink); background: var(--bg); }
+a { color: inherit; text-decoration: none; }
+.wrap { max-width: 1400px; margin: 0 auto; padding: 0 32px; }
+
+/* 页头：沿用"深色照片 + 左侧文字"的头图做法 */
+.hero { position: relative; overflow: hidden; background: var(--dark) url("../../../assets/imgs/beijing-home.webp") center / cover no-repeat; color: #fff; }
+.hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(28, 25, 23, .94), rgba(28, 25, 23, .72) 60%, rgba(28, 25, 23, .45)); }
+.hero .wrap { position: relative; z-index: 1; padding-top: 48px; padding-bottom: 40px; }
+.hero h1 { font-size: 32px; font-weight: 600; margin-bottom: 8px; }
+.hero p { max-width: 780px; font-size: 18px; line-height: 1.5; color: rgba(255, 255, 255, .86); }
+.hero .links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+.hero .links a { display: inline-flex; align-items: center; height: 40px; padding: 0 18px; border: 1px solid rgba(255, 255, 255, .55); border-radius: 10px; font-size: 14px; font-weight: 500; color: #fff; }
+.hero .links a:first-child { border-color: transparent; background: #fff; color: var(--ink); }
+
+.cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-top: 40px; }
+.col { display: flex; flex-direction: column; overflow: hidden; background: var(--card); border-radius: 10px; }
+.col-head { padding: 24px 24px 16px; }
+.tag { display: inline-block; margin-bottom: 8px; padding: 2px 10px; border-radius: 999px; background: var(--accent-tint); color: var(--accent); font-size: 12px; font-weight: 500; }
+.col-head h2 { font-size: 20px; font-weight: 600; }
+.col-head p { margin-top: 6px; font-size: 14px; color: var(--ink-3); }
+.pro { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.pro span { padding: 2px 10px; border: 1px solid var(--line); border-radius: 999px; font-size: 12px; color: var(--ink-3); }
+.frame { position: relative; height: 720px; overflow: hidden; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--card); }
+.frame iframe { position: absolute; top: 0; left: 0; width: 1440px; height: 4400px; border: 0; transform-origin: 0 0; pointer-events: none; }
+.col-foot { display: flex; align-items: center; justify-content: space-between; padding: 14px 24px; font-size: 14px; }
+.col-foot a { display: inline-flex; align-items: center; height: 40px; padding: 0 20px; border-radius: 10px; background: var(--ink); color: #fff; font-weight: 500; }
+.col-foot small { font-size: 12px; color: var(--ink-3); }
+
+.spec { margin-top: 48px; padding: 32px; background: var(--card); border-radius: 10px; }
+.spec h3 { font-size: 20px; font-weight: 600; margin-bottom: 12px; }
+.spec table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.spec th,
+.spec td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.spec th { width: 120px; font-weight: 500; color: var(--ink-3); white-space: nowrap; }
+.spec code { padding: 1px 6px; border-radius: 4px; background: var(--bg); font-family: ui-monospace, Consolas, monospace; font-size: 13px; }
+.page-foot { padding: 24px 0 48px; font-size: 12px; color: var(--ink-3); }
+/* 第二轮：用 frontend-design 重做的 D 稿 */
+.round { margin-top: 40px; padding: 24px; background: var(--card); border-radius: 10px; }
+.round__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; margin-bottom: 20px; }
+.round__head h2 { font-size: 24px; font-weight: 600; }
+.round__head p { max-width: 860px; margin-top: 8px; font-size: 16px; line-height: 1.6; color: #424242; }
+.round__head p a { font-weight: 500; text-decoration: underline; text-underline-offset: 4px; }
+.round__head code { padding: 1px 6px; border-radius: 4px; background: var(--bg); font-family: ui-monospace, Consolas, monospace; font-size: 14px; }
+.round__head .open { display: inline-flex; flex: none; align-items: center; height: 40px; padding: 0 20px; border-radius: 10px; background: var(--ink); color: #fff; font-size: 14px; font-weight: 500; }
+.frame--wide { height: 820px; }
+.round-title { margin-top: 48px; font-size: 20px; font-weight: 600; }
+@media (max-width: 1100px) { .cols { grid-template-columns: 1fr; } .round__head { flex-direction: column; } }
+</style>
+</head>
+<body>
+
+<header class="hero">
+	<div class="wrap">
+		<h1>/custom 定制页 · 对比稿</h1>
+		<p>第二轮用官方 <b>frontend-design</b> 技能重做了 D 稿，放在最前面。下面的 A / B / C 是第一轮的三稿，留作对照。皮肤不变：商城风格，黑色主按钮，金色只做选中态，只有顶部一段深色照片头图。</p>
+		<div class="links">
+			<a href="variant-d.html">全屏打开 D 稿</a>
+			<a href="plan-d.md">D 稿的设计方案</a>
+			<a href="skin.html">组件样张</a>
+			<a href="diagnosis.md">现状与问题清单</a>
+		</div>
+	</div>
+</header>
+
+<main class="wrap">
+	<section class="round">
+		<div class="round__head">
+			<div>
+				<span class="tag">第二轮 · 对比稿 D</span>
+				<h2>行程样张：头图直接展示一份逐日行程</h2>
+				<p>按官方 <code>frontend-design</code> 的流程做：先出方案并对照需求自查（见 <a href="plan-d.md">plan-d.md</a>），再动手，边做边截图批评。和 A / B / C 的区别：内容不再装进同款卡片，整页只有行程样张和表单两块面板；头图只留标题、一句说明、一个按钮；字号对比拉大（头图标题 64、板块标题 32）。</p>
+			</div>
+			<a class="open" href="variant-d.html" target="_blank">全屏打开 D 稿</a>
+		</div>
+		<div class="frame frame--wide"><iframe src="variant-d.html" title="对比稿 D" loading="lazy"></iframe></div>
+	</section>
+
+	<h2 class="round-title">第一轮的三个布局稿（留作对照）</h2>
+	<div class="cols">
+		<div class="col">
+			<div class="col-head">
+				<span class="tag">对比稿 A</span>
+				<h2>中段表单 · 现状动线配平</h2>
+				<p>保留现在的浏览顺序：头图 → 目的地 → 表单 → 案例 → FAQ。只修体检出的问题：表单右栏从"半个空栏"变成与表单等高的三张信息卡并随滚动停留；两段深色通栏改成浅色。</p>
+				<div class="pro"><span>改动最小</span><span>字段全部保留</span><span>页面最长</span></div>
+			</div>
+			<div class="frame"><iframe src="variant-a.html" title="对比稿 A" loading="lazy"></iframe></div>
+			<div class="col-foot"><a href="variant-a.html" target="_blank">全屏打开</a><small>表单在页面中段 · 11 个字段全展开</small></div>
+		</div>
+
+		<div class="col">
+			<div class="col-head">
+				<span class="tag">对比稿 B</span>
+				<h2>首屏表单 · 进来就能填</h2>
+				<p>头图右侧直接是表单：4 个必填项加一个"添加偏好"折叠。想填的人不用滚动；下面的目的地、三步、案例、FAQ 用来说服还在犹豫的人。</p>
+				<div class="pro"><span>提交路径最短</span><span>表单最精简</span><span>头图信息最多</span></div>
+			</div>
+			<div class="frame"><iframe src="variant-b.html" title="对比稿 B" loading="lazy"></iframe></div>
+			<div class="col-foot"><a href="variant-b.html" target="_blank">全屏打开</a><small>表单在头图右侧 · 4 必填 + 选填折叠</small></div>
+		</div>
+
+		<div class="col">
+			<div class="col-head">
+				<span class="tag">对比稿 C</span>
+				<h2>侧边常驻表单 · 全程可填</h2>
+				<p>表单固定在右栏，左栏一路看下去（目的地、案例、四步、FAQ），看到任何位置都能直接填。不再需要单独的表单区和底部 CTA。</p>
+				<div class="pro"><span>页面最短</span><span>表单全程可见</span><span>左栏内容偏窄</span></div>
+			</div>
+			<div class="frame"><iframe src="variant-c.html" title="对比稿 C" loading="lazy"></iframe></div>
+			<div class="col-foot"><a href="variant-c.html" target="_blank">全屏打开</a><small>表单固定右栏 · 4 必填 + 选填折叠</small></div>
+		</div>
+	</div>
+
+	<div class="spec">
+		<h3>共同遵守的规则（落地时对全旅行线生效）</h3>
+		<table>
+			<tr><th>主按钮</th><td>黑色 <code>#191919</code>，48 高、圆角 14；深色头图上用反色白按钮。不再用金色渐变和光晕。</td></tr>
+			<tr><th>金色</th><td>只出现在选中态（选中的 chip、当前导航）和输入框焦点环。标题、价格、图标、步骤编号一律不用金色。</td></tr>
+			<tr><th>深色区</th><td>全页只保留头图一段：照片加由深到浅的遮罩，文字在左。中段和底部的深色通栏取消。</td></tr>
+			<tr><th>字号</th><td>A / B / C：12 / 14 / 16 / 18 / 20 / 24 / 32 / 48。D 稿把对比拉大：头图标题 64，板块标题 32。</td></tr>
+			<tr><th>内容不装卡片</th><td>D 稿：目的地是照片加图下文字，案例是图文，步骤和问答直接排在页面上。整页只有行程样张和表单两块面板。</td></tr>
+			<tr><th>表单</th><td>输入框 44 高（现在是 32），标签 14，chip 36 高且可点区域足够。</td></tr>
+			<tr><th>图标</th><td>统一线性 SVG，替换现有的 emoji 和混用图标。</td></tr>
+			<tr><th>照片</th><td>目的地卡、案例卡一律照片优先（现有页面案例卡没有照片）。</td></tr>
+		</table>
+	</div>
+</main>
+
+<footer class="page-foot wrap">
+	对比稿里的案例配图为示意，正式稿由运营补图。页面文案取自现有 /custom 页面。
+</footer>
+
+<script>
+// 按容器实际宽度缩放 1440 设计稿
+function fit() {
+	document.querySelectorAll('.frame').forEach(function (f) {
+		f.querySelector('iframe').style.transform = 'scale(' + (f.clientWidth / 1440) + ')'
+	})
+}
+window.addEventListener('resize', fit)
+window.addEventListener('load', fit)
+fit()
+</script>
+</body>
+</html>

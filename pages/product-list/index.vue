@@ -21,24 +21,28 @@ watchEffect(() => {
 	keyword.value = route.query.query
 })
 
-// SEO 优化
+// SEO 依赖 curCat，声明必须先于 useSEO（先用后声明会让整个 setup 崩掉）
+const curCat = ref<Category | null>(null)
+const curCat1 = ref<Category | null>(null)
+const expanded = ref(false)
+
+// 分类数据要先取到再调用 useSEO：商城里没有任何在售商品时，这个空页面不收录
+const { data: categories, refresh: refreshCategories } = await useAPI<Category[]>('product/category/list/top', {
+	params: { ids: productScopeValues.value, num: 5 },
+})
+
 useSEO({
 	routeKey: 'productList',
+	noIndex: !categories.value?.length,
 	categoryData: curCat.value || undefined,
 	searchQuery: keyword.value || undefined,
 	breadcrumbs: [
 		{ name: 'Home', url: domain },
-		{ name: curCat.value?.name || 'Product List', url: `${domain}${route.path}` },
+		{ name: curCat.value?.name || 'Travel Shop', url: `${domain}${route.path}` },
 	],
 })
 
 const appStore = useAppStore()
-const { data: categories, refresh: refreshCategories } = await useAPI<Category[]>('product/category/list/top', {
-	params: { ids: productScopeValues.value, num: 5 },
-})
-const curCat = ref<Category | null>(null)
-const curCat1 = ref<Category | null>(null)
-const expanded = ref(false)
 
 watch(expanded, (v) => {
 	if (appStore.isMobile) {
@@ -121,6 +125,10 @@ const activeNames = ref(categories.value?.map(d => d.id))
 
 <template>
 	<main class="product-catalogue-main" :class="[appStore.isMobile ? 'bg-white' : '']">
+		<!-- 唯一 h1：视觉隐藏，承载页面主题（分类名或兜底标题） -->
+		<h1 class="sr-only">
+			{{ curCat?.name || $t('seo.productList.titleAll') }}
+		</h1>
 		<div class="product-catalogue site-container-1400 w-full mx-auto">
 			<div v-if="appStore.isMobile" class="product-catalogue__filter product-catalogue__filter--mobile" :class="{ 'product-catalogue__filter--expand': expanded }">
 				<div class="condition-title">

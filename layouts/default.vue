@@ -7,7 +7,7 @@ defineOptions({
 <template>
 	<div class="app-container">
 		<noscript>
-			我们发现此浏览器中的 JavaScript 已停用。请启用 JavaScript 或切换至受支持的浏览器。
+			JavaScript is turned off in this browser. Please enable JavaScript or switch to a supported browser.
 		</noscript>
 		<AppHeader />
 		<UserBreadcrumb />

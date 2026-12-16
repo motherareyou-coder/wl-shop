@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>旅行线皮肤规范 · 组件样张</title>
+<link rel="stylesheet" href="skin.css">
+<style>
+	/* 样张页自己的排版 */
+	.page { padding: var(--sec) 0; }
+	.page > .wrap { background: var(--card); border-radius: var(--r-s); padding: var(--sp-7) var(--sp-7) var(--sp-6); }
+	.page h1 { font-size: var(--fs-32); font-weight: 600; margin-bottom: var(--sp-2); }
+	.page .lead { margin-bottom: var(--sp-7); color: var(--ink-3); }
+	.group { margin-bottom: var(--sp-7); }
+	.group > h2 { padding-bottom: var(--sp-3); margin-bottom: var(--sp-5); border-bottom: 1px solid var(--line); font-size: var(--fs-24); font-weight: 600; }
+	.group > h2 small { margin-left: var(--sp-3); font-size: var(--fs-14); font-weight: 400; color: var(--ink-3); }
+	.row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-5); }
+	.grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-5); align-items: start; }
+	.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-5); align-items: start; }
+	.swatches { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: var(--sp-3); }
+	.swatch { overflow: hidden; border: 1px solid var(--line); border-radius: var(--r-s); background: var(--card); }
+	.swatch i { display: block; height: 72px; }
+	.swatch div { padding: var(--sp-2) var(--sp-3); font-size: var(--fs-12); line-height: 1.5; color: var(--ink-3); }
+	.swatch b { display: block; font-size: var(--fs-14); font-weight: 500; color: var(--ink); }
+	.scale > div { display: grid; grid-template-columns: 64px minmax(0, 1fr) 220px; align-items: baseline; gap: var(--sp-4); padding: var(--sp-2) 0; border-bottom: 1px dashed var(--line); }
+	.scale small { font-size: var(--fs-12); color: var(--ink-3); }
+	.demo { padding: var(--sp-5); border: 1px dashed var(--line); border-radius: var(--r-s); background: var(--card); }
+	.demo--dark { border-color: transparent; background: var(--dark) linear-gradient(rgba(28, 25, 23, .72), rgba(28, 25, 23, .72)), url("../../../assets/imgs/beijing-home.webp") center / cover no-repeat; color: #fff; }
+	.demo-note { margin-top: var(--sp-2); font-size: var(--fs-12); color: var(--ink-3); }
+	.spec { width: 100%; border-collapse: collapse; font-size: var(--fs-14); }
+	.spec th,
+	.spec td { padding: var(--sp-2) var(--sp-3); border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+	.spec th { width: 120px; font-weight: 500; color: var(--ink-3); }
+	.spec code { font-family: ui-monospace, Consolas, monospace; font-size: var(--fs-12); background: var(--bg); padding: 1px 6px; border-radius: 4px; }
+	@media (max-width: 900px) {
+		.swatches { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+		.grid-3,
+		.grid-2 { grid-template-columns: 1fr; }
+	}
+</style>
+</head>
+<body>
+
+<svg class="sprite" xmlns="http://www.w3.org/2000/svg">
+	<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></symbol>
+	<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></symbol>
+	<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></symbol>
+	<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+	<symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14 2 9.27l6.91-1.01z"/></symbol>
+	<symbol id="i-badge" viewBox="0 0 24 24"><circle cx="12" cy="8" r="6"/><path d="M15.5 13l1.5 9-5-3-5 3 1.5-9"/></symbol>
+</svg>
+
+<main class="page">
+	<div class="wrap">
+		<h1>旅行线皮肤 · 组件样张</h1>
+		<p class="lead">所有 token 取自商城现有样式（<code>assets/css/var.scss</code> 与 /product-list、/product/[id] 实测）。三份对比稿和本页共用同一个 <code>skin.css</code>。</p>
+
+		<section class="group">
+			<h2>色彩<small>金色只做"选中态 / 焦点环"，不做大面积背景和装饰</small></h2>
+			<div class="swatches">
+				<div class="swatch"><i style="background:#191919"></i><div><b>主文字 / 主按钮</b>--ink #191919</div></div>
+				<div class="swatch"><i style="background:#424242"></i><div><b>次级文字</b>--ink-2 #424242</div></div>
+				<div class="swatch"><i style="background:#898989"></i><div><b>辅助文字</b>--ink-3 #898989</div></div>
+				<div class="swatch"><i style="background:#f5f5f5"></i><div><b>页面底色</b>--bg #f5f5f5</div></div>
+				<div class="swatch"><i style="background:#e7e7e7"></i><div><b>分隔线</b>--line #e7e7e7</div></div>
+				<div class="swatch"><i style="background:#A16207"></i><div><b>选中态</b>--accent #A16207</div></div>
+				<div class="swatch"><i style="background:#FAF2E0"></i><div><b>选中 chip 底</b>--accent-tint #FAF2E0</div></div>
+				<div class="swatch"><i style="background:#1C1917"></i><div><b>头图遮罩</b>--dark #1C1917</div></div>
+			</div>
+		</section>
+
+		<section class="group">
+			<h2>字号阶梯<small>只有这 8 档，不再出现 11 / 13 / 15 / 半像素</small></h2>
+			<div class="scale">
+				<div><small>48</small><span style="font-size:var(--fs-48);font-weight:700;line-height:1.15">开启您的专属中国之旅</span><small>头图 H1，全页唯一</small></div>
+				<div><small>32</small><span style="font-size:var(--fs-32);font-weight:600;line-height:1.25">大区块标题</span><small>仅头图下第一屏的大标题使用</small></div>
+				<div><small>24</small><span style="font-size:var(--fs-24);font-weight:600;line-height:1.3">板块标题 H2</span><small>每个板块的标题</small></div>
+				<div><small>20</small><span style="font-size:var(--fs-20);font-weight:600">卡片标题 / 头图副标题</span><small>案例标题、表单标题、数据数字</small></div>
+				<div><small>18</small><span style="font-size:var(--fs-18);font-weight:500">头图上的大按钮</span><small>只用于 .btn--lg</small></div>
+				<div><small>16</small><span style="font-size:var(--fs-16)">正文、输入框文字、步骤标题</span><small>默认字号，移动端不小于 16</small></div>
+				<div><small>14</small><span style="font-size:var(--fs-14);color:var(--ink-3)">说明文字、chip、表单标签</span><small>最常用的辅助字号</small></div>
+				<div><small>12</small><span style="font-size:var(--fs-12);color:var(--ink-3)">图片角标、最小注释</span><small>全站最小字号</small></div>
+			</div>
+		</section>
+
+		<section class="group">
+			<h2>按钮<small>主按钮黑色；深色头图上用反色白按钮；不发光、不用渐变</small></h2>
+			<div class="grid-2">
+				<div class="demo">
+					<div class="row">
+						<button class="btn btn--primary" type="button">免费定制行程</button>
+						<button class="btn btn--ghost" type="button">查看案例</button>
+						<button class="btn btn--text" type="button">查看全部 <svg class="icon"><use href="#i-arrow"/></svg></button>
+					</div>
+					<p class="demo-note">浅色底：主（黑）/ 次（白底灰描边）/ 文字链接。高度 48，圆角 14，字重 500。</p>
+				</div>
+				<div class="demo demo--dark">
+					<div class="row">
+						<button class="btn btn--inverse btn--lg" type="button">免费定制行程</button>
+						<button class="btn btn--outline-light btn--lg" type="button">看看真实案例</button>
+					</div>
+					<p class="demo-note" style="color:rgba(255,255,255,.75)">深色头图上：反色白按钮是主按钮，描边白按钮是次按钮。</p>
+				</div>
+			</div>
+		</section>
+
+		<section class="group">
+			<h2>卡片<small>白底、圆角 10；默认不描边不加阴影，只有需要"浮起来"的卡片加一层浅阴影</small></h2>
+			<div class="grid-3" style="padding:var(--sp-5);border-radius:var(--r-s);background:var(--bg)">
+				<div class="card card--line card--pad">描边卡片<br><small style="color:var(--ink-3)">.card--line：信息卡、步骤卡</small></div>
+				<div class="card card--raised card--pad">浮起卡片<br><small style="color:var(--ink-3)">.card--raised：表单卡、需要突出的卡</small></div>
+				<div class="card card--pad">普通白卡<br><small style="color:var(--ink-3)">.card：目的地卡、案例卡、步骤卡</small></div>
+			</div>
+		</section>
+
+		<section class="group">
+			<h2>表单<small>输入框 44 高、圆角 10；标签 14；焦点环金色</small></h2>
+			<div class="grid-2">
+				<div class="demo">
+					<div class="field">
+						<label for="d1">目的地偏好<i>*</i></label>
+						<input class="input" id="d1" placeholder="点击上方卡片或直接输入">
+					</div>
+					<div class="field">
+						<label for="d2">联系邮箱<i>*</i></label>
+						<input class="input" id="d2" type="email" value="you@example.com">
+					</div>
+					<div class="field">
+						<label for="d3">个性化简述</label>
+						<textarea class="input" id="d3" placeholder="用一句话描述您理想中的旅程"></textarea>
+					</div>
+					<label class="check"><input type="checkbox" checked> 是否需要随行翻译 / 导游 / 陪同服务？</label>
+				</div>
+				<div class="demo">
+					<p class="field__label">chip：默认 / 悬停 / 选中</p>
+					<div class="chips">
+						<button type="button" class="chip">深度探索</button>
+						<button type="button" class="chip" style="border-color:#898989">休闲度假</button>
+						<button type="button" class="chip is-selected">文化艺术</button>
+						<button type="button" class="chip">美食之旅</button>
+						<button type="button" class="chip is-selected">浪漫蜜月</button>
+						<button type="button" class="chip">亲子时光</button>
+					</div>
+					<p class="demo-note">chip 高 36、胶囊形。选中 = 金色描边 + 金字 + 米色底，是全页唯一出现金色的地方。</p>
+				</div>
+			</div>
+		</section>
+
+		<section class="group">
+			<h2>内容卡<small>照片优先，整卡可点，悬停轻微上浮</small></h2>
+			<div class="grid-3">
+				<a class="dest" href="#" onclick="return false">
+					<img class="dest__img" src="https://images.unsplash.com/photo-1508804185872-d7badad00f7d?auto=format&fit=crop&w=640&q=72" alt="北京">
+					<span class="dest__days">5 天起</span>
+					<div class="dest__body">
+						<div class="dest__name">北京</div>
+						<div class="dest__desc">皇家古都 · 长城故宫</div>
+						<div class="dest__meta"><b>$4,000起</b></div>
+					</div>
+				</a>
+				<a class="case" href="#" onclick="return false">
+					<img class="case__img" src="https://images.unsplash.com/photo-1701913997567-746dd137eff6?auto=format&fit=crop&w=800&q=72" alt="西藏">
+					<div class="case__body">
+						<h3 class="case__title">西藏朝圣 · 拉萨林芝</h3>
+						<div class="case__route">10 天 · 2 人 · $20,000 - $30,000</div>
+						<p class="case__quote">最担心的高反问题，规划师提前安排了氧气瓶随车和预防方案。持牌导游对藏传佛教文化讲解深入。</p>
+						<div class="case__foot">
+							<span class="rating"><svg class="icon"><use href="#i-star"/></svg>5.0</span>
+							<span class="case__link">查看完整故事 <svg class="icon"><use href="#i-arrow"/></svg></span>
+						</div>
+					</div>
+				</a>
+				<div class="card card--line card--pad">
+					<h3 class="card__title">四步轻松定制</h3>
+					<ol class="vsteps">
+						<li><span class="step__no">01</span><h3>提交需求</h3><p>在线填写旅行偏好、人数、预算</p></li>
+						<li><span class="step__no">02</span><h3>匹配方案</h3><p>资深规划师 24 小时内联系您</p></li>
+					</ol>
+				</div>
+			</div>
+		</section>
+
+		<section class="group">
+			<h2>步骤 / 保障 / FAQ / CTA</h2>
+			<div class="grid-3">
+				<ol class="steps" style="grid-template-columns:1fr 1fr">
+					<li class="step card card--line"><span class="step__no">01</span><h3>提交需求</h3><p>在线填写需求信息</p></li>
+					<li class="step card card--line"><span class="step__no">02</span><h3>匹配方案</h3><p>24 小时内联系您</p></li>
+				</ol>
+				<div class="card card--line card--pad">
+					<div class="feat"><svg class="icon"><use href="#i-badge"/></svg><div><b>持牌资质</b><p>正规旅行社经营许可</p></div></div>
+					<div class="feat"><svg class="icon"><use href="#i-shield"/></svg><div><b>资金托管</b><p>行程满意才付款</p></div></div>
+					<div class="feat"><svg class="icon"><use href="#i-clock"/></svg><div><b>7×24 中文管家</b><p>出行后全程跟进</p></div></div>
+				</div>
+				<div class="faq">
+					<details open><summary>私人定制旅行怎么收费？</summary><p>仅提供免费的行程规划咨询，确认行程后才收取服务费用。</p></details>
+					<details><summary>定制行程一般需要多久？</summary><p>24 小时内出具首版方案。</p></details>
+				</div>
+			</div>
+			<div class="card card--line" style="margin-top:var(--sp-5)">
+				<div class="cta">
+					<div>
+						<h2>还在犹豫？前期咨询完全免费</h2>
+						<p>提交需求，规划师 24 小时内为您量身打造专属方案</p>
+					</div>
+					<div class="cta__actions"><button class="btn btn--primary" type="button">免费定制行程</button></div>
+				</div>
+			</div>
+		</section>
+
+		<section class="group">
+			<h2>间距 / 圆角 / 动效</h2>
+			<table class="spec">
+				<tr><th>间距</th><td>4 的倍数：4 / 8 / 12 / 16 / 24 / 32 / 48；板块上下统一 80（对应 <code>--margin-vertical</code>）；卡片内边距 24；卡片间距 24。</td></tr>
+				<tr><th>圆角</th><td>只有三种：10（卡片、输入框）、14（主按钮）、胶囊（chip、图片角标）。</td></tr>
+				<tr><th>内容宽</th><td>容器 1180，左右内边距 32（与站点 <code>.site-container</code> 一致）。</td></tr>
+				<tr><th>动效</th><td>150 / 200 / 300ms 三档；卡片悬停上浮 3px + 浅阴影，按钮按下缩放 0.98；只用 transform 和颜色；系统"减少动态效果"时全部关闭。</td></tr>
+				<tr><th>图标</th><td>统一线性 SVG，描边 1.6，跟随文字颜色；不用 emoji。</td></tr>
+				<tr><th>深色区</th><td>全页只有头图一段；头图 = 照片 + 从左到右由深到浅的遮罩，文字在左。</td></tr>
+			</table>
+		</section>
+	</div>
+</main>
+
+<script src="skin.js"></script>
+</body>
+</html>

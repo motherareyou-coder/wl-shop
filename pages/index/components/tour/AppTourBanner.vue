@@ -11,6 +11,8 @@ defineOptions({ name: 'AppTourBanner' })
 
 // 黑金版静态配置（后端接口就绪后替换为 useAPI）
 // 支持任意数量的 slide（动态数据友好）
+// photo：存在自家对象存储的实景照片（已逐张核实画面），压暗后作背景，保持深色 Banner 的基调；
+// 不写 photo 时回到原来的纯渐变背景
 const slides = [
 	{
 		key: 'custom',
@@ -23,6 +25,8 @@ const slides = [
 		ctaKey: 'tour.banner.custom.cta',
 		ctaFallback: '免费定制行程',
 		link: '/custom',
+		photo: 'https://img.iswink.com/trips/beijing-great-wall-mountains-1600.jpg',
+		photoAlt: 'The Great Wall winding over green mountains near Beijing',
 	},
 	{
 		key: 'companion',
@@ -35,6 +39,8 @@ const slides = [
 		ctaKey: 'tour.banner.companion.cta',
 		ctaFallback: '预约专属服务',
 		link: '/companion',
+		photo: 'https://img.iswink.com/trips/shanghai-lujiazui-skyline-dusk-1600.jpg',
+		photoAlt: 'The Lujiazui skyline in Shanghai reflected in the Huangpu River at dusk',
 	},
 ]
 
@@ -75,6 +81,18 @@ function tr(key: string, fallback: string) {
 				class="tour-banner__slide"
 			>
 				<div class="tour-banner__content">
+					<!-- 背景照片（首屏大图，优先加载）+ 压暗层：文字始终落在左侧深色区 -->
+					<TripPhoto
+						v-if="slide.photo"
+						:src="slide.photo"
+						:alt="slide.photoAlt"
+						class="tour-banner__photo"
+						:width="1600"
+						:height="900"
+						eager
+						sizes="100vw"
+					/>
+					<div v-if="slide.photo" class="tour-banner__shade"></div>
 					<div class="tour-banner__overlay">
 						<div class="tour-banner__text site-container">
 							<div class="tour-banner__badge">

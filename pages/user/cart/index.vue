@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { CartItem, Coupon, ProductBrowseHistory, SKU } from '~/types'
+import type { CartItem, Coupon } from '~/types'
 import CouponDialog from './components/CouponDialog.vue'
 import QtyInput from './components/QtyInput.vue'
 import Recommends from './components/Recommends.vue'
@@ -25,7 +25,7 @@ const userStore = useUserStore()
 const cartStore = useCartStore()
 useHead({
 	link: [{ rel: 'canonical', href: `${domain}${route.path}` }],
-	title: `${$t('Cart')} ${$t('appTitle')}`,
+	title: `${$t('Cart')}`,
 })
 const { loading, wrapLoading } = useLoading(false)
 provide('loading', loading)
@@ -109,11 +109,11 @@ function checkAllChange(selected: boolean) {
 const msg = $t('Please sign in first')
 function handleSubmit() {
 	if (userStore.id) {
-    wrapLoading(router.push({ path: $path('/user/checkout'), query: { couponId: coupon.value?.id } }))
+		wrapLoading(router.push({ path: $path('/user/checkout'), query: { couponId: coupon.value?.id } }))
 	}
 	else {
 		ElMessage.info(msg)
-    wrapLoading(router.push(`${$path(`/login`)}?redirect=${encodeURIComponent(route.fullPath)}`))
+		wrapLoading(router.push(`${$path(`/login`)}?redirect=${encodeURIComponent(route.fullPath)}`))
 	}
 }
 </script>

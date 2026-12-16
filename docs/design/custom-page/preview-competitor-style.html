@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>预览 · 竞品规律版 — 免费定制页 /custom（静稿，未动现有页面）</title>
+<style>
+/* =========================================================
+   竞品规律版预览 —— 设计决策（来自 Evaneos/KimKim/6人游/Black Tomato 实测）
+   1. 中性冷灰阶做底：#ffffff / #f5f5f5 / 边框 #e7e7e7（整站现有中性色）
+   2. 黑锚点只留两处：Hero 实拍图 + 底部 CTA（比现在少：流程条改白底）
+   3. 金 #A16207 降级为纯 CTA 色：只出现在主按钮/选中态/价格强调
+   4. 目的地卡 = 照片卡（竞品 100% 用照片，这是与竞品最大的差距）
+   5. 表单区前加 Evaneos 式三行价值点（免费/无骚扰/24h）
+   ========================================================= */
+:root {
+	--gold: #A16207;          /* 品牌金：只做 CTA / 选中态 */
+	--gold-hover: #CA8A04;
+	--ink: #191919;           /* 主文字（冷黑） */
+	--ink-2: #898989;         /* 次级文字 */
+	--line: #e7e7e7;          /* 分隔线 */
+	--bg-grey: #f5f5f5;       /* 浅灰底 */
+	--dark: #1C1917;          /* 黑锚点 */
+	--radius: 14px;
+	--container: 1200px;
+	--pad: clamp(20px, 4vw, 48px);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+	font-family: -apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+	color: var(--ink);
+	background: #fff;
+	line-height: 1.6;
+	-webkit-font-smoothing: antialiased;
+}
+img { display: block; }
+a { text-decoration: none; color: inherit; }
+button { font-family: inherit; cursor: pointer; }
+
+.wrap { max-width: var(--container); margin: 0 auto; padding: 0 var(--pad); }
+
+/* 顶部说明条（仅预览用，非页面内容） */
+.note {
+	background: #111; color: #ffd; font-size: 12px; padding: 10px var(--pad);
+	text-align: center; letter-spacing: .5px;
+}
+
+/* ============ ① Hero：实拍图 + 右侧文案（黑锚点 1/2） ============ */
+.hero {
+	position: relative;
+	min-height: 520px;
+	display: flex;
+	align-items: center;
+	background:
+		linear-gradient(to left, rgba(28,25,23,.88) 0%, rgba(28,25,23,.45) 55%, rgba(28,25,23,.15) 100%),
+		url('../../../assets/imgs/beijing-home.webp') center/cover no-repeat;
+}
+.hero__inner {
+	max-width: var(--container); margin: 0 auto; padding: 72px var(--pad);
+	width: 100%;
+	display: flex; justify-content: flex-end;
+}
+.hero__text { max-width: 560px; color: #fff; }
+.hero__eyebrow {
+	font-size: 13px; letter-spacing: 3px; color: rgba(255,255,255,.75);
+	margin-bottom: 18px; font-weight: 500;
+}
+.hero__title { font-size: clamp(30px, 4vw, 46px); font-weight: 700; line-height: 1.25; letter-spacing: -0.5px; }
+.hero__sub { font-size: 16px; color: rgba(255,255,255,.82); margin: 18px 0 26px; max-width: 480px; }
+.hero__facts { display: flex; gap: 36px; margin: 0 0 30px; }
+.hero__facts b { display: block; font-size: 24px; font-weight: 700; color: #fff; }
+.hero__facts span { font-size: 12px; color: rgba(255,255,255,.6); }
+.btn-gold {
+	display: inline-flex; align-items: center; justify-content: center;
+	min-height: 48px; padding: 12px 34px;
+	background: var(--gold); color: #fff; border: none; border-radius: 999px;
+	font-size: 16px; font-weight: 600;
+	box-shadow: 0 8px 24px rgba(161,98,7,.35);
+	transition: background .25s, transform .25s;
+}
+.btn-gold:hover { background: var(--gold-hover); transform: translateY(-2px); }
+.hero__cta-note { font-size: 12px; color: rgba(255,255,255,.55); margin-top: 12px; }
+
+/* ============ ② 灵感·目的地照片卡带（白底，竞品标配） ============ */
+.section { padding: 72px 0 56px; }
+.sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 28px; }
+.sec-title { font-size: clamp(22px, 2.6vw, 30px); font-weight: 700; letter-spacing: -0.3px; }
+.sec-sub { font-size: 14px; color: var(--ink-2); }
+.strip-head { padding: 0 var(--pad); max-width: var(--container); margin: 0 auto 20px; }
+
+.strip {
+	display: grid;
+	grid-auto-flow: column;
+	grid-auto-columns: 232px;
+	gap: 16px;
+	overflow-x: auto;
+	padding: 4px var(--pad) 18px;
+	scroll-snap-type: x proximity;
+	scrollbar-width: none;
+	margin: 0 auto; max-width: var(--container);
+}
+.strip::-webkit-scrollbar { display: none; }
+.dest {
+	scroll-snap-align: start;
+	background: #fff;
+	border-radius: var(--radius);
+	overflow: hidden;
+	border: 1px solid var(--line);
+	cursor: pointer;
+	transition: transform .3s, box-shadow .3s;
+}
+.dest:hover { transform: translateY(-4px); box-shadow: 0 14px 30px rgba(0,0,0,.10); }
+.dest__ph { position: relative; height: 150px; background: var(--bg-grey) center/cover no-repeat; }
+.dest__days {
+	position: absolute; top: 10px; left: 10px;
+	font-size: 11px; color: #fff; font-weight: 600;
+	background: rgba(0,0,0,.45); backdrop-filter: blur(4px);
+	padding: 3px 9px; border-radius: 999px;
+}
+.dest__body { padding: 13px 14px 15px; }
+.dest__name { font-size: 16px; font-weight: 700; }
+.dest__name small { font-size: 11px; color: var(--ink-2); font-weight: 400; margin-left: 6px; letter-spacing: .5px; }
+.dest__desc { font-size: 12px; color: var(--ink-2); margin-top: 5px; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.dest__price { font-size: 14px; margin-top: 10px; color: var(--ink); font-weight: 600; }
+.dest__price small { font-size: 11px; color: var(--ink-2); font-weight: 400; }
+/* 选中态：金色描边（金 = 选中态的用法之一） */
+.dest.is-on { border: 2px solid var(--gold); }
+
+/* ============ ③ 表单区（浅灰底 + 三行价值点，Evaneos 式） ============ */
+.plan { background: var(--bg-grey); padding: 72px 0 80px; }
+.plan__grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 40px; align-items: start; }
+.plan__lead-title { font-size: clamp(22px, 2.6vw, 30px); font-weight: 700; margin-bottom: 10px; letter-spacing: -0.3px; }
+.plan__lead-sub { font-size: 15px; color: var(--ink-2); margin-bottom: 30px; }
+
+.values { display: flex; flex-direction: column; gap: 18px; }
+.value { display: flex; gap: 14px; align-items: flex-start; }
+.value__no {
+	flex: none; width: 30px; height: 30px; border-radius: 50%;
+	background: #fff; border: 1px solid var(--line);
+	display: flex; align-items: center; justify-content: center;
+	font-size: 13px; font-weight: 700; color: var(--ink);
+}
+.value h4 { font-size: 15px; font-weight: 700; }
+.value p { font-size: 13px; color: var(--ink-2); margin-top: 3px; }
+
+/* 表单卡：白卡 + 灰输入（KimKim 式，竞品表单都不做深色） */
+.form-card {
+	background: #fff; border-radius: 16px; border: 1px solid var(--line);
+	padding: 30px 28px;
+	box-shadow: 0 12px 32px rgba(0,0,0,.06);
+}
+.form-card h3 { font-size: 19px; font-weight: 700; }
+.form-card .form-sub { font-size: 12.5px; color: var(--ink-2); margin: 6px 0 22px; }
+.field { margin-bottom: 16px; }
+.field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 7px; }
+.field label .req { color: var(--gold); margin-left: 2px; }
+.input, .select, .textarea {
+	width: 100%; border: 1px solid var(--line); border-radius: 10px;
+	background: var(--bg-grey); padding: 11px 14px;
+	font-size: 14px; font-family: inherit; color: var(--ink);
+	transition: border-color .2s, background .2s;
+	outline: none;
+}
+.input:focus, .select:focus, .textarea:focus { border-color: var(--gold); background: #fff; }
+.textarea { resize: vertical; min-height: 74px; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+.pills { display: flex; flex-wrap: wrap; gap: 8px; }
+.pill {
+	border: 1px solid var(--line); background: var(--bg-grey); color: var(--ink);
+	border-radius: 999px; padding: 7px 14px; font-size: 12.5px;
+	transition: all .2s;
+}
+.pill:hover { border-color: var(--gold); }
+.pill.is-on { background: var(--gold); border-color: var(--gold); color: #fff; font-weight: 600; }
+
+.check { display: flex; gap: 9px; align-items: center; font-size: 13px; color: var(--ink); cursor: pointer; margin-top: 4px; }
+.check input { accent-color: var(--gold); width: 15px; height: 15px; }
+
+.submit {
+	width: 100%; margin-top: 22px;
+	min-height: 48px; border: none; border-radius: 10px;
+	background: var(--gold); color: #fff; font-size: 15.5px; font-weight: 600;
+	box-shadow: 0 8px 20px rgba(161,98,7,.28);
+	transition: background .25s;
+}
+.submit:hover { background: var(--gold-hover); }
+.form-foot { display: flex; justify-content: center; gap: 18px; margin-top: 14px; font-size: 11.5px; color: var(--ink-2); }
+
+/* ============ ④ 流程（白底四步，黑底改白底 —— 黑块减量） ============ */
+.steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+.step {
+	position: relative; background: #fff; border: 1px solid var(--line);
+	border-radius: var(--radius); padding: 24px 20px 22px;
+}
+.step__no { font-size: 13px; font-weight: 800; color: var(--gold); letter-spacing: 1px; }
+.step h4 { font-size: 16px; font-weight: 700; margin: 10px 0 6px; }
+.step p { font-size: 13px; color: var(--ink-2); }
+
+/* ============ ⑤ 案例 ============ */
+.cases { background: var(--bg-grey); }
+.case-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.case {
+	background: #fff; border-radius: var(--radius); overflow: hidden;
+	border: 1px solid var(--line); padding: 24px 22px;
+}
+.case__tag { font-size: 11px; font-weight: 700; letter-spacing: 2px; color: var(--ink-2); }
+.case h4 { font-size: 16px; font-weight: 700; margin: 8px 0 10px; }
+.case p { font-size: 13px; color: var(--ink-2); }
+.case__meta { display: flex; gap: 14px; margin-top: 16px; font-size: 12px; color: var(--ink); }
+.case__meta b { font-weight: 700; }
+
+/* ============ ⑥ FAQ ============ */
+.faq-list { max-width: 820px; margin: 0 auto; }
+.faq { border-bottom: 1px solid var(--line); }
+.faq__q {
+	width: 100%; background: none; border: none; text-align: left;
+	display: flex; justify-content: space-between; align-items: center; gap: 16px;
+	padding: 19px 4px; font-size: 15.5px; font-weight: 600; color: var(--ink);
+}
+.faq__q i { font-style: normal; color: var(--ink-2); font-size: 18px; transition: transform .3s; }
+.faq.is-open .faq__q i { transform: rotate(45deg); }
+.faq__a { display: none; padding: 0 4px 20px; font-size: 14px; color: var(--ink-2); max-width: 700px; }
+.faq.is-open .faq__a { display: block; }
+
+/* ============ ⑦ 底部 CTA（黑锚点 2/2） ============ */
+.final {
+	background:
+		radial-gradient(circle at 78% 30%, rgba(161,98,7,.22), transparent 55%),
+		linear-gradient(135deg, #1C1917 0%, #292524 55%, #1C1917 100%);
+	color: #fff; padding: 76px 0;
+}
+.final__inner { display: flex; align-items: center; justify-content: space-between; gap: 32px; flex-wrap: wrap; }
+.final h2 { font-size: clamp(22px, 2.8vw, 32px); font-weight: 700; letter-spacing: -0.3px; }
+.final p { font-size: 14px; color: rgba(255,255,255,.65); margin-top: 10px; }
+
+/* ============ 响应式 ============ */
+@media (max-width: 1024px) {
+	.plan__grid { grid-template-columns: 1fr; }
+	.steps { grid-template-columns: repeat(2, 1fr); }
+	.case-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 720px) {
+	.hero { min-height: 460px; }
+	.hero__inner { justify-content: flex-start; align-items: flex-end; padding-bottom: 48px; }
+	.hero {
+		background:
+			linear-gradient(to top, rgba(28,25,23,.85) 0%, rgba(28,25,23,.35) 55%, rgba(28,25,23,.15) 100%),
+			url('../../../assets/imgs/beijing-home.webp') center/cover no-repeat;
+	}
+	.hero__facts { gap: 22px; flex-wrap: wrap; }
+	.row2 { grid-template-columns: 1fr; }
+	.steps { grid-template-columns: 1fr; }
+	.sec-head { flex-direction: column; align-items: flex-start; gap: 4px; }
+	.final__inner { flex-direction: column; align-items: flex-start; }
+}
+</style>
+</head>
+<body>
+
+<div class="note">预览稿 · 竞品规律版（Evaneos/KimKim/6人游/Black Tomato 模式）· 仅静态演示，未改动现有 /custom 页面</div>
+
+<!-- ① Hero 实拍 + 右文（黑锚点 1/2） -->
+<header class="hero" id="top">
+	<div class="hero__inner">
+		<div class="hero__text">
+			<div class="hero__eyebrow">FREE CUSTOM TOUR · 免费定制</div>
+			<h1 class="hero__title">一次提交，<br>专属行程送到你面前</h1>
+			<p class="hero__sub">无需注册、无需付费。告诉我们你的想法，规划师 24 小时内为你出一版可调的行程方案。</p>
+			<div class="hero__facts">
+				<div><b>4.9<span style="font-size:14px">/5</span></b><span>真实用户评分</span></div>
+				<div><b>500+</b><span>定制案例</span></div>
+				<div><b>200+</b><span>覆盖城市</span></div>
+			</div>
+			<a class="btn-gold" href="#plan">免费开始定制</a>
+			<div class="hero__cta-note">全程免费咨询 · 不满意随时停止</div>
+		</div>
+	</div>
+</header>
+
+<!-- ② 目的地照片卡带（白底，照片卡 = 竞品标配） -->
+<section class="section">
+	<div class="strip-head">
+		<div class="sec-head">
+			<h2 class="sec-title">去哪儿灵感</h2>
+			<span class="sec-sub">点击卡片即可带入下方表单 →</span>
+		</div>
+	</div>
+	<div class="strip" id="strip">
+		<article class="dest is-on" data-dest="北京">
+			<div class="dest__ph" style="background-image:url('https://images.unsplash.com/photo-1508804185872-d7badad00f7d?auto=format&fit=crop&w=600&q=70')"><span class="dest__days">建议 4 天</span></div>
+			<div class="dest__body">
+				<div class="dest__name">北京<small>BEIJING</small></div>
+				<p class="dest__desc">长城、故宫、胡同里的京味儿，经典与烟火气兼得</p>
+				<div class="dest__price">¥3,280 起<small> /人</small></div>
+			</div>
+		</article>
+		<article class="dest" data-dest="上海">
+			<div class="dest__ph" style="background-image:url('https://images.unsplash.com/photo-1518684079-3c830dcef090?auto=format&fit=crop&w=600&q=70')"><span class="dest__days">建议 3 天</span></div>
+			<div class="dest__body">
+				<div class="dest__name">上海<small>SHANGHAI</small></div>
+				<p class="dest__desc">外滩天际线、梧桐街区与咖啡馆之城</p>
+				<div class="dest__price">¥2,980 起<small> /人</small></div>
+			</div>
+		</article>
+		<article class="dest" data-dest="桂林">
+			<div class="dest__ph" style="background-image:url('https://images.unsplash.com/photo-1771967141873-8b714205f4bd?auto=format&fit=crop&w=600&q=70')"><span class="dest__days">建议 4 天</span></div>
+			<div class="dest__body">
+				<div class="dest__name">桂林<small>GUILIN</small></div>
+				<p class="dest__desc">漓江竹筏、喀斯特峰林，山水画的实地版</p>
+				<div class="dest__price">¥3,180 起<small> /人</small></div>
+			</div>
+		</article>
+		<article class="dest" data-dest="龙脊梯田">
+			<div class="dest__ph" style="background-image:url('https://images.unsplash.com/photo-1547981609-4b6bfe67ca0b?auto=format&fit=crop&w=600&q=70')"><span class="dest__days">建议 2 天</span></div>
+			<div class="dest__body">
+				<div class="dest__name">龙脊梯田<small>LONGJI</small></div>
+				<p class="dest__desc">层叠梯田与壮族村寨，摄影师私藏线路</p>
+				<div class="dest__price">¥1,680 起<small> /人</small></div>
+			</div>
+		</article>
+		<article class="dest" data-dest="张家界">
+			<div class="dest__ph" style="background-image:url('https://images.unsplash.com/photo-1632377082567-6ebc57584867?auto=format&fit=crop&w=600&q=70')"><span class="dest__days">建议 4 天</span></div>
+			<div class="dest__body">
+				<div class="dest__name">张家界<small>ZHANGJIAJIE</small></div>
+				<p class="dest__desc">阿凡达峰林、玻璃桥与天门山盘山公路</p>
+				<div class="dest__price">¥3,580 起<small> /人</small></div>
+			</div>
+		</article>
+		<article class="dest" data-dest="丽江">
+			<div class="dest__ph" style="background-image:url('https://images.unsplash.com/photo-1677922069736-288fd584c916?auto=format&fit=crop&w=600&q=70')"><span class="dest__days">建议 5 天</span></div>
+			<div class="dest__body">
+				<div class="dest__name">丽江<small>LIJIANG</small></div>
+				<p class="dest__desc">古城慢生活 + 玉龙雪山，云南经典首站</p>
+				<div class="dest__price">¥3,880 起<small> /人</small></div>
+			</div>
+		</article>
+		<article class="dest" data-dest="拉萨">
+			<div class="dest__ph" style="background-image:url('https://images.unsplash.com/photo-1701913997567-746dd137eff6?auto=format&fit=crop&w=600&q=70')"><span class="dest__days">建议 6 天</span></div>
+			<div class="dest__body">
+				<div class="dest__name">拉萨<small>LHASA</small></div>
+				<p class="dest__desc">布达拉宫、大昭寺与高原圣湖之旅</p>
+				<div class="dest__price">¥5,280 起<small> /人</small></div>
+			</div>
+		</article>
+		<article class="dest" data-dest="阿姆斯特丹">
+			<div class="dest__ph" style="background-image:url('https://images.unsplash.com/photo-1580996378027-23040f16f157?auto=format&fit=crop&w=600&q=70')"><span class="dest__days">建议 4 天</span></div>
+			<div class="dest__body">
+				<div class="dest__name">阿姆斯特丹<small>AMSTERDAM</small></div>
+				<p class="dest__desc">运河游船与博物馆之城，欧洲门户站</p>
+				<div class="dest__price">¥8,800 起<small> /人</small></div>
+			</div>
+		</article>
+		<article class="dest" data-dest="阳朔">
+			<div class="dest__ph" style="background-image:url('https://images.unsplash.com/photo-1773318901379-aac92fdf5611?auto=format&fit=crop&w=600&q=70')"><span class="dest__days">建议 3 天</span></div>
+			<div class="dest__body">
+				<div class="dest__name">阳朔<small>YANGSHUO</small></div>
+				<p class="dest__desc">遇龙河漂流、十里画廊骑行与西街夜色</p>
+				<div class="dest__price">¥2,580 起<small> /人</small></div>
+			</div>
+		</article>
+		<article class="dest" data-dest="北京·故宫">
+			<div class="dest__ph" style="background-image:url('https://images.unsplash.com/photo-1599571234909-29ed5d1321d6?auto=format&fit=crop&w=600&q=70')"><span class="dest__days">建议 2 天</span></div>
+			<div class="dest__body">
+				<div class="dest__name">北京·故宫<small>FORBIDDEN CITY</small></div>
+				<p class="dest__desc">角楼倒影、钟表馆与宫墙内的深度动线</p>
+				<div class="dest__price">¥1,880 起<small> /人</small></div>
+			</div>
+		</article>
+		<article class="dest" data-dest="布加勒斯特">
+			<div class="dest__ph" style="background-image:url('https://images.unsplash.com/photo-1584646098378-0874589d76b1?auto=format&fit=crop&w=600&q=70')"><span class="dest__days">建议 3 天</span></div>
+			<div class="dest__body">
+				<div class="dest__name">布加勒斯特<small>BUCHAREST</small></div>
+				<p class="dest__desc">东欧老城与林荫大道，小众深度线</p>
+				<div class="dest__price">¥7,600 起<small> /人</small></div>
+			</div>
+		</article>
+		<article class="dest" data-dest="敦煌">
+			<div class="dest__ph" style="background-image:url('https://images.unsplash.com/photo-1755417288480-cc42437bb705?auto=format&fit=crop&w=600&q=70')"><span class="dest__days">建议 5 天</span></div>
+			<div class="dest__body">
+				<div class="dest__name">敦煌<small>DUNHUANG</small></div>
+				<p class="dest__desc">莫高窟壁画与鸣沙山月牙泉，丝路明珠</p>
+				<div class="dest__price">¥4,580 起<small> /人</small></div>
+			</div>
+		</article>
+	</div>
+</section>
+
+<!-- ③ 表单区（浅灰底 + 三行价值点 + 白表单卡） -->
+<section class="plan" id="plan">
+	<div class="wrap">
+		<div class="plan__grid">
+			<div>
+				<h2 class="plan__lead-title">三步，定制你的专属旅程</h2>
+				<p class="plan__lead-sub">免费提交需求，剩下的事交给规划师。</p>
+				<div class="values">
+					<div class="value">
+						<span class="value__no">1</span>
+						<div>
+							<h4>完全免费，无需注册</h4>
+							<p>留下联系方式即可，不用创建账号、不用预付任何费用。</p>
+						</div>
+					</div>
+					<div class="value">
+						<span class="value__no">2</span>
+						<div>
+							<h4>24 小时内出首版方案</h4>
+							<p>资深规划师人工定制（非模板），一般 2-3 天可迭代到满意。</p>
+						</div>
+					</div>
+					<div class="value">
+						<span class="value__no">3</span>
+						<div>
+							<h4>不强制成交，无销售骚扰</h4>
+							<p>只在你说“可以”之后才推进预订，一个电话都不多余。</p>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<form class="form-card" onsubmit="return false;">
+				<h3>免费定制咨询</h3>
+				<p class="form-sub">带 <span style="color:var(--gold)">*</span> 为必填，其余可留空由规划师建议</p>
+
+				<div class="field">
+					<label>目的地 <span class="req">*</span></label>
+					<input class="input" id="destInput" type="text" placeholder="如：北京 · 5 天 · 亲子" value="北京">
+				</div>
+				<div class="field row2">
+					<div>
+						<label>出行日期 <span class="req">*</span></label>
+						<input class="input" type="date">
+					</div>
+					<div>
+						<label>出行人数 <span class="req">*</span></label>
+						<input class="input" type="number" value="2" min="1">
+					</div>
+				</div>
+				<div class="field">
+					<label>联系邮箱 <span class="req">*</span></label>
+					<input class="input" type="email" placeholder="用于接收行程方案">
+				</div>
+				<div class="field">
+					<label>预算范围（每人）</label>
+					<div class="pills">
+						<button type="button" class="pill">¥3千内</button>
+						<button type="button" class="pill is-on">¥3千-8千</button>
+						<button type="button" class="pill">¥8千-1.5万</button>
+						<button type="button" class="pill">¥1.5万+</button>
+					</div>
+				</div>
+				<div class="field">
+					<label>旅行风格</label>
+					<div class="pills">
+						<button type="button" class="pill is-on">深度文化</button>
+						<button type="button" class="pill">自然风光</button>
+						<button type="button" class="pill">美食体验</button>
+						<button type="button" class="pill">亲子同行</button>
+						<button type="button" class="pill">摄影路线</button>
+					</div>
+				</div>
+				<div class="field">
+					<label>个性化简述</label>
+					<textarea class="textarea" placeholder="用一句话描述你理想中的旅程，比如“带父母慢慢玩、少赶路”"></textarea>
+				</div>
+				<label class="check"><input type="checkbox"> 需要陪侍服务（可选）</label>
+
+				<button class="submit" type="submit">提交需求 · 24h 内获回复</button>
+				<div class="form-foot"><span>✓ 免费咨询</span><span>✓ 价格透明</span><span>✓ 邮件回复</span></div>
+			</form>
+		</div>
+	</div>
+</section>
+
+<!-- ④ 流程（白底四步；黑块比现版少一处） -->
+<section class="section">
+	<div class="wrap">
+		<div class="sec-head" style="margin-bottom:24px">
+			<h2 class="sec-title">从想法到出发</h2>
+			<span class="sec-sub">全程一个规划师对接</span>
+		</div>
+		<div class="steps">
+			<div class="step"><span class="step__no">01</span><h4>提交需求</h4><p>在线填写偏好、人数与预算，1 分钟完成</p></div>
+			<div class="step"><span class="step__no">02</span><h4>匹配规划师</h4><p>24 小时内联系你，确认细节并出首版方案</p></div>
+			<div class="step"><span class="step__no">03</span><h4>迭代行程</h4><p>无限次调整至满意，价格明细全程透明</p></div>
+			<div class="step"><span class="step__no">04</span><h4>出行保障</h4><p>确认后预订，行程中 7×24 中文管家支持</p></div>
+		</div>
+	</div>
+</section>
+
+<!-- ⑤ 案例（浅灰底） -->
+<section class="section cases">
+	<div class="wrap">
+		<div class="sec-head" style="margin-bottom:24px">
+			<h2 class="sec-title">他们定制过的旅程</h2>
+			<span class="sec-sub">Before → After 真实案例</span>
+		</div>
+		<div class="case-grid">
+			<article class="case">
+				<span class="case__tag">REAL STORY</span>
+				<h4>带父母的北京慢行 5 日</h4>
+				<p>“原想跟团，最后变成包车+管家，父母走完长城还想去胡同。”</p>
+				<div class="case__meta"><span><b>5</b> 天</span><span><b>2</b> 人</span><span><b>¥4,2xx</b>/人</span></div>
+			</article>
+			<article class="case">
+				<span class="case__tag">REAL STORY</span>
+				<h4>桂林+阳朔蜜月摄影线</h4>
+				<p>“规划师把竹筏时间排在日出前，照片没有游客。”</p>
+				<div class="case__meta"><span><b>6</b> 天</span><span><b>2</b> 人</span><span><b>¥5,8xx</b>/人</span></div>
+			</article>
+			<article class="case">
+				<span class="case__tag">REAL STORY</span>
+				<h4>丽江带孩子的高原适应线</h4>
+				<p>“行程按孩子状态每天微调，这是跟团做不到的。”</p>
+				<div class="case__meta"><span><b>7</b> 天</span><span><b>3</b> 人</span><span><b>¥6,4xx</b>/人</span></div>
+			</article>
+		</div>
+	</div>
+</section>
+
+<!-- ⑥ FAQ（白底） -->
+<section class="section" style="padding-bottom:80px">
+	<div class="wrap">
+		<div class="sec-head" style="justify-content:center">
+			<h2 class="sec-title">常见问题</h2>
+		</div>
+		<div class="faq-list">
+			<div class="faq is-open">
+				<button class="faq__q" type="button">私人定制旅行怎么收费？<i>+</i></button>
+				<div class="faq__a">咨询与出方案完全免费，仅在你确认行程后收取实际服务费用。直连本地资源，价格通常比市面低 20-30%，无隐藏费用。</div>
+			</div>
+			<div class="faq">
+				<button class="faq__q" type="button">方案多久能出来？<i>+</i></button>
+				<div class="faq__a">提交需求后规划师 24 小时内联系你，一般 2-3 天完成初版，3-7 天可敲定最终行程。</div>
+			</div>
+			<div class="faq">
+				<button class="faq__q" type="button">不成交会有骚扰电话吗？<i>+</i></button>
+				<div class="faq__a">不会。沟通通过邮件或你选择的方式进行，你随时可以说停止，我们不做二次推销。</div>
+			</div>
+			<div class="faq">
+				<button class="faq__q" type="button">如何保障出行安全？<i>+</i></button>
+				<div class="faq__a">资金第三方托管、持牌资质、行中 7×24 中文管家、灵活退改政策，多重保障全程有效。</div>
+			</div>
+		</div>
+	</div>
+</section>
+
+<!-- ⑦ 底部 CTA（黑锚点 2/2） -->
+<section class="final">
+	<div class="wrap final__inner">
+		<div>
+			<h2>想法已经有了？</h2>
+			<p>一分钟即可提交，24 小时内看到第一版专属行程。</p>
+		</div>
+		<a class="btn-gold" href="#plan">免费开始定制</a>
+	</div>
+</section>
+
+<script>
+// 点目的地卡 → 带入表单 + 金色选中态（金 = 选中态用法）
+document.querySelectorAll('.dest').forEach(function (card) {
+	card.addEventListener('click', function () {
+		document.querySelectorAll('.dest').forEach(function (c) { c.classList.remove('is-on') })
+		card.classList.add('is-on')
+		document.getElementById('destInput').value = card.dataset.dest
+	})
+})
+// 标签选中态
+document.querySelectorAll('.pill').forEach(function (p) {
+	p.addEventListener('click', function () {
+		var sibs = p.parentElement.children
+		for (var i = 0; i < sibs.length; i++) sibs[i].classList.remove('is-on')
+		p.classList.add('is-on')
+	})
+})
+// FAQ 折叠
+document.querySelectorAll('.faq__q').forEach(function (q) {
+	q.addEventListener('click', function () { q.parentElement.classList.toggle('is-open') })
+})
+// 目的地横带拖拽（与现有页面一致的交互）
+;(function () {
+	var strip = document.getElementById('strip')
+	var down = false, startX = 0, startL = 0
+	strip.addEventListener('pointerdown', function (e) {
+		down = true; startX = e.clientX; startL = strip.scrollLeft
+	})
+	window.addEventListener('pointermove', function (e) {
+		if (!down) return
+		strip.scrollLeft = startL - (e.clientX - startX)
+	})
+	window.addEventListener('pointerup', function () { down = false })
+})()
+</script>
+</body>
+</html>

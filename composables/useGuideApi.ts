@@ -1,0 +1,168 @@
+/**
+ * 旅行攻略（promotion/mall-article）—— /articles 列表、详情和首页攻略区使用。
+ * 注意与旧的 promotion/article（商城积分 / 会员说明）不是同一套数据，两边的 id 相互独立。
+ * 接口只返回已启用的攻略；未启用（草稿、已下线）的详情对外返回 null
+ */
+
+export interface GuideSummary {
+	id: number
+	categoryId: number
+	categoryName: string
+	title: string
+	author: string
+	picUrl: string
+	introduction: string
+	keyWords: string
+	browseCount: number
+	isTop: boolean
+	/** 发布日期，如 '11 Dec 2026' */
+	date: string
+	/** 发布时间 ISO 8601，给结构化数据用；无效时间为空串 */
+	dateIso: string
+	/** 预计阅读分钟数 */
+	readingMinutes: number
+}
+
+export interface Guide extends GuideSummary {
+	content: string
+}
+
+/** 分类树节点（一级分类 → 子分类，共两级） */
+export interface GuideCategory {
+	id: number
+	parentId: number
+	name: string
+	children: GuideCategory[]
+}
+
+/** 后端时间兼容：createTime 可能是 'YYYY-MM-DD HH:mm:ss' 或秒级 / 毫秒级时间戳 */
+function toDate(value: any): Date | null {
+	if (value === undefined || value === null || value === '')
+		return null
+	if (typeof value === 'number') {
+		const d = new Date(value)
+		return Number.isNaN(d.getTime()) ? null : d
+	}
+	const raw = String(value).trim()
+	if (/^\d+$/.test(raw)) {
+		// 秒级时间戳
+		const d = new Date(Number(raw) < 1e12 ? Number(raw) * 1000 : Number(raw))
+		return Number.isNaN(d.getTime()) ? null : d
+	}
+	// 日期字符串按北京时间解析
+	const hasTime = raw.includes(' ')
+	const d = new Date(hasTime ? `${raw.replace(' ', 'T')}+08:00` : `${raw}T00:00:00+08:00`)
+	return Number.isNaN(d.getTime()) ? null : d
+}
+
+/** 发布时间 → '11 Dec 2026'。固定用上海时区，服务端和浏览器输出一致 */
+export function formatGuideDate(value: any): string {
+	const d = toDate(value)
+	if (!d)
+		return ''
+	return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Shanghai' })
+}
+
+/** 预计阅读时间：英文按每分钟 200 词计，最少 1 分钟 */
+export function readingMinutes(content: string): number {
+	const words = String(content || '').replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length
+	return Math.max(1, Math.round(words / 200))
+}
+
+function mapSummary(raw: any, content: string): GuideSummary {
+	const d = toDate(raw.createTime)
+	return {
+		id: raw.id,
+		categoryId: raw.categoryId,
+		categoryName: raw.categoryName || '',
+		title: raw.title || '',
+		author: raw.author || '',
+		picUrl: raw.picUrl || '',
+		introduction: raw.introduction || '',
+		keyWords: raw.keyWords || '',
+		browseCount: Number(raw.browseCount) || 0,
+		isTop: Boolean(raw.isTop),
+		date: formatGuideDate(raw.createTime),
+		dateIso: d ? d.toISOString() : '',
+		readingMinutes: readingMinutes(content),
+	}
+}
+
+/** 列表项：只有摘要，不带正文（阅读时长按全文算：列表接口里带 content，算完即丢） */
+export function mapGuideSummary(raw: any): GuideSummary {
+	return mapSummary(raw, raw.content || raw.introduction || '')
+}
+
+/** 详情：带正文 */
+export function mapGuide(raw: any): Guide {
+	return {
+		...mapSummary(raw, raw.content || ''),
+		content: String(raw.content || ''),
+	}
+}
+
+/**
+ * 分类树：与导航菜单（AppHeader 旅行模式）同一接口、同一参数，请求缓存可复用，不会多发一次请求。
+ * 接口字段是 childCategory / childArticle
+ */
+export function useGuideCategories() {
+	return useAPI<any[]>('promotion/mall-article-category/list/top', {
+		params: { num: 6 },
+		lazy: false,
+		dedupe: 'defer',
+	})
+}
+
+export function flattenCategories(tree: any[]): GuideCategory[] {
+	return (tree || []).map(node => ({
+		id: node.id,
+		parentId: node.parentId || 0,
+		name: node.name || '',
+		children: flattenCategories(node.childCategory || node.children || []),
+	}))
+}
+
+/** 从一级到目标分类的路径；找不到时为空数组 */
+export function findCategoryPath(tree: GuideCategory[], id: number): GuideCategory[] {
+	for (const node of tree || []) {
+		if (node.id === id)
+			return [node]
+		const path = findCategoryPath(node.children, id)
+		if (path.length)
+			return [node, ...path]
+	}
+	return []
+}
+
+/** 某个分类及其全部下级分类的 id：一级分类下的攻略挂在各个子分类上，筛选时要连子分类一起算 */
+export function categoryWithDescendants(node: GuideCategory | null): number[] {
+	if (!node)
+		return []
+	return [node.id, ...(node.children || []).flatMap(categoryWithDescendants)]
+}
+
+/** 服务端取过的数据在客户端后续导航里直接复用，不重复请求 */
+function reuseCachedData(key: string, nuxtApp: any) {
+	return nuxtApp.payload.data[key] ?? nuxtApp.static.data[key]
+}
+
+/**
+ * 已启用的攻略列表（服务端渲染用），按置顶 → 最新排序。
+ * 接口异常时返回空数组（页面显示空态），不会让整页报错
+ */
+export async function useGuides(params: { categoryId?: number, pageSize?: number } = {}, key = 'guides-all') {
+	const { data, error } = await useAPI<any>('promotion/mall-article/page', {
+		params: {
+			pageNo: 1,
+			// 后端单页上限 100 条；攻略超过这个量级后再做分页
+			pageSize: params.pageSize ?? 100,
+			categoryId: params.categoryId,
+		},
+		key,
+		// 列表只需要摘要：在 transform 里丢掉正文，页面传给浏览器的数据才不会带上全文
+		transform: res => ((res?.list || []) as any[]).map(mapGuideSummary),
+		getCachedData: reuseCachedData,
+	})
+	const list = error.value ? [] : ((data.value || []) as GuideSummary[])
+	return [...list].sort((a, b) => Number(b.isTop) - Number(a.isTop) || b.id - a.id)
+}

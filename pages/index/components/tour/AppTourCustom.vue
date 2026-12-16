@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import type { FormInstance, FormRules } from 'element-plus'
-import { tourCases } from '~/config/tour-cases'
 
 defineOptions({ name: 'AppTourCustom' })
 
@@ -36,8 +35,9 @@ const tripTypes = [
 	},
 ]
 
-// 客户真实案例（从共享数据加载，首页 + 详情页共用；首页只展示前 4 条）
-const cases = tourCases.slice(0, 4)
+// 行程参考（promotion/case-share，topHome 精选优先；首页只展示前 4 条）。
+// 这一块是首页的主要内容区之一，必须服务端渲染（SEO 规范 §1.2）
+const cases = ref<any[]>(await useFeaturedCases(4))
 
 // 表单状态（对接 travel/inquiry/create，与独立定制页一致）
 const formRef = ref<FormInstance>()
@@ -48,10 +48,13 @@ const form = reactive({
 	people: '',
 	requirement: '',
 })
+// 表单提示走 i18n；规则对象在 setup 期一次性构建，文案须在此预计算
+const msgNameRequired = $t('tour.form.nameRequired')
+const msgContactRequired = $t('tour.form.contactRequired')
 const rules: FormRules = {
-	name: [{ required: true, message: '请输入您的称呼', trigger: 'blur' }],
+	name: [{ required: true, message: msgNameRequired, trigger: 'blur' }],
 	contact: [
-		{ required: true, message: '请输入联系方式', trigger: 'blur' },
+		{ required: true, message: msgContactRequired, trigger: 'blur' },
 	],
 }
 const submitting = ref(false)
@@ -71,12 +74,12 @@ async function submit() {
 				method: 'post',
 				body: {
 					email: form.contact,
-					destination: form.destination || '未指定',
+					destination: form.destination || 'Not specified',
 					startDate: new Date().toISOString().split('T')[0],
-					travelerCount: parseInt(form.people) || 1,
+					travelerCount: Number.parseInt(form.people) || 1,
 					specialRequirements: [
-						`称呼：${form.name}`,
-						form.requirement ? `需求：${form.requirement}` : '',
+						`Name: ${form.name}`,
+						form.requirement ? `Requests: ${form.requirement}` : '',
 					].filter(Boolean).join('\n') || undefined,
 				},
 			})
@@ -188,46 +191,19 @@ function tr(key: string, fallback: string) {
 				</el-form>
 			</div>
 
-			<!-- ===== 下：客户真实案例（4 列网格，紧贴需求定制，证明真实性）===== -->
-			<div class="tour-custom__cases">
+			<!-- ===== 下：行程参考（4 列网格，紧贴需求定制）=====
+				展示的是规划团队整理的示例行程，卡片上标「Sample Itinerary」，不写成客户故事；
+				接口异常或没有数据时整块隐藏，不留空标题 -->
+			<div v-if="cases.length" class="tour-custom__cases">
 				<h3 class="tour-custom__cases-title">
-					客户<em>真实案例</em>分享
-					<span class="tour-custom__cases-subtitle">— 他们都选择了 iswink 定制专属行程</span>
+					{{ tr('tour.cases.titlePrefix', 'Sample ') }}<em>{{ tr('tour.cases.titleAccent', 'Itineraries') }}</em>{{ tr('tour.cases.titleSuffix', '') }}
+					<span class="tour-custom__cases-subtitle">{{ tr('tour.cases.subtitle', '— Ready-made routes from our planners') }}</span>
+					<NuxtLink :to="$path('/case')" class="tour-custom__cases-more">
+						{{ tr('tour.cases.viewAll', 'View all itineraries') }} →
+					</NuxtLink>
 				</h3>
 				<div class="tour-custom__cases-grid">
-					<NuxtLink
-						v-for="item in cases"
-						:key="item.id"
-						:to="$path(`/case/${item.id}`)"
-						class="tour-custom__case"
-					>
-						<div class="tour-custom__case-user">
-							<div class="tour-custom__case-avatar" :class="item.avatarCls">
-								{{ item.avatar }}
-							</div>
-							<div class="tour-custom__case-info">
-								<div class="tour-custom__case-name">
-									{{ item.name }}
-								</div>
-								<div class="tour-custom__case-meta">
-									{{ item.meta }}
-								</div>
-							</div>
-							<div class="tour-custom__case-stars">
-								★★★★★
-							</div>
-						</div>
-						<div class="tour-custom__case-route">
-							{{ item.route }}
-						</div>
-						<p class="tour-custom__case-sharing">
-							{{ item.sharing }}
-						</p>
-						<div class="tour-custom__case-date">
-							<span>{{ item.date }}</span>
-							<span class="tour-custom__case-verified">✓ {{ $t('tour.caseDetail.verifiedOrder') }}</span>
-						</div>
-					</NuxtLink>
+					<TripCard v-for="item in cases" :key="item.id" :item="item" compact heading="h4" />
 				</div>
 			</div>
 		</div>

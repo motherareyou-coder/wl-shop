@@ -1,18 +1,17 @@
 <script setup lang="ts">
-import { getFeaturedCases, type TourCase, tourCases } from '~/config/tour-cases'
-
 definePageMeta({
-	title: 'Customer Stories',
+	layout: 'travel',
+	title: 'Trip Ideas',
 })
 
 // SEO
 const route = useRoute()
 const { domain } = useRuntimeConfig().public
 useSEO({
-	routeKey: 'articleDetail',
+	routeKey: 'caseList',
 	breadcrumbs: [
 		{ name: 'Home', url: domain },
-		{ name: 'Customer Stories', url: `${domain}${route.path}` },
+		{ name: 'Trip Ideas', url: `${domain}${route.path}` },
 	],
 })
 
@@ -20,12 +19,31 @@ useSEO({
 const { gtag } = useGtag()
 gtag('event', 'screen_view', { screen_name: 'case-list' })
 
-// ===== 数据 =====
-const featuredCases = getFeaturedCases()
+// ===== 数据源：promotion/case-share 公开分页 =====
+// 行程列表是页面主体内容，必须服务端渲染（SEO 规范 §1.2），否则搜索引擎读到的是空列表
+// 行程库全站共用一份请求（见 useTripApi），和顶部导航菜单同源；接口异常时为空数组，页面显示空态
+const caseList = ref<any[]>(await useAllTrips())
+
+// 精选：接口 topHome 优先，不足 3 个补最新
+const featuredCases = computed(() => {
+	if (!caseList.value.length)
+		return []
+	const top = caseList.value.filter(c => c.topHome)
+	return (top.length ? top : [...caseList.value].sort((a, b) => b.id - a.id)).slice(0, 3)
+})
 
 // ===== 筛选 + 排序状态 =====
+// 一级筛选：定制类型（仅行程 / 仅陪侍 / 全套尊享），二级筛选：出行场景
+const activeService = ref<string>('all')
 const activeFilter = ref<string>('all')
 const activeSort = ref<string>('latest')
+
+const serviceTabs = [
+	{ key: 'all', labelKey: 'tour.caseList.filterAll' },
+	{ key: 'trip', labelKey: 'tour.caseList.serviceTrip' },
+	{ key: 'assistant', labelKey: 'tour.caseList.serviceAssistant' },
+	{ key: 'full', labelKey: 'tour.caseList.serviceFull' },
+]
 
 const filterTabs = [
 	{ key: 'all', labelKey: 'tour.caseList.filterAll' },
@@ -39,24 +57,24 @@ const filterTabs = [
 
 const sortTabs = [
 	{ key: 'latest', labelKey: 'tour.caseList.sortLatest' },
-	{ key: 'rating', labelKey: 'tour.caseList.sortRating' },
 	{ key: 'daysAsc', labelKey: 'tour.caseList.sortDaysAsc' },
 	{ key: 'daysDesc', labelKey: 'tour.caseList.sortDaysDesc' },
 ]
 
-// 筛选 + 排序（computed 实现）
-const filteredAndSortedCases = computed<TourCase[]>(() => {
-	let list = tourCases
-	// 筛选
+// 筛选 + 排序（computed 实现；定制类型 × 场景双条件，数据源为接口统一列表）
+const filteredAndSortedCases = computed<any[]>(() => {
+	let list = caseList.value
+	// 一级筛选：定制类型
+	if (activeService.value !== 'all') {
+		list = list.filter(c => c.serviceType === activeService.value)
+	}
+	// 二级筛选：出行场景
 	if (activeFilter.value !== 'all') {
 		list = list.filter(c => c.type === activeFilter.value)
 	}
 	// 排序（拷贝避免影响源数组）
 	const sorted = [...list]
 	switch (activeSort.value) {
-		case 'rating':
-			sorted.sort((a, b) => b.rating - a.rating)
-			break
 		case 'daysAsc':
 			sorted.sort((a, b) => a.days - b.days)
 			break
@@ -72,34 +90,42 @@ const filteredAndSortedCases = computed<TourCase[]>(() => {
 	return sorted
 })
 
-// type → 中文标签映射（用于卡片角标）
-const typeLabelMap: Record<string, string> = {
-	business: '商务',
-	family: '家庭',
-	romantic: '蜜月',
-	culture: '文化',
-	special: '特色',
-	team: '团建',
+// 精选卡的分类行（场景 · 定制类型），与筛选项同一套文案（英文站不出现硬编码中文）
+const typeKeyMap: Record<string, string> = {
+	business: 'tour.caseList.filterBusiness',
+	family: 'tour.caseList.filterFamily',
+	romantic: 'tour.caseList.filterRomantic',
+	culture: 'tour.caseList.filterCulture',
+	special: 'tour.caseList.filterSpecial',
+	team: 'tour.caseList.filterTeam',
 }
 
-// 数据横幅
-const stats = [
-	{ num: '5000+', labelKey: 'tour.caseList.statsReviews' },
-	{ num: '98.6%', labelKey: 'tour.caseList.statsRating' },
-	{ num: '200+', labelKey: 'tour.caseList.statsCities' },
-	{ num: '50万+', labelKey: 'tour.caseList.statsDays' },
-]
-
-// 合作媒体占位
-const mediaLogos = ['TripAdvisor', 'Lonely Planet', 'Forbes Travel', 'Condé Nast', 'Travel+Leisure']
+const serviceKeyMap: Record<string, string> = {
+	trip: 'tour.caseList.serviceTrip',
+	assistant: 'tour.caseList.serviceAssistant',
+	full: 'tour.caseList.serviceFull',
+}
 
 function tr(key: string, fallback: string) {
 	return $t(key) !== key ? $t(key) : fallback
 }
 
-function destinationName(route: string) {
-	// 从 route 提取主题作为占位图文字，取第一段
-	return route.split('·')[0].trim() || route
+function kindLabel(c: any) {
+	const type = c.type ? tr(typeKeyMap[c.type], '') : ''
+	const service = c.serviceType ? tr(serviceKeyMap[c.serviceType], '') : ''
+	return [type, service].filter(Boolean).join(' · ')
+}
+
+// 数据横幅：只展示核实过的数字；评价数、满意度这类未经核实的占位数字不上线
+const stats = [
+	{ num: '10+', labelKey: 'tour.caseList.statsYears' },
+	{ num: '500+', labelKey: 'tour.caseList.statsAgencies' },
+	{ num: '200+', labelKey: 'tour.caseList.statsCities' },
+]
+
+// 标题形如「Yunnan · Kunming, Dali and Lijiang · 8 Days」，第一段是目的地（无封面时的占位文字）
+function destinationName(title: string) {
+	return String(title || '').split('·')[0].trim() || String(title || '')
 }
 </script>
 
@@ -109,12 +135,16 @@ function destinationName(route: string) {
 		<section class="case-list-hero">
 			<div class="case-list-hero__bg"></div>
 			<div class="case-list-hero__inner">
-				<span class="case-list-hero__eyebrow">CUSTOMER STORIES</span>
+				<span class="case-list-hero__eyebrow">{{ $t('tour.caseList.eyebrow') }}</span>
 				<h1 class="case-list-hero__title">
-					{{ tr('tour.caseList.heroTitle', '客户真实案例分享') }}
+					{{ tr('tour.caseList.heroTitle', 'Trip Ideas & Sample Itineraries') }}
 				</h1>
 				<p class="case-list-hero__subtitle">
-					{{ tr('tour.caseList.heroSub', '他们的旅行故事，或许就是你的下一段旅程') }}
+					{{ tr('tour.caseList.heroSub', 'Day-by-day routes from our planners') }}
+				</p>
+				<!-- 示例行程口径：没有关联真实订单的行程一律按示例展示，不写成客户故事 -->
+				<p class="case-list-hero__note">
+					{{ tr('tour.caseList.sampleNote', '') }}
 				</p>
 			</div>
 			<div class="case-list-stats">
@@ -127,101 +157,113 @@ function destinationName(route: string) {
 			</div>
 		</section>
 
-		<!-- ② 精选案例大卡片 -->
+		<!-- ② 精选行程（左图右文大卡片） -->
 		<section class="case-list-featured">
 			<div class="case-list-featured__inner">
 				<h2 class="case-list-featured__heading">
-					{{ tr('tour.caseList.featuredHeading', '每月精选') }}
+					{{ tr('tour.caseList.featuredHeading', 'Featured Routes') }}
 				</h2>
 				<p class="case-list-featured__sub">
-					{{ tr('tour.caseList.heroSub', '真实订单 · 真实故事 · 真实体验') }}
+					{{ tr('tour.caseList.featuredSub', 'Routes our planners know best, planned day by day') }}
 				</p>
 
-				<article
+				<NuxtLink
 					v-for="c in featuredCases"
 					:key="c.id"
+					:to="$path(`/case/${c.id}`)"
 					class="case-list-featured__card"
 				>
-					<!-- 左：渐变大图占位 -->
+					<!-- 左：封面照片 -->
 					<div class="case-list-featured__media">
-						<span class="case-list-featured__media-tag">{{ tr('tour.caseList.featuredHeading', '精选') }}</span>
-						<span class="case-list-featured__media-name">{{ destinationName(c.route) }}</span>
+						<TripPhoto
+							v-if="c.picUrl"
+							:src="c.picUrl"
+							:alt="c.title"
+							class="case-list-featured__image"
+							:width="960"
+							:height="720"
+							sizes="(max-width: 1024px) 100vw, 45vw"
+						/>
+						<span v-else class="case-list-featured__media-name">{{ destinationName(c.title) }}</span>
+						<span class="case-list-featured__media-tag">
+							{{ c.orderId > 0 ? $t('tour.caseDetail.verifiedOrder') : $t('tour.caseList.sampleBadge') }}
+						</span>
 					</div>
-					<!-- 右：Before/After 叙事 -->
+					<!-- 右：标题 + 概览 + 快速信息 -->
 					<div class="case-list-featured__body">
-						<div class="case-list-featured__author">
-							<div class="case-list-featured__avatar" :class="c.avatarCls">
-								{{ c.avatar }}
-							</div>
-							<div class="case-list-featured__author-info">
-								<p class="case-list-featured__name">
-									{{ c.name }}
-									<span class="case-list-featured__rating">★ {{ c.rating.toFixed(1) }}</span>
-								</p>
-								<p class="case-list-featured__author-meta">
-									{{ c.meta }}
-								</p>
-							</div>
-						</div>
-
-						<p class="case-list-featured__route">
-							{{ c.route }}
+						<p v-if="kindLabel(c)" class="case-list-featured__kind">
+							{{ kindLabel(c) }}
 						</p>
-
-						<div class="case-list-featured__narrative">
-							<div class="case-list-featured__narrative-block">
-								<span class="case-list-featured__narrative-label">
-									{{ tr('tour.caseList.beforeLabel', 'Before') }}
-								</span>
-								<p class="case-list-featured__narrative-text">
-									{{ c.beforeSharing }}
-								</p>
-							</div>
-							<div class="case-list-featured__narrative-block case-list-featured__narrative-block--after">
-								<span class="case-list-featured__narrative-label">
-									{{ tr('tour.caseList.afterLabel', 'After') }}
-								</span>
-								<p class="case-list-featured__narrative-text">
-									{{ c.afterSharing }}
-								</p>
-							</div>
-						</div>
-
+						<h3 class="case-list-featured__title">
+							{{ c.title }}
+						</h3>
+						<p class="case-list-featured__overview">
+							{{ c.introduction }}
+						</p>
+						<ul class="case-list-featured__meta">
+							<li v-if="c.days">
+								{{ $t('tour.caseList.daysLabel', { n: c.days }) }}
+							</li>
+							<li v-if="c.people">
+								{{ c.people }}
+							</li>
+							<li v-if="c.budget" class="case-list-featured__budget">
+								{{ c.budget }}
+							</li>
+						</ul>
 						<div class="case-list-featured__footer">
-							<span class="case-list-featured__verified">
-								<strong>✓</strong> {{ $t('tour.caseDetail.verifiedOrder') }} · {{ c.date }}
+							<!-- 客户署名和日期只给关联了真实订单的行程展示 -->
+							<span v-if="c.orderId > 0" class="case-list-featured__verified">
+								<strong>✓</strong> {{ c.author }} · {{ c.date }}
 							</span>
-							<NuxtLink :to="$path(`/case/${c.id}`)" class="case-list-featured__link">
-								{{ tr('tour.caseList.viewStory', '查看完整故事') }} →
-							</NuxtLink>
+							<span class="case-list-featured__link">
+								{{ tr('tour.caseList.viewStory', 'View Itinerary') }} →
+							</span>
 						</div>
 					</div>
-				</article>
+				</NuxtLink>
 			</div>
 		</section>
 
-		<!-- ③ 全部案例列表（筛选+排序） -->
+		<!-- ③ 全部行程列表（筛选+排序） -->
 		<section class="case-list-all">
 			<div class="case-list-all__inner">
 				<h2 class="case-list-all__heading">
-					{{ tr('tour.caseList.heroTitle', '全部真实案例') }}
+					{{ tr('tour.caseList.allHeading', 'All Itineraries') }}
 				</h2>
 
-				<!-- 工具栏：筛选 + 排序 -->
+				<!-- 工具栏：定制类型（一级）+ 场景（二级）+ 排序 -->
 				<div class="case-list-all__toolbar">
-					<div class="case-list-all__filters">
-						<button
-							v-for="tab in filterTabs"
-							:key="tab.key"
-							class="case-list-all__filter"
-							:class="{ 'case-list-all__filter--active': activeFilter === tab.key }"
-							@click="activeFilter = tab.key"
-						>
-							{{ tr(tab.labelKey, tab.key) }}
-						</button>
+					<div class="case-list-all__filter-group">
+						<span class="case-list-all__group-label">{{ tr('tour.caseList.serviceGroupLabel', 'Service Type') }}</span>
+						<div class="case-list-all__filters case-list-all__filters--service">
+							<button
+								v-for="tab in serviceTabs"
+								:key="tab.key"
+								class="case-list-all__filter"
+								:class="{ 'case-list-all__filter--active': activeService === tab.key }"
+								@click="activeService = tab.key"
+							>
+								{{ tr(tab.labelKey, tab.key) }}
+							</button>
+						</div>
+					</div>
+					<div class="case-list-all__filter-group">
+						<span class="case-list-all__group-label">{{ tr('tour.caseList.sceneGroupLabel', 'Travel Scene') }}</span>
+						<div class="case-list-all__filters">
+							<button
+								v-for="tab in filterTabs"
+								:key="tab.key"
+								class="case-list-all__filter"
+								:class="{ 'case-list-all__filter--active': activeFilter === tab.key }"
+								@click="activeFilter = tab.key"
+							>
+								{{ tr(tab.labelKey, tab.key) }}
+							</button>
+						</div>
 					</div>
 					<div class="case-list-all__sorts">
-						<span class="case-list-all__sort-label">排序：</span>
+						<span class="case-list-all__sort-label">{{ tr('tour.caseList.sortLabel', 'Sort') }}</span>
 						<button
 							v-for="s in sortTabs"
 							:key="s.key"
@@ -236,102 +278,67 @@ function destinationName(route: string) {
 
 				<!-- 卡片网格 -->
 				<div v-if="filteredAndSortedCases.length" class="case-list-all__grid">
-					<NuxtLink
-						v-for="c in filteredAndSortedCases"
-						:key="c.id"
-						:to="$path(`/case/${c.id}`)"
-						class="case-card"
-					>
-						<div class="case-card__media">
-							<span class="case-card__type-tag">{{ typeLabelMap[c.type] }}</span>
-							<span class="case-card__media-name">{{ destinationName(c.route) }}</span>
-						</div>
-						<div class="case-card__body">
-							<div class="case-card__author">
-								<div class="case-card__avatar" :class="c.avatarCls">
-									{{ c.avatar }}
-								</div>
-								<div class="case-card__author-info">
-									<p class="case-card__name">
-										{{ c.name }}
-									</p>
-									<p class="case-card__meta">
-										{{ c.meta }}
-									</p>
-								</div>
-							</div>
-							<p class="case-card__route">
-								{{ destinationName(c.route) }}
-								<span class="case-card__days">· {{ c.days }}天</span>
-							</p>
-							<p class="case-card__sharing">
-								{{ c.sharing }}
-							</p>
-							<div class="case-card__footer">
-								<div class="case-card__rating-wrap">
-									<span class="case-card__stars">★★★★★</span>
-									<span class="case-card__rating-num">{{ c.rating.toFixed(1) }}</span>
-									<span class="case-card__verified">✓ {{ $t('tour.caseDetail.verifiedOrder') }}</span>
-								</div>
-								<span class="case-card__link">{{ tr('tour.caseList.viewStory', '查看') }} →</span>
-							</div>
-						</div>
-					</NuxtLink>
+					<TripCard v-for="c in filteredAndSortedCases" :key="c.id" :item="c" />
 				</div>
 				<div v-else class="case-list-all__empty">
-					{{ tr('tour.caseList.emptyHint', '暂无相关案例') }}
+					{{ tr('tour.caseList.emptyHint', 'No itineraries match this filter yet') }}
 				</div>
 			</div>
 		</section>
 
-		<!-- ④ 定制师说 -->
+		<!-- ④ 这些示例行程怎么用 -->
 		<section class="case-list-planner">
 			<div class="case-list-planner__inner">
 				<h2 class="case-list-planner__heading">
-					{{ tr('tour.caseList.plannerNotes', '定制师说') }}
+					{{ tr('tour.caseList.plannerNotes', 'How These Sample Itineraries Work') }}
 				</h2>
 				<div class="case-list-planner__card">
 					<div class="case-list-planner__planner">
 						<div class="case-list-planner__avatar">
-							王
+							i
 						</div>
 						<div class="case-list-planner__planner-info">
 							<p class="case-list-planner__planner-name">
-								王规划师
+								{{ tr('tour.caseList.plannerName', 'iswink Planning Team') }}
 							</p>
 							<p class="case-list-planner__planner-meta">
-								8年经验 · 擅长丝绸之路
+								{{ tr('tour.caseList.plannerMeta', 'Senior itinerary planners') }}
 							</p>
 						</div>
 					</div>
+					<!-- 规划团队的工作方式说明，不编造客户个案 -->
 					<p class="case-list-planner__text">
-						{{ tr('tour.caseList.plannerQuote', '每个客户的需求都是独一无二的。定制旅行不是把现成的行程卖给客户，而是先听懂他们的故事——为什么出发、和谁同行、期待怎样的回忆。张先生一家的丝绸之路，我们花了三天反复打磨节奏，就为了让孩子既不累又能真正触摸到千年文明。这份用心，是跟团游永远给不了的。') }}
+						{{ tr('tour.caseList.plannerQuote', '') }}
 					</p>
 					<p class="case-list-planner__signature">
-						— {{ tr('tour.caseList.plannerSignature', 'iswink 资深规划师团队') }}
+						— {{ tr('tour.caseList.plannerSignature', 'iswink Planning Team') }}
 					</p>
 				</div>
 			</div>
 		</section>
 
-		<!-- ⑤ 底部CTA + 社交信任 -->
+		<!-- ⑤ 底部CTA -->
 		<section class="case-list-cta">
 			<div class="case-list-cta__inner">
 				<h2 class="case-list-cta__title">
-					{{ tr('tour.caseList.bottomCtaTitle', '5000+ 位客户的共同选择') }}
+					{{ tr('tour.caseList.bottomCtaTitle', 'Start From One of These Routes') }}
 				</h2>
 				<p class="case-list-cta__desc">
-					{{ tr('tour.caseList.bottomCtaDesc', '加入他们，开启你的专属旅程') }}
+					{{ tr('tour.caseList.bottomCtaDesc', '') }}
 				</p>
-				<NuxtLink :to="$path('/custom')" class="case-list-cta__btn">
-					{{ tr('tour.cta.submit', '免费定制行程') }}
-				</NuxtLink>
-				<p class="case-list-cta__trust-label">
-					{{ tr('tour.caseList.trustLabel', '权威媒体推荐') }}
-				</p>
-				<div class="case-list-cta__logos">
-					<span v-for="logo in mediaLogos" :key="logo" class="case-list-cta__logo">{{ logo }}</span>
+				<div class="case-list-cta__btns">
+					<NuxtLink :to="$path('/full')" class="case-list-cta__btn">
+						{{ tr('tour.ctaNav.full', 'Full Service') }}
+					</NuxtLink>
+					<NuxtLink :to="$path('/custom')" class="case-list-cta__btn case-list-cta__btn--ghost">
+						{{ tr('tour.ctaNav.trip', 'Custom Trip') }}
+					</NuxtLink>
+					<NuxtLink :to="$path('/companion')" class="case-list-cta__btn case-list-cta__btn--ghost">
+						{{ tr('tour.ctaNav.assistant', 'Companion Service') }}
+					</NuxtLink>
 				</div>
+				<!-- 「权威媒体推荐」一栏是设计阶段的占位内容，没有真实的媒体合作，不能对外展示；
+				日后有真实报道再接真实媒体信息 -->
 			</div>
 		</section>
 	</div>

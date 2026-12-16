@@ -1,54 +1,49 @@
 <script setup lang="ts">
 defineOptions({ name: 'AppTourPackages' })
 
-// 特色玩法套餐（静态，固定 4 卡片）
-const packages = [
+// 特色路线：从行程库里按关键词挑 4 条旗舰路线，卡片直接链到对应的行程详情。
+// 用关键词匹配而不是写死编号：后台删改行程后不会留下死链，匹配不到的卡片退回定制页。
+// 关键词带上标题里的分隔点（如 "Yunnan ·"），这样"云南慢游"之类的新行程不会顶掉这四条经典路线
+const flagshipRoutes = [
 	{
-		image: '/images/tour/pkg-silkroad.jpg',
-		altKey: 'tour.packages.silkroad.alt',
-		altFallback: '丝绸之路文化深度游',
-		titleKey: 'tour.packages.silkroad.title',
-		titleFallback: '丝绸之路文化之旅',
-		descKey: 'tour.packages.silkroad.desc',
-		descFallback: '西安至敦煌 12 天，穿越千年丝路文明',
-		days: '12',
+		key: 'silkroad',
+		keywords: ['Silk Road ·'],
+		fallbackDays: '12',
 	},
 	{
-		image: '/images/tour/pkg-yunnan.jpg',
-		altKey: 'tour.packages.yunnan.alt',
-		altFallback: '云南少数民族风情游',
-		titleKey: 'tour.packages.yunnan.title',
-		titleFallback: '云南秘境探索',
-		descKey: 'tour.packages.yunnan.desc',
-		descFallback: '昆明大理丽江 8 天，感受少数民族风情',
-		days: '8',
+		key: 'yunnan',
+		keywords: ['Yunnan ·'],
+		fallbackDays: '8',
 	},
 	{
-		image: '/images/tour/pkg-tibet.jpg',
-		altKey: 'tour.packages.tibet.alt',
-		altFallback: '西藏高原心灵之旅',
-		titleKey: 'tour.packages.tibet.title',
-		titleFallback: '西藏心灵朝圣',
-		descKey: 'tour.packages.tibet.desc',
-		descFallback: '拉萨林芝 10 天，高原圣境的心灵洗礼',
-		days: '10',
+		key: 'tibet',
+		keywords: ['Tibet ·'],
+		fallbackDays: '10',
 	},
 	{
-		image: '/images/tour/pkg-jiangnan.jpg',
-		altKey: 'tour.packages.jiangnan.alt',
-		altFallback: '江南水乡古镇游',
-		titleKey: 'tour.packages.jiangnan.title',
-		titleFallback: '江南水乡雅韵',
-		descKey: 'tour.packages.jiangnan.desc',
-		descFallback: '苏州杭州乌镇 6 天，诗画江南的慢生活',
-		days: '6',
+		key: 'jiangnan',
+		keywords: ['Jiangnan Water Towns ·'],
+		fallbackDays: '6',
 	},
 ]
 
-const router = useRouter()
-function goCustom() {
-	router.push($path('/custom'))
-}
+// 行程库全站共用一份请求（见 useTripApi），和顶部导航菜单、/case 列表页同源。
+// 这一块是首页到行程详情的主要内链来源，必须服务端渲染（SEO 规范 §1.2）；
+// 接口异常时为空数组，四张卡都退回定制页，不留空位
+const trips = await useAllTrips()
+
+const routes = flagshipRoutes.map((route) => {
+	const trip = trips.find(t => route.keywords.some(k => String(t?.title || '').includes(k)))
+	return {
+		...route,
+		id: trip?.id || 0,
+		picUrl: trip?.picUrl || '',
+		// 匹配到行程就用行程库里的标题和概览；没有就用语言包里的兜底文案
+		title: trip?.title || '',
+		introduction: trip?.introduction || '',
+		days: trip?.days || route.fallbackDays,
+	}
+})
 
 function tr(key: string, fallback: string) {
 	return $t(key) !== key ? $t(key) : fallback
@@ -59,36 +54,55 @@ function tr(key: string, fallback: string) {
 	<section class="tour-packages site-grid site-grid--vertical-100 site-grid--full">
 		<header class="tour-packages__header">
 			<h2 class="tour-packages__title">
-				{{ tr('tour.packages.heading', '特色玩法套餐') }}
+				{{ tr('tour.packages.heading', 'Signature Routes') }}
 			</h2>
 			<p class="tour-packages__subtitle">
-				{{ tr('tour.packages.subheading', '精选热门路线，可直接定制或作为灵感参考') }}
+				{{ tr('tour.packages.subheading', 'Four flagship routes, planned day by day') }}
 			</p>
 		</header>
 
 		<div class="tour-packages__grid site-container">
-			<article
-				v-for="item in packages"
-				:key="item.titleFallback"
+			<NuxtLink
+				v-for="route in routes"
+				:key="route.key"
+				:to="route.id ? $path(`/case/${route.id}`) : $path('/custom')"
 				class="tour-packages__card"
-				@click="goCustom"
 			>
-				<div class="tour-packages__image-wrap tour-packages__image-wrap--placeholder">
-					<span class="tour-packages__placeholder-text">{{ tr(item.altKey, item.altFallback) }}</span>
-					<span class="tour-packages__days">{{ item.days }} {{ tr('tour.packages.days', '天') }}</span>
+				<div
+					class="tour-packages__image-wrap"
+					:class="{ 'tour-packages__image-wrap--placeholder': !route.picUrl }"
+				>
+					<TripPhoto
+						v-if="route.picUrl"
+						:src="route.picUrl"
+						:alt="route.title"
+						class="tour-packages__image"
+						:width="800"
+						:height="600"
+						sizes="(max-width: 720px) 100vw, (max-width: 1024px) 50vw, 25vw"
+					/>
+					<span v-else class="tour-packages__placeholder-text">
+						{{ tr(`tour.packages.${route.key}.alt`, '') }}
+					</span>
+					<span class="tour-packages__days">{{ route.days }} {{ tr('tour.packages.days', 'days') }}</span>
 				</div>
 				<div class="tour-packages__info">
 					<h3 class="tour-packages__card-title">
-						{{ tr(item.titleKey, item.titleFallback) }}
+						<template v-if="route.title">
+							{{ route.title }}
+						</template>
+						<template v-else>
+							{{ tr(`tour.packages.${route.key}.title`, '') }}
+						</template>
 					</h3>
 					<p class="tour-packages__card-desc">
-						{{ tr(item.descKey, item.descFallback) }}
+						{{ route.introduction || tr(`tour.packages.${route.key}.desc`, '') }}
 					</p>
 					<span class="tour-packages__link">
-						{{ tr('tour.packages.customize', '定制此路线') }} →
+						{{ route.id ? tr('tour.packages.viewItinerary', 'View Itinerary') : tr('tour.packages.customize', 'Customize This Route') }} →
 					</span>
 				</div>
-			</article>
+			</NuxtLink>
 		</div>
 	</section>
 </template>

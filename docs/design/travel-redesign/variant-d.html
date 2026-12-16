@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>对比稿 D · 行程样张（按 frontend-design 重做）— /custom</title>
+<link rel="stylesheet" href="skin.css">
+<style>
+	/* ============ 对比稿 D：按官方 frontend-design 的流程重做 ============
+	   方案与自查见 plan-d.md。一句话：头图直接展示产品本身——一份逐日行程样张；
+	   其余内容不再装卡片，整页只有行程样张和表单两块白色面板。 */
+	.sec-head h2 { font-size: var(--fs-32); line-height: 1.25; }
+	.sec-head p { color: var(--ink-2); text-wrap: balance; }
+	.d-link { font-size: var(--fs-16); font-weight: 500; text-decoration: underline; text-decoration-color: var(--line-ctrl); text-underline-offset: 4px; transition: text-decoration-color var(--t-fast) var(--ease); }
+	.d-link:hover { text-decoration-color: var(--ink); }
+
+	/* ① 头图：左标题，右行程样张 */
+	.d-hero__bg { background-image: url("https://images.unsplash.com/photo-1508804185872-d7badad00f7d?auto=format&fit=crop&w=2000&q=80"); }
+	.d-hero__grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--sp-7); align-items: center; min-height: 600px; padding-top: var(--sp-7); padding-bottom: var(--sp-7); }
+	.d-hero__text h1 { max-width: 6.2em; margin-bottom: var(--sp-4); font-size: 64px; font-weight: 700; line-height: 1.12; letter-spacing: -.5px; }
+	.d-hero__lead { max-width: 22em; margin-bottom: var(--sp-6); font-size: var(--fs-20); line-height: 1.5; color: rgba(255, 255, 255, .88); text-wrap: balance; }
+	.d-plan { padding: var(--sp-6); border-radius: var(--r-s); background: var(--card); color: var(--ink); box-shadow: var(--shadow-2); }
+	.d-plan h2 { font-size: var(--fs-24); font-weight: 600; line-height: 1.35; }
+	.d-plan__sub { margin-top: 2px; font-size: var(--fs-14); color: var(--ink-3); }
+	.d-plan__days { margin-top: var(--sp-5); border-top: 1px solid var(--line); }
+	.d-plan__days li { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: var(--sp-3); padding: 10px 0; border-bottom: 1px solid var(--line); font-size: var(--fs-16); line-height: 1.5; }
+	.d-plan__days b { font-weight: 600; }
+	.d-plan__foot { margin-top: var(--sp-3); font-size: var(--fs-12); color: var(--ink-3); }
+
+	/* ② 目的地：纯照片，图下只有名称、价格、天数 */
+	.d-places { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-6) var(--sp-5); }
+	.place { display: block; overflow: visible; background: none; border-radius: 0; }
+	.place:hover { transform: none; box-shadow: none; }
+	.place.is-selected { outline: none; }
+	.place__fig { overflow: hidden; border-radius: var(--r-s); }
+	.place.is-selected .place__fig { outline: 2px solid var(--accent); outline-offset: 3px; }
+	.place__img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; transition: transform var(--t-slow) var(--ease); }
+	.place:hover .place__img { transform: scale(1.04); }
+	.place__name { display: block; margin-top: var(--sp-3); font-size: var(--fs-16); font-weight: 600; }
+	.place.is-selected .place__name { color: var(--accent); }
+	.place__meta { display: flex; justify-content: space-between; margin-top: 2px; font-size: var(--fs-14); color: var(--ink-3); }
+	.place__meta b { font-weight: 600; color: var(--ink); }
+
+	/* ③ 表单：左边说明和承诺，右边面板 */
+	.d-form-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--sp-7); align-items: center; }
+	.d-form-intro h2 { max-width: 9em; margin-bottom: var(--sp-4); font-size: var(--fs-32); font-weight: 600; line-height: 1.25; }
+	.d-form-intro > p { max-width: 20em; font-size: var(--fs-20); line-height: 1.5; color: var(--ink-2); }
+	.d-assure { display: grid; gap: var(--sp-3); margin-top: var(--sp-6); font-size: var(--fs-16); }
+	.d-assure li { display: flex; align-items: center; gap: var(--sp-3); }
+
+	/* ④ 案例：图文，无边框 */
+	.d-stories { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-6); }
+	.story { display: block; }
+	.story__fig { overflow: hidden; border-radius: var(--r-s); }
+	.story__img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; transition: transform var(--t-slow) var(--ease); }
+	.story:hover .story__img { transform: scale(1.04); }
+	.story__title { margin-top: var(--sp-4); font-size: var(--fs-20); font-weight: 600; line-height: 1.35; }
+	.story__quote { display: -webkit-box; overflow: hidden; margin-top: var(--sp-2); font-size: var(--fs-16); line-height: 1.7; color: var(--ink-2); -webkit-line-clamp: 4; -webkit-box-orient: vertical; }
+	.story__meta { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-4); margin-top: var(--sp-3); font-size: var(--fs-14); color: var(--ink-3); }
+
+	/* ⑤ 四步：真实的先后顺序，所以保留编号，不装圈 */
+	.d-flow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-6); }
+	.d-flow__no { display: block; margin-bottom: var(--sp-2); font-size: var(--fs-32); font-weight: 600; line-height: 1.2; color: var(--ink-3); }
+	.d-flow h3 { margin-bottom: 2px; font-size: var(--fs-16); font-weight: 600; }
+	.d-flow p { font-size: var(--fs-14); color: var(--ink-3); }
+
+	/* ⑥ 问答：左标题右列表 */
+	.d-faq-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--sp-7); align-items: start; }
+	.d-faq-grid .sec-head { margin-bottom: var(--sp-5); }
+
+	/* ⑦ 收尾：一行字加一个按钮 */
+	.d-end { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-6); }
+	.d-end h2 { font-size: var(--fs-32); font-weight: 600; line-height: 1.25; }
+
+	/* 全页唯一一处自动动效：头图加载时依次出现 */
+	@keyframes d-rise {
+		from { opacity: 0; transform: translateY(10px); }
+		to { opacity: 1; transform: none; }
+	}
+	.d-hero__text h1,
+	.d-hero__lead,
+	.d-hero__text .btn,
+	.d-plan,
+	.d-plan__days li { animation: d-rise .5s var(--ease) both; }
+	.d-hero__lead { animation-delay: .12s; }
+	.d-hero__text .btn { animation-delay: .22s; }
+	.d-plan { animation-delay: .34s; }
+	.d-plan__days li:nth-child(1) { animation-delay: .5s; }
+	.d-plan__days li:nth-child(2) { animation-delay: .57s; }
+	.d-plan__days li:nth-child(3) { animation-delay: .64s; }
+	.d-plan__days li:nth-child(4) { animation-delay: .71s; }
+	.d-plan__days li:nth-child(5) { animation-delay: .78s; }
+	.d-plan__days li:nth-child(6) { animation-delay: .85s; }
+
+	@media (max-width: 900px) {
+		.d-hero__grid,
+		.d-form-grid,
+		.d-faq-grid { grid-template-columns: 1fr; }
+		.d-hero__text h1 { font-size: 40px; }
+		.d-hero__grid { gap: var(--sp-5); }
+		.d-places,
+		.d-flow { grid-template-columns: 1fr 1fr; }
+		.d-stories { grid-template-columns: 1fr; }
+		.d-end { flex-direction: column; align-items: flex-start; }
+	}
+</style>
+</head>
+<body>
+
+<svg class="sprite" xmlns="http://www.w3.org/2000/svg">
+	<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></symbol>
+	<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></symbol>
+	<symbol id="i-bag" viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-6z"/><path d="M3 6h18M16 10a4 4 0 0 1-8 0"/></symbol>
+	<symbol id="i-user" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+	<symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></symbol>
+</svg>
+
+<header class="site-header">
+	<div class="wrap">
+		<a class="logo" href="#"><i></i>iswink</a>
+		<nav class="nav" aria-label="主导航">
+			<a href="#">热门目的地</a>
+			<a href="#" class="is-active">定制旅行</a>
+			<a href="#">主题玩法</a>
+			<a href="#">旅行指南</a>
+		</nav>
+		<div class="nav nav--right">
+			<a href="#">客户真实案例分享</a>
+			<a href="#">专属服务团队</a>
+			<a href="#" aria-label="语言"><svg class="icon"><use href="#i-globe"/></svg></a>
+			<a href="#" aria-label="搜索"><svg class="icon"><use href="#i-search"/></svg></a>
+			<a href="#" aria-label="购物车"><svg class="icon"><use href="#i-bag"/></svg></a>
+			<a href="#" aria-label="我的账号"><svg class="icon"><use href="#i-user"/></svg></a>
+		</div>
+	</div>
+</header>
+
+<!-- ① 头图 -->
+<section class="banner d-hero">
+	<div class="banner__bg d-hero__bg" role="img" aria-label="秋天的长城"></div>
+	<div class="wrap d-hero__grid">
+		<div class="d-hero__text">
+			<h1>开启您的专属中国之旅</h1>
+			<p class="d-hero__lead">资深规划师 1 对 1 定制行程，前期咨询免费</p>
+			<a class="btn btn--inverse btn--lg" href="#plan">免费获取行程方案</a>
+		</div>
+		<aside class="d-plan" aria-label="行程样张">
+			<h2>行程样张：江南水乡 6 天</h2>
+			<p class="d-plan__sub">为林雅婷和两位闺蜜设计</p>
+			<ol class="d-plan__days">
+				<li><b>D1</b><span>抵达苏州，入住临河精品民宿</span></li>
+				<li><b>D2</b><span>拙政园，下午学苏绣</span></li>
+				<li><b>D3</b><span>去杭州，环西湖骑行</span></li>
+				<li><b>D4</b><span>龙井村采茶，晚上私房菜烹饪课</span></li>
+				<li><b>D5</b><span>乌镇，住西栅景区里</span></li>
+				<li><b>D6</b><span>睡到自然醒，返程</span></li>
+			</ol>
+			<p class="d-plan__foot">每一份行程都按人单独设计</p>
+		</aside>
+	</div>
+</section>
+
+<!-- ② 目的地 -->
+<section class="sec sec--alt" id="inspire">
+	<div class="wrap">
+		<div class="sec-head sec-head--split">
+			<div>
+				<h2>想去哪儿</h2>
+				<p>点一个目的地，自动填进下面的表单</p>
+			</div>
+			<button type="button" class="d-link">查看全部 12 个目的地</button>
+		</div>
+		<div class="d-places">
+			<a class="dest place" href="#plan" data-name="北京">
+				<div class="place__fig"><img class="place__img" src="https://images.unsplash.com/photo-1508804185872-d7badad00f7d?auto=format&fit=crop&w=640&q=72" alt="北京" loading="lazy"></div>
+				<span class="place__name">北京</span>
+				<span class="place__meta"><b>$4,000 起</b><span>5 天起</span></span>
+			</a>
+			<a class="dest place" href="#plan" data-name="云南">
+				<div class="place__fig"><img class="place__img" src="https://images.unsplash.com/photo-1677922069736-288fd584c916?auto=format&fit=crop&w=640&q=72" alt="云南" loading="lazy"></div>
+				<span class="place__name">云南</span>
+				<span class="place__meta"><b>$6,000 起</b><span>8 天起</span></span>
+			</a>
+			<a class="dest place" href="#plan" data-name="西藏">
+				<div class="place__fig"><img class="place__img" src="https://images.unsplash.com/photo-1701913997567-746dd137eff6?auto=format&fit=crop&w=640&q=72" alt="西藏" loading="lazy"></div>
+				<span class="place__name">西藏</span>
+				<span class="place__meta"><b>$10,000 起</b><span>10 天起</span></span>
+			</a>
+			<a class="dest place" href="#plan" data-name="桂林">
+				<div class="place__fig"><img class="place__img" src="https://images.unsplash.com/photo-1771967141873-8b714205f4bd?auto=format&fit=crop&w=640&q=72" alt="桂林" loading="lazy"></div>
+				<span class="place__name">桂林</span>
+				<span class="place__meta"><b>$5,000 起</b><span>5 天起</span></span>
+			</a>
+			<a class="dest place" href="#plan" data-name="新疆">
+				<div class="place__fig"><img class="place__img" src="https://images.unsplash.com/photo-1568720181265-da60d15851b8?auto=format&fit=crop&w=640&q=72" alt="新疆" loading="lazy"></div>
+				<span class="place__name">新疆</span>
+				<span class="place__meta"><b>$9,000 起</b><span>10 天起</span></span>
+			</a>
+			<a class="dest place" href="#plan" data-name="成都">
+				<div class="place__fig"><img class="place__img" src="https://images.unsplash.com/photo-1627209011444-a920214c51d5?auto=format&fit=crop&w=640&q=72" alt="成都" loading="lazy"></div>
+				<span class="place__name">成都</span>
+				<span class="place__meta"><b>$4,500 起</b><span>4 天起</span></span>
+			</a>
+			<a class="dest place" href="#plan" data-name="丝绸之路">
+				<div class="place__fig"><img class="place__img" src="https://images.unsplash.com/photo-1755417288480-cc42437bb705?auto=format&fit=crop&w=640&q=72" alt="丝绸之路" loading="lazy"></div>
+				<span class="place__name">丝绸之路</span>
+				<span class="place__meta"><b>$8,000 起</b><span>12 天起</span></span>
+			</a>
+			<a class="dest place" href="#plan" data-name="杭州">
+				<div class="place__fig"><img class="place__img" src="https://images.unsplash.com/photo-1494500764479-0c8f2919a3d8?auto=format&fit=crop&w=640&q=72" alt="杭州" loading="lazy"></div>
+				<span class="place__name">杭州</span>
+				<span class="place__meta"><b>$4,000 起</b><span>4 天起</span></span>
+			</a>
+		</div>
+	</div>
+</section>
+
+<!-- ③ 表单 -->
+<section class="sec" id="plan">
+	<div class="wrap d-form-grid">
+		<div class="d-form-intro">
+			<h2>告诉我们您想怎么玩</h2>
+			<p>留下四项信息，<br>规划师 24 小时内给您第一版行程方案。</p>
+			<ul class="d-assure">
+				<li><svg class="icon"><use href="#i-check"/></svg>不用注册，也不用预付</li>
+				<li><svg class="icon"><use href="#i-check"/></svg>只在您确认行程后才收费</li>
+				<li><svg class="icon"><use href="#i-check"/></svg>没有推销电话</li>
+			</ul>
+		</div>
+		<form class="form" data-form>
+			<div class="card card--pad card--raised">
+				<div class="form-body">
+					<div class="field">
+						<label for="dest">想去的目的地<i>*</i></label>
+						<input class="input" id="dest" data-dest-input placeholder="点上面的照片，或者直接输入">
+					</div>
+					<div class="row-2">
+						<div class="field">
+							<label for="date">出发日期<i>*</i></label>
+							<input class="input" id="date" placeholder="选择出发日期" onfocus="this.type='date'">
+						</div>
+						<div class="field">
+							<label for="pax">出行人数<i>*</i></label>
+							<input class="input" id="pax" placeholder="如：2 位成人 1 个孩子">
+						</div>
+					</div>
+					<div class="field">
+						<label for="email">联系邮箱<i>*</i></label>
+						<input class="input" id="email" type="email" placeholder="用来接收行程方案">
+					</div>
+					<details class="more">
+						<summary>补充偏好（选填）</summary>
+						<div class="field">
+							<span class="field__label">预算范围（每人）</span>
+							<div class="chips">
+								<button type="button" class="chip">$3,000-6,000</button>
+								<button type="button" class="chip">$6,000-12,000</button>
+								<button type="button" class="chip">$12,000+</button>
+							</div>
+						</div>
+						<div class="field">
+							<span class="field__label">旅行风格</span>
+							<div class="chips">
+								<button type="button" class="chip">深度探索</button>
+								<button type="button" class="chip">休闲度假</button>
+								<button type="button" class="chip">文化艺术</button>
+								<button type="button" class="chip">美食之旅</button>
+								<button type="button" class="chip">浪漫蜜月</button>
+								<button type="button" class="chip">亲子时光</button>
+								<button type="button" class="chip">商务出行</button>
+								<button type="button" class="chip">主题定制</button>
+							</div>
+						</div>
+						<div class="field">
+							<span class="field__label">附加服务</span>
+							<div class="chips">
+								<button type="button" class="chip">专车接送</button>
+								<button type="button" class="chip">多语种翻译</button>
+								<button type="button" class="chip">专业摄影</button>
+								<button type="button" class="chip">旅行保险</button>
+								<button type="button" class="chip">签证协助</button>
+								<button type="button" class="chip">特殊餐饮</button>
+							</div>
+						</div>
+						<div class="field">
+							<label for="note">还有什么想告诉我们</label>
+							<textarea class="input" id="note" placeholder="和谁同行、想体验什么、有什么特别期待"></textarea>
+						</div>
+						<label class="check"><input type="checkbox"> 需要随行翻译、导游或陪同</label>
+					</details>
+					<div class="form-foot">
+						<button class="btn btn--primary btn--block" type="submit">免费获取行程方案</button>
+					</div>
+					<p class="form-note">规划师会在 24 小时内联系您</p>
+				</div>
+				<div class="form-done">
+					<svg class="icon"><use href="#i-check"/></svg>
+					<h3>需求已提交</h3>
+					<p>规划师会在 24 小时内联系您，请留意邮箱。</p>
+				</div>
+			</div>
+		</form>
+	</div>
+</section>
+
+<!-- ④ 案例 -->
+<section class="sec sec--alt" id="cases">
+	<div class="wrap">
+		<div class="sec-head">
+			<h2>他们这样旅行</h2>
+			<p>三位客户的真实行程，以及他们的原话</p>
+		</div>
+		<div class="d-stories">
+			<a class="story" href="#cases">
+				<div class="story__fig"><img class="story__img" src="https://images.unsplash.com/photo-1494500764479-0c8f2919a3d8?auto=format&fit=crop&w=800&q=72" alt="江南水乡" loading="lazy"></div>
+				<h3 class="story__title">江南水乡，6 天</h3>
+				<p class="story__quote">“规划师帮我们找到了一家临河的精品民宿，推窗就是小桥流水。还安排了苏绣体验和私房菜烹饪课，完全不是那种走马观花的团。”</p>
+				<div class="story__meta"><span>林雅婷</span><span>3 人闺蜜</span><span>$8,000–12,000</span></div>
+			</a>
+			<a class="story" href="#cases">
+				<div class="story__fig"><img class="story__img" src="https://images.unsplash.com/photo-1701913997567-746dd137eff6?auto=format&fit=crop&w=800&q=72" alt="西藏" loading="lazy"></div>
+				<h3 class="story__title">西藏朝圣，10 天</h3>
+				<p class="story__quote">“最担心的高反问题，规划师提前安排了氧气瓶随车和预防方案。持牌导游对藏传佛教文化讲解深入，布达拉宫的清晨参观完全没人挤。”</p>
+				<div class="story__meta"><span>iswink 用户</span><span>2 人</span><span>$20,000–30,000</span></div>
+			</a>
+			<a class="story" href="#cases">
+				<div class="story__fig"><img class="story__img" src="https://images.unsplash.com/photo-1755417288480-cc42437bb705?auto=format&fit=crop&w=800&q=72" alt="丝绸之路" loading="lazy"></div>
+				<h3 class="story__title">丝绸之路，12 天</h3>
+				<p class="story__quote">“从西安兵马俑到敦煌莫高窟，规划师安排的本地向导特别专业，孩子全程听得津津有味。最惊喜的是参加了壁画画坊，亲手体验了千年技艺。”</p>
+				<div class="story__meta"><span>iswink 用户</span><span>2 大 1 小</span><span>$30,000–45,000</span></div>
+			</a>
+		</div>
+	</div>
+</section>
+
+<!-- ⑤ 四步 -->
+<section class="sec" id="how">
+	<div class="wrap">
+		<div class="sec-head">
+			<h2>四步拿到您的行程</h2>
+		</div>
+		<ol class="d-flow">
+			<li><span class="d-flow__no">1</span><h3>提交需求</h3><p>填写目的地、日期、人数和偏好</p></li>
+			<li><span class="d-flow__no">2</span><h3>匹配方案</h3><p>规划师 24 小时内联系您，给出方案</p></li>
+			<li><span class="d-flow__no">3</span><h3>确认行程</h3><p>沟通调整到满意，再确认和预订</p></li>
+			<li><span class="d-flow__no">4</span><h3>落地服务</h3><p>出行后 24 小时管家全程跟进</p></li>
+		</ol>
+	</div>
+</section>
+
+<!-- ⑥ 问答 -->
+<section class="sec sec--alt" id="faq">
+	<div class="wrap d-faq-grid">
+		<div>
+			<div class="sec-head">
+				<h2>常见问题</h2>
+				<p>没找到答案？直接问规划师，免费。</p>
+			</div>
+			<a class="d-link" href="#plan">去提问</a>
+		</div>
+		<div class="faq">
+			<details open>
+				<summary>私人定制旅行怎么收费？</summary>
+				<p>iswink 提供免费的行程规划咨询服务，仅在您确认行程后收取实际的服务费用。由于直连本地旅行社，我们的价格通常比市面低 20-30%，且全程透明无隐藏费用。</p>
+			</details>
+			<details>
+				<summary>定制行程一般需要多久？</summary>
+				<p>资深规划师人工定制（非模板），提交需求后 24 小时内联系您并出具首版方案，一般 2-3 天可迭代到满意。</p>
+			</details>
+			<details>
+				<summary>情感陪伴服务包含什么？</summary>
+				<p>经严格筛选的私人情感助理随行，提供商务陪同、文化导览、浪漫时刻与特色体验，隐私保护、全程保障。</p>
+			</details>
+			<details>
+				<summary>如何保证旅行安全？</summary>
+				<p>资金第三方托管，行程满意才付款；出行后 24 小时管家全程跟进，紧急情况即时响应。</p>
+			</details>
+			<details>
+				<summary>支持哪些目的地？</summary>
+				<p>直连中国 200+ 城市的优质本地旅行社，北京、云南、西藏、新疆、成都、桂林等均可定制。</p>
+			</details>
+		</div>
+	</div>
+</section>
+
+<!-- ⑦ 收尾 -->
+<section class="sec">
+	<div class="wrap d-end">
+		<h2>准备好出发了吗？</h2>
+		<a class="btn btn--primary btn--lg" href="#plan">免费获取行程方案</a>
+	</div>
+</section>
+
+<footer class="site-footer">
+	<div class="wrap">
+		<span>iswink · 私人定制中国旅行与陪伴服务</span>
+		<span>持牌资质 · 资金托管 · 灵活退改 · 7×24 中文管家</span>
+	</div>
+</footer>
+
+<script src="skin.js"></script>
+</body>
+</html>

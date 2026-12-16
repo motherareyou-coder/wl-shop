@@ -13,7 +13,7 @@ const { shortDomain, domain } = useRuntimeConfig().public
 
 useHead({
 	link: [{ rel: 'canonical', href: `${domain}${route.path}` }],
-	title: `${$t('拼团记录')} ${$t('appTitle')}`,
+	title: `${$t('拼团记录')}`,
 })
 // 0.进行中 1.拼团成功 2.拼团失败）
 const status = ref(0)

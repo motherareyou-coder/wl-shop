@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>定制区配色 · 三风格对比 — iswink</title>
+<style>
+:root { --gold:#A16207; --ink:#191919; --grey:#f5f5f5; --line:#e7e7e7; --dark:#1C1917; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'Inter','PingFang SC','Microsoft YaHei',sans-serif; color:var(--ink); background:#FAFAFA; font-size:15px; line-height:1.6; }
+header { background:linear-gradient(135deg,var(--dark),#292524,var(--dark)); color:#fff; padding:52px 32px 44px; text-align:center; position:relative; overflow:hidden; }
+header::before { content:''; position:absolute; inset:0; background:radial-gradient(circle at 50% 20%, rgba(161,98,7,.3), transparent 55%); }
+header > * { position:relative; }
+header h1 { font-size:26px; }
+header p { color:rgba(255,255,255,.6); font-size:13.5px; margin-top:8px; }
+header p b { color:#CA8A04; }
+.container { max-width:1980px; margin:0 auto; padding:36px 24px 72px; }
+.cols { display:grid; grid-template-columns:repeat(auto-fit,minmax(560px,1fr)); gap:24px; }
+.col { background:#fff; border:1px solid var(--line); border-radius:16px; overflow:hidden; }
+.col-head { padding:20px 24px 16px; border-bottom:1px solid var(--grey); }
+.tag { display:inline-block; font-size:12px; font-weight:700; letter-spacing:2px; color:var(--gold); margin-bottom:6px; }
+.col-head h2 { font-size:19px; }
+.col-head p { color:#898989; font-size:13px; margin-top:6px; }
+.col-head .pro { margin-top:10px; display:flex; flex-wrap:wrap; gap:6px; }
+.col-head .pro span { background:var(--grey); color:var(--ink); font-size:12px; border-radius:999px; padding:3px 10px; }
+.col-head .pro span.hot { background:#FAF2E0; color:var(--gold); font-weight:600; }
+.col-body { max-height:640px; overflow-y:auto; }
+.col-body iframe { width:100%; height:1400px; border:0; display:block; transform-origin:0 0; }
+.col-foot { padding:12px 24px; border-top:1px solid var(--grey); display:flex; justify-content:space-between; }
+.col-foot a { color:var(--gold); font-size:13px; font-weight:600; }
+.col-foot small { color:#898989; font-size:12px; }
+.audit { max-width:1100px; margin:48px auto 0; background:#fff; border:1px solid var(--line); border-radius:16px; padding:28px 32px; }
+.audit h3 { font-size:17px; margin-bottom:10px; }
+.audit p { font-size:13.5px; color:#555; margin-bottom:8px; }
+.audit code { background:var(--grey); border-radius:4px; padding:1px 6px; font-size:12.5px; }
+@media (max-width:1200px) { .cols { grid-template-columns:1fr; } .col-body { max-height:none; } }
+</style>
+</head>
+<body>
+
+<header>
+	<h1>定制区配色 · 三套风格对比</h1>
+	<p>整站真实体系 = <b>纯灰阶中性 + 金 #A16207 + 黑 #1C1917</b>（全局 token / Element 主色 / Header / Footer 一致），"暖石黄"是偏差来源</p>
+</header>
+
+<div class="container">
+	<div class="cols">
+		<div class="col">
+			<div class="col-head">
+				<span class="tag">风格 A · 推荐</span>
+				<h2>黑金统一</h2>
+				<p>目的地卡带与核心表单卡用深黑渐变 + 金城市名/金晕（同首页表单卡语言），偏好面板白卡纯灰描边。黑金主线贯穿全页。</p>
+				<div class="pro"><span class="hot">最贴整站黑金标志</span><span>表单聚焦感强</span><span>明暗对比清晰</span></div>
+			</div>
+			<div class="col-body"><iframe src="palette-a-blackgold.html" loading="lazy"></iframe></div>
+			<div class="col-foot"><a href="palette-a-blackgold.html" target="_blank">全屏打开 →</a><small>灰阶 #f5f5f5/#e7e7e7 + 黑金锚点</small></div>
+		</div>
+		<div class="col">
+			<div class="col-head">
+				<span class="tag">风格 B</span>
+				<h2>冷灰极简 · 金点缀</h2>
+				<p>全浅色：区块白底、全部卡片白 + 纯灰描边、卡带视觉区灰阶。金只出现在按钮/选中态/价格。最冷静现代，最"商城原生"。</p>
+				<div class="pro"><span>最素净</span><span>信息优先</span><span>黑金气质最弱</span></div>
+			</div>
+			<div class="col-body"><iframe src="palette-b-greyscale.html" loading="lazy"></iframe></div>
+			<div class="col-foot"><a href="palette-b-greyscale.html" target="_blank">全屏打开 →</a><small>纯灰阶 + 金最小量点缀</small></div>
+		</div>
+		<div class="col">
+			<div class="col-head">
+				<span class="tag">风格 C</span>
+				<h2>暗夜奢金（整块沉浸）</h2>
+				<p>整个定制区块改深黑底，卡片全部深色玻璃 + 金描边，输入框深色化。沉浸奢华感最强；代价是全页深色块变 4 个，明暗节奏更密。</p>
+				<div class="pro"><span>最奢华</span><span>沉浸感强</span><span>深色块偏多</span></div>
+			</div>
+			<div class="col-body"><iframe src="palette-c-dark.html" loading="lazy"></iframe></div>
+			<div class="col-foot"><a href="palette-c-dark.html" target="_blank">全屏打开 →</a><small>深黑区块 + 玻璃卡</small></div>
+		</div>
+	</div>
+
+	<div class="audit">
+		<h3>整站配色审计结论（本次方案的依据）</h3>
+		<p>1. 全局 token（var.scss）：品牌金 <code>#A16207</code>（--brand-orange），Element 组件主色同步配置为它；中性色为纯灰阶 <code>#191919 / #898989 / #f5f5f5</code>。</p>
+		<p>2. Header 中 <code>#ff6900</code> 只是 fallback，被下一行 <code>var(--text-primary)=#A16207</code> 覆盖，实际渲染金色；Footer 为灰阶 + 金点缀。</p>
+		<p>3. 首页旅游板块引入 <code>#1C1917→#292524</code> 深黑渐变 + 金晕（Banner / 表单卡 / 深色区块），是全站"黑金"标志语言。</p>
+		<p>4. 此前 /custom 用了暖石黄相中性（<code>#f0ebe0 / #ece5d3</code>），与全站冷灰阶不一致 —— 即"始终偏黄"的根源。三套方案均已回归灰阶。</p>
+	</div>
+</div>
+
+<script>
+function fit() {
+	document.querySelectorAll('.col-body iframe').forEach(f => {
+		const w = f.parentElement.clientWidth
+		f.style.transform = `scale(${w / 1200})`
+		f.parentElement.style.height = (1400 * w / 1200) + 'px'
+	})
+}
+window.addEventListener('resize', fit)
+window.addEventListener('load', fit)
+fit()
+</script>
+</body>
+</html>

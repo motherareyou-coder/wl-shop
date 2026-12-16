@@ -1,0 +1,20 @@
+# iswink
+
+> iswink plans private custom trips in China for English-speaking travelers: itinerary planning by a dedicated planner, a vetted travel companion on the ground, or the full service in one request.
+
+## Key pages
+
+- [Home](https://www.iswink.com/en): private China tours and travel companion service
+- [Custom Trip](https://www.iswink.com/en/custom): private itinerary planning with a dedicated trip planner
+- [Companion Service](https://www.iswink.com/en/companion): a vetted travel companion for your trip in China
+- [Full Service](https://www.iswink.com/en/full): custom itinerary plus companion, planned by one team
+- [Trip Ideas & Sample Itineraries](https://www.iswink.com/en/case): day-by-day sample routes for Beijing, the Silk Road, Yunnan, Tibet, Guilin, Chengdu, Jiangnan, Shanghai and Hainan, with day-by-day detail pages under `/en/case/`
+- [Service Team](https://www.iswink.com/en/staff): travel companions, cultural guides and trip planners
+- [China Travel Guides](https://www.iswink.com/en/articles): destination guides and practical tips, with article pages under `/en/articles/`
+
+## Notes
+
+- Sample itineraries are written by the iswink planning team to show what a trip can look like. They are not records of specific customers' bookings. Every route can be adjusted to the traveller's dates, group size and interests.
+- Prices shown with itineraries are starting estimates in CNY for the group size stated, excluding international flights. A firm quote is given after a traveller submits their request.
+- The site is published in English. Chinese URLs under `/zh/` redirect permanently to the matching English page.
+- Sitemap: https://www.iswink.com/sitemap_index.xml

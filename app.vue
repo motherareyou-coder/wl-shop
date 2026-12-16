@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import en from 'element-plus/es/locale/lang/en'
 import zh from 'element-plus/es/locale/lang/zh-cn'
+import { seoConfig } from '~/config/seo.config'
 
 const route = useRoute()
 const { t, locale } = useI18n()
+const { defaultDescription, defaultOgImage } = useRuntimeConfig().public
 
 const head = useLocaleHead({
 	addDirAttribute: true,
@@ -11,20 +13,33 @@ const head = useLocaleHead({
 	addSeoAttributes: true,
 })
 
-const title = computed(() =>
-	route.meta.title
-		? `${t(route.meta.title as string)} ${t('appTitle')}`
-		: t('appTitle'),
-)
+// 不收录页面的全局兜底：没有调用 useSEO 的页面（登录、找回密码、营销页等）也要输出 noindex。
+// 路由带语言前缀（/en/user/...），noIndexRoutes 里配的是不带前缀的路径，比对前先去掉前缀
+const isNoIndex = computed(() => {
+	const path = route.path.replace(/^\/[a-z]{2}(?=\/|$)/, '') || '/'
+	return seoConfig.noIndexRoutes.some(rule => path === rule || path.startsWith(`${rule}/`))
+})
+
+// 路由元信息里带 title 的页面（用户中心等）用它在语言包里的文案兜底；
+// 其余页面的标题由各页面通过 useSEO 设置。这里不再拼接 appTitle：
+// SEO 模块会自动在标题后追加「| iswink」，再拼一次就会出现重复品牌名
+const routeTitle = route.meta.title ? t(route.meta.title as string) : ''
 
 useSeoMeta({
-	title: title.value,
-	ogTitle: title.value,
-	// description: 'This is my Shop site',
-	// ogDescription: 'This is my Shop site',
-	//   ogImage: 'https://example.com/image.png',
-	//   twitterCard: 'summary_large_image',
+	// 全站兜底：页面自己设置了 description / og:image 时以页面为准
+	description: defaultDescription,
+	ogDescription: defaultDescription,
+	ogTitle: routeTitle || undefined,
+	ogImage: defaultOgImage || undefined,
+	twitterCard: 'summary_large_image',
 })
+
+useHead({
+	meta: [{ name: 'robots', content: () => (isNoIndex.value ? 'noindex, nofollow' : 'index, follow') }],
+})
+
+if (routeTitle)
+	useHead({ title: routeTitle })
 
 const appStore = useAppStore()
 </script>
@@ -32,7 +47,7 @@ const appStore = useAppStore()
 <template>
 	<Html :lang="head.htmlAttrs.lang" :dir="head.htmlAttrs.dir">
 		<Head>
-			<Title>{{ title }}</Title>
+			<!-- 标题由各页面的 useSEO / useHead 设置（见上方 script） -->
 			<template v-for="link in head.link" :key="link.id">
 				<Link
 					:id="link.id"

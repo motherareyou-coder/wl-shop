@@ -2,42 +2,65 @@
 defineOptions({ name: 'AppFooter' })
 
 const { t } = useI18n()
-const { shortDomain, domain } = useRuntimeConfig().public
+const { shortDomain, socialLinks } = useRuntimeConfig().public
 const form = ref({ email: '' })
 const rules = {
 	email: [{ type: 'email' }, { required: true }],
 }
 
-const list = [
-	{
-		label: $t('SUPPORT'),
-		children: [
-			{ label: 'Points FAQ', src: $path('/articles/7') },
-			{ label: 'Sign FAQ', src: $path('/articles/8') },
-			{ label: 'Level of Member FAQ', src: $path('/articles/9') },
-			{ label: 'Discount FAQ', src: $path('/articles/10') },
-		],
-	},
-	{
-		label: $t('SHOP AND PROMOTIONS'),
-		children: [
-			// {label: 'isWink', src: domain},
-			{ label: 'All Products', src: $path('/product-list') },
-			{ label: 'Daily Seckill', src: $path('/seckill') },
-			{ label: 'Group Buying Event', src: $path('/combination') },
-			{ label: 'Bargin Event', src: $path('/bargin') },
-			{ label: 'Coupon collection', src: $path('/coupon') },
-		],
-	},
-	{
-		label: $t('FOLLOW US'),
-		children: [
-			{ label: 'Twitter', src: 'https://www.twitter.com/' },
-			{ label: 'Youtube', src: 'https://www.youtube.com/' },
-			{ label: 'Facebook', src: 'https://www.facebook.com/' },
-		],
-	},
+// 攻略分类：旅行页上和导航菜单（AppHeader）是同一个请求，不会多发一次
+const { data: categoryTree } = useGuideCategories()
+
+// 页脚导航只列站内真实存在的页面。商城暂停期间不放商品 / 秒杀 / 拼团 / 积分等入口；
+// 隐私政策、服务条款等法务页面还没有，也不挂空链接
+// 文案和固定链接在 setup 阶段算好：翻译函数、地址函数只能在 setup 上下文里调用，
+// 放进 computed 的话，分类数据晚到时会在渲染之外被重新求值而报错
+const localePath = useLocalePath()
+const servicesLinks = [
+	{ label: $t('tour.ctaNav.trip'), src: localePath('/custom') },
+	{ label: $t('tour.nav.tripIdeas'), src: localePath('/case') },
+	{ label: $t('tour.ctaNav.assistant'), src: localePath('/companion') },
+	{ label: $t('tour.ctaNav.full'), src: localePath('/full') },
+	{ label: $t('tour.nav.team'), src: localePath('/staff') },
 ]
+const allGuidesLink = { label: $t('tour.guideList.filterAll'), src: localePath('/articles') }
+const supportLinks = [
+	{ label: $t('footer.faq'), src: localePath('/#faq') },
+	{ label: $t('footer.contactPlanner'), src: localePath('/custom#custom-form') },
+]
+const travelServicesLabel = $t('footer.travelServices')
+const guidesLabel = $t('tour.nav.guides')
+const supportLabel = $t('SUPPORT')
+const columns = computed(() => [
+	{
+		label: travelServicesLabel,
+		children: servicesLinks,
+	},
+	{
+		label: guidesLabel,
+		children: [
+			allGuidesLink,
+			// 一级攻略分类：与导航菜单共用同一个请求，接口异常时只剩「全部攻略」
+			...flattenCategories(categoryTree.value).map(c => ({
+				label: c.name,
+				src: localePath(`/articles?categoryId=${c.id}`),
+			})),
+		],
+	},
+	{
+		label: supportLabel,
+		children: supportLinks,
+	},
+])
+
+// 社交账号：只显示运行时配置（NUXT_PUBLIC_SOCIAL_LINKS）里填了完整主页地址的，
+// 没配置就不显示这一栏——不挂平台首页冒充官方账号
+const socials = computed(() =>
+	['facebook', 'youtube', 'instagram', 'twitter', 'tiktok']
+		.map(name => ({ name, url: socialLinks?.[name] }))
+		.filter(s => typeof s.url === 'string' && /^https?:\/\//.test(s.url)),
+)
+
 const formRef = ref({
 	email: '',
 })
@@ -52,67 +75,26 @@ function submit() {
 			method: 'post',
 			body: { email: form.value.email },
 		}).then(() => {
-			formRef.value.visible = false
+			form.value.email = ''
 			ElMessage.info(t('订阅成功'))
 		}).finally(() => {
 			formRef.value.loading = false
 		})
 	})
 }
+
+// 版权年份：取当前年份，不再写死区间
+const year = new Date().getFullYear()
 </script>
 
 <template>
 	<footer class="site-footer">
-		<!-- <div class="site-footer__footnote footnote"> -->
-		<!--  <div class="site-container"> -->
-		<!--    <div class="footnote__list site-footer__terms"> -->
-		<!--      <p class="footnote__item site-footer__payment-terms"> -->
-		<!--        <nuxt-link -->
-		<!--            to="https://www.paypal.com/" -->
-		<!--        > -->
-		<!--          Payment Security: -->
-		<!--        </nuxt-link> -->
-		<!--        When making transactions using PayPal, you will enjoy a high level of security protection. -->
-		<!--        <nuxt-link -->
-		<!--            to="https://www.paypal.com/" -->
-		<!--        > -->
-		<!--          Fees Terms: -->
-		<!--        </nuxt-link> -->
-		<!--        Using PayPal may incur additional fees (such as currency conversion fees). We recommend confirming any relevant fees prior to completing your transaction. -->
-		<!--        <nuxt-link -->
-		<!--            :to="domain" -->
-		<!--        > -->
-		<!--          Refund Policy: -->
-		<!--        </nuxt-link> -->
-		<!--        If you have any disputes regarding a transaction or need a refund, please follow our website's refund policy and promptly contact our customer support team. -->
-		<!--        <nuxt-link -->
-		<!--            :to="domain" -->
-		<!--        > -->
-		<!--          Information Protection: -->
-		<!--        </nuxt-link> -->
-		<!--        When making payments through PayPal, please be cautious in protecting your account information. We do not collect or store your PayPal account information. -->
-		<!--        <nuxt-link -->
-		<!--            :to="domain" -->
-		<!--        > -->
-		<!--          Transaction Restrictions: -->
-		<!--        </nuxt-link> -->
-		<!--        Certain regions or countries may have restrictions on making payments via PayPal, and we are not responsible for these limitations. -->
-		<!--        <nuxt-link -->
-		<!--            :to="domain" -->
-		<!--        > -->
-		<!--          Compliance with Laws: -->
-		<!--        </nuxt-link> -->
-		<!--        When making transactions using PayPal, you are required to comply with the relevant laws and regulations of your country/region. -->
-		<!--      </p> -->
-		<!--    </div> -->
-		<!--  </div> -->
-		<!-- </div> -->
 		<div class="site-footer__content">
 			<div class="site-container">
 				<section class="site-footer__main">
 					<nav class="site-footer__nav">
 						<div
-							v-for="item in list"
+							v-for="item in columns"
 							:key="item.label"
 							class="nav__column"
 						>
@@ -125,7 +107,7 @@ function submit() {
 								<ul class="column-section__list">
 									<li
 										v-for="c in item.children"
-										:key="c.label"
+										:key="c.src"
 										class="column-section__item"
 									>
 										<nuxt-link
@@ -140,54 +122,20 @@ function submit() {
 						</div>
 					</nav>
 					<div class="site-footer__aside">
-						<div class="site-footer__follow">
+						<!-- 社交账号：有真实主页地址才显示 -->
+						<div v-if="socials.length" class="site-footer__follow">
 							<h3 class="site-footer__title">
 								{{ $t('Follow Us') }}
 							</h3>
 							<ul class="site-footer__follow-list">
-								<li class="site-footer__follow-item">
+								<li v-for="s in socials" :key="s.name" class="site-footer__follow-item">
 									<nuxt-link
 										class="site-footer__follow-link"
-										to="https://www.facebook.com/"
-										aria-label="Facebook"
+										:to="s.url"
+										rel="noopener noreferrer"
+										:aria-label="s.name"
 									>
-										<Icon name="icon:facebook" />
-									</nuxt-link>
-								</li>
-								<li class="site-footer__follow-item">
-									<nuxt-link
-										class="site-footer__follow-link"
-										to="https://www.youtube.com/"
-										aria-label="Youtube"
-									>
-										<Icon name="icon:youtube" />
-									</nuxt-link>
-								</li>
-								<li class="site-footer__follow-item">
-									<nuxt-link
-										class="site-footer__follow-link"
-										to="https://www.instagram.com/"
-										aria-label="Instagram"
-									>
-										<Icon name="icon:instagram" />
-									</nuxt-link>
-								</li>
-								<li class="site-footer__follow-item">
-									<nuxt-link
-										class="site-footer__follow-link"
-										to="https://www.twitter.com/"
-										aria-label="Twitter"
-									>
-										<Icon name="icon:twitter" />
-									</nuxt-link>
-								</li>
-								<li class="site-footer__follow-item">
-									<nuxt-link
-										class="site-footer__follow-link"
-										to="https://www.tiktok.com/"
-										aria-label="Tiktok"
-									>
-										<Icon name="icon:tiktok" />
+										<Icon :name="`icon:${s.name}`" />
 									</nuxt-link>
 								</li>
 							</ul>
@@ -232,13 +180,8 @@ function submit() {
 				</section>
 				<section class="site-footer__footer">
 					<div class="site-footer__legal">
-						Copyright © 2024 - 2034 {{ shortDomain }}.All Rights Reserved
+						Copyright © {{ year }} {{ shortDomain }}. All rights reserved.
 					</div>
-					<!-- <div class="site-footer__settings"> -->
-					<!--  <nuxt-link :to="domain"> -->
-					<!--    Site Map -->
-					<!--  </nuxt-link> -->
-					<!-- </div> -->
 				</section>
 			</div>
 		</div>

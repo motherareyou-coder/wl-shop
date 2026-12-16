@@ -4,7 +4,7 @@ import paypalPic from '@/assets/imgs/paypal.png'
 import usdtPic from '@/assets/imgs/usdt.png'
 import { useAppStore } from '@/stores/app'
 import { pick } from 'lodash-es'
-import type { CartItem, Coupon, OrderSettlement, PayOrderSubmit } from '~/types'
+import type { CartItem, Coupon, PayOrderSubmit } from '~/types'
 import CouponDialog from '../cart/components/CouponDialog.vue'
 import { useCheckOut } from '../cart/utils'
 import Address from './components/Address.vue'
@@ -28,7 +28,7 @@ gtag('event', 'screen_view', {
 })
 useHead({
 	link: [{ rel: 'canonical', href: `${domain}${route.path}` }],
-	title: `${$t('Checkout')} ${$t('appTitle')}`,
+	title: `${$t('Checkout')}`,
 })
 const cantUseCoupon = !!(orderId || bargainRecordId || seckillActivityId || combinationActivityId)
 

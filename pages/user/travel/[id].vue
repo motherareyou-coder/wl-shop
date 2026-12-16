@@ -2,7 +2,7 @@
 const route = useRoute()
 const id = Number(route.params.id)
 
-definePageMeta({ title: 'Travel Inquiry Details', showBread: true })
+definePageMeta({ title: 'Travel Inquiry Details', showBread: true, layout: 'travel' })
 useSEO({ title: $t('travel.inquiry.seo'), noIndex: true })
 
 const dayjs = useDayjs()
@@ -54,6 +54,14 @@ function dateRange() {
 					<button class="ghost-btn" @click="load">
 						{{ $t('travel.common.retry') }}
 					</button>
+				</div>
+
+				<!-- 接口对不存在/无权的记录返回 null（不抛错），没有这一分支页面会整块空白 -->
+				<div v-else-if="!detail" class="travel-empty">
+					<p>{{ $t('travel.common.notFound') }}</p>
+					<NuxtLink class="ghost-btn" :to="$path('/user/my-travel?tab=travel')">
+						{{ $t('travel.common.backToList') }}
+					</NuxtLink>
 				</div>
 
 				<template v-else-if="detail">

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useAppStore } from '@/stores/app'
-import type { BargainActivity, BargainHelp, CombinationActivityDetail, PayOrderSubmit, ProductDetail, SeckillActivity, SKU } from '~/types'
+import type { BargainActivity, BargainHelp, CombinationActivityDetail, ProductDetail, SeckillActivity, SKU } from '~/types'
 import Mobile from './components/Mobile.vue'
 import PC from './components/PC.vue'
 import { useProperties } from './utils'
@@ -17,9 +17,15 @@ gtag('event', 'screen_view', {
 	screen_name: 'product-detail',
 })
 
-const id = route.params.id ? Number(route.params.id) : null
+const id = parseRouteId(route.params.id)
+// 非数字地址（如 /product/utils）会落进这条动态路由：直接 404
+if (id === null)
+	failDetailPage(null, 'Product not found', 'Failed to load product')
 provide('id', id)
-const { data: info } = await useAPI<ProductDetail>('product/spu/get-detail', { params: { id } })
+const { data: info, error: infoError } = await useAPI<ProductDetail>('product/spu/get-detail', { params: { id } })
+// 商品不存在或已下线 → 真实 404（不留空的 200 页面给搜索引擎和用户）；服务端故障 → 5xx 让搜索引擎稍后重试
+if (infoError.value || !info.value)
+	failDetailPage(infoError.value, 'Product not found', 'Failed to load product')
 provide('info', info)
 const curSku = ref<SKU | null>()
 provide('curSku', curSku)
@@ -358,7 +364,8 @@ function handleCommand(type: string, data: any) {
 
 // SEO 优化 - 使用统一的 useSEO
 const productData = computed(() => {
-	if (!info.value) return null
+	if (!info.value)
+		return null
 	return {
 		...info.value,
 		categoryName: info.value.categoryName || '',
@@ -370,7 +377,7 @@ useSEO({
 	product: productData.value || undefined,
 	type: 'product',
 	price: curSku.value?.price,
-	currency: currency,
+	currency,
 	availability: curSku.value?.stock > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
 	brand: info.value?.brandName,
 	image: info.value?.picUrl,

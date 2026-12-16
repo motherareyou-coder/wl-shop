@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>变体 B · 结构化信任权威 — iswink 定制页</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ============ 变体 B：结构化·信任权威（Trust & Authority + Funnel）============
+   解法：eyebrow 编号章节 + 3 步渐进表单（Step X of 3）+ 严格 8pt 网格 */
+:root {
+	--gold: #A16207; --gold-light: #CA8A04; --gold-pale: #FAF2E0;
+	--ink: #191919; --ink-2: #6B6B6B; --grey: #F5F5F5; --line: #E5E5E5;
+	--dark: #1C1917; --dark2: #292524; --ok: #16A34A;
+	--head: 'Montserrat', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+	--body: 'Inter', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+	/* 8pt 间距刻度 */
+	--s1: 8px; --s2: 16px; --s3: 24px; --s4: 32px; --s5: 48px; --s6: 64px; --s7: 96px;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: var(--body); color: var(--ink); background: #fff; font-size: 15px; line-height: 1.6; }
+a { text-decoration: none; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 var(--s4); }
+
+/* ===== 章节头：编号 eyebrow + 标题（8pt 网格）===== */
+section { padding: var(--s7) 0; }
+.sec-head { margin-bottom: var(--s5); display: flex; align-items: flex-end; gap: var(--s3); flex-wrap: wrap; }
+.sec-no { font-family: var(--head); font-size: 15px; font-weight: 700; color: var(--gold); letter-spacing: 2px; border: 1px solid var(--gold); border-radius: 999px; padding: 4px 14px; }
+.sec-head h2 { font-family: var(--head); font-size: 32px; font-weight: 700; letter-spacing: -.5px; }
+.sec-head .sub { flex-basis: 100%; color: var(--ink-2); font-size: 15px; margin-top: -8px; }
+
+/* ===== Hero ===== */
+.hero { background: linear-gradient(135deg, var(--dark) 0%, var(--dark2) 55%, var(--dark) 100%); position: relative; overflow: hidden; }
+.hero::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 75% 20%, rgba(161,98,7,.25), transparent 50%); }
+.hero .wrap { position: relative; z-index: 1; display: grid; grid-template-columns: 1.2fr .8fr; gap: var(--s6); align-items: center; padding-top: 104px; padding-bottom: 104px; }
+.hero-badge { display: inline-block; background: rgba(202,138,4,.15); border: 1px solid rgba(202,138,4,.4); border-radius: 999px; color: var(--gold-light); font-size: 12px; font-weight: 600; letter-spacing: 2px; padding: 6px 16px; margin-bottom: var(--s3); }
+.hero h1 { font-family: var(--head); font-size: 42px; font-weight: 700; color: #fff; line-height: 1.3; margin-bottom: var(--s2); }
+.hero h1 span { color: var(--gold-light); }
+.hero p { color: rgba(255,255,255,.65); margin-bottom: var(--s4); }
+.hero-cta { display: inline-flex; align-items: center; gap: var(--s1); background: linear-gradient(135deg, var(--gold), var(--gold-light)); color: #fff; font-size: 15px; font-weight: 600; padding: 15px 40px; border-radius: 8px; border: none; cursor: pointer; }
+.hero-cta:hover { box-shadow: 0 12px 32px rgba(161,98,7,.4); }
+/* Hero 右侧信任面板 */
+.hero-panel { background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.1); border-radius: 16px; padding: var(--s4); }
+.hero-panel .row { display: flex; align-items: baseline; justify-content: space-between; padding: var(--s2) 0; border-bottom: 1px solid rgba(255,255,255,.08); }
+.hero-panel .row:last-child { border: none; }
+.hero-panel .k { color: rgba(255,255,255,.55); font-size: 13px; }
+.hero-panel .v { font-family: var(--head); color: #fff; font-size: 20px; font-weight: 700; }
+.hero-panel .v em { font-style: normal; color: var(--gold-light); font-size: 13px; font-weight: 600; margin-left: 4px; }
+
+/* ===== 01 目的地：3 列紧凑卡 + 4 筛选 ===== */
+.filters { display: flex; gap: var(--s1); margin-bottom: var(--s3); }
+.filter { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 6px 16px; font-size: 13px; color: var(--ink-2); cursor: pointer; }
+.filter.on { background: var(--gold-pale); border-color: var(--gold); color: var(--gold); font-weight: 600; }
+.dest-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s3); }
+.dest { border: 1px solid var(--line); border-radius: 12px; padding: var(--s3); cursor: pointer; transition: border-color .2s, box-shadow .2s, transform .2s; display: flex; flex-direction: column; gap: var(--s1); }
+.dest:hover { border-color: var(--gold); box-shadow: 0 8px 24px rgba(161,98,7,.12); transform: translateY(-2px); }
+.dest h3 { font-size: 18px; font-weight: 600; }
+.dest small { color: var(--ink-2); font-size: 13px; }
+.dest .meta { display: flex; justify-content: space-between; margin-top: var(--s1); padding-top: var(--s2); border-top: 1px solid var(--grey); }
+.dest .days { font-size: 13px; color: var(--ink-2); }
+.dest .price { font-size: 13px; color: var(--gold); font-weight: 700; }
+.dest .pick { display: none; font-size: 12px; color: var(--gold); font-weight: 600; }
+.dest.on { border-color: var(--gold); background: var(--gold-pale); }
+.dest.on .pick { display: block; }
+.dest-all { margin-top: var(--s3); text-align: center; }
+.dest-all a { color: var(--ink-2); font-size: 14px; }
+.dest-all a:hover { color: var(--gold); }
+
+/* ===== 02 定制需求：3 步渐进表单 ===== */
+#step-sec { background: var(--grey); }
+.form-shell { background: #fff; border-radius: 16px; box-shadow: 0 2px 16px rgba(0,0,0,.06); overflow: hidden; }
+/* 步骤条 */
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid var(--grey); }
+.step-tab { padding: var(--s3); text-align: center; position: relative; color: var(--ink-2); }
+.step-tab .n { font-family: var(--head); font-size: 13px; font-weight: 700; letter-spacing: 1px; }
+.step-tab .t { font-size: 15px; font-weight: 600; margin-top: 2px; }
+.step-tab.done { color: var(--ink); }
+.step-tab.done .n { color: var(--ok); }
+.step-tab.cur { color: var(--gold); background: var(--gold-pale); }
+.step-tab.cur::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; background: linear-gradient(90deg, var(--gold), var(--gold-light)); }
+.step-prog { padding: var(--s2) var(--s4) 0; display: flex; justify-content: space-between; align-items: center; }
+.step-prog .lab { font-family: var(--head); font-size: 12px; font-weight: 700; letter-spacing: 2px; color: var(--gold); }
+.bar { flex: 1; height: 4px; border-radius: 2px; background: var(--grey); margin-left: var(--s2); overflow: hidden; }
+.bar i { display: block; height: 100%; width: 66%; background: linear-gradient(90deg, var(--gold), var(--gold-light)); }
+.form-body { padding: var(--s4); }
+/* step 2 内容（当前步） */
+.q { font-size: 18px; font-weight: 600; margin-bottom: var(--s3); }
+.q small { display: block; font-size: 13px; font-weight: 400; color: var(--ink-2); margin-top: 2px; }
+.opt-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s2); margin-bottom: var(--s4); }
+.opt { border: 1px solid var(--line); border-radius: 10px; padding: var(--s2); text-align: center; cursor: pointer; font-size: 14px; transition: all .15s; }
+.opt:hover { border-color: var(--gold); }
+.opt.on { border-color: var(--gold); background: var(--gold-pale); color: var(--gold); font-weight: 600; }
+.opt small { display: block; color: var(--ink-2); font-size: 12px; margin-top: 2px; }
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2); margin-bottom: var(--s4); }
+.field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: var(--s1); }
+.field input { width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; font-size: 15px; }
+.field input:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(161,98,7,.12); }
+.form-nav { display: flex; gap: var(--s2); }
+.btn-ghost { flex: 0 0 auto; border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 13px 32px; font-size: 15px; font-weight: 600; color: var(--ink-2); cursor: pointer; }
+.btn-main { flex: 1; border: none; background: linear-gradient(135deg, var(--gold), var(--gold-light)); color: #fff; border-radius: 10px; padding: 13px; font-size: 15px; font-weight: 600; cursor: pointer; }
+.btn-main:hover { box-shadow: 0 8px 24px rgba(161,98,7,.35); }
+.form-note { text-align: center; color: var(--ink-2); font-size: 13px; margin-top: var(--s2); }
+
+/* ===== 03 案例：Before/After 横条卡 ===== */
+.case-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s3); }
+.case { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.case .who { display: flex; align-items: center; gap: var(--s2); padding: var(--s3); }
+.avatar { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, var(--gold), var(--gold-light)); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px; }
+.who b { font-size: 15px; }
+.who small { display: block; color: var(--ink-2); font-size: 12px; }
+.who .star { margin-left: auto; color: var(--gold-light); font-size: 13px; font-weight: 700; }
+.ba { padding: 0 var(--s3) var(--s3); display: grid; gap: var(--s1); }
+.ba .before, .ba .after { border-radius: 8px; padding: var(--s2); font-size: 13px; line-height: 1.6; }
+.ba .before { background: var(--grey); color: var(--ink-2); }
+.ba .after { background: var(--gold-pale); color: var(--ink); }
+.ba .tag { display: block; font-family: var(--head); font-size: 10px; font-weight: 700; letter-spacing: 1.5px; margin-bottom: 4px; }
+.ba .before .tag { color: var(--ink-2); }
+.ba .after .tag { color: var(--gold); }
+.case .tags { padding: 0 var(--s3) var(--s3); display: flex; gap: var(--s1); flex-wrap: wrap; }
+.case .tags span { background: var(--grey); border-radius: 999px; font-size: 12px; color: var(--ink-2); padding: 3px 10px; }
+
+/* ===== 04 保障：徽章横条 ===== */
+#trust-sec { background: var(--dark); }
+#trust-sec .sec-head h2 { color: #fff; }
+#trust-sec .sec-head .sub { color: rgba(255,255,255,.55); }
+.trust-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s3); }
+.trust { border: 1px solid rgba(255,255,255,.12); border-radius: 12px; padding: var(--s3); text-align: center; }
+.trust .ic { width: 40px; height: 40px; margin: 0 auto var(--s2); border-radius: 50%; background: rgba(202,138,4,.18); color: var(--gold-light); display: flex; align-items: center; justify-content: center; font-size: 18px; }
+.trust b { display: block; color: #fff; font-size: 15px; margin-bottom: 4px; }
+.trust small { color: rgba(255,255,255,.5); font-size: 13px; }
+
+/* ===== FAQ ===== */
+.faq-wrap { max-width: 760px; margin: 0 auto; }
+.faq-item { border-bottom: 1px solid var(--grey); }
+.faq-item summary { list-style: none; cursor: pointer; padding: var(--s3) 0; font-size: 16px; font-weight: 600; display: flex; justify-content: space-between; }
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-item summary::after { content: '+'; color: var(--gold); font-size: 20px; }
+.faq-item[open] summary::after { content: '−'; }
+.faq-item p { padding-bottom: var(--s3); color: var(--ink-2); font-size: 14px; }
+
+/* ===== 底部 CTA ===== */
+.end { background: linear-gradient(135deg, var(--dark), var(--dark2), var(--dark)); position: relative; overflow: hidden; }
+.end::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 50% 70%, rgba(161,98,7,.25), transparent 55%); }
+.end .wrap { position: relative; z-index: 1; text-align: center; padding-top: 104px; padding-bottom: 104px; }
+.end h2 { font-family: var(--head); font-size: 34px; font-weight: 700; color: #fff; margin-bottom: var(--s2); }
+.end p { color: rgba(255,255,255,.6); margin-bottom: var(--s4); }
+.end .btn-main { display: inline-block; width: auto; padding: 15px 56px; border-radius: 8px; }
+
+@media (max-width: 900px) {
+	section { padding: var(--s6) 0; }
+	.hero .wrap { grid-template-columns: 1fr; }
+	.dest-grid, .case-list, .trust-grid, .opt-grid { grid-template-columns: 1fr 1fr; }
+	.two-col { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+	.dest-grid, .case-list, .trust-grid, .opt-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- ===== Hero：左主张 + 右信任数据面板 ===== -->
+<header class="hero">
+	<div class="wrap">
+		<div>
+			<div class="hero-badge">✦ 中国私人定制旅行专家</div>
+			<h1>私人定制中国行程<br><span>专属您的尊贵体验</span></h1>
+			<p>从行程规划到落地接待，我们连接最优质的本地旅行社。前期咨询完全免费。</p>
+			<button class="hero-cta" onclick="document.getElementById('step-sec').scrollIntoView({behavior:'smooth'})">免费获取定制方案 ↓</button>
+		</div>
+		<div class="hero-panel">
+			<div class="row"><span class="k">本地合作旅行社</span><span class="v">500+<em>家</em></span></div>
+			<div class="row"><span class="k">定制经验</span><span class="v">10<em>年</em></span></div>
+			<div class="row"><span class="k">客户评分</span><span class="v">4.9<em>/5.0</em></span></div>
+			<div class="row"><span class="k">服务精英家庭</span><span class="v">30万+<em>户</em></span></div>
+		</div>
+	</div>
+</header>
+
+<!-- ===== 01 目的地 ===== -->
+<section>
+	<div class="wrap">
+		<div class="sec-head">
+			<span class="sec-no">01</span>
+			<h2>目的地灵感</h2>
+			<span class="sub">点击选择 1-2 个心仪目的地，将带入定制表单</span>
+		</div>
+		<div class="filters">
+			<button class="filter on">全部</button><button class="filter">文化古迹</button><button class="filter">自然风光</button><button class="filter">亲子友好</button>
+		</div>
+		<div class="dest-grid">
+			<div class="dest on"><h3>北京</h3><small>皇家古都 · 长城故宫</small><div class="meta"><span class="days">5 天起</span><span class="price">¥4,000 起</span></div><span class="pick">✓ 已选择</span></div>
+			<div class="dest"><h3>云南</h3><small>少数民族 · 风花雪月</small><div class="meta"><span class="days">8 天起</span><span class="price">¥6,000 起</span></div><span class="pick">✓ 已选择</span></div>
+			<div class="dest"><h3>西藏</h3><small>高原圣境 · 心灵朝圣</small><div class="meta"><span class="days">10 天起</span><span class="price">¥10,000 起</span></div><span class="pick">✓ 已选择</span></div>
+			<div class="dest"><h3>丝绸之路</h3><small>千年文明 · 西安敦煌</small><div class="meta"><span class="days">12 天起</span><span class="price">¥8,000 起</span></div><span class="pick">✓ 已选择</span></div>
+			<div class="dest"><h3>成都</h3><small>天府之国 · 熊猫美食</small><div class="meta"><span class="days">4 天起</span><span class="price">¥4,500 起</span></div><span class="pick">✓ 已选择</span></div>
+			<div class="dest"><h3>桂林</h3><small>山水甲天下 · 漓江竹筏</small><div class="meta"><span class="days">5 天起</span><span class="price">¥5,000 起</span></div><span class="pick">✓ 已选择</span></div>
+			<div class="dest"><h3>新疆</h3><small>大漠丝路 · 天山秘境</small><div class="meta"><span class="days">10 天起</span><span class="price">¥9,000 起</span></div><span class="pick">✓ 已选择</span></div>
+			<div class="dest"><h3>海南</h3><small>热带海岛 · 阳光沙滩</small><div class="meta"><span class="days">5 天起</span><span class="price">¥5,500 起</span></div><span class="pick">✓ 已选择</span></div>
+		</div>
+		<div class="dest-all"><a href="#">查看全部 12 个目的地 →</a></div>
+	</div>
+</section>
+
+<!-- ===== 02 定制需求：3 步渐进表单 ===== -->
+<section id="step-sec">
+	<div class="wrap">
+		<div class="sec-head">
+			<span class="sec-no">02</span>
+			<h2>定制您的行程</h2>
+			<span class="sub">分 3 步完成，每步只回答一个问题，全程约 1 分钟</span>
+		</div>
+		<div class="form-shell">
+			<div class="steps">
+				<div class="step-tab done"><div class="n">STEP 1</div><div class="t">✓ 目的地</div></div>
+				<div class="step-tab cur"><div class="n">STEP 2</div><div class="t">旅行偏好</div></div>
+				<div class="step-tab"><div class="n">STEP 3</div><div class="t">联系方式</div></div>
+			</div>
+			<div class="form-body">
+				<div class="step-prog"><span class="lab">STEP 2 OF 3</span><div class="bar"><i></i></div></div>
+				<div style="height:24px"></div>
+				<div class="q">这次旅行，您更偏好？<small>可多选，帮规划师理解您的期待</small></div>
+				<div class="opt-grid">
+					<div class="opt on">深度探索<small>西藏 · 丝路</small></div>
+					<div class="opt">休闲度假<small>海南 · 大理</small></div>
+					<div class="opt">文化艺术<small>北京 · 西安</small></div>
+					<div class="opt">美食之旅<small>成都 · 广州</small></div>
+					<div class="opt">浪漫蜜月<small>三亚 · 桂林</small></div>
+					<div class="opt">亲子时光<small>成都 · 海南</small></div>
+					<div class="opt">商务出行<small>上海 · 北京</small></div>
+					<div class="opt">主题定制<small>按需匹配</small></div>
+				</div>
+				<div class="q">出行时间与人数</div>
+				<div class="two-col">
+					<div class="field"><label>出发日期</label><input type="text" placeholder="选择出发日期"></div>
+					<div class="field"><label>出行人数</label><input type="text" placeholder="如：2 大 1 小"></div>
+				</div>
+				<div class="q">预算范围（每人）</div>
+				<div class="opt-grid" style="grid-template-columns:repeat(3,1fr)">
+					<div class="opt">经济实惠<small>¥3,000-6,000</small></div>
+					<div class="opt on">舒适品质<small>¥6,000-12,000</small></div>
+					<div class="opt">尊享奢华<small>¥12,000+</small></div>
+				</div>
+				<div class="form-nav">
+					<button class="btn-ghost">← 上一步</button>
+					<button class="btn-main">下一步：联系方式 →</button>
+				</div>
+				<div class="form-note">✓ 免费咨询　✓ 无隐藏费用　✓ 方案不满意全额退款</div>
+			</div>
+		</div>
+	</div>
+</section>
+
+<!-- ===== 03 客户案例 ===== -->
+<section style="padding-top:0">
+	<div class="wrap">
+		<div class="sec-head">
+			<span class="sec-no">03</span>
+			<h2>客户的定制前后</h2>
+			<span class="sub">全部来自可验证的真实订单</span>
+		</div>
+		<div class="case-list">
+			<div class="case">
+				<div class="who"><div class="avatar">张</div><div><b>张先生</b><small>丝绸之路 · 12 天 · 2大1小</small></div><span class="star">★ 5.0</span></div>
+				<div class="ba">
+					<div class="before"><span class="tag">BEFORE</span>之前每次出行都自己查攻略，花两周还是担心安排不到位；跟团又不自由，孩子听不进讲解。</div>
+					<div class="after"><span class="tag">AFTER</span>本地向导针对孩子设计了"文化慢线"，壁画工坊亲手体验，全程专车接送。孩子说"明年还要来"。</div>
+				</div>
+				<div class="tags"><span># 兵马俑深度讲解</span><span># 壁画工坊</span><span># ¥1.5-2万</span></div>
+			</div>
+			<div class="case">
+				<div class="who"><div class="avatar">王</div><div><b>王先生夫妇</b><small>西藏朝圣 · 10 天 · 2人</small></div><span class="star">★ 4.9</span></div>
+				<div class="ba">
+					<div class="before"><span class="tag">BEFORE</span>一直想去西藏但特别担心高反，查了无数攻略越看越怕，也担心导游讲解太浅。</div>
+					<div class="after"><span class="tag">AFTER</span>提前一周收到高反预防指南，车上备氧气瓶；布达拉宫清晨专场没人挤，南迦巴瓦日照金山终生难忘。</div>
+				</div>
+				<div class="tags"><span># 布宫清晨专场</span><span># 随车氧气</span><span># ¥1.8-2.5万</span></div>
+			</div>
+			<div class="case">
+				<div class="who"><div class="avatar">L</div><div><b>Linda Chen</b><small>云南秘境 · 8 天 · 情侣</small></div><span class="star">★ 5.0</span></div>
+				<div class="ba">
+					<div class="before"><span class="tag">BEFORE</span>China is different — language barriers, unfamiliar platforms. We were overwhelmed.</div>
+					<div class="after"><span class="tag">AFTER</span>Bilingual concierge on WeChat from landing. Stayed in a Bai courtyard home, learned tie-dye; last-minute changes rearranged in 2h.</div>
+				</div>
+				<div class="tags"><span># 白族院落</span><span># 双语管家</span><span># ¥1.2-1.8万</span></div>
+			</div>
+		</div>
+	</div>
+</section>
+
+<!-- ===== 04 保障（黑金横条）===== -->
+<section id="trust-sec">
+	<div class="wrap">
+		<div class="sec-head">
+			<span class="sec-no">04</span>
+			<h2>安心出行保障</h2>
+			<span class="sub">四重保障，放心定制每一次旅程</span>
+		</div>
+		<div class="trust-grid">
+			<div class="trust"><div class="ic">◆</div><b>正规资质</b><small>持牌旅行社经营许可</small></div>
+			<div class="trust"><div class="ic">◈</div><b>资金安全</b><small>第三方托管 满意才付款</small></div>
+			<div class="trust"><div class="ic">◇</div><b>灵活退改</b><small>行前无忧退改</small></div>
+			<div class="trust"><div class="ic">❖</div><b>7×24 管家</b><small>全程中文即时响应</small></div>
+		</div>
+	</div>
+</section>
+
+<!-- ===== FAQ ===== -->
+<section>
+	<div class="wrap faq-wrap">
+		<div class="sec-head">
+			<span class="sec-no">FAQ</span>
+			<h2>常见问题</h2>
+		</div>
+		<details class="faq-item" open><summary>私人定制旅行怎么收费？</summary><p>免费的行程规划咨询，确认行程后才收取实际服务费用。直连本地旅行社，价格比市面低 20-30%，无隐藏费用。</p></details>
+		<details class="faq-item"><summary>定制行程一般需要多久？</summary><p>规划师 24 小时内联系，2-3 天初版方案，通常 3-7 天敲定。</p></details>
+		<details class="faq-item"><summary>情感陪伴服务包含什么？</summary><p>专业陪侍团队：浪漫时刻策划、商务陪同、文化导览、特色体验，注重隐私与品质。</p></details>
+		<details class="faq-item"><summary>如何保证旅行安全？</summary><p>资金第三方托管、7×24 中文管家、持牌资质、灵活退改。</p></details>
+		<details class="faq-item"><summary>支持哪些目的地？</summary><p>中国 200+ 城市：北京、云南、西藏、丝绸之路沿线、江浙沪、川渝等。</p></details>
+	</div>
+</section>
+
+<!-- ===== 底部 CTA ===== -->
+<footer class="end">
+	<div class="wrap">
+		<h2>前期咨询完全免费</h2>
+		<p>提交需求，规划师 24 小时内为您量身打造专属方案</p>
+		<button class="btn-main" onclick="document.getElementById('step-sec').scrollIntoView({behavior:'smooth'})">立即免费定制 ↑</button>
+	</div>
+</footer>
+
+</body>
+</html>

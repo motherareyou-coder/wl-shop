@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import {
-	packagePlans,
 	comparisonItems,
 	packageAddons,
+	packagePlans,
 	tourPackages,
 } from '~/config/tour-packages'
 
@@ -14,7 +14,7 @@ definePageMeta({
 const route = useRoute()
 const { domain } = useRuntimeConfig().public
 useSEO({
-	routeKey: 'custom',
+	routeKey: 'packages',
 	breadcrumbs: [
 		{ name: 'Home', url: domain },
 		{ name: 'Packages', url: `${domain}${route.path}` },
@@ -30,10 +30,11 @@ function scrollToSection(target: string) {
 	document.querySelector(target)?.scrollIntoView({ behavior: 'smooth' })
 }
 
+// 锚点文案走 i18n（英文站不出现硬编码中文）
 const anchorLinks = [
-	{ label: '行程定制', target: '#pkg-plan-explorer' },
-	{ label: '情感陪伴', target: '#pkg-plan-companion' },
-	{ label: '全套尊享', target: '#pkg-plan-premium' },
+	{ labelKey: 'tour.packagesPage.anchorTrip', target: '#pkg-plan-explorer' },
+	{ labelKey: 'tour.packagesPage.anchorCompanion', target: '#pkg-plan-companion' },
+	{ labelKey: 'tour.packagesPage.anchorFull', target: '#pkg-plan-premium' },
 ]
 
 // 三大订购模式
@@ -44,18 +45,31 @@ const compareItems = comparisonItems
 
 function isGroupStart(index: number) {
 	const item = compareItems[index]
-	if (!item.group) return false
-	if (index === 0) return true
+	if (!item.group)
+		return false
+	if (index === 0)
+		return true
 	return compareItems[index - 1].group !== item.group
+}
+
+// 对比表的分组名与标记文案：英文站不出现硬编码中文
+const groupLabels: Record<string, string> = {
+	行程服务: 'Itinerary Services',
+	陪伴服务: 'Companion Services',
+	增值服务: 'Add-On Services',
+	售后保障: 'After-Trip Support',
+}
+function groupLabel(group: string) {
+	return groupLabels[group] || group
 }
 
 function compareMark(val: string) {
 	switch (val) {
 		case 'yes': return { cls: 'pkg-compare__mark--check', text: '✓' }
 		case 'no': return { cls: 'pkg-compare__mark--dash', text: '—' }
-		case 'optional': return { cls: 'pkg-compare__mark--opt', text: '可选' }
-		case 'phone': return { cls: 'pkg-compare__mark--opt', text: '电话' }
-		case '24h': return { cls: 'pkg-compare__mark--opt', text: '7×24' }
+		case 'optional': return { cls: 'pkg-compare__mark--opt', text: 'Optional' }
+		case 'phone': return { cls: 'pkg-compare__mark--opt', text: 'By phone' }
+		case '24h': return { cls: 'pkg-compare__mark--opt', text: '24/7' }
 		default: return { cls: 'pkg-compare__mark--dash', text: '—' }
 	}
 }
@@ -109,7 +123,7 @@ function tr(key: string, fallback: string) {
 	<div class="pkg-page">
 		<!-- ① Hero 区 -->
 		<section class="pkg-hero site-grid site-grid--vertical-100 site-grid--full">
-			<div class="pkg-hero__bg" />
+			<div class="pkg-hero__bg"></div>
 			<div class="pkg-hero__inner site-container">
 				<h1 class="pkg-hero__title">
 					{{ tr('tour.packagesPage.heroTitle', '灵活订购 · 按需选择') }}
@@ -120,11 +134,11 @@ function tr(key: string, fallback: string) {
 				<div class="pkg-hero__anchors">
 					<button
 						v-for="a in anchorLinks"
-						:key="a.label"
+						:key="a.target"
 						class="pkg-hero__anchor"
 						@click="scrollToSection(a.target)"
 					>
-						{{ a.label }}
+						{{ tr(a.labelKey, '') }}
 					</button>
 				</div>
 			</div>
@@ -214,7 +228,7 @@ function tr(key: string, fallback: string) {
 							<template v-for="(item, idx) in compareItems" :key="idx">
 								<tr v-if="isGroupStart(idx)" class="pkg-compare__group-row">
 									<td colspan="4">
-										{{ item.group }}
+										{{ groupLabel(item.group) }}
 									</td>
 								</tr>
 								<tr>
@@ -269,7 +283,9 @@ function tr(key: string, fallback: string) {
 								<span class="pkg-routes__card-range">{{ pkg.routeRange }}</span>
 							</div>
 							<ul class="pkg-routes__card-includes">
-								<li v-for="inc in pkg.includes.slice(0, 3)" :key="inc">{{ inc }}</li>
+								<li v-for="inc in pkg.includes.slice(0, 3)" :key="inc">
+									{{ inc }}
+								</li>
 							</ul>
 							<div class="pkg-routes__card-footer">
 								<span class="pkg-routes__card-price">{{ tr(pkg.priceKey, pkg.priceFallback) }}</span>

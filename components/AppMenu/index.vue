@@ -6,6 +6,11 @@ import SubMenu from './SubMenu.vue'
 defineOptions({ name: 'AppMenu' })
 const props = defineProps({
 	data: { type: Array as () => Category[] | null, default: () => [] },
+	detailPath: { type: String, default: '/product' },
+	categoryPath: { type: String, default: '/product-list' },
+	allLabel: { type: String, default: '' },
+	/** 二级分类下一条内容都没有时的提示语；不传则右侧面板留空 */
+	emptyLabel: { type: String, default: '' },
 })
 const data = toRef(props, 'data')
 
@@ -21,13 +26,23 @@ function hide() {
 }
 const { start, stop } = useTimeoutFn(hide, 100)
 const wrapRef = ref()
-function setHoverd(item: any, i: string | number) {
+function setHoverd(item: any) {
 	stop()
 	hoverd.value = item
 	if (!wrapRef.value)
 		return
-	const c = wrapRef.value.querySelector('.submenu__product-group')
-	height.value = `${c.offsetHeight + 26 + 20}px`
+	const menu = wrapRef.value.querySelector(`.submenu__wrapper[data-menu-id="${item.id}"]`)
+	if (!menu)
+		return
+	// 下拉高度取「左侧二级分类列表」和「右侧内容面板」里较高的那个：
+	// 面板内容少时（如攻略还没发布）左侧列表不能被截断，列表短时也不能把面板裁掉
+	const left = menu.querySelector('.submenu__content')?.offsetHeight || 0
+	let panel = 0
+	menu.querySelectorAll('.submenu__product-group').forEach((group: HTMLElement) => {
+		panel = Math.max(panel, group.offsetHeight)
+	})
+	// 26 是面板的上边距，20 × 2 是面板区上下内边距
+	height.value = `${Math.max(left + 40, panel + 26 + 40)}px`
 }
 
 function onMenuEnter() {
@@ -67,17 +82,17 @@ watch(() => route.fullPath, hide)
 			@mouseenter="onMenuEnter"
 		>
 			<li
-				v-for="(item, i) in data"
+				v-for="item in data"
 				:key="item.id"
 				class="navigation__item"
 				:class="{
-					'navigation__item--hover': hoverd === item,
+					'navigation__item--hover': !!hoverd && hoverd.id === item.id,
 				}"
-				@mouseenter="setHoverd(item, i)"
+				@mouseenter="setHoverd(item)"
 			>
 				<nuxt-link
 					:to="
-						$path(`/product-list?categoryId=${item.id}`)
+						$path(`${props.categoryPath}?categoryId=${item.id}`)
 					"
 					class="navigation__link navigation__link--border"
 				>
@@ -96,8 +111,13 @@ watch(() => route.fullPath, hide)
 			<SubMenu
 				v-for="item in data"
 				:key="item.id"
+				:menu-id="item.id"
 				:data="item.childCategory"
-				:show="item === hoverd"
+				:show="!!hoverd && item.id === hoverd.id"
+				:detail-path="props.detailPath"
+				:category-path="props.categoryPath"
+				:all-label="props.allLabel"
+				:empty-label="props.emptyLabel"
 			/>
 		</div>
 		<div

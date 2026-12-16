@@ -1,0 +1,109 @@
+/* ============ ④ 行程参考（浅灰底通栏，3 列；卡片用共用组件 TripCard）============ */
+.custom-cases {
+	/* 背景通栏铺满视口，内容由内部 site-container 限宽居中 */
+	background: var(--background-light-grey);
+	padding: var(--margin-vertical) var(--site-horizontal-padding);
+
+	&__inner {
+		/* site-container 已限宽居中 */
+	}
+
+	&__header {
+		text-align: center;
+		margin-bottom: var(--large-gap);
+	}
+
+	/* 金色 eyebrow 章节标签（与表单区统一语言） */
+	&__eyebrow {
+		color: var(--brand-orange);
+		font-size: var(--mini-font-size);
+		font-weight: 700;
+		letter-spacing: 2.5px;
+		margin-bottom: var(--small-gap);
+	}
+
+	&__title {
+		/* 全页区块 H2 统一档 */
+		font-size: clamp(22px, 3vw, 28px);
+		font-weight: 700;
+		color: var(--text-base);
+		margin: 0 0 var(--small-gap);
+	}
+
+	/* 总数字带（只展示核实过的数字） */
+	&__stats {
+		display: flex;
+		justify-content: center;
+		flex-wrap: wrap;
+		gap: var(--small-gap) var(--large-gap);
+		margin-top: var(--mid-gap);
+
+		span {
+			font-size: var(--small-font-size);
+			color: var(--text-secondary);
+
+			b {
+				color: var(--brand-orange);
+				font-weight: 700;
+				margin-right: 4px;
+			}
+		}
+	}
+
+	&__subtitle {
+		font-size: var(--default-font-size);
+		color: var(--text-secondary);
+		margin: 0;
+	}
+
+	&__grid {
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		gap: var(--large-gap);
+	}
+
+	&__more {
+		text-align: center;
+		margin-top: var(--large-gap);
+	}
+
+	&__more-link {
+		display: inline-flex;
+		align-items: center;
+		padding: 12px 32px;
+		border: 1px solid var(--border-primary);
+		border-radius: 999px;
+		font-size: var(--default-font-size);
+		font-weight: 600;
+		color: var(--brand-orange);
+		text-decoration: none;
+		transition: all 0.25s;
+		min-height: 44px;
+
+		&:hover {
+			background: var(--brand-orange);
+			color: var(--text-reverse);
+			transform: translateY(-2px);
+			box-shadow: 0 8px 24px var(--shadow-primary-a30);
+		}
+	}
+}
+
+@media screen and (max-width: 1024px) {
+	.custom-cases {
+		&__grid {
+			grid-template-columns: repeat(2, 1fr);
+			gap: var(--mid-gap);
+		}
+	}
+}
+
+@media screen and (max-width: 720px) {
+	.custom-cases {
+		padding: var(--large-gap) var(--site-horizontal-padding);
+
+		&__grid {
+			grid-template-columns: 1fr;
+		}
+	}
+}

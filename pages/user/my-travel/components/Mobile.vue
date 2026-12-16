@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { fmtYuan, ORDER_STATUS_NUM_MAP, PRE_ORDER_STATUS_NUM_MAP } from '~/types/travel'
+import BindEmailEntry from './BindEmailEntry.vue'
 
 const route = useRoute()
 const dayjs = useDayjs()
@@ -90,7 +91,16 @@ async function loadOrder() {
 	}
 }
 
-await loadTravel()
+// 初始加载：按 URL 的 tab 参数加载对应分类（否则 ?tab=escort 从陪护页跳来时永远显示空态）
+const initialTab = activeTab.value
+if (initialTab === 'escort')
+	await loadEscort()
+else if (initialTab === 'preorder')
+	await loadPreOrder()
+else if (initialTab === 'order')
+	await loadOrder()
+else
+	await loadTravel()
 
 function onTabChange(v: TabValue) {
 	activeTab.value = v
@@ -100,6 +110,12 @@ function onTabChange(v: TabValue) {
 		loadPreOrder()
 	else if (v === 'order' && !orderLoaded.value)
 		loadOrder()
+}
+
+// 手动归集匿名诉求后刷新旅行诉求列表
+function reloadTravel() {
+	travelLoaded.value = false
+	loadTravel()
 }
 
 function fmtDate(d?: string) {
@@ -157,6 +173,10 @@ function crmStatus(s?: string) {
 		<div class="order-list">
 			<!-- ====== 旅行诉求 ====== -->
 			<template v-if="activeTab === 'travel'">
+				<!-- 匿名诉求手动归集入口（旅行诉求支持匿名提交，随行诉求必须登录） -->
+				<div class="travel-bind-row">
+					<BindEmailEntry @bound="reloadTravel" />
+				</div>
 				<div v-if="travelLoading" class="travel-m-loading">
 					{{ $t('Loading') }}
 				</div>
@@ -377,5 +397,12 @@ function crmStatus(s?: string) {
 	.is-active {
 		color: var(--text-primary);
 	}
+}
+</style>
+
+<style lang="scss" scoped>
+.travel-bind-row {
+	padding: 10px 16px 0;
+	text-align: right;
 }
 </style>

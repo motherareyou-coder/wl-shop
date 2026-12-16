@@ -12,7 +12,7 @@ definePageMeta({
 })
 useHead({
 	link: [{ rel: 'canonical', href: `${domain}${route.path}` }],
-	title: `${$t('Coupons')} ${$t('appTitle')}`,
+	title: `${$t('Coupons')}`,
 })
 
 const appStore = useAppStore()

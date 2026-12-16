@@ -3,6 +3,40 @@ console.log('🔍 环境变量检查:')
 console.log('NUXT_API_TARGET_URL:', process.env.NUXT_API_TARGET_URL)
 console.log('DOMAIN_URL:', process.env.DOMAIN_URL)
 console.log('NODE_ENV:', process.env.NODE_ENV)
+
+// sitemap 条目：站点只服务英语客户，所有可收录页面都在 /en 下。
+// _sitemap 必须与 SEO 模块给英文语言起的分表名一致（取的是 i18n 的 iso：en-US），否则条目会被丢弃
+function buildEntry(loc: string, priority: number, lastmod?: string) {
+	return {
+		loc,
+		_sitemap: 'en-US',
+		...(lastmod ? { lastmod } : {}),
+		changefreq: 'weekly' as const,
+		priority,
+	}
+}
+
+// pages/ 目录下的 components/*.vue 是页面私有组件，*.ts 是工具模块，都不是页面。
+// Nuxt 默认会把 pages 下的 .vue / .ts 全部注册成路由（实测多出 60 多个空页面并进了 sitemap），这里统一剔除
+function pruneNonPageRoutes(pages: any[]): any[] {
+	const isRealPage = (page: any) => Boolean(page.file && page.file.endsWith('.vue') && !/[/\\]components[/\\]/.test(page.file))
+	return pages
+		.filter(isRealPage)
+		.map(page => (page.children?.length ? { ...page, children: pruneNonPageRoutes(page.children) } : page))
+}
+
+// 环境变量里的 JSON：解析失败时用默认值，不让一个写错的变量把站点启动搞挂
+function parseJsonEnv(raw: string | undefined, fallback: any) {
+	if (!raw)
+		return fallback
+	try {
+		return JSON.parse(raw)
+	}
+	catch {
+		return fallback
+	}
+}
+
 export default defineNuxtConfig({
 	compatibilityDate: '2024-04-03',
 	devtools: { enabled: process.env.DEBUG === 'true' },
@@ -16,21 +50,34 @@ export default defineNuxtConfig({
 	// },
 	app: {
 		head: {
-			title: process.env.NUXT_APP_TITLE || 'iswink - Surprise Gifts for Love',
+			// 兜底标题不带品牌名：SEO 模块会自动追加「| iswink」
+			title: process.env.NUXT_APP_TITLE || 'Private China Tours & Travel Companion Service',
 			charset: 'utf-8',
 			viewport:
 				'width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no',
 			meta: [
 				{
 					name: 'keywords',
-					content: process.env.NUXT_DEFAULT_KEYWORDS || 'iswink, surprise gifts, love gifts, relationship gifts, romantic presents, anniversary gifts, birthday gifts, custom gifts',
+					content: process.env.NUXT_DEFAULT_KEYWORDS || 'private China tours, custom China trip, China travel companion, private guide China, China trip planner',
 				},
 				{
 					name: 'description',
-					content: process.env.NUXT_DEFAULT_DESCRIPTION || 'Discover unique surprise gifts at iswink. Perfect for anniversaries, birthdays, and special moments. Free shipping worldwide. Shop now for memorable presents.',
+					content: process.env.NUXT_DEFAULT_DESCRIPTION || 'Plan a private custom trip in China with iswink. A dedicated planner designs your itinerary, and a vetted travel companion hosts you on the ground.',
 				},
 				{ name: 'author', content: process.env.NUXT_SITE_NAME || 'iswink' },
-				{ name: 'robots', content: 'index, follow' },
+				// robots 不在这里全局声明：全局 index,follow 会让 404 页、测试页也被判定为可收录，由各页面 + nuxt-robots 按需输出
+			],
+			// 站点图标：品牌图形「线路 w」（文件在 public/，由 scripts/build-brand-assets.mjs
+			// 按 components/BrandLogo/ 里的数据生成，不要手改这些文件）。
+			// 浏览器标签页图标是透明底、只有图形；favicon.svg 是矢量版，深色标签栏上会自动换成浅色线，支持它的浏览器优先用它。
+			// 手机主屏图标（apple-touch-icon）是同一个图形垫在白底上：iOS 不支持透明底，透明处会变成黑色，圆角由 iOS 自己裁。
+			// 没有显式声明时浏览器只会去拿 /favicon.ico，高清屏和苹果设备拿不到合适的那一档
+			link: [
+				{ rel: 'icon', href: '/favicon.ico', sizes: '48x48' },
+				{ rel: 'icon', type: 'image/png', sizes: '32x32', href: '/favicon-32x32.png' },
+				{ rel: 'icon', type: 'image/png', sizes: '16x16', href: '/favicon-16x16.png' },
+				{ rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
+				{ rel: 'apple-touch-icon', sizes: '180x180', href: '/apple-touch-icon.png' },
 			],
 			// Critical CSS：内联 Header 关键布局规则，避免刷新时菜单从"小"变"大"的跳变
 			// 注意：只覆盖首屏就可见的导航布局（flex/margin/padding/font-size），
@@ -40,6 +87,17 @@ export default defineNuxtConfig({
 					innerHTML: `body{font-family:"MiSans Latin",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}.site-header .site-header__navigation{align-items:center;box-sizing:border-box;display:flex;height:var(--header-height,56px);justify-content:space-between;margin:0 auto}.site-header .site-header__navigation .navigation__group{display:flex;align-items:center;height:100%;list-style:none;margin:0;padding:0}.site-header .site-header__navigation .navigation__item{display:flex;align-items:center;height:100%;list-style:none}.site-header .site-header__navigation .navigation__item .navigation__link{display:flex;align-items:center;font-size:16px;height:100%;padding:0 8px;white-space:nowrap}@media screen and (min-width:1025px) and (max-width:1440px){.site-header .site-header__navigation .navigation__item{margin:0 8px}}@media screen and (min-width:1441px){.site-header .site-header__navigation .navigation__item{margin:0 16px}}`,
 				},
 			],
+		},
+	},
+	// 样式一律走外链文件（可被浏览器缓存）。默认的 inlineStyles 会把全局样式（含整套 Element 主题，约 530KB）
+	// 内联进每个页面的 HTML，实测首页 HTML 因此达到 930KB
+	features: {
+		inlineStyles: false,
+	},
+	hooks: {
+		'pages:extend': (pages: any[]) => {
+			const kept = pruneNonPageRoutes(pages)
+			pages.splice(0, pages.length, ...kept)
 		},
 	},
 	modules: [
@@ -66,70 +124,103 @@ export default defineNuxtConfig({
 		userAgent: '*',
 		// 配置 robots.txt
 		allow: '/',
-		// 不允许抓取的页面
-		disallow: ['/admin', '/components', '/user', '/login'],
-		// 声明站点地图位置（推荐添加）
-		sitemap: `${process.env.DOMAIN_URL}/sitemap.xml`,
+		// 不允许抓取的页面（与 seoConfig.noIndexRoutes、sitemap.exclude 三处保持一致）
+		disallow: [
+			'/admin',
+			'/components',
+			'/user',
+			'/login',
+			'/share',
+			'/forgetPassword',
+			// 以下营销页暂无真实数据，属于空壳页，待有数据后再开放收录
+			'/seckill',
+			'/combination',
+			'/bargin',
+			'/coupon',
+			// 商城暂停（2026-12 决策）：没有在售商品，商品列表和详情页不收录；恢复商城时删掉这两行
+			'/product-list',
+			'/product',
+			// 设计稿预览页（仅本地开发用，生产环境同样会跳回首页）
+			'/design-preview',
+		],
 	},
 	sitemap: {
 		// 开发环境不生成 sitemap，加快启动速度
 		enabled: process.env.NODE_ENV === 'production',
 		gzip: true,
-		cacheTime: 86400, // 缓存时间（秒）
 		// 配置 sitemap
 		hostname: process.env.DOMAIN_URL,
+		// 新内容发布后最迟 1 小时进 sitemap（旧写法 cacheTime 不是本模块的参数，等于没设）
+		cacheMaxAgeSeconds: 3600,
 		exclude: [
 			'/components/**',
+			'/**/components/**',
 			'/admin/**',
 			'/user/**',
 			'/login/**',
+			'/share/**',
+			'/forgetPassword/**',
+			// 营销页暂无真实数据
+			'/seckill/**',
+			'/combination/**',
+			'/bargin/**',
+			'/coupon/**',
+			// 套餐页仍是中文静态占位数据，翻译并核实前不进 sitemap
+			'/packages/**',
+			// 商城暂停：没有在售商品，商品列表和详情页不进 sitemap
+			'/product-list/**',
+			'/product/**',
+			// 攻略列表页在还没有已发布攻略时是空态 + noindex，先不进 sitemap；
+			// 有已发布攻略后由下面 urls 里的代码按同样优先级加回来（只排除列表页本身，不影响 /en/articles/[id]）
+			'/en/articles',
 		],
+		// 只列「对外可见、内容真实」的页面：
+		// - 商品：只取上架商品（get-spu-all-id 会把已下架的也返回）
+		// - lastmod 用接口返回的真实创建时间，拿不到就不写（写「此刻」等于给搜索引擎假信息）
+		// - priority 分级：详情页 0.7，不再全部填 1
 		urls: async () => {
-			console.log('🔔 Sitemap生成器开始执行') // 添加初始日志
 			try {
 				const apiTargetUrl = process.env.NUXT_API_TARGET_URL
-				// 1. 获取数据并解析结构
-				const tenantId = process.env.NUXT_PUBLIC_TENANT_ID // 使用 process.env 获取 tenantId
-				const [productsRes, articlesRes] = await Promise.all([
-					fetch(`${apiTargetUrl}/product/spu/get-spu-all-id`, {
-						headers: {
-							'tenant-id': tenantId, // 添加 tenantId 到请求头
-						},
-					}).then(res => res.json()).catch((e) => {
-						console.error('【Sitemap】商品 ID 接口错误:', e.message)
-						return { code: -1, data: [] }
-					}),
-					fetch(`${apiTargetUrl}/promotion/article/get-article-all-id`, {
-						headers: {
-							'tenant-id': tenantId, // 添加 tenantId 到请求头
-						},
-					}).then(res => res.json()).catch((e) => {
-						console.error('【Sitemap】文章 ID 接口错误:', e.message)
-						return { code: -1, data: [] }
-					}),
+				const tenantId = process.env.NUXT_PUBLIC_TENANT_ID
+				const fetchList = async (endpoint: string): Promise<Array<Record<string, any>>> => {
+					try {
+						// 必须带 /app-api 前缀：不带前缀时后端返回「未登录」(code 401)，
+						// 旧代码就是这么漏掉前缀的，结果 sitemap 里从来没有过商品和文章
+						const res = await fetch(`${apiTargetUrl}/app-api${endpoint}`, {
+							headers: { 'tenant-id': `${tenantId}` },
+						}).then(r => r.json())
+						return res?.code === 0 ? (res.data?.list || []) : []
+					}
+					catch (e: any) {
+						console.error('【Sitemap】接口错误:', endpoint, e?.message)
+						return []
+					}
+				}
+				const pageSize = 100
+				// 只取 /articles/[id] 实际会渲染的旅行攻略（promotion/mall-article）：
+				// 旧的 promotion/article 是商城积分 / 会员说明，攻略页已不再读取，id 还会和新文章重叠
+				const [mallArticles, cases, staff] = await Promise.all([
+					fetchList(`/promotion/mall-article/page?pageNo=1&pageSize=${pageSize}`),
+					fetchList(`/promotion/case-share/page?pageNo=1&pageSize=${pageSize}`),
+					fetchList(`/member/service-provider/public-page?pageNo=1&pageSize=${pageSize}`),
 				])
-				// 2. 验证接口响应结构
+				const toIso = (ms?: number | string) => {
+					const time = new Date(ms as any).getTime()
+					return Number.isNaN(time) ? undefined : new Date(time).toISOString()
+				}
+				// 正文少于 300 个字符的空壳文章不进 sitemap
+				const publishedArticles = mallArticles.filter((a: any) => {
+					const textLength = String(a.content || '').replace(/<[^>]+>/g, '').trim().length
+					return textLength >= 300
+				})
 
-				// 3. 提取有效数据
-				const productIds = productsRes?.code === 0 ? productsRes.data : []
-				const articleIds = articlesRes?.code === 0 ? articlesRes.data : []
-				console.log('【Sitemap】商品ID:', productIds, '文章ID:', articleIds)
-				// 3. 使用i18n.locales生成多语言路由
-				// const locales = ['zh', 'en', 'pt', 'ru', 'el', 'fr', 'es', 'de', 'it', 'pl', 'ar', 'tr', 'ja', 'id', 'sv']
-				const locales = ['en', 'zh']
-				const generateRoutes = (type: string, ids: number[]) =>
-					ids.flatMap(id =>
-						locales.map(locale => ({
-							loc: `/${locale}/${type}/${id}`, // 使用code而非iso
-							lastmod: new Date().toISOString(),
-							changefreq: 'daily', // 确保是有效的类型
-							priority: 1, // 网页的权重  1是100%最高，一般给最重要的页面，不重要的页面0.7-0.9之间
-						})),
-					)
-
+				// 商城暂停期间没有商品页；恢复商城时把 /en/product/{id} 加回来
 				return [
-					...generateRoutes('product', productIds),
-					...generateRoutes('articles', articleIds),
+					// 攻略列表页：有已发布攻略才收录（静态路由已在 exclude 里排除，这里按需加回）
+					...(publishedArticles.length ? [buildEntry('/en/articles', 0.8)] : []),
+					...publishedArticles.map((a: any) => buildEntry(`/en/articles/${a.id}`, 0.7, toIso(a.createTime))),
+					...cases.map((c: any) => buildEntry(`/en/case/${c.id}`, 0.7, toIso(c.updateTime || c.createTime))),
+					...staff.map((s: any) => buildEntry(`/en/staff/${s.id}`, 0.7, toIso(s.createTime))),
 				]
 			}
 			catch (e) {
@@ -190,14 +281,15 @@ export default defineNuxtConfig({
 			useCookie: false,
 			alwaysRedirect: false,
 		},
+		// 2026-12 决策：站点只服务英语客户，只开放英文路由（zh.ts 语言包保留，日后需要中文站时把下面注释的 zh 配置放开，
+		// 同时放开 locales/i18n.config.ts 里的 zh 与 nitro.routeRules 里 /zh/** 的 301）
 		locales: [
-			{
-				name: '简体中文',
-				code: 'zh',
-				iso: 'zh-CN',
-				language: 'zh-CN',
-				// file: './locales/zh.ts',
-			},
+			// {
+			// 	name: '简体中文',
+			// 	code: 'zh',
+			// 	iso: 'zh-CN',
+			// 	language: 'zh-CN',
+			// },
 			{
 				// 英语
 				name: 'English',
@@ -397,7 +489,7 @@ export default defineNuxtConfig({
 			// SSR模式下走 /app-api (nitro.routeRules代理)，非SSR模式走 /api (vite.server.proxy代理)
 			apiBaseProxyPath: process.env.ENABLE_SSR === 'true' ? (process.env.NUXT_API_PROXY_PATH || '/app-api') : '/api',
 			tenantId: process.env.NUXT_PUBLIC_TENANT_ID || '1',
-			currency: '$',
+			currency: process.env.NUXT_PUBLIC_CURRENCY || '$',
 			domain: process.env.DOMAIN_URL || '',
 			shortDomain: process.env.DOMAIN || '',
 			kefuWsUrl: process.env.NUXT_PUBLIC_KEFU_WS_URL || '',
@@ -413,6 +505,14 @@ export default defineNuxtConfig({
 			organizationUrl: process.env.NUXT_ORGANIZATION_URL || '',
 			facebookAppId: process.env.NUXT_FACEBOOK_APP_ID || '',
 			twitterHandle: process.env.NUXT_TWITTER_HANDLE || '',
+			// 社交账号主页，JSON 格式，如 {"facebook":"https://www.facebook.com/你的主页"}。
+			// 页脚只显示这里真实配置了的账号，没配置就不显示社交图标（不挂平台首页冒充官方账号）
+			socialLinks: parseJsonEnv(process.env.NUXT_PUBLIC_SOCIAL_LINKS, {}),
+			// 品牌图形临时换一套配色（名字要在 components/BrandLogo/brand-mark.json 的 palettes 里）。
+			// 只用于本地预览时对比几种配色（几个端口各开一种），不配置就用那份文件里的 defaultVariant
+			logoVariant: '',
+			// 同上，临时换一种图形（名字要在 components/BrandLogo/shape.mjs 的 SHAPES 里），不配置就用 defaultShape
+			logoShape: '',
 		},
 	},
 	nitro: {
@@ -424,6 +524,32 @@ export default defineNuxtConfig({
 			'/app-api/**': {
 				proxy: `${process.env.NUXT_API_TARGET_URL}/app-api/**`,
 			},
+			// 中文路由已关闭：旧的 /zh 地址一律 301 到对应的英文地址，保留已有权重、避免出现 404
+			'/zh/**': {
+				redirect: { to: '/en/**', statusCode: 301 },
+			},
+			'/zh': {
+				redirect: { to: '/en', statusCode: 301 },
+			},
+			// 套餐页（/packages）目前还是中文静态占位数据，翻译并核实前临时跳到定制页，
+			// 避免英文访客从首页点进去看到中文页。套餐页内容定稿后删掉这两条即可恢复
+			'/en/packages/**': {
+				redirect: { to: '/en/custom', statusCode: 302 },
+			},
+			'/en/packages': {
+				redirect: { to: '/en/custom', statusCode: 302 },
+			},
+			// 设计稿预览页（public/design-preview/*.html）只在本地开发时用来对比方案，
+			// 不该跟着生产构建对外发布：生产环境一律跳回首页
+			...(process.env.NODE_ENV === 'production' ? { '/design-preview/**': { redirect: { to: '/en', statusCode: 301 } } } : {}),
+			// sitemap 优先级分级（SEO 模块会把 routeRules.sitemap 合并进 sitemap 条目）
+			'/en': { sitemap: { priority: 1, changefreq: 'daily' } },
+			'/en/custom': { sitemap: { priority: 0.9, changefreq: 'weekly' } },
+			'/en/companion': { sitemap: { priority: 0.9, changefreq: 'weekly' } },
+			'/en/full': { sitemap: { priority: 0.9, changefreq: 'weekly' } },
+			'/en/case': { sitemap: { priority: 0.8, changefreq: 'weekly' } },
+			'/en/staff': { sitemap: { priority: 0.8, changefreq: 'weekly' } },
+			// /en/articles 列表页不在这里配：它按「是否有已发布攻略」由 sitemap.urls 动态加入（优先级 0.8）
 			// 静态资源缓存
 			'/**/*.{js,css,svg,png,jpg,jpeg,webp}': {
 				headers: {

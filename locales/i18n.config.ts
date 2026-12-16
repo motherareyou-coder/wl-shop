@@ -1,42 +1,14 @@
 import en from './en'
-import zh from './zh'
-import pt from './pt'
-import ru from './ru'
-import el from './el'
-import fr from './fr'
-import es from './es'
-import de from './de'
-import it from './it'
-import pl from './pl'
-import ar from './ar'
-import tr from './tr'
-import ja from './ja'
-import id from './id'
-import sv from './sv'
+
+// 站点只服务英语客户，当前只加载英文语言包。
+// 日后需要中文站时：放开下面两行 zh，并在 nuxt.config.ts 的 i18n.locales 里放开 zh 配置。
+// import zh from './zh'
 
 export default defineI18nConfig(() => ({
 	legacy: false,
-	// locale: 'zh',
 	locale: 'en',
 	messages: {
 		en,
-		zh,
-	}
-	// messages: {
-	// 	en,
-	// 	zh,
-	// 	pt,
-	// 	ru,
-	// 	el,
-	// 	fr,
-	// 	es,
-	// 	de,
-	// 	it,
-	// 	pl,
-	// 	ar,
-	// 	tr,
-	// 	ja,
-	// 	id,
-	// 	sv,
-	// },
+		// zh,
+	},
 }))

@@ -1,0 +1,52 @@
+{
+	"defaultShape": "route",
+	"defaultVariant": "ink-to-gold",
+	"palettes": {
+		"ink-to-gold": {
+			"note": "墨线在最后一段变成金色，接一颗亮金圆点。2026-12-16 用户选回，全站在用。深色底上墨线换成浅色线",
+			"light": {
+				"stops": [
+					{ "offset": 0, "color": "#191919" },
+					{ "offset": 0.6, "color": "#191919" },
+					{ "offset": 1, "color": "#A16207" }
+				],
+				"dot": "#D3A03A"
+			},
+			"dark": {
+				"stops": [
+					{ "offset": 0, "color": "#FBF9F6" },
+					{ "offset": 0.6, "color": "#FBF9F6" },
+					{ "offset": 1, "color": "#C48A1A" }
+				],
+				"dot": "#D3A03A"
+			}
+		},
+		"terracotta": {
+			"note": "板 2 陶土 · 藕粉 · 灰紫：2026-12-16 选过，同日改回墨金，留作备选",
+			"stops": [
+				{ "offset": 0, "color": "#D98E62" },
+				{ "offset": 0.5, "color": "#C97F93" },
+				{ "offset": 1, "color": "#7B6DB3" }
+			],
+			"dot": "#6E60A6"
+		},
+		"apricot": {
+			"note": "板 1 杏橙 · 珊瑚 · 薰衣草：备选，没有选用",
+			"stops": [
+				{ "offset": 0, "color": "#EFA05F" },
+				{ "offset": 0.5, "color": "#E58395" },
+				{ "offset": 1, "color": "#8F80CF" }
+			],
+			"dot": "#7F6FC6"
+		},
+		"dusk": {
+			"note": "板 3 晚霞：备选，没有选用",
+			"stops": [
+				{ "offset": 0, "color": "#E6A355" },
+				{ "offset": 0.5, "color": "#DE8580" },
+				{ "offset": 1, "color": "#8792D4" }
+			],
+			"dot": "#7483CC"
+		}
+	}
+}

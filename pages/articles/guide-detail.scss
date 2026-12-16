@@ -1,0 +1,188 @@
+/* ============================================
+ * 旅行攻略详情页 /articles/[id] - 单栏阅读版式
+ * BEM: guide-detail- 前缀
+ * ============================================ */
+
+/* ===== 通用变量 ===== */
+$gold: #A16207;
+$gold-light: #CA8A04;
+$gold-bg: #FAF2E0;
+$dark-bg: #1C1917;
+$dark-bg-2: #292524;
+$text-base: #191919;
+$text-secondary: #6b6b6b;
+$text-tertiary: #898989;
+$border-warm: #f0ebe0;
+$bg-light-grey: #f5f5f5;
+
+.guide-detail-page {
+	background: #fff;
+}
+
+/* 阅读宽度：正文限宽 860px，相关攻略可以更宽 */
+.guide-detail__container {
+	max-width: var(--max-width-1400);
+	margin: 0 auto;
+	padding: 40px 24px 80px;
+
+	@media (max-width: 720px) {
+		padding: 24px 16px 60px;
+	}
+}
+
+.guide-detail__article {
+	max-width: 860px;
+	margin: 0 auto;
+}
+
+/* ===== ① 标题区 ===== */
+.guide-detail__tags {
+	margin-bottom: 14px;
+}
+
+.guide-detail__category {
+	display: inline-block;
+	background: linear-gradient(135deg, $gold, $gold-light);
+	color: #fff;
+	font-size: 12px;
+	font-weight: 600;
+	padding: 4px 12px;
+	border-radius: 999px;
+}
+
+.guide-detail__title {
+	font-size: clamp(26px, 4vw, 38px);
+	font-weight: 800;
+	line-height: 1.25;
+	color: $text-base;
+	margin: 0 0 14px;
+	letter-spacing: -0.01em;
+}
+
+.guide-detail__byline {
+	font-size: 14px;
+	color: $text-secondary;
+	margin: 0 0 28px;
+}
+
+/* ===== ② 封面 ===== */
+.guide-detail__cover {
+	display: block;
+	width: 100%;
+	height: auto;
+	aspect-ratio: 16 / 9;
+	object-fit: cover;
+	border-radius: 16px;
+	margin-bottom: 36px;
+	background: $bg-light-grey;
+}
+
+/* ===== ③ 正文：排版规则在全局 .rich-text ===== */
+.guide-detail__content {
+	margin-bottom: 28px;
+}
+
+/* ===== ④ 实用信息提醒 ===== */
+.guide-detail__note {
+	font-size: 13px;
+	line-height: 1.75;
+	color: $text-secondary;
+	background: $bg-light-grey;
+	border-radius: 12px;
+	padding: 14px 18px;
+	margin: 0 0 32px;
+}
+
+/* ===== ⑤ 定制 CTA ===== */
+.guide-detail__ask {
+	background: linear-gradient(135deg, $dark-bg, $dark-bg-2);
+	border-radius: 16px;
+	padding: 44px 32px;
+	text-align: center;
+	position: relative;
+	overflow: hidden;
+	margin-bottom: 56px;
+
+	&::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		background: radial-gradient(circle at 50% 50%, rgba(161, 98, 7, 0.2), transparent 50%);
+	}
+}
+
+.guide-detail__ask-title {
+	position: relative;
+	z-index: 1;
+	color: #fff;
+	font-size: clamp(22px, 3.5vw, 28px);
+	font-weight: 700;
+	margin: 0 0 10px;
+}
+
+.guide-detail__ask-desc {
+	position: relative;
+	z-index: 1;
+	color: rgba(255, 255, 255, 0.7);
+	font-size: 15px;
+	margin: 0 0 24px;
+	line-height: 1.6;
+}
+
+.guide-detail__ask-btn {
+	position: relative;
+	z-index: 1;
+	display: inline-block;
+	background: linear-gradient(135deg, $gold, $gold-light);
+	border-radius: 999px;
+	color: #fff;
+	font-size: 16px;
+	font-weight: 600;
+	padding: 14px 40px;
+	text-decoration: none;
+	transition: transform 0.2s, box-shadow 0.2s;
+
+	&:hover {
+		transform: translateY(-2px);
+		box-shadow: 0 8px 24px rgba(161, 98, 7, 0.4);
+	}
+}
+
+/* ===== ⑥ 相关攻略 ===== */
+.guide-detail__related-title {
+	font-size: 22px;
+	font-weight: 700;
+	color: $text-base;
+	margin: 0 0 20px;
+	padding-left: 12px;
+	border-left: 3px solid $gold;
+}
+
+.guide-detail__related-grid {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 20px;
+}
+
+/* ===== 响应式 ===== */
+@media (max-width: 1024px) {
+	.guide-detail__related-grid {
+		grid-template-columns: repeat(2, 1fr);
+	}
+}
+
+@media (max-width: 720px) {
+	.guide-detail__cover {
+		border-radius: 12px;
+		margin-bottom: 28px;
+	}
+
+	.guide-detail__ask {
+		padding: 36px 24px;
+		margin-bottom: 44px;
+	}
+
+	.guide-detail__related-grid {
+		grid-template-columns: 1fr;
+	}
+}

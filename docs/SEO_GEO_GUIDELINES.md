@@ -125,7 +125,8 @@
   - `offers`（price/currency/availability/url）（✅ 当前已实现）
   - `aggregateRating`（reviewCount + reviewRating）❌ **当前缺失，见 ISSUES S-05**
 - **MUST**：`useSEO` 扩展 `reviewCount`/`reviewRating` 入参，Product schema 补 aggregateRating。
-- **原因**：aggregateRating 是 AI 引擎引用率最高的字段之一（见 §4.2）。
+- **MUST**：aggregateRating **只能来自页面上的真实评价**。没有真实评价就不输出该字段，禁止手工填评分（2026-12-10 已按此实现：案例、陪侍师没有评分数据时页面不显示星级）。
+- **原因**：评分是用户判断商品可信度的直接信号；编造的评分属于虚假信息，违反 Google 垃圾内容政策（"Scam and fraud"）。
 
 ### 3.3 验证
 - **MUST**：新增/修改 schema 后，用 Google [Rich Results Test](https://search.google.com/test/rich-results) 验证，确认无错误/警告。
@@ -151,14 +152,22 @@ AI 引擎引用你的内容取决于三个条件：
   <p>The best gifts for your loved ones, shop now!</p>
   ```
 - **MUST**：关键信息放在 `<p>`/`<article>`/`<section>` 里，**不藏在图片、Canvas、JS 渲染**中。
-- **MUST**：FAQ 类内容优先用 **FAQPage schema**（AI 引擎引用率最高的类型）。
+- **MUST**：FAQ 类内容要同时满足两点：页面上有真实的问答文字（可见内容），并输出对应的 **FAQPage 结构化数据**（与可见文字一致）。
+- **说明**：Google 自 2023 年起只在少数权威站点展示 FAQ 富结果，FAQ 结构化数据的作用是帮助搜索引擎理解内容，**不要把它当作 AI 引用的保证**。本项目首页与 /custom 的 FAQ 由组件 `AppTourFaq` / `CustomFaq` 输出。
 - **MUST**：商品评分/评价数据喂给 **aggregateRating**（见 §3.2）。
 - **SHOULD**：在内容中明确"定义"概念（如 "Surprise gifts are ..."），AI 倾向引用定义性表述。
 
-### 4.3 llms.txt / ai.txt 规范
-- **MUST**：`public/llms.txt` 必须存在（当前缺失，见 ISSUES S-08）。
-- **MUST**：llms.txt 内容描述站点核心结构、核心内容、联系方式，格式参考 [llmstxt.org](https://llmstxt.org/)。
+### 4.3 llms.txt 规范
+- **SHOULD**：`public/llms.txt` 保持存在（2026-12-10 已添加），内容只写站点定位、主要页面入口和 sitemap 地址，不写未经核实的内容。
+- **说明**：Google 搜索官方文档对 AI 功能的要求只有一条——页面已被收录且有资格显示摘要，"没有额外的技术要求"；Google 搜索团队也公开表示不读取 llms.txt。它是成本很低的补充，**不是 AI 可见性的手段**，不要为它投入额外精力。
 - **SHOULD**：新增重要内容板块时，同步更新 llms.txt。
+
+### 4.3-1 AI 可见性的实际依据（2026-12-10 核对）
+
+- Google 官方（AI Features and Your Website，2025-12-10 更新）：进入 AI 概览 / AI Mode 的前提是「页面已被收录且有资格显示摘要」，其余沿用既有 SEO 基础（允许抓取、站内链接可达、重要内容是文字、结构化数据与可见文字一致）。
+- AI 概览会对查询做拆解（query fan-out），所以内容要覆盖一个问题的多个子角度，而不是只盯一个关键词。
+- Ahrefs 2026-03 数据（86.3 万个搜索结果页）：AI 概览引用的网页里 38% 同时排在该词前 10，一年前是 76%。排名靠前有助于被引用，但不等于一定被引用。
+- 本项目据此的做法：先把可收录页面做成服务端渲染、内容真实且是英文，再按「问题词 → 行程词 → 服务词」的顺序补内容。
 
 ### 4.4 E-E-A-T 信号
 - **Experience（经验）**：文章标注作者（`Article.author`，当前文章 schema 已有）。
@@ -180,10 +189,10 @@ AI 引擎引用你的内容取决于三个条件：
 ### 5.1 hreflang 规范
 - **MUST**：hreflang 由 `useSEO` 自动生成（基于 `i18n.locales`），页面无需手写。
 - **MUST**：hreflang 必须**双向自引用**（每个语言版本都引用自己 + 其他语言版本），当前实现已满足。
-- **MUST**：必须包含 **`x-default`** 指向默认语言首页 ❌ **当前缺失，见 ISSUES I-02**。
+- **MUST**：必须包含 **`x-default`** 指向默认语言页面（由 `app.vue` 的 `useLocaleHead({ addSeoAttributes: true })` 自动输出，页面和 `useSEO` 不要再手写 alternate 链接，否则会重复）。
 - **MUST**：语言码用 ISO 格式（`en-US`、`zh-CN`），不用裸 `en`/`zh`。
 - **MUST**：hreflang URL 必须是**绝对路径**（含 domain），当前用 `${domain}${route.path}` 拼接 ✅。
-- **MUST**：i18n.baseUrl 必须正确（当前疑似 `DOMAIN_URl` 拼写错误，见 ISSUES S-03）。
+- **现状（2026-12-10）**：站点只开放英文路由，`useLocaleHead` 输出 `en`、`en-US`、`x-default`；中文地址 301 到英文地址。
 
 ### 5.2 多语言内容策略
 - **MUST**：多语言是**本地化**不是**机翻**。每个语言版本要针对该地区用户调整：

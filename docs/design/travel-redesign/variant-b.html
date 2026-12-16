@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>对比稿 B · 首屏表单（头图右侧即表单）— /custom</title>
+<link rel="stylesheet" href="skin.css">
+<style>
+	/* ============ 对比稿 B：首屏即表单 ============
+	   头图左侧主张 / 右侧直接是精简表单（4 个必填 + 选填折叠）→ 目的地 → 三步 → 案例 → FAQ → 浅色 CTA
+	   变化：想填的人不用滚动就能提交；表单从 11 个字段全展开收成 4 个必填 + 1 个折叠；
+	         全页只有一个表单入口，不需要底部再放一段深色 CTA */
+	.banner--split > .wrap { display: grid; grid-template-columns: minmax(0, 1.1fr) 420px; gap: var(--sp-7); align-items: center; padding-top: var(--sp-7); padding-bottom: var(--sp-7); }
+	.banner--split .banner__inner { padding: 0; }
+	.banner--split::after { background: linear-gradient(90deg, rgba(28, 25, 23, .92) 0%, rgba(28, 25, 23, .7) 55%, rgba(28, 25, 23, .5) 100%); }
+	.banner--split .card--raised { box-shadow: var(--shadow-2); }
+	.trust-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-5); margin-top: var(--sp-5); }
+	.trust-row .feat { padding: var(--sp-4); border: 1px solid var(--line); border-radius: var(--r-s); }
+	.faq-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--sp-7); align-items: start; }
+	.faq-grid .sec-head { margin-bottom: var(--sp-5); }
+	@media (max-width: 900px) {
+		.banner--split > .wrap { grid-template-columns: 1fr; }
+		.trust-row { grid-template-columns: 1fr 1fr; }
+		.faq-grid { grid-template-columns: 1fr; }
+	}
+</style>
+</head>
+<body>
+
+<svg class="sprite" xmlns="http://www.w3.org/2000/svg">
+	<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></symbol>
+	<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></symbol>
+	<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></symbol>
+	<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+	<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></symbol>
+	<symbol id="i-bag" viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-6z"/><path d="M3 6h18M16 10a4 4 0 0 1-8 0"/></symbol>
+	<symbol id="i-user" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+	<symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14 2 9.27l6.91-1.01z"/></symbol>
+	<symbol id="i-refresh" viewBox="0 0 24 24"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></symbol>
+	<symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></symbol>
+	<symbol id="i-badge" viewBox="0 0 24 24"><circle cx="12" cy="8" r="6"/><path d="M15.5 13l1.5 9-5-3-5 3 1.5-9"/></symbol>
+</svg>
+
+<header class="site-header">
+	<div class="wrap">
+		<a class="logo" href="#"><i></i>iswink</a>
+		<nav class="nav" aria-label="主导航">
+			<a href="#">热门目的地</a>
+			<a href="#" class="is-active">定制旅行</a>
+			<a href="#">主题玩法</a>
+			<a href="#">旅行指南</a>
+		</nav>
+		<div class="nav nav--right">
+			<a href="#">客户真实案例分享</a>
+			<a href="#">专属服务团队</a>
+			<a href="#" aria-label="语言"><svg class="icon"><use href="#i-globe"/></svg></a>
+			<a href="#" aria-label="搜索"><svg class="icon"><use href="#i-search"/></svg></a>
+			<a href="#" aria-label="购物车"><svg class="icon"><use href="#i-bag"/></svg></a>
+			<a href="#" aria-label="我的账号"><svg class="icon"><use href="#i-user"/></svg></a>
+		</div>
+	</div>
+</header>
+
+<!-- ① 头图 = 左侧主张 + 右侧表单 -->
+<section class="banner banner--split">
+	<div class="banner__bg" role="img" aria-label="北京故宫"></div>
+	<div class="wrap">
+		<div class="banner__inner">
+			<span class="banner__tag">中国私人定制旅行专家</span>
+			<h1>开启您的专属中国之旅</h1>
+			<p class="banner__lead">资深规划师 1 对 1 服务 · 前期咨询完全免费</p>
+			<div class="banner__proof">
+				<span><b>500+</b>本地旅行社</span>
+				<span><b>10 年</b>定制经验</span>
+				<span><b>4.9</b>客户评分</span>
+			</div>
+		</div>
+		<form class="form" data-form id="plan">
+			<div class="card card--pad card--raised">
+				<div class="form-body">
+					<h3 class="form__title">免费定制咨询</h3>
+					<p class="form__sub">提交后规划师 24 小时内联系您</p>
+					<div class="field">
+						<label for="dest">目的地偏好<i>*</i></label>
+						<input class="input" id="dest" data-dest-input placeholder="点击下方卡片或直接输入">
+					</div>
+					<div class="row-2">
+						<div class="field">
+							<label for="date">出发日期<i>*</i></label>
+							<input class="input" id="date" placeholder="选择出发日期" onfocus="this.type='date'">
+						</div>
+						<div class="field">
+							<label for="pax">出行人数<i>*</i></label>
+							<input class="input" id="pax" placeholder="如：2 大 1 小">
+						</div>
+					</div>
+					<div class="field">
+						<label for="email">联系邮箱<i>*</i></label>
+						<input class="input" id="email" type="email" placeholder="您的邮箱（用于接收方案）">
+					</div>
+					<details class="more">
+						<summary>添加偏好（选填）</summary>
+						<div class="field">
+							<span class="field__label">预算范围（每人）</span>
+							<div class="chips">
+								<button type="button" class="chip">$3,000-6,000</button>
+								<button type="button" class="chip is-selected">$6,000-12,000</button>
+								<button type="button" class="chip">$12,000+</button>
+							</div>
+						</div>
+						<div class="field">
+							<span class="field__label">旅行风格</span>
+							<div class="chips">
+								<button type="button" class="chip">深度探索</button>
+								<button type="button" class="chip">休闲度假</button>
+								<button type="button" class="chip is-selected">文化艺术</button>
+								<button type="button" class="chip">美食之旅</button>
+								<button type="button" class="chip">浪漫蜜月</button>
+								<button type="button" class="chip">亲子时光</button>
+								<button type="button" class="chip">商务出行</button>
+								<button type="button" class="chip">主题定制</button>
+							</div>
+						</div>
+						<div class="field">
+							<span class="field__label">附加服务</span>
+							<div class="chips">
+								<button type="button" class="chip">专车接送</button>
+								<button type="button" class="chip">多语种翻译</button>
+								<button type="button" class="chip">专业摄影</button>
+								<button type="button" class="chip">旅行保险</button>
+								<button type="button" class="chip">签证协助</button>
+								<button type="button" class="chip">特殊餐饮</button>
+							</div>
+						</div>
+						<div class="field">
+							<label for="note">个性化简述</label>
+							<textarea class="input" id="note" placeholder="用一句话描述您理想中的旅程：和谁同行、想体验什么、有什么特别期待…"></textarea>
+						</div>
+						<label class="check"><input type="checkbox"> 是否需要随行翻译 / 导游 / 陪同服务？</label>
+					</details>
+					<div class="form-foot">
+						<button class="btn btn--primary btn--block" type="submit">免费定制行程</button>
+					</div>
+					<div class="form-note">
+						<span><svg class="icon"><use href="#i-check"/></svg>免费咨询</span>
+						<span><svg class="icon"><use href="#i-check"/></svg>无隐藏费用</span>
+						<span><svg class="icon"><use href="#i-check"/></svg>24 小时内回复</span>
+					</div>
+				</div>
+				<div class="form-done">
+					<svg class="icon"><use href="#i-check"/></svg>
+					<h3>需求已提交</h3>
+					<p>规划师会在 24 小时内联系您，请留意邮箱。</p>
+				</div>
+			</div>
+		</form>
+	</div>
+</section>
+
+<!-- ② 目的地：点一张即填入上方表单 -->
+<section class="sec sec--alt" id="inspire">
+	<div class="wrap">
+		<div class="sec-head sec-head--split">
+			<div>
+				<h2>选一个目的地，快速开始</h2>
+				<p>点击目的地卡自动填入，只需填写 3 项即可提交</p>
+			</div>
+			<a class="btn btn--text" href="#">查看全部 12 个目的地 <svg class="icon"><use href="#i-arrow"/></svg></a>
+		</div>
+		<div class="dest-grid">
+			<a class="dest" href="#plan" data-name="北京">
+				<img class="dest__img" src="https://images.unsplash.com/photo-1508804185872-d7badad00f7d?auto=format&fit=crop&w=640&q=72" alt="北京" loading="lazy">
+				<span class="dest__days">5 天起</span>
+				<div class="dest__body">
+					<div class="dest__name">北京</div>
+					<div class="dest__desc">皇家古都 · 长城故宫</div>
+					<div class="dest__meta"><b>$4,000起</b></div>
+				</div>
+			</a>
+			<a class="dest" href="#plan" data-name="云南">
+				<img class="dest__img" src="https://images.unsplash.com/photo-1677922069736-288fd584c916?auto=format&fit=crop&w=640&q=72" alt="云南" loading="lazy">
+				<span class="dest__days">8 天起</span>
+				<div class="dest__body">
+					<div class="dest__name">云南</div>
+					<div class="dest__desc">少数民族 · 风花雪月</div>
+					<div class="dest__meta"><b>$6,000起</b></div>
+				</div>
+			</a>
+			<a class="dest" href="#plan" data-name="西藏">
+				<img class="dest__img" src="https://images.unsplash.com/photo-1701913997567-746dd137eff6?auto=format&fit=crop&w=640&q=72" alt="西藏" loading="lazy">
+				<span class="dest__days">10 天起</span>
+				<div class="dest__body">
+					<div class="dest__name">西藏</div>
+					<div class="dest__desc">高原圣境 · 心灵朝圣</div>
+					<div class="dest__meta"><b>$10,000起</b></div>
+				</div>
+			</a>
+			<a class="dest" href="#plan" data-name="丝绸之路">
+				<img class="dest__img" src="https://images.unsplash.com/photo-1755417288480-cc42437bb705?auto=format&fit=crop&w=640&q=72" alt="丝绸之路" loading="lazy">
+				<span class="dest__days">12 天起</span>
+				<div class="dest__body">
+					<div class="dest__name">丝绸之路</div>
+					<div class="dest__desc">千年文明 · 西安敦煌</div>
+					<div class="dest__meta"><b>$8,000起</b></div>
+				</div>
+			</a>
+			<a class="dest" href="#plan" data-name="新疆">
+				<img class="dest__img" src="https://images.unsplash.com/photo-1568720181265-da60d15851b8?auto=format&fit=crop&w=640&q=72" alt="新疆" loading="lazy">
+				<span class="dest__days">10 天起</span>
+				<div class="dest__body">
+					<div class="dest__name">新疆</div>
+					<div class="dest__desc">大漠丝路 · 天山秘境</div>
+					<div class="dest__meta"><b>$9,000起</b></div>
+				</div>
+			</a>
+			<a class="dest" href="#plan" data-name="成都">
+				<img class="dest__img" src="https://images.unsplash.com/photo-1627209011444-a920214c51d5?auto=format&fit=crop&w=640&q=72" alt="成都" loading="lazy">
+				<span class="dest__days">4 天起</span>
+				<div class="dest__body">
+					<div class="dest__name">成都</div>
+					<div class="dest__desc">天府之国 · 熊猫美食</div>
+					<div class="dest__meta"><b>$4,500起</b></div>
+				</div>
+			</a>
+		</div>
+	</div>
+</section>
+
+<!-- ③ 三步 + 保障：由深色通栏改为浅色 -->
+<section class="sec" id="how">
+	<div class="wrap">
+		<div class="sec-head">
+			<h2>三步，定制你的专属旅程</h2>
+			<p>免费提交需求，剩下的事交给规划师</p>
+		</div>
+		<ol class="steps">
+			<li class="step card">
+				<span class="step__no">1</span>
+				<h3>完全免费，无需注册</h3>
+				<p>留下联系方式即可，不用创建账号、不用预付任何费用。</p>
+			</li>
+			<li class="step card">
+				<span class="step__no">2</span>
+				<h3>24 小时内出首版方案</h3>
+				<p>资深规划师人工定制（非模板），一般 2-3 天可迭代到满意。</p>
+			</li>
+			<li class="step card">
+				<span class="step__no">3</span>
+				<h3>不强制成交，无销售骚扰</h3>
+				<p>只在您说“可以”之后才推进预订，一个多余的电话都没有。</p>
+			</li>
+		</ol>
+		<div class="trust-row">
+			<div class="feat">
+				<svg class="icon"><use href="#i-badge"/></svg>
+				<div><b>持牌资质</b><p>正规旅行社经营许可，合规合法</p></div>
+			</div>
+			<div class="feat">
+				<svg class="icon"><use href="#i-shield"/></svg>
+				<div><b>资金托管</b><p>资金第三方托管，行程满意才付款</p></div>
+			</div>
+			<div class="feat">
+				<svg class="icon"><use href="#i-refresh"/></svg>
+				<div><b>灵活退改</b><p>行前无忧退改，保障您的权益</p></div>
+			</div>
+			<div class="feat">
+				<svg class="icon"><use href="#i-clock"/></svg>
+				<div><b>7×24 中文管家</b><p>出行后 24 小时管家全程跟进</p></div>
+			</div>
+		</div>
+	</div>
+</section>
+
+<!-- ④ 案例：照片优先，整卡可点 -->
+<section class="sec sec--alt" id="cases">
+	<div class="wrap">
+		<div class="sec-head sec-head--split">
+			<div>
+				<h2>他们这样旅行</h2>
+				<p>真实客户的定制反馈，或许就是你的下一段旅程</p>
+			</div>
+			<div class="stats">
+				<div><b>5000+</b><span>真实评价</span></div>
+				<div><b>98.6%</b><span>好评率</span></div>
+				<div><b>200+</b><span>城市</span></div>
+			</div>
+		</div>
+		<div class="case-grid">
+			<a class="case" href="#">
+				<img class="case__img" src="https://images.unsplash.com/photo-1494500764479-0c8f2919a3d8?auto=format&fit=crop&w=800&q=72" alt="江南水乡" loading="lazy">
+				<div class="case__body">
+					<h3 class="case__title">江南水乡 · 苏州杭州乌镇</h3>
+					<div class="case__route">6 天 · 3 人闺蜜 · $8,000 - $12,000</div>
+					<p class="case__quote">三个闺蜜的毕业旅行，规划师帮我们找到了一家临河的精品民宿，推窗就是小桥流水。还安排了苏绣体验和私房菜烹饪课，完全不是那种走马观花的团。</p>
+					<div class="case__foot">
+						<span class="rating"><svg class="icon"><use href="#i-star"/></svg>5.0</span>
+						<span class="case__link">查看完整故事 <svg class="icon"><use href="#i-arrow"/></svg></span>
+					</div>
+				</div>
+			</a>
+			<a class="case" href="#">
+				<img class="case__img" src="https://images.unsplash.com/photo-1701913997567-746dd137eff6?auto=format&fit=crop&w=800&q=72" alt="西藏" loading="lazy">
+				<div class="case__body">
+					<h3 class="case__title">西藏朝圣 · 拉萨林芝</h3>
+					<div class="case__route">10 天 · 2 人 · $20,000 - $30,000</div>
+					<p class="case__quote">最担心的高反问题，规划师提前安排了氧气瓶随车和预防方案。持牌导游对藏传佛教文化讲解深入，布达拉宫的清晨参观完全没人挤。</p>
+					<div class="case__foot">
+						<span class="rating"><svg class="icon"><use href="#i-star"/></svg>5.0</span>
+						<span class="case__link">查看完整故事 <svg class="icon"><use href="#i-arrow"/></svg></span>
+					</div>
+				</div>
+			</a>
+			<a class="case" href="#">
+				<img class="case__img" src="https://images.unsplash.com/photo-1755417288480-cc42437bb705?auto=format&fit=crop&w=800&q=72" alt="丝绸之路" loading="lazy">
+				<div class="case__body">
+					<h3 class="case__title">丝绸之路 · 西安到敦煌</h3>
+					<div class="case__route">12 天 · 2 大 1 小 · $30,000 - $45,000</div>
+					<p class="case__quote">从西安兵马俑到敦煌莫高窟，规划师安排的本地向导特别专业，孩子全程听得津津有味。最惊喜的是参加了壁画画坊，亲手体验了千年技艺。</p>
+					<div class="case__foot">
+						<span class="rating"><svg class="icon"><use href="#i-star"/></svg>5.0</span>
+						<span class="case__link">查看完整故事 <svg class="icon"><use href="#i-arrow"/></svg></span>
+					</div>
+				</div>
+			</a>
+		</div>
+	</div>
+</section>
+
+<!-- ⑤ FAQ：左标题右列表 -->
+<section class="sec" id="faq">
+	<div class="wrap faq-grid">
+		<div>
+			<div class="sec-head">
+				<h2>常见问题</h2>
+				<p>关于私人定制旅行的常见疑问解答</p>
+			</div>
+			<a class="btn btn--ghost" href="#plan">还有疑问？免费咨询</a>
+		</div>
+		<div class="faq">
+			<details open>
+				<summary>私人定制旅行怎么收费？</summary>
+				<p>iswink 提供免费的行程规划咨询服务，仅在您确认行程后收取实际的服务费用。由于直连本地旅行社，我们的价格通常比市面低 20-30%，且全程透明无隐藏费用。</p>
+			</details>
+			<details>
+				<summary>定制行程一般需要多久？</summary>
+				<p>资深规划师人工定制（非模板），提交需求后 24 小时内联系您并出具首版方案，一般 2-3 天可迭代到满意。</p>
+			</details>
+			<details>
+				<summary>情感陪伴服务包含什么？</summary>
+				<p>经严格筛选的私人情感助理随行，提供商务陪同、文化导览、浪漫时刻与特色体验，隐私保护、全程保障。</p>
+			</details>
+			<details>
+				<summary>如何保证旅行安全？</summary>
+				<p>资金第三方托管，行程满意才付款；出行后 24 小时管家全程跟进，紧急情况即时响应。</p>
+			</details>
+			<details>
+				<summary>支持哪些目的地？</summary>
+				<p>直连中国 200+ 城市的优质本地旅行社，北京、云南、西藏、新疆、成都、桂林等均可定制。</p>
+			</details>
+		</div>
+	</div>
+</section>
+
+<!-- ⑥ 底部 CTA：浅色卡片 -->
+<section class="sec sec--alt">
+	<div class="wrap">
+		<div class="cta card card--line">
+			<div>
+				<h2>还在犹豫？前期咨询完全免费</h2>
+				<p>提交需求，规划师 24 小时内为您量身打造专属方案 · 或添加微信 iswink_travel 1 对 1 咨询</p>
+				<div class="cta__links">
+					<a href="#">也需要陪侍陪伴？全套尊享定制 <svg class="icon"><use href="#i-arrow"/></svg></a>
+					<a href="#">预约陪侍服务 <svg class="icon"><use href="#i-arrow"/></svg></a>
+				</div>
+			</div>
+			<div class="cta__actions">
+				<a class="btn btn--primary" href="#plan">免费定制行程</a>
+			</div>
+		</div>
+	</div>
+</section>
+
+<footer class="site-footer">
+	<div class="wrap">
+		<span>iswink · 私人定制中国旅行与陪伴服务</span>
+		<span>持牌资质 · 资金托管 · 灵活退改 · 7×24 中文管家</span>
+	</div>
+</footer>
+
+<script src="skin.js"></script>
+</body>
+</html>

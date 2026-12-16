@@ -188,7 +188,7 @@ export interface CommunicationLog {
 }
 
 /* ===== 状态中文映射 ===== */
-export const PRE_ORDER_STATUS_MAP: Record<PreOrderStatus, { label: string; color: string }> = {
+export const PRE_ORDER_STATUS_MAP: Record<PreOrderStatus, { label: string, color: string }> = {
 	DRAFT: { label: '草稿', color: '#898989' },
 	SENT: { label: '待确认', color: '#A16207' },
 	USER_CONFIRMED: { label: '已确认', color: '#2563eb' },
@@ -197,7 +197,7 @@ export const PRE_ORDER_STATUS_MAP: Record<PreOrderStatus, { label: string; color
 	CANCELLED: { label: '已取消', color: '#dc2626' },
 }
 
-export const ORDER_STATUS_MAP: Record<OrderStatus, { label: string; color: string }> = {
+export const ORDER_STATUS_MAP: Record<OrderStatus, { label: string, color: string }> = {
 	CREATED: { label: '已创建', color: '#898989' },
 	IN_SERVICE: { label: '服务中', color: '#A16207' },
 	COMPLETED: { label: '已完成', color: '#16a34a' },
@@ -207,7 +207,7 @@ export const ORDER_STATUS_MAP: Record<OrderStatus, { label: string; color: strin
 /* ===== 后端数字枚举映射（后端返回数字，前端展示中文）===== */
 
 // 预订单状态（后端 0-5）
-export const PRE_ORDER_STATUS_NUM_MAP: Record<number, { label: string; color: string }> = {
+export const PRE_ORDER_STATUS_NUM_MAP: Record<number, { label: string, color: string }> = {
 	0: { label: '草稿', color: '#898989' },
 	1: { label: '待确认', color: '#A16207' },
 	2: { label: '已确认', color: '#2563eb' },
@@ -217,7 +217,7 @@ export const PRE_ORDER_STATUS_NUM_MAP: Record<number, { label: string; color: st
 }
 
 // 订单状态（后端 0-3）
-export const ORDER_STATUS_NUM_MAP: Record<number, { label: string; color: string }> = {
+export const ORDER_STATUS_NUM_MAP: Record<number, { label: string, color: string }> = {
 	0: { label: '已创建', color: '#898989' },
 	1: { label: '服务中', color: '#A16207' },
 	2: { label: '已完成', color: '#16a34a' },
@@ -225,7 +225,7 @@ export const ORDER_STATUS_NUM_MAP: Record<number, { label: string; color: string
 }
 
 // 订单行状态（后端 0-8）
-export const LINE_STATUS_MAP: Record<number, { label: string; color: string }> = {
+export const LINE_STATUS_MAP: Record<number, { label: string, color: string }> = {
 	0: { label: '待处理', color: '#898989' },
 	1: { label: '已分配', color: '#2563eb' },
 	2: { label: '用户已确认', color: '#2563eb' },
@@ -259,7 +259,7 @@ export const TIME_SLOT_MAP: Record<number, string> = {
 }
 
 // 尾款审核状态（后端 0-2）
-export const REMAINING_AUDIT_MAP: Record<number, { label: string; color: string }> = {
+export const REMAINING_AUDIT_MAP: Record<number, { label: string, color: string }> = {
 	0: { label: '待审核', color: '#A16207' },
 	1: { label: '已通过', color: '#16a34a' },
 	2: { label: '已拒绝', color: '#dc2626' },
@@ -273,7 +273,7 @@ export const ORDER_TYPE_MAP: Record<number, string> = {
 }
 
 // 沟通记录类型（后端数字）
-export const COMM_LOG_TYPE_MAP: Record<number, { icon: string; label: string }> = {
+export const COMM_LOG_TYPE_MAP: Record<number, { icon: string, label: string }> = {
 	1: { icon: '📧', label: '自动邮件' },
 	2: { icon: '📧', label: '人工邮件' },
 	3: { icon: '✏️', label: '人工录入' },
@@ -288,30 +288,35 @@ export const COMM_LOG_DIR_MAP: Record<number, string> = {
 
 /* ===== 辅助函数 ===== */
 
-/** 分转元 */
-export function fmtYuan(cents?: number | null): string {
-	if (cents == null) return '--'
-	return `¥${(cents / 100).toFixed(2)}`
+/** 分转元（货币符号默认 $，可传参覆盖；生产建议用 useCurrency().fmt 配合） */
+export function fmtYuan(cents?: number | null, symbol = '$'): string {
+	if (cents == null)
+		return '--'
+	return `${symbol}${(cents / 100).toFixed(2)}`
 }
 
 /** 解析行程 JSON（itineraryDetail 字段） */
-export function parseItinerary(json?: string): Array<{ day?: number; title?: string; desc?: string }> {
-	if (!json) return []
+export function parseItinerary(json?: string): Array<{ day?: number, title?: string, desc?: string }> {
+	if (!json)
+		return []
 	try {
 		const parsed = JSON.parse(json)
 		return Array.isArray(parsed) ? parsed : []
-	} catch {
+	}
+	catch {
 		return []
 	}
 }
 
 /** 解析 JSON 数组字符串（preferences/languageNeeds/serviceTypes） */
 export function parseJsonArray(json?: string): string[] {
-	if (!json) return []
+	if (!json)
+		return []
 	try {
 		const parsed = JSON.parse(json)
 		return Array.isArray(parsed) ? parsed : []
-	} catch {
+	}
+	catch {
 		return []
 	}
 }

@@ -1,0 +1,73 @@
+/* 富文本正文排版：行程的逐日安排、旅行攻略正文共用。
+   内容来自后台富文本，输出前都经过 sanitizeRichText 净化，只会出现下面这些标签。
+   v-html 渲染出来的节点不带 scoped 标记，所以这套规则必须放在全局样式里 */
+.rich-text {
+	font-size: 16px;
+	line-height: 1.9;
+	color: #191919;
+	word-break: break-word;
+
+	@media (max-width: 720px) {
+		font-size: 15px;
+		line-height: 1.85;
+	}
+
+	h2,
+	h3,
+	h4 {
+		font-size: 20px;
+		font-weight: 700;
+		line-height: 1.4;
+		color: #191919;
+		margin: 32px 0 12px;
+		padding-bottom: 8px;
+		border-bottom: 1px solid #f0ebe0 /* 整站暖描边（旅行组件统一） */;
+
+		&:first-child {
+			margin-top: 0;
+		}
+	}
+
+	/* 三级及以下的小标题（如「Good to know」下的分点）不再画分隔线 */
+	h4 {
+		font-size: 17px;
+		border-bottom: none;
+		padding-bottom: 0;
+	}
+
+	p {
+		margin: 0 0 16px;
+	}
+
+	ul,
+	ol {
+		margin: 0 0 16px;
+		padding-left: 22px;
+	}
+
+	li {
+		margin-bottom: 6px;
+
+		&::marker {
+			color: #A16207;
+		}
+	}
+
+	strong {
+		font-weight: 700;
+	}
+
+	blockquote {
+		margin: 0 0 16px;
+		padding: 10px 16px;
+		border-left: 3px solid #A16207;
+		background: #f5f5f5;
+		color: #6b6b6b;
+	}
+
+	a {
+		color: #A16207;
+		text-decoration: underline;
+		text-underline-offset: 3px;
+	}
+}

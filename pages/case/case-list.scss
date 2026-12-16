@@ -74,6 +74,15 @@ $bg-light-grey: #f5f5f5;
 		max-width: 580px;
 		line-height: 1.6;
 	}
+
+	/* 示例行程口径说明 */
+	&__note {
+		font-size: 13px;
+		color: rgba(255, 255, 255, 0.5);
+		margin: 14px auto 0;
+		max-width: 640px;
+		line-height: 1.6;
+	}
 }
 
 /* 数据横幅 */
@@ -156,6 +165,9 @@ $bg-light-grey: #f5f5f5;
 		background: #fff;
 		border: 1px solid $border-warm;
 		border-radius: 16px;
+		text-decoration: none;
+		color: inherit;
+		cursor: pointer;
 		overflow: hidden;
 		box-shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
 		margin-bottom: 32px;
@@ -164,6 +176,10 @@ $bg-light-grey: #f5f5f5;
 		&:hover {
 			box-shadow: 0 12px 36px rgba(0, 0, 0, 0.1);
 			transform: translateY(-3px);
+
+			.case-list-featured__image {
+				transform: scale(1.04);
+			}
 		}
 
 		&:nth-child(odd) {
@@ -181,24 +197,16 @@ $bg-light-grey: #f5f5f5;
 		align-items: center;
 		justify-content: center;
 		overflow: hidden;
+	}
 
-		&::after {
-			content: '';
-			position: absolute;
-			inset: 0;
-			background: radial-gradient(circle at 50% 40%, rgba(161, 98, 7, 0.35), transparent 60%);
-		}
-
-		&::before {
-			content: '★';
-			position: absolute;
-			top: 20px;
-			left: 20px;
-			z-index: 2;
-			font-size: 14px;
-			color: $gold-lighter;
-			letter-spacing: 0.1em;
-		}
+	/* 封面照片铺满左栏 */
+	&__image {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		transition: transform 0.5s;
 	}
 
 	&__media-tag {
@@ -206,14 +214,15 @@ $bg-light-grey: #f5f5f5;
 		top: 16px;
 		right: 16px;
 		z-index: 2;
-		background: linear-gradient(135deg, $gold, $gold-light);
-		color: #fff;
+		background: rgba(28, 25, 23, 0.75);
+		color: $gold-lighter;
 		font-size: 12px;
 		font-weight: 600;
 		padding: 4px 12px;
 		border-radius: 999px;
 	}
 
+	/* 没有封面时用目的地名占位 */
 	&__media-name {
 		position: relative;
 		z-index: 1;
@@ -230,103 +239,58 @@ $bg-light-grey: #f5f5f5;
 		flex-direction: column;
 	}
 
-	&__author {
-		display: flex;
-		align-items: center;
-		gap: 12px;
-		margin-bottom: 16px;
-	}
-
-	&__avatar {
-		width: 52px;
-		height: 52px;
-		border-radius: 50%;
-		background: linear-gradient(135deg, $gold, $gold-light);
-		color: #fff;
-		font-size: 20px;
-		font-weight: 700;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		flex-shrink: 0;
-	}
-
-	&__author-info {
-		flex: 1;
-	}
-
-	&__name {
-		font-size: 17px;
-		font-weight: 700;
-		color: $text-base;
-		margin: 0 0 2px;
-	}
-
-	&__author-meta {
+	/* 场景 · 定制类型 */
+	&__kind {
 		font-size: 13px;
 		color: $text-tertiary;
+		margin: 0 0 8px;
 	}
 
-	&__rating {
-		display: inline-flex;
-		align-items: center;
-		gap: 2px;
-		font-size: 13px;
-		font-weight: 600;
-		color: $gold;
+	&__title {
+		font-size: clamp(20px, 2.4vw, 26px);
+		font-weight: 800;
+		line-height: 1.35;
+		color: $text-base;
+		margin: 0 0 16px;
 	}
 
-	&__route {
+	&__overview {
 		font-size: 15px;
-		font-weight: 600;
-		color: $gold;
+		line-height: 1.8;
+		color: $text-secondary;
 		margin: 0 0 20px;
-		padding: 10px 14px;
-		background: $gold-bg;
-		border-radius: 8px;
-		border-left: 3px solid $gold;
-	}
-
-	&__narrative {
-		display: grid;
-		grid-template-columns: 1fr;
-		gap: 16px;
-		margin-bottom: 20px;
 		flex: 1;
 	}
 
-	&__narrative-block {
-		position: relative;
-		padding: 14px 16px 14px 20px;
-		background: $bg-light-grey;
-		border-radius: 8px;
+	/* 快速信息：天数 / 出行人数 / 预算 */
+	&__meta {
+		list-style: none;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+		margin: 0 0 20px;
+		padding: 0;
 
-		&--after {
-			background: $gold-bg;
+		li {
+			font-size: 13px;
+			color: $text-secondary;
+			background: $bg-light-grey;
+			padding: 5px 14px;
+			border-radius: 999px;
 		}
 	}
 
-	&__narrative-label {
-		display: inline-block;
-		font-size: 11px;
-		font-weight: 700;
-		letter-spacing: 0.1em;
-		color: $text-tertiary;
-		margin-bottom: 6px;
-		text-transform: uppercase;
-	}
-
-	&__narrative-text {
-		font-size: 14px;
-		line-height: 1.7;
-		color: $text-base;
-		margin: 0;
+	&__budget {
+		color: $gold;
+		background: $gold-bg;
+		font-weight: 600;
 	}
 
 	&__footer {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
+		gap: 12px;
 		padding-top: 16px;
 		border-top: 1px solid $border-warm;
 	}
@@ -381,15 +345,28 @@ $bg-light-grey: #f5f5f5;
 
 	&__toolbar {
 		display: flex;
-		flex-wrap: wrap;
-		justify-content: space-between;
-		align-items: center;
-		gap: 16px;
+		flex-direction: column;
+		gap: 12px;
 		margin-bottom: 40px;
 		padding: 16px 20px;
 		background: #fff;
 		border: 1px solid $border-warm;
 		border-radius: 12px;
+	}
+
+	/* 筛选分组：定制类型（一级）/ 出行场景（二级），标签 + 胶囊一行 */
+	&__filter-group {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		flex-wrap: wrap;
+	}
+
+	&__group-label {
+		font-size: 13px;
+		color: $text-tertiary;
+		flex-shrink: 0;
+		user-select: none;
 	}
 
 	&__filters {
@@ -466,194 +443,6 @@ $bg-light-grey: #f5f5f5;
 		padding: 60px 20px;
 		color: $text-tertiary;
 		font-size: 15px;
-	}
-}
-
-/* 案例卡片 */
-.case-card {
-	background: #fff;
-	border: 1px solid $border-warm;
-	border-radius: 12px;
-	overflow: hidden;
-	transition: transform 0.3s, box-shadow 0.3s;
-	display: flex;
-	flex-direction: column;
-
-	&:hover {
-		transform: translateY(-4px);
-		box-shadow: 0 12px 28px rgba(0, 0, 0, 0.1);
-
-		.case-card__media::after {
-			opacity: 0.35;
-		}
-
-		.case-card__link {
-			gap: 8px;
-		}
-	}
-
-	&__media {
-		position: relative;
-		aspect-ratio: 16 / 10;
-		background: linear-gradient(135deg, #44403C, #1C1917);
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		overflow: hidden;
-
-		&::after {
-			content: '';
-			position: absolute;
-			inset: 0;
-			background: radial-gradient(circle at 50% 50%, rgba(161, 98, 7, 0.3), transparent 60%);
-			opacity: 0.2;
-			transition: opacity 0.3s;
-		}
-	}
-
-	&__media-name {
-		position: relative;
-		z-index: 1;
-		font-size: 24px;
-		font-weight: 700;
-		color: #fff;
-		letter-spacing: 0.03em;
-	}
-
-	&__type-tag {
-		position: absolute;
-		top: 12px;
-		left: 12px;
-		z-index: 2;
-		background: rgba(28, 25, 23, 0.7);
-		backdrop-filter: blur(4px);
-		color: $gold-lighter;
-		font-size: 12px;
-		font-weight: 600;
-		padding: 3px 10px;
-		border-radius: 999px;
-	}
-
-	&__body {
-		padding: 18px 20px 20px;
-		display: flex;
-		flex-direction: column;
-		flex: 1;
-	}
-
-	&__author {
-		display: flex;
-		align-items: center;
-		gap: 10px;
-		margin-bottom: 12px;
-	}
-
-	&__avatar {
-		width: 40px;
-		height: 40px;
-		border-radius: 50%;
-		background: linear-gradient(135deg, $gold, $gold-light);
-		color: #fff;
-		font-size: 16px;
-		font-weight: 700;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		flex-shrink: 0;
-	}
-
-	&__author-info {
-		flex: 1;
-		min-width: 0;
-	}
-
-	&__name {
-		font-size: 15px;
-		font-weight: 700;
-		color: $text-base;
-		margin: 0;
-		line-height: 1.3;
-	}
-
-	&__meta {
-		font-size: 12px;
-		color: $text-tertiary;
-		margin: 0;
-		white-space: nowrap;
-		overflow: hidden;
-		text-overflow: ellipsis;
-	}
-
-	&__route {
-		font-size: 13px;
-		font-weight: 600;
-		color: $gold;
-		margin: 0 0 10px;
-		display: flex;
-		align-items: center;
-		gap: 6px;
-	}
-
-	&__days {
-		font-size: 12px;
-		color: $text-tertiary;
-		font-weight: 500;
-	}
-
-	&__sharing {
-		font-size: 13px;
-		line-height: 1.7;
-		color: $text-secondary;
-		margin: 0 0 14px;
-		display: -webkit-box;
-		-webkit-line-clamp: 3;
-		line-clamp: 3;
-		-webkit-box-orient: vertical;
-		overflow: hidden;
-		flex: 1;
-	}
-
-	&__footer {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		padding-top: 12px;
-		border-top: 1px solid $border-warm;
-	}
-
-	&__rating-wrap {
-		display: flex;
-		align-items: center;
-		gap: 6px;
-	}
-
-	&__stars {
-		color: $gold-light;
-		font-size: 13px;
-		letter-spacing: 1px;
-	}
-
-	&__rating-num {
-		font-size: 13px;
-		font-weight: 700;
-		color: $text-base;
-	}
-
-	&__verified {
-		font-size: 11px;
-		color: $gold;
-		font-weight: 600;
-	}
-
-	&__link {
-		display: inline-flex;
-		align-items: center;
-		gap: 4px;
-		font-size: 13px;
-		font-weight: 600;
-		color: $gold;
-		text-decoration: none;
-		transition: gap 0.3s;
 	}
 }
 
@@ -793,6 +582,15 @@ $bg-light-grey: #f5f5f5;
 		line-height: 1.6;
 	}
 
+	/* 三分流按钮组：全套（主）+ 行程/陪侍（次级 ghost） */
+	&__btns {
+		display: flex;
+		justify-content: center;
+		gap: 14px;
+		flex-wrap: wrap;
+		margin-bottom: 40px;
+	}
+
 	&__btn {
 		display: inline-flex;
 		align-items: center;
@@ -807,36 +605,24 @@ $bg-light-grey: #f5f5f5;
 		cursor: pointer;
 		transition: all 0.3s;
 		text-decoration: none;
-		margin-bottom: 40px;
+
+		&--ghost {
+			/* 深色底上的次级按钮：浅字 + 半透明描边，保证可读 */
+			background: transparent;
+			color: rgba(255, 255, 255, 0.85);
+			border: 1px solid rgba(202, 138, 4, 0.45);
+			padding: 14px 32px;
+
+			&:hover {
+				border-color: $gold-light;
+				color: $gold-lighter;
+			}
+		}
 
 		&:hover {
 			transform: translateY(-2px);
 			box-shadow: 0 8px 24px rgba(161, 98, 7, 0.4);
 		}
-	}
-
-	&__trust-label {
-		font-size: 13px;
-		color: rgba(255, 255, 255, 0.5);
-		margin-bottom: 20px;
-		letter-spacing: 0.1em;
-	}
-
-	&__logos {
-		display: flex;
-		flex-wrap: wrap;
-		justify-content: center;
-		gap: 16px;
-	}
-
-	&__logo {
-		padding: 8px 20px;
-		border: 1px solid rgba(202, 138, 4, 0.25);
-		border-radius: 8px;
-		font-size: 13px;
-		font-weight: 600;
-		color: rgba(255, 255, 255, 0.6);
-		letter-spacing: 0.05em;
 	}
 }
 

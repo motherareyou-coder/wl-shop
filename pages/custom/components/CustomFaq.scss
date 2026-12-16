@@ -1,0 +1,109 @@
+/* ============ ⑥ 常见问题（浅灰底通栏 · 折叠面板）============ */
+.custom-faq {
+	/* 背景通栏铺满视口，内容由内部 site-container 限宽居中 */
+	background: var(--background-light-grey);
+	padding: var(--margin-vertical) var(--site-horizontal-padding);
+
+	&__header {
+		text-align: center;
+		margin-bottom: var(--large-gap);
+	}
+
+	/* 金色 eyebrow 章节标签（与表单区统一语言） */
+	&__eyebrow {
+		color: var(--brand-orange);
+		font-size: var(--mini-font-size);
+		font-weight: 700;
+		letter-spacing: 2.5px;
+		margin-bottom: var(--small-gap);
+	}
+
+	&__title {
+		/* 全页区块 H2 统一档 */
+		font-size: clamp(22px, 3vw, 28px);
+		font-weight: 700;
+		color: var(--text-base);
+		margin: 0 0 var(--small-gap);
+	}
+
+	&__subtitle {
+		font-size: var(--default-font-size);
+		color: var(--text-secondary);
+		margin: 0;
+	}
+
+	&__list {
+		max-width: 860px;
+		margin: 0 auto;
+		display: flex;
+		flex-direction: column;
+		gap: var(--small-gap);
+	}
+
+	&__item {
+		background: var(--background-white);
+		border: 1px solid #f0ebe0 /* 整站暖描边（同首页案例卡） */;
+		border-radius: 12px;
+		overflow: hidden;
+		transition: border-color 0.3s;
+
+		&--open {
+			border-color: var(--brand-orange);
+		}
+	}
+
+	&__question {
+		width: 100%;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--mid-gap);
+		padding: var(--mid-gap) var(--large-gap);
+		background: none;
+		border: none;
+		font-size: var(--default-font-size);
+		font-weight: 600;
+		color: var(--text-base);
+		cursor: pointer;
+		text-align: left;
+
+		&:hover {
+			color: var(--brand-orange);
+		}
+	}
+
+	&__arrow {
+		width: 16px;
+		height: 16px;
+		flex-shrink: 0;
+		color: var(--brand-orange);
+		transition: transform 0.3s;
+
+		&--down {
+			transform: rotate(180deg);
+		}
+	}
+
+	&__answer {
+		overflow: hidden;
+
+		p {
+			margin: 0;
+			padding: 0 var(--large-gap) var(--mid-gap);
+			font-size: var(--small-font-size);
+			color: var(--text-secondary);
+			line-height: 1.7;
+		}
+	}
+}
+
+/* 平滑展开/收起 */
+.custom-faq-slide-enter-active,
+.custom-faq-slide-leave-active {
+	transition: height 0.3s ease, opacity 0.3s ease;
+}
+
+.custom-faq-slide-enter-from,
+.custom-faq-slide-leave-to {
+	opacity: 0;
+}

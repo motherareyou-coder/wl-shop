@@ -13,7 +13,7 @@ const tab = ref(route.query.type == 1 ? 1 : 0)
 
 const { t } = useI18n()
 useHead({
-	title: `${t('login')} ${t('appTitle')}`,
+	title: `${t('login')}`,
 	link: [{ rel: 'canonical', href: `${domain}${route.path}` }],
 	meta: [{ name: 'description', content: 'login' }],
 })
@@ -140,8 +140,9 @@ async function doSocialLogin(type: number) {
 					<div class="mi-layout__header">
 						<div class="mi-layout__title">
 							<div class="mi-layout__logo-wrap">
-								<nuxt-link class="logo__link" :to="$path('/')" aria-label="loginLink">
-									<Icon name="icon:shop" class="mi-layout__logo" />
+								<nuxt-link class="logo__link" :to="$path('/')" aria-label="iswink home">
+									<!-- 品牌图形「线路 w」（原来这里是模板自带的旧版彩色标志，2026-12-14 换掉）；大小由组件自己定 -->
+									<BrandLogo size="lg" />
 								</nuxt-link>
 							</div>
 							Account

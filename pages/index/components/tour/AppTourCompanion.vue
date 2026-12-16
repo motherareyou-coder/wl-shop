@@ -34,124 +34,84 @@ const services = [
 ]
 
 // 左侧聊天轮播：4 个场景对话（用户咨询 → 平台匹配）
-// 模拟真实聊天过程：消息逐条动态出现，平台回复前有"正在输入"等待
+// 示意「用户提需求 → 平台如何匹配」的过程，不是真实客户对话，所以不出现客户姓名。
+// 消息逐条动态出现，平台回复前有"正在输入"等待；文案全部走 i18n
 const conversations = [
 	{
-		scenario: '浪漫时刻',
+		scenarioKey: 'tour.companion.chat.scenario1',
 		messages: [
-			{ from: 'user', text: '你好，我是 Linda，想安排结婚纪念日的陪伴服务' },
-			{ from: 'user', text: '希望浪漫一点，有鲜花、私密餐厅和拍照' },
-			{ from: 'agent', text: 'Linda 您好！为您匹配「浪漫时刻」专属服务' },
-			{ from: 'agent', text: '安排资深陪伴师 + 私密景观餐厅 + 鲜花布置 + 专业摄影记录' },
+			{ from: 'user', textKey: 'tour.companion.chat.s1m1' },
+			{ from: 'user', textKey: 'tour.companion.chat.s1m2' },
+			{ from: 'agent', textKey: 'tour.companion.chat.s1m3' },
+			{ from: 'agent', textKey: 'tour.companion.chat.s1m4' },
 		],
 	},
 	{
-		scenario: '商务陪同',
+		scenarioKey: 'tour.companion.chat.scenario2',
 		messages: [
-			{ from: 'user', text: '我是 Michael，下周有商务考察，需要随行翻译' },
-			{ from: 'user', text: '英语和日语，3 天行程' },
-			{ from: 'agent', text: 'Michael 您好！为您安排「商务陪同」专业服务' },
-			{ from: 'agent', text: '匹配英日双语陪同 + 商务礼仪 + 专车接送 + 日程协调' },
+			{ from: 'user', textKey: 'tour.companion.chat.s2m1' },
+			{ from: 'user', textKey: 'tour.companion.chat.s2m2' },
+			{ from: 'agent', textKey: 'tour.companion.chat.s2m3' },
+			{ from: 'agent', textKey: 'tour.companion.chat.s2m4' },
 		],
 	},
 	{
-		scenario: '文化导览',
+		scenarioKey: 'tour.companion.chat.scenario3',
 		messages: [
-			{ from: 'user', text: '想深度体验当地文化，不想走马观花' },
-			{ from: 'user', text: '对非遗和手工艺特别感兴趣' },
-			{ from: 'agent', text: '为您匹配「文化导览」私人向导' },
-			{ from: 'agent', text: '安排本地文化向导 + 非遗工坊体验 + 私人定制路线' },
+			{ from: 'user', textKey: 'tour.companion.chat.s3m1' },
+			{ from: 'user', textKey: 'tour.companion.chat.s3m2' },
+			{ from: 'agent', textKey: 'tour.companion.chat.s3m3' },
+			{ from: 'agent', textKey: 'tour.companion.chat.s3m4' },
 		],
 	},
 	{
-		scenario: '特色体验',
+		scenarioKey: 'tour.companion.chat.scenario4',
 		messages: [
-			{ from: 'user', text: '想给妈妈安排一个特别的 60 岁生日惊喜' },
-			{ from: 'user', text: '在旅行中，希望有惊喜环节' },
-			{ from: 'agent', text: '为您匹配「特色体验」定制服务' },
-			{ from: 'agent', text: '安排惊喜策划 + 主题布置 + 专属庆祝活动 + 影像记录' },
+			{ from: 'user', textKey: 'tour.companion.chat.s4m1' },
+			{ from: 'user', textKey: 'tour.companion.chat.s4m2' },
+			{ from: 'agent', textKey: 'tour.companion.chat.s4m3' },
+			{ from: 'agent', textKey: 'tour.companion.chat.s4m4' },
 		],
 	},
 ]
 
-// 服务人员展示（静态，4 位）—— 侧重人物形象、技能、评分、简介
-const staff = [
-	{
-		name: '王晓雯',
-		role: '高级旅行陪伴师 · 8年经验',
-		skills: ['商务陪同', '多语种'],
-		rating: 4.9,
-		orders: 126,
-		bio: '精通英语日语，擅长高端商务接待与文化深度游，服务过百余位国际客户。',
-	},
-	{
-		name: '陈思远',
-		role: '资深文化向导 · 6年经验',
-		skills: ['文化导览', '非遗体验'],
-		rating: 4.8,
-		orders: 98,
-		bio: '历史系硕士出身，对中国传统文化有深入研究，擅长设计沉浸式文化体验路线。',
-	},
-	{
-		name: '林雅婷',
-		role: '特色体验策划师 · 5年经验',
-		skills: ['惊喜策划', '主题定制'],
-		rating: 5.0,
-		orders: 87,
-		bio: '曾策划百余场生日惊喜与纪念日庆祝，注重细节与情感表达，深受家庭客户好评。',
-	},
-	{
-		name: '张明辉',
-		role: '专业商务陪同 · 7年经验',
-		skills: ['商务礼仪', '英语韩语'],
-		rating: 4.9,
-		orders: 112,
-		bio: '熟悉跨国商务礼仪，精通英语韩语，多次服务于世界500强企业高管接待。',
-	},
-]
+// 服务团队：member/service-provider 接口（真实成员，前 4 位）。
+// 这一块在首页 SSR HTML 里，必须服务端渲染（SEO 规范 §1.2）；
+// 不再内置写死的静态人员：接口没有数据时显示空态，不用虚构人员顶替
+const staff = ref<any[]>((await useStaffList({ pageNo: 1, pageSize: 8 }, 'home')).slice(0, 4))
 
 // 灵活订购：3 种业务套餐，每个含 4 步服务流程（点击左侧选项，右侧联动切换）
+// link：套餐专属落地页（trip→/custom、assistant→/companion、full→/full）
 const packages = [
 	{
 		titleKey: 'tour.companion.packages.trip',
-		titleFallback: '仅定制私人行程',
 		descKey: 'tour.companion.packages.tripDesc',
-		descFallback: '不含陪侍，专注行程规划与本地资源对接',
-		steps: [
-			{ title: '提交行程需求', desc: '在线填写目的地、人数、预算、出行偏好' },
-			{ title: '匹配本地旅行社', desc: '24h 内匹配最佳本地合作伙伴，报价透明' },
-			{ title: '确认行程方案', desc: '规划师细化路线与安排，调整至您满意' },
-			{ title: '落地出行', desc: '提供电子路书全程指引，您可自主灵活出行' },
-		],
+		link: '/custom',
+		stepKeys: ['tour.companion.packages.steps.trip.step1Title', 'tour.companion.packages.steps.trip.step2Title', 'tour.companion.packages.steps.trip.step3Title', 'tour.companion.packages.steps.trip.step4Title'],
+		stepDescKeys: ['tour.companion.packages.steps.trip.step1Desc', 'tour.companion.packages.steps.trip.step2Desc', 'tour.companion.packages.steps.trip.step3Desc', 'tour.companion.packages.steps.trip.step4Desc'],
 	},
 	{
 		titleKey: 'tour.companion.packages.assistant',
-		titleFallback: '仅需私人情感助理',
 		descKey: 'tour.companion.packages.assistantDesc',
-		descFallback: '不含行程，专注专属陪侍与情感陪伴服务',
-		steps: [
-			{ title: '提交陪侍需求', desc: '说明使用场景、时间安排、特殊要求与偏好' },
-			{ title: '匹配专属助理', desc: '根据需求匹配最合适的陪侍师，严格筛选' },
-			{ title: '确认服务方案', desc: '沟通服务细节，确认内容与礼仪规范' },
-			{ title: '上门服务', desc: '专属陪侍师按约定时间准时提供专业服务' },
-		],
+		link: '/companion',
+		stepKeys: ['tour.companion.packages.steps.assistant.step1Title', 'tour.companion.packages.steps.assistant.step2Title', 'tour.companion.packages.steps.assistant.step3Title', 'tour.companion.packages.steps.assistant.step4Title'],
+		stepDescKeys: ['tour.companion.packages.steps.assistant.step1Desc', 'tour.companion.packages.steps.assistant.step2Desc', 'tour.companion.packages.steps.assistant.step3Desc', 'tour.companion.packages.steps.assistant.step4Desc'],
 	},
 	{
 		titleKey: 'tour.companion.packages.full',
-		titleFallback: '全套尊享服务',
 		descKey: 'tour.companion.packages.fullDesc',
-		descFallback: '行程定制 + 陪侍服务一站式，全程无忧',
-		steps: [
-			{ title: '提交综合需求', desc: '行程偏好与陪侍需求一次提交，无需分步' },
-			{ title: '匹配专业团队', desc: '本地旅行社与陪侍师双重匹配，协同安排' },
-			{ title: '确认全程方案', desc: '行程与陪侍无缝衔接，每个细节确认到位' },
-			{ title: '全程管家服务', desc: '出发到返回，7×24 中文管家全程跟进' },
-		],
+		link: '/full',
+		stepKeys: ['tour.companion.packages.steps.full.step1Title', 'tour.companion.packages.steps.full.step2Title', 'tour.companion.packages.steps.full.step3Title', 'tour.companion.packages.steps.full.step4Title'],
+		stepDescKeys: ['tour.companion.packages.steps.full.step1Desc', 'tour.companion.packages.steps.full.step2Desc', 'tour.companion.packages.steps.full.step3Desc', 'tour.companion.packages.steps.full.step4Desc'],
 	},
 ]
 
 // 灵活订购：当前激活的业务索引（默认第一个）
 const activePackage = ref(0)
+
+// 事件回调内没有 setup 上下文，调用 $path 会抛错并被静默吞掉（点击无反应），路径必须在 setup 期预计算
+const packageLinks = packages.map(pkg => $path(pkg.link))
+const packagesCtaText = $t('tour.companion.packages.cta')
 
 function switchPackage(i: number) {
 	activePackage.value = i
@@ -242,16 +202,16 @@ function tr(key: string, fallback: string) {
 							</div>
 							<div>
 								<div class="tour-companion__chat-name">
-									iswink 专属顾问
+									{{ tr('tour.companion.chat.name', 'iswink 专属顾问') }}
 								</div>
 								<div class="tour-companion__chat-status">
-									<span class="tour-companion__chat-dot" /> 在线 · 24h 响应
+									<span class="tour-companion__chat-dot"></span> {{ tr('tour.companion.chat.status', '在线 · 24h 响应') }}
 								</div>
 							</div>
 						</div>
 					</div>
 					<!-- 对话气泡区（逐条动态出现，模拟真实聊天） -->
-					<div class="tour-companion__chat-body" :key="activeIndex">
+					<div :key="activeIndex" class="tour-companion__chat-body">
 						<TransitionGroup name="bubble">
 							<div
 								v-for="i in visibleCount"
@@ -260,10 +220,10 @@ function tr(key: string, fallback: string) {
 								:class="conversations[activeIndex].messages[i - 1].from === 'user' ? 'tour-companion__msg--user' : 'tour-companion__msg--agent'"
 							>
 								<div class="tour-companion__msg-avatar" :class="conversations[activeIndex].messages[i - 1].from === 'user' ? 'tour-companion__msg-avatar--user' : 'tour-companion__msg-avatar--agent'">
-									{{ conversations[activeIndex].messages[i - 1].from === 'user' ? '我' : 'i' }}
+									{{ conversations[activeIndex].messages[i - 1].from === 'user' ? tr('tour.companion.chat.me', '我') : 'i' }}
 								</div>
 								<div class="tour-companion__bubble" :class="conversations[activeIndex].messages[i - 1].from === 'user' ? 'tour-companion__bubble--user' : 'tour-companion__bubble--agent'">
-									{{ conversations[activeIndex].messages[i - 1].text }}
+									{{ tr(conversations[activeIndex].messages[i - 1].textKey, '') }}
 								</div>
 							</div>
 						</TransitionGroup>
@@ -273,9 +233,9 @@ function tr(key: string, fallback: string) {
 								i
 							</div>
 							<div class="tour-companion__typing">
-								<span class="tour-companion__typing-dot" />
-								<span class="tour-companion__typing-dot" />
-								<span class="tour-companion__typing-dot" />
+								<span class="tour-companion__typing-dot"></span>
+								<span class="tour-companion__typing-dot"></span>
+								<span class="tour-companion__typing-dot"></span>
 							</div>
 						</div>
 					</div>
@@ -288,7 +248,7 @@ function tr(key: string, fallback: string) {
 							:class="{ 'tour-companion__chat-dot-btn--active': i === activeIndex }"
 							@click="switchScenario(i)"
 						>
-							{{ conv.scenario }}
+							{{ tr(conv.scenarioKey, '') }}
 						</button>
 					</div>
 				</div>
@@ -333,121 +293,123 @@ function tr(key: string, fallback: string) {
 						{{ tr('tour.companion.form.cta', '立即预约咨询') }}
 					</button>
 				</div>
-				</div>
+			</div>
 
-				<!-- ===== 下：服务人员展示（4 列网格，紧贴白卡，证明专业性）===== -->
-				<div class="tour-companion__staff">
-					<h3 class="tour-companion__staff-title">
-						专属<em>服务团队</em>
-						<span class="tour-companion__staff-subtitle">— 经过严格筛选的专业陪伴师</span>
-						<NuxtLink :to="$path('/staff')" class="tour-companion__staff-more">
-							{{ tr('tour.guide.viewAll', '查看全部') }} →
-						</NuxtLink>
-					</h3>
-					<div class="tour-companion__staff-grid">
-						<NuxtLink
-							v-for="item in staff"
-							:key="item.id"
-							:to="$path(`/staff/${item.id}`)"
-							class="tour-companion__staff-card"
-						>
-							<!-- 图片占位区域（后续接入真实照片） -->
-							<div class="tour-companion__staff-photo">
-								<Icon name="icon:user" class="tour-companion__staff-photo-icon" />
-								<span class="tour-companion__staff-rating-badge">
-									★ {{ item.rating }}
-								</span>
+			<!-- ===== 下：服务人员展示（4 列网格，紧贴白卡，证明专业性）===== -->
+			<div class="tour-companion__staff">
+				<h3 class="tour-companion__staff-title">
+					{{ tr('tour.companion.staff.titlePrefix', '专属') }}<em>{{ tr('tour.companion.staff.titleAccent', '服务团队') }}</em>
+					<span class="tour-companion__staff-subtitle">{{ tr('tour.companion.staff.subheading', '— 经过严格筛选的专业陪伴师') }}</span>
+					<NuxtLink :to="$path('/staff')" class="tour-companion__staff-more">
+						{{ tr('tour.guide.viewAll', '查看全部') }} →
+					</NuxtLink>
+				</h3>
+				<div class="tour-companion__staff-grid">
+					<NuxtLink
+						v-for="item in staff"
+						:key="item.id"
+						:to="$path(`/staff/${item.id}`)"
+						class="tour-companion__staff-card"
+					>
+						<!-- 图片占位区域（后续接入真实照片）；评分来自后台资料，没有评分数据时不展示 -->
+						<div class="tour-companion__staff-photo">
+							<Icon name="icon:user" class="tour-companion__staff-photo-icon" />
+							<span v-if="item.rating" class="tour-companion__staff-rating-badge">
+								★ {{ item.rating }}
+							</span>
+						</div>
+						<div class="tour-companion__staff-body">
+							<h4 class="tour-companion__staff-name">
+								{{ item.name }}
+							</h4>
+							<div class="tour-companion__staff-role">
+								{{ item.role }}
 							</div>
-							<div class="tour-companion__staff-body">
-								<h4 class="tour-companion__staff-name">
-									{{ item.name }}
-								</h4>
-								<div class="tour-companion__staff-role">
-									{{ item.role }}
-								</div>
-								<div class="tour-companion__staff-stats">
+							<div class="tour-companion__staff-stats">
+								<template v-if="item.rating">
 									<span class="tour-companion__staff-stars">★★★★★</span>
 									<span class="tour-companion__staff-rating-num">{{ item.rating }}</span>
-									<span class="tour-companion__staff-orders">({{ item.orders }}单)</span>
-								</div>
-								<div class="tour-companion__staff-skills">
-									<span
-										v-for="skill in item.skills"
-										:key="skill"
-										class="tour-companion__staff-skill"
-									>
-										{{ skill }}
-									</span>
-								</div>
-								<p class="tour-companion__staff-bio">
-									{{ item.bio }}
-								</p>
+								</template>
+								<span class="tour-companion__staff-orders">({{ item.orders }}{{ tr('tour.companion.staff.orders', '单') }})</span>
 							</div>
-						</NuxtLink>
+							<div class="tour-companion__staff-skills">
+								<span
+									v-for="skill in item.skills"
+									:key="skill"
+									class="tour-companion__staff-skill"
+								>
+									{{ skill }}
+								</span>
+							</div>
+							<p class="tour-companion__staff-bio">
+								{{ item.bio }}
+							</p>
+						</div>
+					</NuxtLink>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<!-- ===== 灵活订购（独立 section，左业务选项 + 右联动流程步骤）===== -->
+	<section class="tour-companion tour-companion__packages site-grid site-grid--vertical-100 site-grid--full">
+		<div class="tour-companion__packages-inner site-container">
+			<div class="tour-companion__packages-head">
+				<h3 class="tour-companion__packages-title">
+					{{ tr('tour.companion.packages.heading', '灵活订购') }}<em> · {{ tr('tour.companion.packages.subheading', '按需选择') }}</em>
+				</h3>
+				<p class="tour-companion__packages-desc">
+					{{ tr('tour.companion.packages.desc', '根据您的实际需求自由组合服务模块，拒绝捆绑销售，所有开支透明清晰。') }}
+				</p>
+			</div>
+			<div class="tour-companion__packages-body">
+				<!-- 左侧：3 个业务选项卡 -->
+				<div class="tour-companion__pkg-options">
+					<div
+						v-for="(pkg, i) in packages"
+						:key="i"
+						class="tour-companion__pkg-option"
+						:class="{ 'tour-companion__pkg-option--active': i === activePackage }"
+						@click="switchPackage(i)"
+					>
+						<div class="tour-companion__pkg-name">
+							{{ tr(pkg.titleKey, '') }}
+						</div>
+						<div class="tour-companion__pkg-desc">
+							{{ tr(pkg.descKey, '') }}
 						</div>
 					</div>
 				</div>
-		</section>
-
-		<!-- ===== 灵活订购（独立 section，左业务选项 + 右联动流程步骤）===== -->
-		<section class="tour-companion tour-companion__packages site-grid site-grid--vertical-100 site-grid--full">
-			<div class="tour-companion__packages-inner site-container">
-				<div class="tour-companion__packages-head">
-					<h3 class="tour-companion__packages-title">
-						{{ tr('tour.companion.packages.heading', '灵活订购') }}<em> · {{ tr('tour.companion.packages.subheading', '按需选择') }}</em>
-					</h3>
-					<p class="tour-companion__packages-desc">
-						{{ tr('tour.companion.packages.desc', '根据您的实际需求自由组合服务模块，拒绝捆绑销售，所有开支透明清晰。') }}
-					</p>
-				</div>
-					<div class="tour-companion__packages-body">
-						<!-- 左侧：3 个业务选项卡 -->
-						<div class="tour-companion__pkg-options">
-							<div
-								v-for="(pkg, i) in packages"
-								:key="i"
-								class="tour-companion__pkg-option"
-								:class="{ 'tour-companion__pkg-option--active': i === activePackage }"
-								@click="switchPackage(i)"
+				<!-- 右侧：服务流程步骤（联动切换）+ 立即定制按钮 -->
+				<div class="tour-companion__pkg-steps">
+					<Transition name="pkg-fade" mode="out-in">
+						<ol :key="activePackage" class="tour-companion__step-list">
+							<li
+								v-for="(stepKey, si) in packages[activePackage].stepKeys"
+								:key="si"
+								class="tour-companion__step"
 							>
-								<div class="tour-companion__pkg-name">
-									{{ tr(pkg.titleKey, pkg.titleFallback) }}
+								<div class="tour-companion__step-num">
+									{{ String(si + 1).padStart(2, '0') }}
 								</div>
-								<div class="tour-companion__pkg-desc">
-									{{ tr(pkg.descKey, pkg.descFallback) }}
+								<div class="tour-companion__step-content">
+									<h4 class="tour-companion__step-title">
+										{{ tr(stepKey, '') }}
+									</h4>
+									<p class="tour-companion__step-desc">
+										{{ tr(packages[activePackage].stepDescKeys[si], '') }}
+									</p>
 								</div>
-							</div>
-						</div>
-						<!-- 右侧：服务流程步骤（联动切换）+ 立即定制按钮 -->
-						<div class="tour-companion__pkg-steps">
-							<Transition name="pkg-fade" mode="out-in">
-								<ol :key="activePackage" class="tour-companion__step-list">
-									<li
-										v-for="(step, si) in packages[activePackage].steps"
-										:key="si"
-										class="tour-companion__step"
-									>
-										<div class="tour-companion__step-num">
-											{{ String(si + 1).padStart(2, '0') }}
-										</div>
-										<div class="tour-companion__step-content">
-											<h4 class="tour-companion__step-title">
-												{{ step.title }}
-											</h4>
-											<p class="tour-companion__step-desc">
-												{{ step.desc }}
-											</p>
-										</div>
-									</li>
-								</ol>
-							</Transition>
-							<button class="tour-companion__pkg-cta" @click="goToForm">
-								{{ tr('tour.companion.packages.cta', '立即定制') }} →
-							</button>
-						</div>
+							</li>
+						</ol>
+					</Transition>
+					<button class="tour-companion__pkg-cta" @click="router.push(packageLinks[activePackage])">
+						{{ packagesCtaText }} →
+					</button>
 				</div>
 			</div>
-		</section>
+		</div>
+	</section>
 </template>
 
 <style lang="scss">

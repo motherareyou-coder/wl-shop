@@ -15,3 +15,6 @@
 
 @use './site-banner.scss';
 @use './site-grid.scss';
+
+/* 富文本正文排版（行程逐日安排、旅行攻略正文共用） */
+@use './rich-text.scss';

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>/companion 陪护伴游页 · 3 布局方案对比索引（站点皮肤统一版）</title>
+<style>
+:root {
+  --gold: #A16207; --gold-80: #CA8A04; --gold-10: #FAF2E0;
+  --ink: #191919; --text-2: #898989; --bg-base: #f7f7f7; --bg-card: #fff; --line: #f0ebe0;
+  --font: 'MiSans Latin', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: var(--font); background: var(--bg-base); color: var(--ink); line-height: 1.7; padding: 48px 32px 80px; font-size: 16px; }
+.head { max-width: 880px; margin: 0 auto 40px; }
+.head .kicker { font-size: 12px; letter-spacing: 3px; color: var(--gold); font-weight: 600; }
+.head h1 { font-size: 28px; font-weight: 700; margin: 8px 0 8px; }
+.head h1 em { font-style: normal; color: var(--gold); }
+.head p { color: var(--text-2); font-size: 14px; }
+.cards { max-width: 880px; margin: 0 auto; display: grid; gap: 16px; }
+.card { background: var(--bg-card); border-radius: 16px; padding: 26px 28px; box-shadow: 0 2px 12px rgba(0,0,0,.05); transition: all .3s; }
+.card:hover { transform: translateY(-3px); box-shadow: 0 12px 32px rgba(0,0,0,.1); }
+.card__tag { display: inline-flex; font-size: 12px; font-weight: 600; color: var(--gold); background: var(--gold-10); padding: 4px 14px; border-radius: 999px; margin-bottom: 12px; }
+.card h2 { font-size: 20px; font-weight: 700; margin-bottom: 4px; }
+.card .refer { font-size: 12.5px; color: var(--text-2); margin-bottom: 12px; }
+.card .flow { font-size: 13.5px; color: #44403C; background: #f5f5f5; border-left: 3px solid var(--gold); padding: 10px 16px; margin-bottom: 12px; border-radius: 0 10px 10px 0; }
+.card .pros, .card .cons { font-size: 13px; margin: 0 0 6px; }
+.card .pros b { color: #3F6212; }
+.card .cons b { color: #9A3412; }
+.card a.open { display: inline-block; margin-top: 12px; background: var(--gold); color: #fff; padding: 10px 28px; font-size: 13px; font-weight: 600; border-radius: 999px; }
+.note { max-width: 880px; margin: 28px auto 0; font-size: 12.5px; color: var(--text-2); border-top: 1px solid var(--line); padding-top: 16px; }
+</style>
+</head>
+<body>
+<div class="head">
+  <span class="kicker">COMPANION PAGE · 2026-10 · 第 2 轮</span>
+  <h1>/companion 页 · 3 个布局方案<em>（已统一整站皮肤）</em></h1>
+  <p>三稿皮肤 100% 复用 tour 首页设计语言：黑灰渐变+金光晕 Banner / badge 金胶囊 / 白卡 16px 圆角+轻阴影+hover 上浮 / 金色胶囊 CTA / MiSans 无衬线 / 标题 em 金色强调 / 金渐变步骤圆号 / 网格 3-2×2-4-4 对仗交替。差异只在「布局编排」。</p>
+</div>
+
+<div class="cards">
+  <div class="card">
+    <span class="card__tag">方案 A · 对仗标准版（推荐）</span>
+    <h2>与首页节奏一一对应</h2>
+    <p class="refer">Banner → 3列信任（同 AppTourAdvantage）→ 白模块左文案+右2×2场景（同 AppTourCustom/Companion）→ 4列团队（同 staff 卡）→ 灰底4步流程金连线（同 AppTourProcess）→ 3列保障 → 白模块表单左表单右须知 → FAQ → 黑金页尾 CTA</p>
+    <div class="flow">区块节奏 = 首页的映射；左右模块均成对（文案↔卡 / 表单↔须知），对仗最工整</div>
+    <p class="pros"><b>优点</b>：风格零偏离；实现时直接复用 tour-* SCSS 变量与组件模式；SEO 分区清晰</p>
+    <p class="cons"><b>风险</b>：表单在页面 70% 深处（导航+页尾双 CTA 缓解）</p>
+    <a class="open" href="companion-variant-a-ladder.html">打开预览 →</a>
+  </div>
+
+  <div class="card">
+    <span class="card__tag">方案 B · 双栏常转化版</span>
+    <h2>左叙事 + 右侧 sticky 预约卡</h2>
+    <p class="refer">Banner 收窄为引导条（保留黑金渐变+badge）→ 主体 1fr+380px：左=场景/团队/流程/FAQ，右=sticky 白卡表单常驻</p>
+    <div class="flow">&lt;1024px：右卡退化为底部吸底条（¥800 起 + 立即预约）</div>
+    <p class="pros"><b>优点</b>：表单全程可视，转化路径最短，适合投放直落页</p>
+    <p class="cons"><b>风险</b>：左栏宽度受限（团队降为 2 列小卡）；视觉偏工具感</p>
+    <a class="open" href="companion-variant-b-split.html">打开预览 →</a>
+  </div>
+
+  <div class="card">
+    <span class="card__tag">方案 C · 舒朗低密度版</span>
+    <h2>全居中标题 + 大间距</h2>
+    <p class="refer">Banner 居中安静版 → 场景 2×2 大图标卡（图标配浅金底）→ 灰底 4 列高卡团队 → 4 步流程 → 黑金数据带 → 居中窄栏表单 → FAQ</p>
+    <div class="flow">区块间距 112px，单屏信息点 ≤ 4；数据带黑金条与 Banner 首尾呼应</div>
+    <p class="pros"><b>优点</b>：最舒朗，符合简洁低密度偏好；信息不过载</p>
+    <p class="cons"><b>风险</b>：页面较长；中途无转化入口（靠页尾 CTA）</p>
+    <a class="open" href="companion-variant-c-editorial.html">打开预览 →</a>
+  </div>
+</div>
+
+<p class="note">设计指导与竞品依据见 docs/design/companion-page/diagnosis.md ｜ 三稿共用现有 i18n 数据（travel.companion.*），选稿后落地 pages/companion/index.vue；团队照按首页规格用黑金占位，后续接真实员工照。</p>
+</body>
+</html>

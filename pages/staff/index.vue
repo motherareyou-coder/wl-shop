@@ -1,14 +1,12 @@
 <script setup lang="ts">
-import { tourStaff, filterStaff, type TourStaff } from '~/config/tour-staff'
-
 defineOptions({ name: 'StaffList' })
-definePageMeta({ title: 'Service Team' })
+definePageMeta({ layout: 'travel', title: 'Service Team' })
 
 // SEO
 const route = useRoute()
 const { domain } = useRuntimeConfig().public
 useSEO({
-	routeKey: 'articleDetail',
+	routeKey: 'staffList',
 	breadcrumbs: [
 		{ name: 'Home', url: domain },
 		{ name: 'Service Team', url: `${domain}${route.path}` },
@@ -19,117 +17,133 @@ useSEO({
 const { gtag } = useGtag()
 gtag('event', 'screen_view', { screen_name: 'staff-list' })
 
-// ===== 筛选状态 =====
+function tr(key: string, fallback: string) {
+	return $t(key) !== key ? $t(key) : fallback
+}
+
+// ===== 数据源：member/service-provider 公开列表 =====
+// 团队列表是页面主体内容，必须服务端渲染（SEO 规范 §1.2），否则搜索引擎读到的是空列表
+const { mapStaff } = useStaffApi()
+const { data: staffPage, error: staffError } = await useAPI<any>(
+	'member/service-provider/public-page',
+	{ params: { pageNo: 1, pageSize: 50 } },
+)
+// 接口异常：空态
+const staffList = ref<any[]>(
+	staffError.value ? [] : ((staffPage.value?.list || []) as any[]).map(mapStaff).map((s: any) => ({ ...s, reviews: [] })),
+)
+
+// ===== 筛选状态（本地筛选，数据已含全量字段） =====
 const activeCategory = ref('all')
 const activeLanguage = ref('all')
 const searchQuery = ref('')
 
-// 类别选项（value 为传给 filterStaff 的值）
+// 类别选项：value 与后台 serviceTypes / specialties 的英文标签保持一致
 const categoryOptions = [
-	{ label: '全部', value: 'all' },
-	{ label: '商务陪同', value: 'business' },
-	{ label: '文化导览', value: 'culture' },
-	{ label: '惊喜策划', value: 'special' },
-	{ label: '多语种', value: 'multilingual' },
-	{ label: '商务礼仪', value: 'etiquette' },
+	{ labelKey: 'tour.staffList.filterAll', value: 'all' },
+	{ labelKey: 'tour.staffList.filterBusiness', value: 'Business Escort' },
+	{ labelKey: 'tour.staffList.filterCulture', value: 'Cultural Guiding' },
+	{ labelKey: 'tour.staffList.filterSpecial', value: 'Surprise Planning' },
+	{ labelKey: 'tour.staffList.filterEtiquette', value: 'Business Etiquette' },
+	{ labelKey: 'tour.staffList.filterMultilingual', value: 'multilingual' },
 ]
 
+// 语言选项：value 与后台 languages 的英文标签保持一致
 const languageOptions = [
-	{ label: '所有语言', value: 'all' },
-	{ label: '中文', value: '中文' },
-	{ label: '英语', value: '英语' },
-	{ label: '日语', value: '日语' },
-	{ label: '韩语', value: '韩语' },
+	{ labelKey: 'tour.staffList.langAll', value: 'all' },
+	{ label: 'Chinese', value: 'Chinese' },
+	{ label: 'English', value: 'English' },
+	{ label: 'Japanese', value: 'Japanese' },
+	{ label: 'Korean', value: 'Korean' },
 ]
 
-// 多语种 / 商务礼仪 不在 category 字段，需特殊处理
-const filteredStaff = computed<TourStaff[]>(() => {
-	let list: TourStaff[]
+function includesTag(tags: string[] | undefined, tag: string) {
+	return (tags || []).some(t => t.trim().toLowerCase() === tag.trim().toLowerCase())
+}
+
+const filteredStaff = computed<any[]>(() => {
+	let list = staffList.value
 
 	if (activeCategory.value === 'multilingual') {
-		// 多语种：languages 数量 > 1
-		list = tourStaff.filter(s => s.languages.length > 1)
+		list = list.filter(s => (s.languages || []).length > 1)
 	}
-	else if (activeCategory.value === 'etiquette') {
-		// 商务礼仪：映射到 business
-		list = filterStaff({ category: 'business' })
-	}
-	else {
-		list = filterStaff({ category: activeCategory.value })
+	else if (activeCategory.value !== 'all') {
+		list = list.filter(s =>
+			includesTag(s.serviceTypes, activeCategory.value)
+			|| includesTag(s.specialties, activeCategory.value),
+		)
 	}
 
-	// 语言筛选
 	if (activeLanguage.value !== 'all') {
-		list = list.filter(s => s.languages.includes(activeLanguage.value))
+		list = list.filter(s => includesTag(s.languages, activeLanguage.value))
 	}
 
-	// 搜索
 	if (searchQuery.value) {
 		const q = searchQuery.value.toLowerCase()
 		list = list.filter(s =>
 			s.name.toLowerCase().includes(q)
-			|| s.role.toLowerCase().includes(q)
-			|| s.specialties.some(sp => sp.toLowerCase().includes(q))
-			|| s.cities.some(c => c.toLowerCase().includes(q))
-			|| s.skills.some(sk => sk.toLowerCase().includes(q)),
+			|| (s.role || '').toLowerCase().includes(q)
+			|| (s.specialties || []).some((sp: string) => sp.toLowerCase().includes(q))
+			|| (s.cities || []).some((c: string) => c.toLowerCase().includes(q))
+			|| (s.skills || []).some((sk: string) => sk.toLowerCase().includes(q)),
 		)
 	}
 
 	return list
 })
 
-// ===== 数据徽章 =====
+// ===== 数据徽章：只统计后台资料里真实存在的数字，没有评分数据就不展示评分徽标 =====
+const ratedStaff = computed(() => staffList.value.filter(s => s.rating > 0))
 const avgRating = computed(() => {
-	const sum = tourStaff.reduce((acc, s) => acc + s.rating, 0)
-	return (sum / tourStaff.length).toFixed(1)
+	if (!ratedStaff.value.length)
+		return ''
+	const sum = ratedStaff.value.reduce((acc, s) => acc + s.rating, 0)
+	return (sum / ratedStaff.value.length).toFixed(1)
 })
-const totalOrders = computed(() => tourStaff.reduce((acc, s) => acc + s.orders, 0))
+const totalOrders = computed(() => staffList.value.reduce((acc, s) => acc + (s.orders || 0), 0))
 const avgYears = computed(() => {
-	const sum = tourStaff.reduce((acc, s) => acc + s.years, 0)
-	return Math.round(sum / tourStaff.length)
+	if (!staffList.value.length)
+		return 0
+	const sum = staffList.value.reduce((acc, s) => acc + (s.years || 0), 0)
+	return Math.round(sum / staffList.value.length)
 })
 
 const heroBadges = computed(() => [
-	{ num: avgRating.value, label: '平均评分' },
-	{ num: `${totalOrders.value}+`, label: '累计服务' },
-	{ num: `${avgYears.value}年`, label: '平均经验' },
-	{ num: '100%', label: '认证通过' },
+	...(avgRating.value ? [{ num: avgRating.value, labelKey: 'tour.staffList.badgeRating' }] : []),
+	{ num: `${totalOrders.value}`, labelKey: 'tour.staffList.badgeOrders' },
+	{ num: `${avgYears.value}`, labelKey: 'tour.staffList.badgeYears' },
 ])
 
 // ===== 团队实力 =====
 const strengths = [
 	{
 		num: '01',
-		title: '5轮严格筛选认证',
-		items: ['简历初筛 & 资质审核', '专业面试 & 实操考核', '背景调查 & 信用核验', '试服务 & 客户评价'],
+		titleKey: 'tour.staffList.strength1Title',
+		itemKeys: ['tour.staffList.strength1Item1', 'tour.staffList.strength1Item2', 'tour.staffList.strength1Item3', 'tour.staffList.strength1Item4'],
 	},
 	{
 		num: '02',
-		title: '持续在职专业培训',
-		items: ['每月文化知识更新', '商务礼仪专项培训', '应急处理 & 安全演练', '语言能力持续精进'],
+		titleKey: 'tour.staffList.strength2Title',
+		itemKeys: ['tour.staffList.strength2Item1', 'tour.staffList.strength2Item2', 'tour.staffList.strength2Item3', 'tour.staffList.strength2Item4'],
 	},
 	{
 		num: '03',
-		title: '客户驱动评价体系',
-		items: ['每单结束即时评价', '评分透明公开展示', '末位淘汰优胜劣汰', '定期复盘优化服务'],
+		titleKey: 'tour.staffList.strength3Title',
+		itemKeys: ['tour.staffList.strength3Item1', 'tour.staffList.strength3Item2', 'tour.staffList.strength3Item3', 'tour.staffList.strength3Item4'],
 	},
 	{
 		num: '04',
-		title: '隐私保护服务承诺',
-		items: ['客户信息严格保密', '行程细节加密存储', '签署保密协议', '服务后数据及时清理'],
+		titleKey: 'tour.staffList.strength4Title',
+		itemKeys: ['tour.staffList.strength4Item1', 'tour.staffList.strength4Item2', 'tour.staffList.strength4Item3', 'tour.staffList.strength4Item4'],
 	},
 ]
-
-function tr(key: string, fallback: string) {
-	return $t(key) !== key ? $t(key) : fallback
-}
 </script>
 
 <template>
 	<div class="staff-list-page">
 		<!-- ① Hero + 团队理念 -->
 		<section class="staff-list-hero">
-			<div class="staff-list-hero__bg" />
+			<div class="staff-list-hero__bg"></div>
 			<div class="staff-list-hero__inner">
 				<h1 class="staff-list-hero__title">
 					{{ tr('tour.staffList.heroTitle', '专属服务团队') }}
@@ -143,7 +157,7 @@ function tr(key: string, fallback: string) {
 						:key="badge.label"
 						class="staff-list-hero__badge"
 					>
-						<strong>{{ badge.num }}</strong> {{ badge.label }}
+						<strong>{{ badge.num }}</strong> {{ tr(badge.labelKey, '') }}
 					</span>
 				</div>
 				<div class="staff-list-hero__philosophy">
@@ -158,7 +172,7 @@ function tr(key: string, fallback: string) {
 		<section class="staff-list-filter">
 			<div class="staff-list-filter__inner">
 				<div class="staff-list-filter__row">
-					<span class="staff-list-filter__label">类别</span>
+					<span class="staff-list-filter__label">{{ tr('tour.staffList.categoryLabel', 'Category') }}</span>
 					<div class="staff-list-filter__tags">
 						<button
 							v-for="cat in categoryOptions"
@@ -167,12 +181,12 @@ function tr(key: string, fallback: string) {
 							:class="{ 'staff-list-filter__tag--active': activeCategory === cat.value }"
 							@click="activeCategory = cat.value"
 						>
-							{{ cat.label }}
+							{{ tr(cat.labelKey, cat.value) }}
 						</button>
 					</div>
 				</div>
 				<div class="staff-list-filter__row">
-					<span class="staff-list-filter__label">语言</span>
+					<span class="staff-list-filter__label">{{ tr('tour.staffList.languageLabel', 'Language') }}</span>
 					<div class="staff-list-filter__tags">
 						<button
 							v-for="lang in languageOptions"
@@ -181,7 +195,7 @@ function tr(key: string, fallback: string) {
 							:class="{ 'staff-list-filter__tag--active': activeLanguage === lang.value }"
 							@click="activeLanguage = lang.value"
 						>
-							{{ lang.label }}
+							{{ lang.labelKey ? tr(lang.labelKey, lang.value) : lang.label }}
 						</button>
 					</div>
 					<div class="staff-list-filter__search">
@@ -189,12 +203,12 @@ function tr(key: string, fallback: string) {
 						<input
 							v-model="searchQuery"
 							class="staff-list-filter__search-input"
-							:placeholder="tr('tour.staffList.searchPlaceholder', '搜索姓名 / 技能 / 城市')"
+							:placeholder="tr('tour.staffList.searchPlaceholder', 'Search name / skill / city')"
 						>
 					</div>
 				</div>
 				<p class="staff-list-filter__count">
-					共找到 <strong>{{ filteredStaff.length }}</strong> 位陪伴师
+					{{ $t('tour.staffList.resultCount', { n: filteredStaff.length }) }}
 				</p>
 			</div>
 		</section>
@@ -202,6 +216,10 @@ function tr(key: string, fallback: string) {
 		<!-- ③ 团队成员丰富卡片 -->
 		<section class="staff-list-grid-section">
 			<div class="staff-list-grid-section__inner">
+				<!-- 列表区标题：视觉隐藏，保证标题层级 h1 → h2 → h3 不跳级 -->
+				<h2 class="sr-only">
+					{{ tr('tour.staffList.gridHeading', 'Meet the Team') }}
+				</h2>
 				<div v-if="filteredStaff.length === 0" class="staff-list-grid-section__empty">
 					<div class="staff-list-grid-section__empty-icon">
 						<Icon name="icon:user" />
@@ -211,17 +229,20 @@ function tr(key: string, fallback: string) {
 					</p>
 				</div>
 				<div v-else class="staff-list-grid">
-					<article
+					<!-- 整卡可点进详情（预约按钮阻止冒泡独立跳转） -->
+					<NuxtLink
 						v-for="staff in filteredStaff"
 						:key="staff.id"
 						class="staff-card"
+						:to="$path(`/staff/${staff.id}`)"
 					>
-						<!-- 头部：头像 + 评分 -->
+						<!-- 头部：头像 + 评分（评分来自后台资料，没有评分数据时不展示） -->
 						<div class="staff-card__top">
 							<div class="staff-card__avatar">
-								<Icon name="icon:user" />
+								<img v-if="staff.avatar" :src="staff.avatar" :alt="staff.name" loading="lazy" referrerpolicy="no-referrer">
+								<span v-else class="staff-card__avatar-letter">{{ staff.name.slice(0, 1) }}</span>
 							</div>
-							<span class="staff-card__rating-badge">★ {{ staff.rating }}</span>
+							<span v-if="staff.rating" class="staff-card__rating-badge">★ {{ staff.rating }}</span>
 						</div>
 						<!-- 主体 -->
 						<div class="staff-card__body">
@@ -229,13 +250,15 @@ function tr(key: string, fallback: string) {
 								{{ staff.name }}
 							</h3>
 							<p class="staff-card__role">
-								{{ staff.years }}年经验 · {{ staff.cities[0] }}
+								{{ $t('tour.staffList.yearsOfExp', { n: staff.years }) }} · {{ staff.cities[0] }}
 							</p>
 							<div class="staff-card__meta">
-								<span class="staff-card__meta-stars">★★★★★</span>
-								<span class="staff-card__meta-rating">{{ staff.rating }}</span>
-								<span class="staff-card__meta-dot">·</span>
-								<span class="staff-card__meta-orders">{{ staff.orders }}单</span>
+								<template v-if="staff.rating">
+									<span class="staff-card__meta-stars">★★★★★</span>
+									<span class="staff-card__meta-rating">{{ staff.rating }}</span>
+									<span class="staff-card__meta-dot">·</span>
+								</template>
+								<span class="staff-card__meta-orders">{{ $t('tour.staffDetail.ordersCount', { n: staff.orders }) }}</span>
 							</div>
 							<!-- 技能标签 -->
 							<div class="staff-card__skills">
@@ -248,36 +271,36 @@ function tr(key: string, fallback: string) {
 							<!-- 擅长目的地 -->
 							<div class="staff-card__info-row">
 								<span class="staff-card__info-row-icon">📍</span>
-								<span class="staff-card__info-row-label">擅长：</span>
-								<span class="staff-card__info-row-value">{{ staff.cities.join('、') }}</span>
+								<span class="staff-card__info-row-label">{{ tr('tour.staffList.citiesLabel', 'Cities') }}</span>
+								<span class="staff-card__info-row-value">{{ staff.cities.join(', ') }}</span>
 							</div>
 							<!-- 语言能力 -->
 							<div class="staff-card__info-row">
 								<span class="staff-card__info-row-icon">🗣️</span>
-								<span class="staff-card__info-row-label">语言：</span>
-								<span class="staff-card__info-row-value">{{ staff.languages.join('、') }}</span>
+								<span class="staff-card__info-row-label">{{ tr('tour.staffList.languagesLabel', 'Languages') }}</span>
+								<span class="staff-card__info-row-value">{{ staff.languages.join(', ') }}</span>
 							</div>
 							<!-- bio 摘要 -->
 							<p class="staff-card__bio">
 								{{ staff.bio }}
 							</p>
 							<!-- 最新客户评价 -->
-							<div v-if="staff.reviews.length" class="staff-card__review">
+							<div v-if="staff.reviews?.length" class="staff-card__review">
 								<p class="staff-card__review-text">
 									"{{ staff.reviews[0].text }}"
 								</p>
 							</div>
 							<!-- 底部操作 -->
 							<div class="staff-card__footer">
-								<NuxtLink class="staff-card__link" :to="$path(`/staff/${staff.id}`)">
-									查看完整资料 →
-								</NuxtLink>
-								<NuxtLink class="staff-card__btn" :to="$path('/companion')">
-									预约
+								<span class="staff-card__link">
+									{{ tr('tour.staffList.viewProfile', '查看完整资料') }} →
+								</span>
+								<NuxtLink class="staff-card__btn" :to="$path('/companion')" @click.stop>
+									{{ tr('tour.staffList.book', '预约') }}
 								</NuxtLink>
 							</div>
 						</div>
-					</article>
+					</NuxtLink>
 				</div>
 			</div>
 		</section>
@@ -301,10 +324,12 @@ function tr(key: string, fallback: string) {
 							{{ item.num }}
 						</div>
 						<h3 class="staff-list-strength__item-title">
-							{{ item.title }}
+							{{ tr(item.titleKey, '') }}
 						</h3>
 						<ul class="staff-list-strength__item-list">
-							<li v-for="sub in item.items" :key="sub">{{ sub }}</li>
+							<li v-for="sub in item.itemKeys" :key="sub">
+								{{ tr(sub, '') }}
+							</li>
 						</ul>
 					</div>
 				</div>
@@ -320,9 +345,14 @@ function tr(key: string, fallback: string) {
 				<p class="staff-list-cta__desc">
 					{{ tr('tour.staffList.ctaDesc', '提交需求，我们将在24小时内为您匹配最合适的陪伴师，开启一段贴心专业的旅程') }}
 				</p>
-				<NuxtLink class="staff-list-cta__btn" :to="$path('/companion')">
-					{{ tr('tour.staffList.ctaBtn', '立即预约咨询') }} →
-				</NuxtLink>
+				<div class="staff-list-cta__btns">
+					<NuxtLink class="staff-list-cta__btn" :to="$path('/companion')">
+						{{ tr('tour.staffList.ctaBtn', '立即预约咨询') }} →
+					</NuxtLink>
+					<NuxtLink class="staff-list-cta__btn staff-list-cta__btn--ghost" :to="$path('/full')">
+						{{ tr('tour.ctaNav.full', '全套尊享定制') }} →
+					</NuxtLink>
+				</div>
 			</div>
 		</section>
 	</div>

@@ -15,6 +15,11 @@ export default defineNuxtPlugin(() => {
 		return ''
 	}
 
+	// 弹提示只能在浏览器里做：服务端渲染时没有 document，调用 ElMessage 会抛
+	// 「Cannot read properties of undefined (reading 'body')」，把后端返回的真实业务错误盖成一个 500，
+	// 页面就没法按「记录不存在 → 404」处理。服务端直接把业务错误抛给调用方。
+	const canToast = import.meta.client
+
 	const api = $fetch.create({
 		baseURL: apiBaseProxyPath,
 		onRequest({ request, options, error }) {
@@ -47,13 +52,14 @@ export default defineNuxtPlugin(() => {
 				return p
 			}
 			else {
-				// 传_context才能保证这里zindex和客户端的保持一致
-				ElMessage.info(msg, nuxtApp.vueApp._context)
+				if (canToast)
+					ElMessage.info(msg, nuxtApp.vueApp._context)
 				return Promise.reject(response._data)
 			}
 		},
 		onResponseError({ response }) {
-			ElMessage.info(response._data?.data?.msg || response.statusText, nuxtApp.vueApp._context)
+			if (canToast)
+				ElMessage.info(response._data?.data?.msg || response.statusText, nuxtApp.vueApp._context)
 		},
 	})
 

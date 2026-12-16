@@ -29,12 +29,32 @@
 		align-items: center;
 	}
 
-	/* 金色光晕 */
+	/* 金色光晕（盖在照片和压暗层之上） */
 	&__content::before {
 		content: '';
 		position: absolute;
 		inset: 0;
+		z-index: 1;
 		background: radial-gradient(circle at 70% 30%, rgba(161, 98, 7, 0.25), transparent 50%);
+	}
+
+	/* 背景照片：铺满、略偏右取景，左侧留给文字 */
+	&__photo {
+		position: absolute;
+		inset: 0;
+		z-index: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		object-position: 72% center;
+	}
+
+	/* 压暗层：左深右浅，保住「深色 Banner」的基调 */
+	&__shade {
+		position: absolute;
+		inset: 0;
+		z-index: 1;
+		background: linear-gradient(90deg, rgba(28, 25, 23, 0.94) 0%, rgba(28, 25, 23, 0.8) 40%, rgba(28, 25, 23, 0.4) 100%);
 	}
 
 	&__overlay {
@@ -135,6 +155,15 @@
 
 		&__subtitle {
 			font-size: 15px;
+		}
+
+		/* 手机上文字占满宽度：整体压暗，保证任何位置的字都清楚 */
+		&__shade {
+			background: rgba(28, 25, 23, 0.78);
+		}
+
+		&__photo {
+			object-position: 60% center;
 		}
 	}
 }

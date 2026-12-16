@@ -22,7 +22,7 @@ const route = useRoute()
 const { shortDomain, domain } = useRuntimeConfig().public
 useHead({
 	link: [{ rel: 'canonical', href: `${domain}${route.path}` }],
-	title: `${$t('user')} ${$t('appTitle')}`,
+	title: `${$t('user')}`,
 })
 const user = computed(() => userStore.user)
 

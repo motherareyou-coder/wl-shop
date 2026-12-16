@@ -39,7 +39,9 @@ const userTitle = computed(() => {
 
 // 数据驱动面包屑（内容详情页用）
 const customBreadcrumb = computed<BreadcrumbItem[] | undefined>(() => {
-	return route.meta.breadcrumb as BreadcrumbItem[] | undefined
+	const list = route.meta.breadcrumb as BreadcrumbItem[] | undefined
+	// 过滤空 label 项（详情页异步填充前先不显示该级）
+	return list ? list.filter(i => i.label) : undefined
 })
 
 // 最终是否显示面包屑
@@ -68,7 +70,7 @@ const isOrderView = computed(() => route.path.includes('orderview'))
 					:key="i"
 					:to="item.to ? { path: $path(item.to) } : undefined"
 				>
-					{{ item.label }}
+					{{ $t(item.label) !== item.label ? $t(item.label) : item.label }}
 				</el-breadcrumb-item>
 			</template>
 

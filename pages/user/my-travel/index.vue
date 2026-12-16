@@ -9,10 +9,11 @@ definePageMeta({
 	name: 'MyTravelCache',
 	title: 'My Travel Service',
 	showBread: true,
+	layout: 'travel',
 })
 useHead({
 	link: [{ rel: 'canonical', href: `${domain}${route.path}` }],
-	title: `${$t('My Travel Service')} ${$t('appTitle')}`,
+	title: `${$t('My Travel Service')}`,
 })
 
 const appStore = useAppStore()

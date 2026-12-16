@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>全套尊享服务页 · 3 版本对比索引</title>
+<style>
+:root {
+  --gold: #A16207; --gold-80: #CA8A04; --gold-10: #FAF2E0;
+  --ink: #191919; --text-2: #898989; --bg-base: #f7f7f7; --bg-card: #fff; --line: #f0ebe0;
+  --font: 'MiSans Latin', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: var(--font); background: var(--bg-base); color: var(--ink); line-height: 1.7; padding: 48px 32px 80px; font-size: 16px; }
+.head { max-width: 880px; margin: 0 auto 36px; }
+.head .kicker { font-size: 12px; letter-spacing: 3px; color: var(--gold); font-weight: 600; }
+.head h1 { font-size: 28px; font-weight: 700; margin: 8px 0; }
+.head h1 em { font-style: normal; color: var(--gold); }
+.head p { color: var(--text-2); font-size: 14px; }
+.cards { max-width: 880px; margin: 0 auto; display: grid; gap: 16px; }
+.card { background: var(--bg-card); border-radius: 16px; padding: 26px 28px; box-shadow: 0 2px 12px rgba(0,0,0,.05); transition: all .3s; }
+.card:hover { transform: translateY(-3px); box-shadow: 0 12px 32px rgba(0,0,0,.1); }
+.card__tag { display: inline-flex; font-size: 12px; font-weight: 600; color: var(--gold); background: var(--gold-10); padding: 4px 14px; border-radius: 999px; margin-bottom: 12px; }
+.card h2 { font-size: 20px; font-weight: 700; margin-bottom: 4px; }
+.card .refer { font-size: 12.5px; color: var(--text-2); margin-bottom: 12px; }
+.card .flow { font-size: 13.5px; color: #44403C; background: #f5f5f5; border-left: 3px solid var(--gold); padding: 10px 16px; margin-bottom: 12px; border-radius: 0 10px 10px 0; }
+.card .pros, .card .cons { font-size: 13px; margin: 0 0 6px; }
+.card .pros b { color: #3F6212; }
+.card .cons b { color: #9A3412; }
+.card a.open { display: inline-block; margin-top: 12px; background: var(--gold); color: #fff; padding: 10px 28px; font-size: 13px; font-weight: 600; border-radius: 999px; }
+.note { max-width: 880px; margin: 28px auto 0; font-size: 12.5px; color: var(--text-2); border-top: 1px solid var(--line); padding-top: 16px; }
+</style>
+</head>
+<body>
+<div class="head">
+  <span class="kicker">FULL SERVICE PAGE · 2026-10 · 第 3 轮</span>
+  <h1>「全套尊享服务」独立页 · <em>蓝图稿（v3 推荐）</em></h1>
+  <p>定位 = /custom（行程定制）× /companion（陪侍服务）的组合页。v3 公式：<b>搬运两页核心内容 + 讲透简化流程</b>（前两轮的三版叙事稿已被否，保留在下方供对照）。皮肤统一：黑金 Banner 560 / 白卡16圆角 / 金胶囊 / MiSans / em 金色标题 / 1024·720 断点。</p>
+</div>
+
+<div class="cards">
+  <div class="card" style="border:2px solid var(--gold);">
+    <span class="card__tag">版本 E · 左表单右瀑布（最新 · 推荐）</span>
+    <h2>左 sticky 组合表单 + 右瀑布式内容流</h2>
+    <p class="refer">按用户布局意见重排蓝图稿内容：左 380px「一次提交全套方案」表单随屏浮动；右侧下滑逐节瀑布渐入</p>
+    <div class="flow">Hero（黑金560）→ 双栏：左 sticky 表单（fieldset ①行程需求+②陪侍需求+信任行）｜右瀑布 = 简化流程对比（6步灰 vs 4步金）→ 行程核心（目的地照片条+4步+卖点，标签→/custom）→ 陪侍核心（4场景+精选4位+卖点，标签→/companion）→ 三重保障（紧凑横条）→ FAQ（渐入动画 IntersectionObserver）；≤1024px 单列内容在前表单落底 + 吸底条</div>
+    <p class="pros"><b>优点</b>：表单全程可视（转化最短）；右侧每屏只讲一件事；sticky 三保险（无 overflow-x / align-self / 视口内滚动）</p>
+    <p class="cons"><b>风险</b>：与 /companion 页同为双栏结构（互为镜像，整站一致性反而是加分）</p>
+    <a class="open" href="full-variant-e-split.html">打开预览 →</a>
+  </div>
+
+  <div class="card">
+    <span class="card__tag">蓝图稿 · PM 构思落地版（v3 旧稿）</span>
+    <h2>两页核心 + 简化流程对比</h2>
+    <p class="refer">构思文档：docs/design/full-page/diagnosis.md（内容清单逐项标注来源）</p>
+    <div class="flow">① Hero「需求只提一次」→ ② 简化流程对比（分开订 6 步灰 vs 全套 4 步金，灵魂区）→ ③ 行程定制核心（目的地照片条 + 4 步流程 + 卖点行，来源标签→/custom）→ ④ 陪侍服务核心（4 场景 + 精选陪侍师 4 位 + 卖点行，来源标签→/companion，与③完全对仗）→ ⑤ 三重兜底保障 → ⑥ 组合表单（①行程需求 + ②陪侍需求两段fieldset）→ ⑦ FAQ</div>
+    <p class="pros"><b>优点</b>：直接实现「展示两页核心内容 + 简化流程」；③④同构对仗即组合主题的视觉表达；来源标签互导两页（内链）</p>
+    <p class="cons"><b>风险</b>：—</p>
+    <a class="open" href="full-variant-d-blueprint.html">打开预览 →</a>
+  </div>
+
+  <div class="card">
+    <span class="card__tag">版本 1 · 双轨并置（旧稿）</span>
+    <h2>行程轨 × 陪侍轨，交汇成管家</h2>
+    <p class="refer">最能一眼讲清「组合页」的定位：两个来源页的能力并置对照</p>
+    <div class="flow">Hero → 双轨对照区（左=行程定制·规划师，右=陪侍服务·4场景，中心 × 交汇徽标）→ 旅程时间线（行前/行中/行后 3 卡）→ 三套餐对比条（仅行程→/custom ｜ 全套金边 ｜ 仅陪侍→/companion，互导内链）→ 组合表单（左表单右管家须知）→ FAQ</div>
+    <p class="pros"><b>优点</b>：组合关系讲得最清楚；三套餐对比条天然互导 /custom 与 /companion（SEO 内链）；表单带侧栏须知</p>
+    <p class="cons"><b>风险</b>：区块数最多（6 区），对比条与版本 2 定位有重叠</p>
+    <a class="open" href="full-variant-a-dual.html">打开预览 →</a>
+  </div>
+
+  <div class="card">
+    <span class="card__tag">版本 2 · 对比选型</span>
+    <h2>三套餐选型前置，本页 = 全套详情</h2>
+    <p class="refer">对首页「灵活订购」承接最直接：落地即选型，选中全套往下滑</p>
+    <div class="flow">Hero（文字右置，同 /custom 版式）→ 三套餐选型卡（仅行程→/custom ｜ 全套金边高亮+推荐角标 ｜ 仅陪侍→/companion）→ 服务内容 2×2（行程2项+陪侍2项，标签区分）→ 管家 4 步（金渐变连线）→ 双团队精选 4 列（规划师×2+陪侍师×2 混排）→ 组合表单 → FAQ</div>
+    <p class="pros"><b>优点</b>：转化路径最直接（选型→详情→表单一线到底）；双团队混排展示组合独特卖点</p>
+    <p class="cons"><b>风险</b>：选型区与首页「灵活订购」内容重复度高；规划师数据需新建</p>
+    <a class="open" href="full-variant-b-compare.html">打开预览 →</a>
+  </div>
+
+  <div class="card">
+    <span class="card__tag">版本 3 · 旅程叙事（最简）</span>
+    <h2>三幕旅程：行前 · 行中 · 行后</h2>
+    <p class="refer">不解释产品关系，直接讲「你的一次旅程会怎样」，最安静</p>
+    <div class="flow">Hero（居中安静）→ 三幕纵向时间线（01 行前双匹配 → 02 行中「白天行程管家 ☀ / 全程陪侍随行 ☾」日夜双列 → 03 行后有回访）→ 服务内容 2×2 大卡（行程×2+陪侍×2，英文小标）→ 黑金数据带 → 居中窄栏表单 → FAQ</div>
+    <p class="pros"><b>优点</b>：区块最少、密度最低、叙事感最强；日夜双列巧妙呈现双服务并行</p>
+    <p class="cons"><b>风险</b>：没有三套餐对比与互导（需靠导航跳转另两页）；产品关系靠文案理解</p>
+    <a class="open" href="full-variant-c-journey.html">打开预览 →</a>
+  </div>
+</div>
+
+<p class="note">蓝图稿之后的三张为第 1 轮旧稿（已被否，保留对照）。组合表单字段：目的地 / 人数 / 出发返回日期 / 预算档 / 出行偏好 / 陪侍场景（4 chips）/ 语言需求 / 特殊要求 —— 落地时与后端确认组合提交接口（或行程+陪侍双接口联动）。规划师数据目前无 config，落地时需新建或复用文章体系。</p>
+</body>
+</html>

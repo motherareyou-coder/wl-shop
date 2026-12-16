@@ -261,6 +261,9 @@ $bg-light-grey: #f5f5f5;
 	transition: all 0.3s;
 	display: flex;
 	flex-direction: column;
+	text-decoration: none;
+	color: inherit;
+	cursor: pointer;
 
 	&:hover {
 		transform: translateY(-4px);
@@ -289,8 +292,23 @@ $bg-light-grey: #f5f5f5;
 		height: 72px;
 		border-radius: 50%;
 		background: linear-gradient(135deg, $gold, $gold-light);
+		overflow: hidden;
 		display: flex;
 		align-items: center;
+
+		img {
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
+			display: block;
+		}
+
+		&-letter {
+			color: #fff;
+			font-size: 26px;
+			font-weight: 600;
+		}
+
 		justify-content: center;
 		color: #fff;
 		font-size: 32px;
@@ -611,6 +629,14 @@ $bg-light-grey: #f5f5f5;
 		line-height: 1.6;
 	}
 
+	/* 双按钮组：预约陪侍（主）+ 全套尊享（次级） */
+	&__btns {
+		display: flex;
+		justify-content: center;
+		gap: 14px;
+		flex-wrap: wrap;
+	}
+
 	&__btn {
 		display: inline-flex;
 		padding: 14px 40px;
@@ -623,6 +649,18 @@ $bg-light-grey: #f5f5f5;
 		cursor: pointer;
 		transition: all 0.3s;
 		text-decoration: none;
+
+		&--ghost {
+			background: transparent;
+			border: 1px solid rgba(255, 255, 255, 0.4);
+			color: rgba(255, 255, 255, 0.85);
+
+			&:hover {
+				border-color: $gold-lighter;
+				color: $gold-lighter;
+				box-shadow: none;
+			}
+		}
 
 		&:hover {
 			transform: translateY(-2px);

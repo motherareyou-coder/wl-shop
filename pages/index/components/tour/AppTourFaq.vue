@@ -10,6 +10,18 @@ const faqs = [
 		aFallback: 'iswink 提供免费的行程规划咨询服务，仅在您确认行程后收取实际的服务费用。由于直连本地旅行社，我们的价格通常比市面低 20-30%，且全程透明无隐藏费用。',
 	},
 	{
+		qKey: 'tour.faq.q6',
+		qFallback: '行程是纯私人的吗？会不会拼团？',
+		aKey: 'tour.faq.a6',
+		aFallback: '是的，每一条定制行程都只属于您自己这一行人。全程乘坐您的专属车辆、配司机，需要时配专属导游。我们不会往您的行程里加入其他客人，也没有强制购物点。',
+	},
+	{
+		qKey: 'tour.faq.q7',
+		qFallback: '行程可以改吗？出发后还能调整吗？',
+		aKey: 'tour.faq.a7',
+		aFallback: '可以。初版方案只是起点，我们会根据您的意见免费修改，直到您满意。出行途中，当天的安排也可以和司机、导游商量调整：晚点出发、多待一会儿，或者干脆休息半天。涉及酒店、交通、门票的改动要看当天的资源情况，我们会先把可能产生的差价告诉您，由您决定。',
+	},
+	{
 		qKey: 'tour.faq.q2',
 		qFallback: '定制行程一般需要多久？',
 		aKey: 'tour.faq.a2',
@@ -33,6 +45,12 @@ const faqs = [
 		aKey: 'tour.faq.a5',
 		aFallback: '目前覆盖中国 200+ 城市，重点目的地包括北京、云南、西藏、丝绸之路沿线、江浙沪、川渝等。我们持续拓展新的本地合作资源，欢迎咨询特定目的地。',
 	},
+	{
+		qKey: 'tour.faq.q8',
+		qFallback: '我的个人资料会怎么处理？',
+		aKey: 'tour.faq.a8',
+		aFallback: '您的资料只用于规划和预订您的行程，只提供给行程中确实需要的酒店、司机和导游，不会出售，也不会用于您没有订阅的营销。您随时可以要求我们删除您的资料。',
+	},
 ]
 
 const qa = (k: string, fb: string) => ($t(k) !== k ? $t(k) : fb)
@@ -41,12 +59,12 @@ const qa = (k: string, fb: string) => ($t(k) !== k ? $t(k) : fb)
 const faqJson = {
 	'@context': 'https://schema.org',
 	'@type': 'FAQPage',
-	mainEntity: faqs.map(f => ({
+	'mainEntity': faqs.map(f => ({
 		'@type': 'Question',
-		name: qa(f.qKey, f.qFallback),
-		acceptedAnswer: {
+		'name': qa(f.qKey, f.qFallback),
+		'acceptedAnswer': {
 			'@type': 'Answer',
-			text: qa(f.aKey, f.aFallback),
+			'text': qa(f.aKey, f.aFallback),
 		},
 	})),
 }
@@ -70,7 +88,7 @@ function onEnter(el: Element) {
 	target.style.height = '0'
 	target.style.opacity = '0'
 	// 强制回流后设为目标高度
-	target.offsetHeight
+	void target.offsetHeight
 	target.style.height = `${target.scrollHeight}px`
 	target.style.opacity = '1'
 }
@@ -80,14 +98,15 @@ function onAfterEnter(el: Element) {
 function onLeave(el: Element) {
 	const target = el as HTMLElement
 	target.style.height = `${target.scrollHeight}px`
-	target.offsetHeight
+	void target.offsetHeight
 	target.style.height = '0'
 	target.style.opacity = '0'
 }
 </script>
 
 <template>
-	<section class="tour-faq site-grid site-grid--vertical-100 site-grid--full">
+	<!-- id="faq"：页脚「常见问题」链接的锚点 -->
+	<section id="faq" class="tour-faq site-grid site-grid--vertical-100 site-grid--full">
 		<header class="tour-faq__header">
 			<h2 class="tour-faq__title">
 				{{ tr('tour.faq.heading', '常见问题') }}
