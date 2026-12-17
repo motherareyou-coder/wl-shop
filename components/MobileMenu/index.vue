@@ -124,6 +124,11 @@ watch(
 								</nuxt-link>
 							</li>
 							<template v-else>
+								<li v-for="service in ['custom', 'companion', 'full']" :key="service" class="nav__link">
+									<NuxtLink class="navigation__link" :to="$path(`/${service}`)">
+										{{ $t(service === 'custom' ? 'iw.tours.tab' : service === 'companion' ? 'iw.hosts.tab' : 'iw.full') }}
+									</NuxtLink>
+								</li>
 								<li class="nav__link">
 									<nuxt-link class="navigation__link" :to="$path('/case')">
 										{{ $t('tour.nav.tripIdeas') }}

@@ -124,16 +124,16 @@ function handleDelete(p: CartItem) {
 		<nav class="site-container site-header__navigation">
 			<!-- 移动端汉堡菜单按钮 -->
 			<button
-				v-if="showMobileMenu"
+				v-if="isTravel || showMobileMenu"
 				class="navigation__menu-btn"
-				:aria-label="$t('Menu')"
+				:aria-expanded="sideShow"
+				:aria-label="$t('iw.menu')"
 				@click="sideShow = true"
 			>
-				<i class="micon micon-menu"></i>
+				<IwIcon v-if="isTravel" name="menu" />
+				<i v-else class="micon micon-menu"></i>
 			</button>
 			<div class="navigation__logo">
-				<!-- 品牌图形「线路 w」（原来这里是模板自带的商店图标，2026-12-14 换掉；12-15 按用户意见从整词字标改为图形）。
-					图形、颜色、大小都由 components/BrandLogo/ 自己定，这里只负责把它放上去 -->
 				<nuxt-link class="logo__link" :to="$path('/')" aria-label="iswink home">
 					<BrandLogo />
 				</nuxt-link>
@@ -155,12 +155,12 @@ function handleDelete(p: CartItem) {
 			<ul class="navigation__group navigation__shortcut">
 				<!-- 旅游模式：案例分享 + 服务团队；商城模式：Discover -->
 				<template v-if="isTravel">
-					<li v-if="appStore.isPC" class="navigation__item shortcut__item">
+					<li class="navigation__item shortcut__item travel-shortcut">
 						<nuxt-link class="navigation__link" :to="$path('/case')">
 							{{ $t('tour.nav.tripIdeas') }}
 						</nuxt-link>
 					</li>
-					<li v-if="appStore.isPC" class="navigation__item shortcut__item">
+					<li class="navigation__item shortcut__item travel-shortcut">
 						<nuxt-link class="navigation__link" :to="$path('/staff')">
 							{{ $t('tour.nav.team') }}
 						</nuxt-link>
@@ -328,9 +328,14 @@ function handleDelete(p: CartItem) {
 							</template>
 						</ul>
 					</el-popover>
-					<!-- SSR 降级：PC 端直接渲染账号图标，保证首屏可见 -->
+					<li v-else-if="isTravel" class="navigation__item shortcut__item">
+						<NuxtLink class="navigation__link" :to="$path('/user')" :aria-label="$t('My account')">
+							<IwIcon class="travel-account" name="person" />
+						</NuxtLink>
+					</li>
+					<!-- SSR 直接渲染账号入口，客户端接管后升级为 popover -->
 					<template #fallback>
-						<li v-if="appStore.isPC" class="navigation__item shortcut__item">
+						<li class="navigation__item shortcut__item">
 							<nuxt-link class="navigation__link outline-none" :to="$path('/user')" :aria-label="$t('My account')">
 								<i class="micon micon-account shortcut__icon"></i>
 							</nuxt-link>

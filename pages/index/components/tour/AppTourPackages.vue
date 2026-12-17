@@ -44,69 +44,31 @@ const routes = flagshipRoutes.map((route) => {
 		days: trip?.days || route.fallbackDays,
 	}
 })
-
-function tr(key: string, fallback: string) {
-	return $t(key) !== key ? $t(key) : fallback
-}
 </script>
 
 <template>
-	<section class="tour-packages site-grid site-grid--vertical-100 site-grid--full">
-		<header class="tour-packages__header">
-			<h2 class="tour-packages__title">
-				{{ tr('tour.packages.heading', 'Signature Routes') }}
-			</h2>
-			<p class="tour-packages__subtitle">
-				{{ tr('tour.packages.subheading', 'Four flagship routes, planned day by day') }}
-			</p>
-		</header>
-
-		<div class="tour-packages__grid site-container">
-			<NuxtLink
-				v-for="route in routes"
-				:key="route.key"
+	<IwSection :title="$t('iw.signature')" :intro="$t('iw.signatureIntro')">
+		<IwRail :label="$t('iw.signature')">
+			<IwCard
+				v-for="route in routes" :key="route.key"
 				:to="route.id ? $path(`/case/${route.id}`) : $path('/custom')"
-				class="tour-packages__card"
+				:title="route.title.split('·')[0].trim() || $t(`tour.packages.${route.key}.title`)"
+				:action="route.id ? $t('iw.view') : $t('tour.packages.customize')"
 			>
-				<div
-					class="tour-packages__image-wrap"
-					:class="{ 'tour-packages__image-wrap--placeholder': !route.picUrl }"
-				>
-					<TripPhoto
-						v-if="route.picUrl"
-						:src="route.picUrl"
-						:alt="route.title"
-						class="tour-packages__image"
-						:width="800"
-						:height="600"
-						sizes="(max-width: 720px) 100vw, (max-width: 1024px) 50vw, 25vw"
-					/>
-					<span v-else class="tour-packages__placeholder-text">
-						{{ tr(`tour.packages.${route.key}.alt`, '') }}
-					</span>
-					<span class="tour-packages__days">{{ route.days }} {{ tr('tour.packages.days', 'days') }}</span>
-				</div>
-				<div class="tour-packages__info">
-					<h3 class="tour-packages__card-title">
-						<template v-if="route.title">
-							{{ route.title }}
-						</template>
-						<template v-else>
-							{{ tr(`tour.packages.${route.key}.title`, '') }}
-						</template>
-					</h3>
-					<p class="tour-packages__card-desc">
-						{{ route.introduction || tr(`tour.packages.${route.key}.desc`, '') }}
-					</p>
-					<span class="tour-packages__link">
-						{{ route.id ? tr('tour.packages.viewItinerary', 'View Itinerary') : tr('tour.packages.customize', 'Customize This Route') }} →
-					</span>
-				</div>
-			</NuxtLink>
-		</div>
-	</section>
+				<template #media>
+					<span class="fallback">{{ $t(`tour.packages.${route.key}.alt`) }}</span>
+					<TripPhoto v-if="route.picUrl" :src="route.picUrl" :alt="route.title" sizes="(max-width: 720px) 90vw, (max-width: 1024px) 50vw, 25vw" />
+					<span class="iw-badge">{{ $t('tour.caseList.daysLabel', { n: route.days }) }}</span>
+				</template>
+				<p>{{ route.introduction || $t(`tour.packages.${route.key}.desc`) }}</p>
+			</IwCard>
+		</IwRail>
+	</IwSection>
 </template>
 
-<style lang="scss">
-@import url('./AppTourPackages.scss');
+<style scoped>
+.fallback, img { position: absolute; inset: 0; }
+.fallback { display: grid; place-items: center; padding: 24px; color: var(--iw-brand); }
+.iw-badge { position: absolute; top: 12px; left: 12px; }
+p { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 </style>

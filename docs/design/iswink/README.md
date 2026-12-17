@@ -2,38 +2,28 @@
 
 [首页与设备预览](./index.html)　[交互规范](./system.html)　[电脑、平板、手机](./responsive.jpg)　[页面细节](./sections.jpg)　[规范速览](./guide.jpg)
 
-本版是 iswink 英文前台后续页面的设计基准。沿用 02A 的开阔景观和低饱和青绿，加入 02B 的暖白底色、少量斜体和新的 W 字标。现有正式页面按后续需求逐页接入。历史对比稿保留供追溯。
+本版是 iswink 英文前台后续页面的设计基准。沿用 02A 的开阔景观和低饱和青绿，加入 02B 的暖白底色、少量斜体和新的 W 字标。旅行布局已接入主题。[Vue 组件、正式样板与截图验收](./IMPLEMENTATION.md) 用于团队协作。历史对比稿保留供追溯。
 
 ## 1. 新页面从这里开始
 
-1. 在新页面或共用布局引入 [tokens.css](../../../assets/css/iswink/tokens.css)，再引入 [components.css](../../../assets/css/iswink/components.css)。页面根容器使用 `.iw`。对传送至 body 的弹层，也要在其外层提供 `.iw` 环境。
+1. Nuxt 已按顺序引入 [tokens.css](../../../assets/css/iswink/tokens.css) 和 [components.css](../../../assets/css/iswink/components.css)。旅行页直接使用 `layout: 'travel'`。在其他布局中逐页启用 `.iw`。弹层移到 body 时，其外层也需要 `.iw`。
 2. 使用 `.iw-container` 限定正文宽度。栅格使用 `.site-grid.iw-grid`，列数沿用项目的 `--grid-columns`。不要在同一个容器上叠加旧版横向内距。内容卡片列表用 `.iw-grid-cards`。
 3. 按角色选择字号、颜色、间距和状态类。多个页面共用的新状态加入公共 CSS 和[规范页](./system.html)，再用于业务页面。保留页面自己的内容和数据逻辑。
 4. 正式 Nuxt 页面继续按项目的 [响应式](../../RESPONSIVE.md)、[国际化](../../I18N_GUIDELINES.md)、[可访问性](../../A11Y_GUIDELINES.md) 和 [SEO](../../SEO_GEO_GUIDELINES.md) 规范处理。首屏、标题和正文采用单一 SSR 结构，CSS 切换布局。真实站内链接使用本地化路由。
 
 ```vue
 <script setup lang="ts">
-import '~/assets/css/iswink/tokens.css'
-import '~/assets/css/iswink/components.css'
-
-defineProps<{ title: string, intro: string, actionLabel: string }>()
-const emit = defineEmits<{ plan: [] }>()
+definePageMeta({ layout: 'travel' })
 </script>
 
 <template>
-	<main class="iw">
-		<section class="iw-container iw-section">
-			<h1 class="iw-display">{{ title }}</h1>
-			<p class="iw-lead">{{ intro }}</p>
-			<button type="button" class="iw-action" @click="emit('plan')">
-				{{ actionLabel }}
-			</button>
-		</section>
-	</main>
+	<IwPageIntro :label="$t('iw.tours.label')" :title="$t('iw.plan')" :lead="$t('iw.planIntro')">
+		<IwButton :to="$path('/custom')" arrow>{{ $t('iw.tours.action') }}</IwButton>
+	</IwPageIntro>
 </template>
 ```
 
-标题、介绍、操作名由上级传入已翻译的文案。站点布局已引入样式时，页面无需二次导入。样例中的 `plan` 由真实页面响应。
+旅行布局已包含 main 元素。按页面实际内容选择唯一的主标题、描述、操作名和本地化路由。
 
 ## 2. 标志和品牌色
 
@@ -81,5 +71,5 @@ const emit = defineEmits<{ plan: [] }>()
 检查 320、390、720、721、834、1024、1025、1194、1440、1920 和宽屏。重点确认平板横竖切换、手机横滑首末项、键盘操作、窄屏英文换行、错误信息以及未填写、加载、成功、失败等状态。设计预览可用顶部菜单定位到具体组件并切换设备。
 
 - [首页样稿](./home.html) 和 [规范样稿](./system.html) 使用相同的公共 CSS。设计数据与部分交互复用 [02A 预览](../homepage-concepts/refine/JADE.md)。这些 HTML 为本地样稿，禁止索引，不会发送表单。正式页面只复用视觉资产，按项目方式接入业务组件。
-- 上一轮的漓江、茶馆、团队图片为概念素材。人名、服务、行程仅作演示。上线前需替换为已核实内容。图片与署名见 [02A](../homepage-concepts/refine/JADE.md) 和 [共用素材记录](../homepage-concepts/refine/README.md)。
+- 正式首页暂用漓江与茶馆概念图作为目的地插画，发布前核对素材并决定是否替换为实拍。人员、路线和攻略来自接口。样稿中的人物图片与示例资料仅用于设计对照。图片与署名见 [02A](../homepage-concepts/refine/JADE.md) 和 [共用素材记录](../homepage-concepts/refine/README.md)。
 - 双击 [index.html](./index.html) 即可查看。需要独立离线文件时，在仓库根目录执行 `node docs/design/iswink/pack.mjs <新的输出文件路径.html>`，不依赖外部包。打包命令保留已有文件。

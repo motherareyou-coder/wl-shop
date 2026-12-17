@@ -72,84 +72,34 @@ const faqJson = {
 useHead({
 	script: [{ type: 'application/ld+json', innerHTML: JSON.stringify(faqJson) }],
 })
-
-const openIndex = ref<number | null>(0)
-function toggle(i: number) {
-	openIndex.value = openIndex.value === i ? null : i
-}
-
-function tr(key: string, fallback: string) {
-	return $t(key) !== key ? $t(key) : fallback
-}
-
-// 平滑展开/收起：用 scrollHeight 动态设高度，避免固定 max-height 裁剪长答案
-function onEnter(el: Element) {
-	const target = el as HTMLElement
-	target.style.height = '0'
-	target.style.opacity = '0'
-	// 强制回流后设为目标高度
-	void target.offsetHeight
-	target.style.height = `${target.scrollHeight}px`
-	target.style.opacity = '1'
-}
-function onAfterEnter(el: Element) {
-	;(el as HTMLElement).style.height = ''
-}
-function onLeave(el: Element) {
-	const target = el as HTMLElement
-	target.style.height = `${target.scrollHeight}px`
-	void target.offsetHeight
-	target.style.height = '0'
-	target.style.opacity = '0'
-}
 </script>
 
 <template>
-	<!-- id="faq"：页脚「常见问题」链接的锚点 -->
-	<section id="faq" class="tour-faq site-grid site-grid--vertical-100 site-grid--full">
-		<header class="tour-faq__header">
-			<h2 class="tour-faq__title">
-				{{ tr('tour.faq.heading', '常见问题') }}
+	<section id="faq" class="iw-section">
+		<div class="iw-grid iw-container">
+			<h2 class="iw-heading">
+				{{ $t('iw.faq') }}
 			</h2>
-			<p class="tour-faq__subtitle">
-				{{ tr('tour.faq.subheading', '关于私人定制旅行的常见疑问解答') }}
-			</p>
-		</header>
-
-		<div class="tour-faq__list site-container">
-			<div
-				v-for="(item, i) in faqs"
-				:key="i"
-				class="tour-faq__item"
-				:class="{ 'tour-faq__item--open': openIndex === i }"
-			>
-				<button
-					class="tour-faq__question"
-					:aria-expanded="openIndex === i"
-					@click="toggle(i)"
-				>
-					<span>{{ tr(item.qKey, item.qFallback) }}</span>
-					<Icon
-						name="icon:up"
-						class="tour-faq__arrow"
-						:class="{ 'tour-faq__arrow--down': openIndex !== i }"
-					/>
-				</button>
-				<Transition
-					name="faq-slide"
-					@enter="onEnter"
-					@after-enter="onAfterEnter"
-					@leave="onLeave"
-				>
-					<div v-if="openIndex === i" class="tour-faq__answer">
-						<p>{{ tr(item.aKey, item.aFallback) }}</p>
-					</div>
-				</Transition>
+			<div class="questions">
+				<details v-for="(item, i) in faqs" :key="item.qKey" name="questions" :open="i === 0">
+					<summary>{{ qa(item.qKey, item.qFallback) }} <IwIcon name="down" /></summary>
+					<p>{{ qa(item.aKey, item.aFallback) }}</p>
+				</details>
 			</div>
 		</div>
 	</section>
 </template>
 
-<style lang="scss">
-@import url('./AppTourFaq.scss');
+<style scoped>
+section { background: var(--iw-mist); scroll-margin-top: var(--iw-bar); }
+h2 { grid-column: span 4; text-wrap: balance; }
+.questions { grid-column: span 8; border-top: 1px solid var(--iw-border); }
+details { border-bottom: 1px solid var(--iw-border); }
+summary { display: flex; justify-content: space-between; align-items: center; cursor: pointer; padding-block: 20px; gap: 16px; font-weight: var(--iw-medium); }
+summary::-webkit-details-marker { display: none; }
+details[open] svg { transform: rotate(180deg); }
+p { font-size: var(--iw-small); margin: 0 0 20px; }
+@media (max-width: 1024px) {
+	h2, .questions { grid-column: 1/-1; }
+}
 </style>

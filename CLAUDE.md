@@ -17,6 +17,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 | 4 | **i18n 文案国际化** | MUST | `docs/I18N_GUIDELINES.md` |
 | 5 | **可访问性 a11y** | SHOULD | `docs/A11Y_GUIDELINES.md` |
 | 6 | **API 请求与错误处理** | MUST | `docs/API_GUIDELINES.md` |
+| 7 | **iswink 前台视觉与交互** | 涉及前台时 | `AGENTS.md`、`docs/design/iswink/README.md`、`docs/design/iswink/IMPLEMENTATION.md` |
 
 ### 约束 1：SEO/GEO 规范（最高优先级）
 - **触发**：新建页面、改页面结构、改 SEO 数据、改图片、改 i18n、改任何会被搜索引擎/AI 抓取的内容。

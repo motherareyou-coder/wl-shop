@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useTimeoutFn } from '@vueuse/core'
+import { onKeyStroke, useTimeoutFn } from '@vueuse/core'
 import type { Category } from '~/types'
 import SubMenu from './SubMenu.vue'
 
@@ -18,11 +18,17 @@ const height = ref('0')
 const hoverd = ref()
 const isHoveringMenu = ref(false)
 const isHoveringSubmenu = ref(false)
+function closeMenu() {
+	hoverd.value = null
+	height.value = '0'
+}
 function hide() {
-	if (!isHoveringMenu.value && !isHoveringSubmenu.value) {
-		hoverd.value = null
-		height.value = '0'
-	}
+	if (!isHoveringMenu.value && !isHoveringSubmenu.value)
+		closeMenu()
+}
+function onFocusOut(event: FocusEvent) {
+	if (!(event.currentTarget as HTMLElement).contains(event.relatedTarget as Node | null))
+		closeMenu()
 }
 const { start, stop } = useTimeoutFn(hide, 100)
 const wrapRef = ref()
@@ -71,11 +77,12 @@ watch(
 	v => v || hide(),
 )
 const route = useRoute()
-watch(() => route.fullPath, hide)
+watch(() => route.fullPath, closeMenu)
+onKeyStroke('Escape', closeMenu)
 </script>
 
 <template>
-	<div>
+	<div @focusout="onFocusOut">
 		<ul
 			class="navigation__group navigation__menu"
 			@mouseleave="onMenuLeave"
@@ -89,6 +96,7 @@ watch(() => route.fullPath, hide)
 					'navigation__item--hover': !!hoverd && hoverd.id === item.id,
 				}"
 				@mouseenter="setHoverd(item)"
+				@focusin="setHoverd(item)"
 			>
 				<nuxt-link
 					:to="
@@ -97,7 +105,13 @@ watch(() => route.fullPath, hide)
 					class="navigation__link navigation__link--border"
 				>
 					<span>{{ item.name }}</span>
+					<IwIcon v-if="categoryPath === '/articles'" name="down" />
 				</nuxt-link>
+			</li>
+			<li v-if="categoryPath === '/articles'" class="navigation__item" @mouseenter="closeMenu" @focusin="closeMenu">
+				<NuxtLink class="navigation__link" :to="$path('/companion')">
+					{{ $t('iw.hosts.tab') }}
+				</NuxtLink>
 			</li>
 		</ul>
 		<div

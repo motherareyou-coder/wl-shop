@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>iswink · 四端页面对照</title>
+<style>
+* { box-sizing:border-box }
+body { margin:0; background:#e8eeeb; font:14px/1.5 system-ui,"Microsoft YaHei",sans-serif; color:#152f2d }
+header { background:#fdfcf8; border-bottom:1px solid #d7e1db; position:sticky; top:0; padding:14px max(16px,calc((100vw - 1440px) / 2)); z-index:2 }
+.bar, nav, label { display:flex; align-items:center; flex-wrap:wrap; gap:6px }
+.bar { justify-content:space-between; gap:12px }
+strong { font-size:20px; letter-spacing:-.6px }
+strong small { font-size:13px; font-weight:500; margin-left:10px; color:#516661; letter-spacing:.02em }
+button,select { min-height:44px; background:transparent; color:inherit; font:inherit; border:1px solid #c9d8d0; border-radius:999px; padding:0 14px; cursor:pointer }
+button[aria-pressed=true] { background:#146455; color:white; border-color:#146455 }
+button:hover,select:hover { border-color:#146455 }
+select { padding-right:6px }
+main { padding:22px 16px 80px; overflow:auto }
+figure { margin:0 auto; width:fit-content; max-width:100%; }
+img { display:block; height:auto; max-width:100%; background:white; box-shadow:0 12px 44px #103c3514 }
+main.zoom figure, main.zoom img { max-width:none }
+figcaption { display:flex; justify-content:space-between; gap:12px; margin-bottom:12px; color:#516661; font-size:13px }
+@media(max-width:800px) {
+	header { position:static }
+	.bar { justify-content:flex-start }
+	strong { width:100% }
+	button,select { font-size:13px; padding-inline:10px }
+	main { padding-inline:8px }
+}
+</style>
+</head>
+<body>
+<header>
+	<div class="bar">
+		<strong>iswink <small>v1.0 · 正式页面截图</small></strong>
+		<nav aria-label="页面">
+			<button value="home" aria-pressed="true">首页</button>
+			<button value="list" aria-pressed="false">行程列表</button>
+			<button value="detail" aria-pressed="false">行程详情</button>
+			<button value="custom" aria-pressed="false">定制表单</button>
+		</nav>
+		<select id="device" aria-label="视口">
+			<option value="1440">桌面 · 1440 × 900</option>
+			<option value="1194">平板横屏 · 1194 × 834</option>
+			<option value="834">平板竖屏 · 834 × 1194</option>
+			<option value="390">手机 · 390 × 844</option>
+		</select>
+		<select id="engine" aria-label="浏览器引擎">
+			<option value="chromium">Chromium</option>
+			<option value="webkit">WebKit</option>
+		</select>
+		<button id="zoom" aria-pressed="false">原始尺寸</button>
+	</div>
+</header>
+<main>
+	<figure>
+		<figcaption><span id="caption" aria-live="polite"></span><span>全页长图 · 可向下滚动</span></figcaption>
+		<p id="missing" hidden>这张截图尚未生成，请切换引擎或重新运行验收脚本。</p>
+		<img id="capture" alt="">
+	</figure>
+</main>
+<script>
+const find = s => document.querySelector(s)
+const capture = find('#capture')
+const device = find('#device')
+const engine = find('#engine')
+const zoom = find('#zoom')
+const buttons = document.querySelectorAll('nav button')
+function render() {
+	const page = find('nav button[aria-pressed=true]')
+	const title = page.textContent + ' · ' + device.value + 'px'
+	find('#caption').textContent = title
+	capture.alt = title
+	capture.width = Number(device.value)
+	capture.src = engine.value + '/' + page.value + '-' + device.value + '.jpg'
+	window.scrollTo(0,0)
+}
+capture.onerror = () => { capture.hidden = true
+	capture.style.display = 'none'
+	find('#missing').hidden = false }
+capture.onload = () => { capture.hidden = false
+	capture.style.display = 'block'
+	find('#missing').hidden = true }
+buttons.forEach(button => button.onclick = () => {
+	buttons.forEach(item => item.setAttribute('aria-pressed',String(item === button)))
+	render()
+})
+zoom.onclick = () => zoom.setAttribute('aria-pressed',String(find('main').classList.toggle('zoom')))
+device.onchange = engine.onchange = render
+render()
+</script>
+</body>
+</html>

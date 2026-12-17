@@ -1,3 +1,5 @@
+import process from 'node:process'
+
 // https://nuxt.com/docs/api/configuration/nuxt-config
 console.log('🔍 环境变量检查:')
 console.log('NUXT_API_TARGET_URL:', process.env.NUXT_API_TARGET_URL)
@@ -406,7 +408,7 @@ export default defineNuxtConfig({
 		strategy: 'prefix',
 	},
 
-	css: ['@/assets/css/index.scss'],
+	css: ['@/assets/css/index.scss', '@/assets/css/iswink/tokens.css', '@/assets/css/iswink/components.css'],
 
 	icon: {
 		class: 'svg-icon',

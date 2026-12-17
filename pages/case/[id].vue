@@ -257,7 +257,7 @@ function avatarText(c: CaseCommentVO) {
 			<!-- 双栏布局：左主内容 + 右交流区 -->
 			<div class="case-detail__layout">
 				<!-- ========== 左侧：主要内容 ========== -->
-				<main class="case-detail__main">
+				<article class="case-detail__main">
 					<!-- ① 行程头图 + 标题 + 快速信息 -->
 					<header class="case-detail__hero">
 						<div class="case-detail__hero-media">
@@ -282,7 +282,7 @@ function avatarText(c: CaseCommentVO) {
 								<span v-else class="case-detail__badge">{{ $t('tour.caseList.sampleBadge') }}</span>
 							</div>
 							<!-- h1 = 行程名（含目的地关键词） -->
-							<h1 class="case-detail__route">
+							<h1 class="case-detail__route iw-heading">
 								{{ detail.title }}
 							</h1>
 							<!-- 只有真实客户行程才显示客户署名和出行日期 -->
@@ -308,7 +308,7 @@ function avatarText(c: CaseCommentVO) {
 
 					<!-- ② 行程概览 -->
 					<section v-if="detail.introduction" class="case-detail__panel">
-						<h2 class="case-detail__section-title">
+						<h2 class="case-detail__section-title iw-title">
 							{{ $t('tour.caseDetail.overviewTitle') }}
 						</h2>
 						<p class="case-detail__overview">
@@ -326,7 +326,7 @@ function avatarText(c: CaseCommentVO) {
 
 					<!-- ④ 逐日行程（后台富文本，渲染前已净化） -->
 					<section v-if="itineraryHtml" class="case-detail__panel">
-						<h2 class="case-detail__section-title">
+						<h2 class="case-detail__section-title iw-title">
 							{{ $t('tour.caseDetail.itineraryTitle') }}
 						</h2>
 						<div class="case-detail__rich rich-text" v-html="itineraryHtml"></div>
@@ -334,7 +334,7 @@ function avatarText(c: CaseCommentVO) {
 
 					<!-- ⑤ 沿途照片 -->
 					<section v-if="photos.length" class="case-detail__panel">
-						<h2 class="case-detail__section-title">
+						<h2 class="case-detail__section-title iw-title">
 							{{ $t('tour.caseDetail.photosTitle') }}
 						</h2>
 						<div class="case-detail__photo-grid" :class="{ 'case-detail__photo-grid--single': photos.length === 1 }">
@@ -357,7 +357,7 @@ function avatarText(c: CaseCommentVO) {
 
 					<!-- ⑥ 相关攻略：同目的地的已发布攻略（没有就不显示这一块） -->
 					<section v-if="relatedGuides.length" class="case-detail__related">
-						<h2 class="case-detail__section-title">
+						<h2 class="case-detail__section-title iw-title">
 							{{ $t('tour.caseDetail.relatedGuidesTitle') }}
 						</h2>
 						<div class="case-detail__related-grid">
@@ -367,7 +367,7 @@ function avatarText(c: CaseCommentVO) {
 
 					<!-- ⑦ 相关行程 -->
 					<section v-if="relatedCases.length" class="case-detail__related">
-						<h2 class="case-detail__section-title">
+						<h2 class="case-detail__section-title iw-title">
 							{{ $t('tour.caseDetail.relatedTitle') }}
 						</h2>
 						<div class="case-detail__related-grid">
@@ -383,11 +383,11 @@ function avatarText(c: CaseCommentVO) {
 						<p class="case-detail__cta-desc">
 							{{ tr('tour.caseDetail.ctaDesc', 'iswink customizes your exclusive China journey') }}
 						</p>
-						<NuxtLink class="case-detail__cta-btn" :to="$path(serviceCta.link)">
-							{{ tr(serviceCta.labelKey, serviceCta.fallback) }} →
-						</NuxtLink>
+						<IwButton :to="$path(serviceCta.link)" arrow>
+							{{ tr(serviceCta.labelKey, serviceCta.fallback) }}
+						</IwButton>
 					</section>
-				</main>
+				</article>
 
 				<!-- ========== 右侧：交流区（sticky） ========== -->
 				<aside class="case-detail__aside">
@@ -404,9 +404,9 @@ function avatarText(c: CaseCommentVO) {
 						<div class="case-detail__comment-input">
 							<div v-if="!isLoggedIn" class="case-detail__login-hint">
 								<p>{{ tr('tour.caseDetail.loginToComment', 'Sign in to join the discussion') }}</p>
-								<NuxtLink :to="`${$path('/login')}?redirect=${encodeURIComponent(route.fullPath)}`" class="case-detail__login-btn">
+								<IwButton :to="`${$path('/login')}?redirect=${encodeURIComponent(route.fullPath)}`" variant="outline">
 									{{ $t('Please sign in first') }}
-								</NuxtLink>
+								</IwButton>
 							</div>
 							<template v-else>
 								<div class="case-detail__input-user">
@@ -530,35 +530,12 @@ function avatarText(c: CaseCommentVO) {
 </template>
 
 <style lang="scss" scoped>
-/* ===== 通用变量 ===== */
-$gold: #A16207;
-$gold-light: #CA8A04;
-$gold-lighter: #D4A437;
-$gold-bg: #FAF2E0;
-$dark-bg: #1C1917;
-$dark-bg-2: #292524;
-$text-base: #191919;
-$text-secondary: #6b6b6b;
-$text-tertiary: #898989;
-$border-warm: #f0ebe0;
-$bg-light-grey: #f5f5f5;
-
-.case-detail-page {
-	background: $bg-light-grey;
-	min-height: 100vh;
-}
-
+.case-detail-page { background: var(--iw-paper); min-height: 100vh; }
 .case-detail__container {
-	max-width: var(--max-width-1400);
-	margin: 0 auto;
-	padding: 24px 24px 80px;
-
-	@media (max-width: 720px) {
-		padding: 16px 16px 60px;
-	}
+	width: min(var(--iw-width), 100% - 2 * var(--iw-inset));
+	margin-inline: auto;
+	padding-block: var(--iw-gutter) var(--iw-section);
 }
-
-/* ===== 双栏布局 ===== */
 .case-detail__layout {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr) 340px;
@@ -579,16 +556,16 @@ $bg-light-grey: #f5f5f5;
 .case-detail {
 	&__hero {
 		background: #fff;
-		border: 1px solid $border-warm;
-		border-radius: 16px;
+		border: 1px solid var(--iw-border);
+		border-radius: var(--iw-r-card);
 		margin-bottom: 24px;
 		overflow: hidden;
-		box-shadow: 0 2px 16px rgba(0, 0, 0, 0.04);
+		box-shadow: var(--iw-elevation);
 	}
 
 	&__hero-media {
 		aspect-ratio: 1600 / 820;
-		background: linear-gradient(135deg, #44403C, $dark-bg);
+		background: linear-gradient(135deg, var(--iw-brand), var(--iw-pine));
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -610,7 +587,7 @@ $bg-light-grey: #f5f5f5;
 	}
 
 	&__hero-body {
-		padding: 28px 32px 32px;
+		padding: var(--iw-padding);
 	}
 
 	&__hero-tags {
@@ -630,14 +607,14 @@ $bg-light-grey: #f5f5f5;
 
 	/* 出行场景：金底白字 */
 	&__type-tag {
-		background: linear-gradient(135deg, $gold, $gold-light);
+		background: var(--iw-brand);
 		color: #fff;
 	}
 
 	/* 定制类型：描边 */
 	&__service-tag {
-		border: 1px solid $gold;
-		color: $gold;
+		border: 1px solid var(--iw-brand);
+		color: var(--iw-brand);
 	}
 
 	/* 示例行程 / 已验证订单 */
@@ -646,21 +623,15 @@ $bg-light-grey: #f5f5f5;
 		font-weight: 600;
 		padding: 4px 12px;
 		border-radius: 999px;
-		background: $text-base;
+		background: var(--iw-ink);
 		color: #fff;
 	}
 
-	&__route {
-		font-size: clamp(24px, 3.4vw, 34px);
-		font-weight: 800;
-		line-height: 1.3;
-		color: $text-base;
-		margin: 0 0 8px;
-	}
+	&__route { margin: 0 0 8px; }
 
 	&__name {
 		font-size: 14px;
-		color: $text-secondary;
+		color: var(--iw-muted);
 		margin: 0 0 16px;
 	}
 
@@ -675,7 +646,7 @@ $bg-light-grey: #f5f5f5;
 
 		li {
 			flex: 1 1 180px;
-			background: $bg-light-grey;
+			background: var(--iw-mist);
 			border-radius: 10px;
 			padding: 12px 16px;
 			display: flex;
@@ -686,13 +657,13 @@ $bg-light-grey: #f5f5f5;
 
 		span {
 			font-size: 12px;
-			color: $text-tertiary;
+			color: var(--iw-muted);
 		}
 
 		strong {
 			font-size: 15px;
 			font-weight: 700;
-			color: $text-base;
+			color: var(--iw-ink);
 		}
 	}
 }
@@ -700,33 +671,26 @@ $bg-light-grey: #f5f5f5;
 /* ===== ②–⑤ 通用白色内容卡 ===== */
 .case-detail__panel {
 	background: #fff;
-	border: 1px solid $border-warm;
-	border-radius: 16px;
-	padding: 32px 36px;
+	border: 1px solid var(--iw-border);
+	border-radius: var(--iw-r-card);
+	padding: var(--iw-padding);
 	margin-bottom: 24px;
 }
 
-.case-detail__section-title {
-	font-size: 22px;
-	font-weight: 700;
-	color: $text-base;
-	margin: 0 0 18px;
-	padding-left: 12px;
-	border-left: 3px solid $gold;
-}
+.case-detail__section-title { margin-bottom: var(--iw-space-5); }
 
 .case-detail__overview {
 	font-size: 16px;
 	line-height: 1.9;
-	color: $text-base;
+	color: var(--iw-ink);
 	margin: 0;
 	white-space: pre-wrap;
 }
 
 /* ===== ③ 示例行程说明 ===== */
 .case-detail__note {
-	background: $gold-bg;
-	border: 1px solid #F0DEA0;
+	background: var(--iw-mist);
+	border: 1px solid var(--iw-border);
 	border-radius: 12px;
 	padding: 16px 20px;
 	margin-bottom: 24px;
@@ -734,7 +698,7 @@ $bg-light-grey: #f5f5f5;
 	p {
 		font-size: 13px;
 		line-height: 1.75;
-		color: #57534E;
+		color: var(--iw-ink);
 		margin: 0;
 
 		& + p {
@@ -760,7 +724,7 @@ $bg-light-grey: #f5f5f5;
 	margin: 0;
 	border-radius: 12px;
 	overflow: hidden;
-	background: $bg-light-grey;
+	background: var(--iw-mist);
 }
 
 .case-detail__photo-image {
@@ -773,7 +737,7 @@ $bg-light-grey: #f5f5f5;
 
 .case-detail__credits {
 	font-size: 12px;
-	color: $text-tertiary;
+	color: var(--iw-muted);
 	margin: 12px 0 0;
 }
 
@@ -790,62 +754,16 @@ $bg-light-grey: #f5f5f5;
 
 /* ===== ⑦ CTA ===== */
 .case-detail__cta {
-	background: linear-gradient(135deg, $dark-bg, $dark-bg-2);
-	border-radius: 16px;
-	padding: 48px 32px;
+	background: var(--iw-mist);
+	padding: var(--iw-padding);
+	border-radius: var(--iw-r-cover);
 	text-align: center;
-	position: relative;
-	overflow: hidden;
-
-	&::before {
-		content: '';
-		position: absolute;
-		inset: 0;
-		background: radial-gradient(circle at 50% 50%, rgba(161, 98, 7, 0.2), transparent 50%);
-	}
 }
-
-.case-detail__cta-title {
-	position: relative;
-	z-index: 1;
-	color: #fff;
-	font-size: clamp(22px, 3.5vw, 28px);
-	font-weight: 700;
-	margin: 0 0 10px;
-}
-
-.case-detail__cta-desc {
-	position: relative;
-	z-index: 1;
-	color: rgba(255, 255, 255, 0.7);
-	font-size: 15px;
-	margin: 0 0 24px;
-	line-height: 1.6;
-}
-
-.case-detail__cta-btn {
-	position: relative;
-	z-index: 1;
-	display: inline-block;
-	background: linear-gradient(135deg, $gold, $gold-light);
-	border-radius: 999px;
-	color: #fff;
-	font-size: 16px;
-	font-weight: 600;
-	padding: 14px 40px;
-	text-decoration: none;
-	transition: transform 0.2s, box-shadow 0.2s;
-
-	&:hover {
-		transform: translateY(-2px);
-		box-shadow: 0 8px 24px rgba(161, 98, 7, 0.4);
-	}
-}
-
-/* ========== 右侧交流区 ========== */
+.case-detail__cta-title { font-size: var(--iw-heading); line-height: 1.2; }
+.case-detail__cta-desc { margin: 14px auto 24px; color: var(--iw-muted); max-width: 55ch; }
 .case-detail__aside {
 	position: sticky;
-	top: 80px; /* 避开 sticky header */
+	top: calc(var(--iw-bar) + 16px); /* 避开 sticky header */
 
 	@media (max-width: 1024px) {
 		position: static;
@@ -854,24 +772,24 @@ $bg-light-grey: #f5f5f5;
 
 .case-detail__comments {
 	background: #fff;
-	border: 1px solid $border-warm;
-	border-radius: 16px;
+	border: 1px solid var(--iw-border);
+	border-radius: var(--iw-r-card);
 	overflow: hidden;
-	box-shadow: 0 2px 16px rgba(0, 0, 0, 0.04);
+	box-shadow: var(--iw-elevation);
 
 	&-header {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
 		padding: 20px 24px;
-		border-bottom: 1px solid $border-warm;
-		background: linear-gradient(135deg, rgba(250, 242, 224, 0.5), transparent);
+		border-bottom: 1px solid var(--iw-border);
+		background: linear-gradient(135deg, var(--iw-mist), transparent);
 	}
 
 	&-title {
 		font-size: 16px;
 		font-weight: 700;
-		color: $text-base;
+		color: var(--iw-ink);
 		margin: 0;
 	}
 
@@ -883,8 +801,8 @@ $bg-light-grey: #f5f5f5;
 		height: 24px;
 		padding: 0 8px;
 		border-radius: 999px;
-		background: $gold-bg;
-		color: $gold;
+		background: var(--iw-mist);
+		color: var(--iw-brand);
 		font-size: 12px;
 		font-weight: 700;
 	}
@@ -893,7 +811,7 @@ $bg-light-grey: #f5f5f5;
 /* 输入区 */
 .case-detail__comment-input {
 	padding: 20px 24px;
-	border-bottom: 1px solid $border-warm;
+	border-bottom: 1px solid var(--iw-border);
 }
 
 .case-detail__login-hint {
@@ -902,25 +820,8 @@ $bg-light-grey: #f5f5f5;
 
 	p {
 		font-size: 14px;
-		color: $text-secondary;
+		color: var(--iw-muted);
 		margin: 0 0 12px;
-	}
-}
-
-.case-detail__login-btn {
-	display: inline-block;
-	padding: 8px 24px;
-	font-size: 14px;
-	font-weight: 600;
-	border-radius: 999px;
-	background: linear-gradient(135deg, $gold, $gold-light);
-	color: #fff;
-	text-decoration: none;
-	transition: transform 0.2s, box-shadow 0.2s;
-
-	&:hover {
-		transform: translateY(-1px);
-		box-shadow: 0 4px 12px rgba(161, 98, 7, 0.3);
 	}
 }
 
@@ -935,7 +836,7 @@ $bg-light-grey: #f5f5f5;
 	width: 28px;
 	height: 28px;
 	border-radius: 50%;
-	background: linear-gradient(135deg, $gold, $gold-light);
+	background: var(--iw-brand);
 	color: #fff;
 	font-size: 13px;
 	font-weight: 700;
@@ -947,7 +848,7 @@ $bg-light-grey: #f5f5f5;
 .case-detail__input-name {
 	font-size: 13px;
 	font-weight: 600;
-	color: $text-base;
+	color: var(--iw-ink);
 }
 
 .case-detail__textarea {
@@ -955,12 +856,12 @@ $bg-light-grey: #f5f5f5;
 
 	:deep(.mi-textarea__inner) {
 		border-radius: 8px;
-		border-color: $border-warm;
+		border-color: var(--iw-border);
 		font-size: 14px;
 		resize: none;
 
 		&:focus {
-			border-color: $gold;
+			border-color: var(--iw-brand);
 		}
 	}
 }
@@ -971,7 +872,7 @@ $bg-light-grey: #f5f5f5;
 	font-size: 14px;
 	font-weight: 600;
 	border-radius: 999px;
-	background: linear-gradient(135deg, $gold, $gold-light);
+	background: var(--iw-brand);
 	color: #fff;
 	border: none;
 	cursor: pointer;
@@ -979,7 +880,7 @@ $bg-light-grey: #f5f5f5;
 
 	&:hover:not(:disabled) {
 		transform: translateY(-1px);
-		box-shadow: 0 4px 12px rgba(161, 98, 7, 0.3);
+		box-shadow: 0 4px 12px rgba(20, 100, 85, 0.3);
 	}
 
 	&:disabled {
@@ -1008,7 +909,7 @@ $bg-light-grey: #f5f5f5;
 	padding: 32px 24px;
 	text-align: center;
 	font-size: 14px;
-	color: $text-tertiary;
+	color: var(--iw-muted);
 }
 
 .case-detail__comment-item {
@@ -1054,7 +955,7 @@ $bg-light-grey: #f5f5f5;
 }
 
 .case-detail__comment-item--mine .case-detail__comment-avatar {
-	background: linear-gradient(135deg, $gold, $gold-light);
+	background: var(--iw-brand);
 }
 
 .case-detail__comment-body {
@@ -1072,7 +973,7 @@ $bg-light-grey: #f5f5f5;
 .case-detail__comment-name {
 	font-size: 13px;
 	font-weight: 600;
-	color: $text-base;
+	color: var(--iw-ink);
 }
 
 .case-detail__comment-tag {
@@ -1080,20 +981,20 @@ $bg-light-grey: #f5f5f5;
 	font-weight: 700;
 	padding: 1px 6px;
 	border-radius: 4px;
-	background: $gold;
+	background: var(--iw-brand);
 	color: #fff;
 }
 
 .case-detail__comment-date {
 	font-size: 12px;
-	color: $text-tertiary;
+	color: var(--iw-muted);
 	margin-left: auto;
 }
 
 .case-detail__comment-text {
 	font-size: 14px;
 	line-height: 1.7;
-	color: $text-base;
+	color: var(--iw-ink);
 	margin: 0 0 8px;
 	word-break: break-word;
 }
@@ -1108,7 +1009,7 @@ $bg-light-grey: #f5f5f5;
 .case-detail__comment-btn {
 	font-family: inherit;
 	font-size: 12px;
-	color: $text-tertiary;
+	color: var(--iw-muted);
 	background: none;
 	border: none;
 	cursor: pointer;
@@ -1117,8 +1018,8 @@ $bg-light-grey: #f5f5f5;
 	transition: all 0.2s;
 
 	&:hover {
-		color: $gold;
-		background: $gold-bg;
+		color: var(--iw-brand);
+		background: var(--iw-mist);
 	}
 
 	&--danger:hover {
@@ -1130,7 +1031,7 @@ $bg-light-grey: #f5f5f5;
 .case-detail__comment-replies {
 	margin-top: 10px;
 	padding-left: 10px;
-	border-left: 2px solid $border-warm;
+	border-left: 2px solid var(--iw-border);
 
 	/* 嵌套在一级评论里：去掉外层条目的左右留白与 hover 底色 */
 	.case-detail__comment-item {
@@ -1147,7 +1048,7 @@ $bg-light-grey: #f5f5f5;
 }
 
 .case-detail__comment-replyto {
-	color: $gold;
+	color: var(--iw-brand);
 	margin-right: 4px;
 }
 
@@ -1160,22 +1061,22 @@ $bg-light-grey: #f5f5f5;
 	margin-bottom: 10px;
 	padding: 6px 10px;
 	border-radius: 8px;
-	background: $gold-bg;
-	color: $gold;
+	background: var(--iw-mist);
+	color: var(--iw-brand);
 	font-size: 13px;
 	font-weight: 600;
 
 	button {
 		font-family: inherit;
 		font-size: 12px;
-		color: $text-tertiary;
+		color: var(--iw-muted);
 		background: none;
 		border: none;
 		cursor: pointer;
 		padding: 2px 6px;
 
 		&:hover {
-			color: $text-base;
+			color: var(--iw-ink);
 		}
 	}
 }

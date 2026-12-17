@@ -132,6 +132,8 @@ function toggleAddon(key: string) {
 }
 
 async function submit() {
+	if (submitting.value)
+		return
 	if (!formRef.value)
 		return
 	await formRef.value.validate(async (valid) => {
@@ -414,6 +416,7 @@ onBeforeUnmount(() => {
 							:key="dest.key"
 							class="plan-strip__card"
 							:class="{ 'plan-strip__card--on': form.destination === dest.name }"
+							:aria-pressed="form.destination === dest.name"
 							@click="selectDestination(dest.name)"
 						>
 							<div class="plan-strip__visual">
@@ -480,6 +483,7 @@ onBeforeUnmount(() => {
 					:rules="rules"
 					label-position="top"
 					class="plan-form__card"
+					@submit.prevent="submit"
 				>
 					<h3 class="plan-form__card-title">
 						{{ tr('tour.customPage.cardTitle', '免费定制咨询') }}
@@ -501,13 +505,18 @@ onBeforeUnmount(() => {
 
 					<div class="plan-form__row">
 						<el-form-item :label="$t('travel.custom.startDate')" prop="startDate">
-							<el-date-picker
-								v-model="form.startDate"
-								type="date"
-								value-format="YYYY-MM-DD"
-								:placeholder="$t('travel.custom.startDatePlaceholder')"
-								style="width:100%"
-							/>
+							<ClientOnly>
+								<el-date-picker
+									v-model="form.startDate"
+									type="date"
+									value-format="YYYY-MM-DD"
+									:placeholder="$t('travel.custom.startDatePlaceholder')"
+									style="width:100%"
+								/>
+								<template #fallback>
+									<input class="iw-input" type="date" disabled :aria-label="$t('travel.custom.startDate')">
+								</template>
+							</ClientOnly>
 						</el-form-item>
 						<el-form-item :label="$t('travel.custom.travelerCount')">
 							<el-input
@@ -530,6 +539,7 @@ onBeforeUnmount(() => {
 								type="button"
 								class="plan-form__pill"
 								:class="{ 'plan-form__pill--on': form.budget === item.value }"
+								:aria-pressed="form.budget === item.value"
 								@click="form.budget = form.budget === item.value ? '' : item.value"
 							>
 								{{ item.label }}
@@ -546,6 +556,7 @@ onBeforeUnmount(() => {
 								type="button"
 								class="plan-form__pill"
 								:class="{ 'plan-form__pill--on': form.preferences.includes(item.label) }"
+								:aria-pressed="form.preferences.includes(item.label)"
 								@click="toggleStyle(item.label)"
 							>
 								{{ item.label }}
@@ -562,6 +573,7 @@ onBeforeUnmount(() => {
 								type="button"
 								class="plan-form__pill"
 								:class="{ 'plan-form__pill--on': selectedAddons.includes(item.key) }"
+								:aria-pressed="selectedAddons.includes(item.key)"
 								@click="toggleAddon(item.key)"
 							>
 								{{ item.label }}
@@ -583,14 +595,9 @@ onBeforeUnmount(() => {
 						{{ $t('travel.custom.needEscort') }}
 					</label>
 
-					<button
-						type="button"
-						class="plan-form__submit"
-						:disabled="submitting"
-						@click="submit"
-					>
-						{{ submitting ? $t('travel.custom.submitting') : tr('tour.customPage.formTitle', '免费定制行程') }}
-					</button>
+					<IwButton class="plan-form__submit" type="submit" :loading="submitting" arrow>
+						{{ submitting ? $t('travel.custom.submitting') : $t('iw.submit') }}
+					</IwButton>
 					<p class="plan-form__trust">
 						<span>✓ {{ $t('travel.custom.freeConsult') }}</span>
 						<span>✓ {{ $t('travel.custom.noHiddenFee') }}</span>

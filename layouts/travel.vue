@@ -5,14 +5,15 @@ defineOptions({
 </script>
 
 <template>
-	<div class="app-container travel-layout">
+	<div class="app-container travel-layout iw">
+		<a class="skip-main iw-action" href="#travel-main">{{ $t('iw.skip') }}</a>
 		<noscript>
 			JavaScript is turned off in this browser. Please enable JavaScript or switch to a supported browser.
 		</noscript>
 		<!-- 旅游站导航：复用 AppHeader（与 /user 等商城页同构），仅数据源与快捷入口不同 -->
 		<AppHeader mode="travel" />
 		<UserBreadcrumb />
-		<main class="app-container__main">
+		<main id="travel-main" tabindex="-1" class="app-container__main">
 			<slot></slot>
 		</main>
 		<AppFooter />
@@ -20,7 +21,20 @@ defineOptions({
 	</div>
 </template>
 
+<style lang="scss">
+@import url('~/assets/css/iswink/travel.scss');
+</style>
+
 <style scoped lang="scss">
+.skip-main {
+	position: fixed;
+	top: 8px;
+	left: 8px;
+	z-index: 3000;
+	transform: translateY(-150%);
+	&:focus { transform: none; }
+}
+
 .app-container {
 	display: flex;
 	flex-flow: column nowrap;

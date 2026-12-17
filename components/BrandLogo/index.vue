@@ -1,15 +1,7 @@
 <script setup lang="ts">
-// 品牌标识。站上所有用到 logo 的地方都放这一个组件，不要在别处另画一份。
-// 以后调整 logo 只动这个目录，其它地方不用跟着改：
-//   - 颜色、默认用哪套颜色、默认用哪种图形：brand-mark.json
-//   - 图形的形状（折线经过的点、线宽；或手写版的关键点）：shape.mjs
-//   - 显示多大：本文件最下面的样式
-// 浏览器标签页图标、手机桌面图标、分享图、给搜索引擎看的 logo 都由 scripts/build-brand-assets.mjs
-// 按这里的同一份数据生成，每次构建自动重做。
-//
-// 沿革：2026-12-14 换掉模板自带的标志；12-15 用户否掉整词字标（"iswink 全部展示很突兀"），
-// 改成「线路 w」；同日按"w 的形态太工整，应该突出自由或者带行走的元素"改出手写的 w；
-// 12-16 用户指明要回到「线路 w」那个图形，配"墨线渐变到金 + 亮金圆点"。两种图形都留在 shape.mjs 里。
+// 默认标识与 pnpm brand 共用同一组矢量源。显式指定旧版图形或配色时保留对照能力。
+import wordmark from '~/assets/brand/iswink/iswink.svg'
+import inverse from '~/assets/brand/iswink/iswink-inverse.svg'
 import brand from './brand-mark.json'
 import { SHAPES } from './shape.mjs'
 
@@ -58,7 +50,13 @@ const viewBox = computed(() => {
 </script>
 
 <template>
+	<img
+		v-if="!isPalette(runtime.logoVariant) && !isShape(runtime.logoShape) && !isPalette(variant)"
+		class="brand-word" :class="{ large: size === 'lg' }" :src="onDark ? inverse : wordmark"
+		alt="iswink" width="164" height="40"
+	>
 	<svg
+		v-else
 		class="brand-logo"
 		:class="[`brand-logo--${active}`, `brand-logo--shape-${shapeName}`, { 'brand-logo--lg': size === 'lg' }]"
 		:viewBox="viewBox"
@@ -113,6 +111,9 @@ const viewBox = computed(() => {
 // 线路 w：导航栏 23.1px，屏幕宽 1441px 起 26.4px；lg（登录页）固定 40px。
 // （2026-12-16 用户说"导航栏里的太大，缩小 10~15% 看看效果"，看过对比图后定在缩小 17.5%，即 28 / 32 × 0.825。）
 // 手写的 w 笔画轻，按同样的高度会比几何图形看着小一点，所以各给大一号（同比例：36 / 40 × 0.825）。
+.brand-word { display: block; width: var(--iw-logo, 120px); height: auto; }
+.brand-word.large { width: 164px; }
+
 .brand-logo {
 	display: block;
 	height: 23.1px;

@@ -1,0 +1,85 @@
+/* Match the specificity of the legacy container cap in assets/css/flex.scss. */
+#__nuxt .travel-layout.iw {
+	.site-header__navigation.site-container,
+	.site-footer__content > .site-container { max-width: none; }
+}
+
+/* Bridge legacy travel modules and Element Plus controls while migrating page templates. */
+.travel-layout.iw {
+	--header-height: var(--iw-bar);
+	--background-white: var(--iw-surface);
+	--background-light-grey: var(--iw-mist);
+	--background-black: var(--iw-pine);
+	--background-deep-black: var(--iw-pine);
+	--text-base: var(--iw-ink);
+	--text-secondary: var(--iw-muted);
+	--text-tertiary: var(--iw-muted);
+	--text-reverse: var(--iw-surface);
+	--border-input: var(--iw-control-border);
+	--border-light: var(--iw-border);
+	--border-primary: var(--iw-brand);
+	--brand-orange: var(--iw-brand);
+	--brand-orange-30: var(--iw-selected);
+	--brand-orange-70: var(--iw-hover);
+	--brand-orange-80: var(--iw-hover);
+	--el-color-primary: var(--iw-brand);
+	--el-color-danger: var(--iw-danger);
+	--el-font-family: var(--iw-sans);
+	--el-border-radius-base: var(--iw-r-control);
+	--el-text-color-regular: var(--iw-ink);
+	--el-text-color-placeholder: var(--iw-muted);
+	--el-border-color: var(--iw-control-border);
+	--el-input-focus-border-color: var(--iw-brand);
+	--margin-vertical: var(--iw-section);
+
+	.site-header {
+		background: var(--iw-paper);
+		box-shadow: none;
+		.site-header__navigation {
+			width: min(var(--iw-width), 100% - var(--iw-inset) * 2);
+			max-width: none;
+			padding: 0;
+
+			.navigation__logo { height: var(--iw-target); padding: 0; margin-right: clamp(16px, 2.8vw, 48px); }
+			.navigation__item { padding: 0; margin: 0; }
+			.navigation__item .navigation__link {
+				padding-inline: clamp(7px, .85vw, 16px);
+				font-size: var(--iw-small);
+				font-weight: var(--iw-medium);
+				color: var(--iw-ink);
+				gap: 4px;
+				.ic { width: 14px; height: 14px; }
+				&:hover { color: var(--iw-hover); }
+			}
+			.navigation__item--hover .navigation__link .ic { transform: rotate(180deg); }
+			.shortcut__item:not(.travel-shortcut) .navigation__link { padding: 0; justify-content: center; min-width: 44px; }
+			.navigation__menu-btn { display: none; }
+			@media (min-width: 1025px) and (max-width: 1199px) {
+				width: calc(100% - 48px);
+				.navigation__logo { margin-right: 12px; }
+				.navigation__item .navigation__link { font-size: 13px; padding-inline: 6px; }
+			}
+			@media (max-width: 1024px) {
+				.navigation__menu-btn { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; margin: 0 8px 0 -10px; color: inherit; }
+				.navigation__group-wrapper, .travel-shortcut { display: none; }
+				.navigation__logo { margin-right: auto; }
+				.navigation__shortcut { margin-right: -10px; }
+				.navigation__item .navigation__link .travel-account { width: 20px; height: 20px; }
+			}
+		}
+	}
+	.navigation-submenu { background: var(--iw-paper); }
+	.site-footer {
+		.site-footer__content > .site-container { width: min(var(--iw-width), 100% - var(--iw-inset) * 2); max-width: none; padding-inline: 0; }
+		.site-footer__main { padding-block: calc(var(--iw-section) * .65); }
+		.site-footer__title { color: var(--iw-paper); font-weight: var(--iw-bold); font-size: var(--iw-small); }
+		.column-section .column-section__link { color: var(--iw-mist); font-size: var(--iw-small); }
+		.site-footer__footer { display: flex; align-items: center; flex-wrap: wrap; gap: 20px; padding-block: 20px; border-color: #ffffff40; }
+		.site-footer__footer .site-footer__legal { font-size: var(--iw-caption); color: var(--iw-border); }
+		.footer-logo { display: flex; align-items: center; min-height: 44px; }
+	}
+	:where(.iw-heading, .iw-title, .iw-card, .iw-panel) { overflow-wrap: anywhere; }
+	:where(h1, h2, h3) { text-wrap: balance; }
+	.iw-display { text-wrap: wrap; }
+	:where([id]) { scroll-margin-top: calc(var(--iw-bar) + 16px); }
+}

@@ -142,8 +142,7 @@ const year = new Date().getFullYear()
 						</div>
 						<div class="site-footer__connect">
 							<h3 class="site-footer__title">
-								Enter your email address to subscribe to our
-								newsletters
+								{{ $t('iw.newsletter') }}
 							</h3>
 							<el-form
 								ref="formRef"
@@ -163,6 +162,7 @@ const year = new Date().getFullYear()
 										name="email"
 										class="site-footer__email"
 										:placeholder="$t('Enter email address')"
+										:aria-label="$t('Enter email address')"
 									>
 									<button
 										class="site-footer__submit"
@@ -179,6 +179,9 @@ const year = new Date().getFullYear()
 					</div>
 				</section>
 				<section class="site-footer__footer">
+					<NuxtLink class="footer-logo" :to="$path('/')" aria-label="iswink home">
+						<BrandLogo on-dark />
+					</NuxtLink>
 					<div class="site-footer__legal">
 						Copyright © {{ year }} {{ shortDomain }}. All rights reserved.
 					</div>

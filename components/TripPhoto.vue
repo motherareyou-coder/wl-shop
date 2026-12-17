@@ -27,6 +27,9 @@ const srcset = computed(() => (small.value ? `${small.value} 800w, ${props.src} 
 // 图片主机开了防盗链（只认 iswink.com 的来源页）。不带来源页请求，本地、验收服务器、正式域名都能正常显示。
 // 这里的站点图片不依赖来源页信息，防盗链对其他网站照常生效
 const failed = ref(false)
+watch(() => props.src, () => {
+	failed.value = false
+})
 </script>
 
 <template>
@@ -44,4 +47,5 @@ const failed = ref(false)
 		decoding="async"
 		@error="failed = true"
 	>
+	<slot v-else></slot>
 </template>

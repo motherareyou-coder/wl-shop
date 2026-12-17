@@ -38,53 +38,47 @@ const stepName = (k: string, fb: string) => ($t(k) !== k ? $t(k) : fb)
 const howToJson = {
 	'@context': 'https://schema.org',
 	'@type': 'HowTo',
-	name: stepName('tour.process.schemaName', '如何定制 iswink 私人中国旅行'),
-	step: steps.map(s => ({
+	'name': stepName('tour.process.schemaName', '如何定制 iswink 私人中国旅行'),
+	'step': steps.map(s => ({
 		'@type': 'HowToStep',
-		position: Number(s.no),
-		name: stepName(s.titleKey, s.titleFallback),
-		text: stepName(s.descKey, s.descFallback),
+		'position': Number(s.no),
+		'name': stepName(s.titleKey, s.titleFallback),
+		'text': stepName(s.descKey, s.descFallback),
 	})),
 }
 
 useHead({
 	script: [{ type: 'application/ld+json', innerHTML: JSON.stringify(howToJson) }],
 })
-
-function tr(key: string, fallback: string) {
-	return $t(key) !== key ? $t(key) : fallback
-}
 </script>
 
 <template>
-	<section class="tour-process site-grid site-grid--vertical-100 site-grid--full">
-		<header class="tour-process__header">
-			<h2 class="tour-process__title">
-				{{ tr('tour.process.heading', '四步轻松定制') }}
-			</h2>
-			<p class="tour-process__subtitle">
-				{{ tr('tour.process.subheading', '从需求提交到落地服务，全程无忧') }}
-			</p>
-		</header>
-
-		<div class="tour-process__grid site-container">
-			<article
-				v-for="item in steps"
-				:key="item.no"
-				class="tour-process__step"
-			>
-				<span class="tour-process__no">{{ item.no }}</span>
-				<h3 class="tour-process__step-title">
-					{{ tr(item.titleKey, item.titleFallback) }}
+	<IwSection :title="$t('iw.process')" tone="sand">
+		<ol class="iw-grid-cards">
+			<li v-for="step in steps" :key="step.no">
+				<span aria-hidden="true">{{ step.no }}</span>
+				<h3 class="iw-title">
+					{{ $t(step.titleKey) }}
 				</h3>
-				<p class="tour-process__step-desc">
-					{{ tr(item.descKey, item.descFallback) }}
-				</p>
-			</article>
-		</div>
-	</section>
+				<p>{{ $t(step.descKey) }}</p>
+			</li>
+		</ol>
+	</IwSection>
 </template>
 
-<style lang="scss">
-@import url('./AppTourProcess.scss');
+<style scoped>
+li { position: relative; }
+li:not(:last-child)::after { content: ''; position: absolute; left: 56px; right: -8px; top: 22px; border-top: 1px dashed var(--iw-control-border); }
+span { display: grid; place-items: center; color: var(--iw-brand); width: 44px; height: 44px; border: 1px solid var(--iw-control-border); border-radius: 50%; }
+h3 { margin: 16px 0 8px; }
+p { font-size: var(--iw-small); }
+@media (max-width: 1024px) {
+	li:nth-child(2)::after { display: none; }
+}
+@media (max-width: 720px) {
+	li { padding-left: 60px; }
+	h3 { margin-top: 0; }
+	span { position: absolute; left: 0; }
+	li::after { display: none; }
+}
 </style>

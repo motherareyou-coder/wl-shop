@@ -1,13 +1,8 @@
-/* ============ 定制区块（竞品规律版）：照片横带（白底）+ 灰底通栏表单区 ============
-   配色纪律（对齐 Evaneos/KimKim 实测规律）：
-   - 中性冷灰做底：白 / --background-light-grey / --border-light
-   - 金色只出现在 CTA（提交按钮）、选中态（胶囊/卡片描边）、必填星（EP 自带）
-   - 表单卡 = 白卡 + 浅灰输入；右列价值点无卡底，浅灰区直排 */
 .plan-form {
 	/* 锚点滚动定位时留出吸顶 header 的高度 */
 	scroll-margin-top: calc(var(--header-height) + 16px);
 	/* 白底通栏：横向 padding 交给 __inner/__zone 各自处理（zone 要通栏铺灰，不能在 section 上加横向 padding） */
-	background: var(--background-white);
+	background: var(--iw-paper);
 	padding: var(--margin-vertical) 0 0;
 
 	/* 白底区（区块头 + 横带）：内容限宽居中 + 站点横向留白 */
@@ -31,7 +26,7 @@
 
 	&__title {
 		/* 全页区块 H2 统一档（案例/FAQ/流程同此值） */
-		font-size: clamp(22px, 3vw, 28px);
+		font-size: var(--iw-heading);
 		font-weight: 700;
 		color: var(--text-base);
 		margin: 0 0 var(--small-gap);
@@ -44,7 +39,7 @@
 
 	/* ===== 灰底通栏表单区（子级直接铺满 section 全宽） ===== */
 	&__zone {
-		background: var(--background-light-grey);
+		background: var(--iw-mist);
 		margin-top: var(--large-gap);
 		padding: var(--large-gap) var(--site-horizontal-padding) var(--margin-vertical);
 	}
@@ -59,12 +54,12 @@
 	/* ===== 左：表单卡（白卡 + 浅灰输入，KimKim 式） ===== */
 	&__card {
 		background: var(--background-white);
-		border: 1px solid var(--border-light);
-		border-radius: 16px;
-		padding: clamp(22px, 2.6vw, 32px);
-		box-shadow: 0 12px 32px var(--shadow-black-a8);
+		border: 1px solid var(--iw-border);
+		border-radius: var(--iw-r-card);
+		padding: var(--iw-padding);
+		box-shadow: var(--iw-elevation);
 
-		:deep(.mi-form-item__label) {
+		.mi-form-item__label {
 			font-size: var(--small-font-size);
 			font-weight: 600;
 			color: var(--text-base);
@@ -72,21 +67,23 @@
 			padding-bottom: 6px;
 		}
 
-		:deep(.mi-input__wrapper),
-		:deep(.mi-textarea__inner) {
-			background: var(--background-light-grey);
-			box-shadow: 0 0 0 1px var(--border-light) inset;
+		.mi-input__wrapper,
+		.mi-textarea__inner {
+			min-height: 48px;
+			font: var(--iw-regular) var(--iw-body)/1.5 var(--iw-sans);
+			background: var(--iw-mist);
+			box-shadow: 0 0 0 1px var(--iw-control-border) inset;
 			border-radius: 10px;
 			transition: box-shadow 0.2s, background 0.2s;
 
 			&.is-focus,
 			&:focus {
 				background: var(--background-white);
-				box-shadow: 0 0 0 1px var(--brand-orange) inset, 0 0 0 3px var(--shadow-primary-a20);
+				box-shadow: 0 0 0 1px var(--iw-brand) inset, 0 0 0 3px var(--iw-selected);
 			}
 		}
 
-		:deep(.mi-textarea__inner) {
+		.mi-textarea__inner {
 			min-height: 74px;
 		}
 	}
@@ -136,8 +133,9 @@
 	}
 
 	&__pill {
-		border: 1px solid var(--border-light);
-		background: var(--background-light-grey);
+		min-height: var(--iw-target);
+		border: 1px solid var(--iw-border);
+		background: var(--iw-mist);
 		border-radius: 999px;
 		padding: 7px 14px;
 		font-size: var(--small-font-size);
@@ -146,13 +144,13 @@
 		transition: border-color 0.15s, background 0.15s, color 0.15s;
 
 		&:hover {
-			border-color: var(--brand-orange);
+			border-color: var(--iw-brand);
 		}
 
 		/* 选中态：金色实底（金 = CTA/选中态专用） */
 		&--on {
-			background: var(--brand-orange);
-			border-color: var(--brand-orange);
+			background: var(--iw-brand);
+			border-color: var(--iw-brand);
 			color: var(--text-reverse);
 			font-weight: 600;
 		}
@@ -168,37 +166,13 @@
 		margin-bottom: var(--small-gap);
 
 		input {
-			accent-color: var(--brand-orange);
+			accent-color: var(--iw-brand);
 			width: 15px;
 			height: 15px;
 		}
 	}
 
-	&__submit {
-		width: 100%;
-		background: var(--brand-orange);
-		color: var(--text-reverse);
-		font-size: 15px;
-		font-weight: 600;
-		padding: 13px var(--mid-gap);
-		border-radius: 10px;
-		border: none;
-		cursor: pointer;
-		min-height: 48px;
-		box-shadow: 0 8px 20px var(--shadow-primary-a30);
-		transition: background 0.25s, transform 0.25s, box-shadow 0.25s;
-
-		&:hover:not(:disabled) {
-			background: var(--brand-orange-80);
-			transform: translateY(-2px);
-		}
-
-		&:disabled {
-			opacity: 0.6;
-			cursor: not-allowed;
-		}
-	}
-
+	&__submit { width: 100%; }
 	&__trust {
 		display: flex;
 		justify-content: center;
@@ -247,7 +221,7 @@
 		height: 30px;
 		border-radius: 50%;
 		background: var(--background-white);
-		border: 1px solid var(--border-light);
+		border: 1px solid var(--iw-border);
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -278,7 +252,7 @@
 		margin-top: var(--large-gap);
 		padding: var(--mid-gap);
 		background: var(--background-white);
-		border: 1px solid var(--border-light);
+		border: 1px solid var(--iw-border);
 		border-radius: 12px;
 	}
 
@@ -286,7 +260,7 @@
 		width: 24px !important;
 		height: 24px !important;
 		font-size: 24px;
-		color: var(--brand-orange);
+		color: var(--iw-brand);
 		flex-shrink: 0;
 	}
 
@@ -314,7 +288,7 @@
 		font-size: 32px;
 		font-weight: 700;
 		color: var(--text-reverse);
-		background: var(--brand-orange);
+		background: var(--iw-brand);
 	}
 
 	&__success-title {
@@ -352,12 +326,12 @@
 		text-decoration: none;
 
 		&--primary {
-			background: var(--brand-orange);
+			background: var(--iw-brand);
 			color: var(--text-reverse);
 			border: none;
 
 			&:hover {
-				background: var(--brand-orange-80);
+				background: var(--iw-hover);
 				transform: translateY(-2px);
 			}
 		}
@@ -368,8 +342,8 @@
 			border: 1px solid var(--border-input);
 
 			&:hover {
-				border-color: var(--brand-orange);
-				color: var(--brand-orange);
+				border-color: var(--iw-brand);
+				color: var(--iw-brand);
 			}
 		}
 	}
@@ -390,14 +364,14 @@
 	-webkit-user-select: none;
 	cursor: grab;
 	scrollbar-width: thin;
-	scrollbar-color: var(--brand-orange-30) transparent;
+	scrollbar-color: var(--iw-border) transparent;
 
 	&::-webkit-scrollbar {
 		height: 6px;
 	}
 
 	&::-webkit-scrollbar-thumb {
-		background: var(--brand-orange-30);
+		background: var(--iw-border);
 		border-radius: 3px;
 	}
 
@@ -416,7 +390,7 @@
 	position: relative;
 	flex: 0 0 264px;
 	background: var(--background-white);
-	border: 1px solid var(--border-light);
+	border: 1px solid var(--iw-border);
 	border-radius: 16px;
 	overflow: hidden;
 	box-shadow: 0 4px 20px var(--shadow-black-a8);
@@ -430,8 +404,8 @@
 
 	/* 选中态：金描边环（与表单目的地值双向同步） */
 	&--on {
-		border-color: var(--brand-orange);
-		box-shadow: 0 0 0 2px var(--shadow-primary-a20), 0 0 0 1px var(--brand-orange), 0 12px 32px var(--shadow-black-a15);
+		border-color: var(--iw-brand);
+		box-shadow: 0 0 0 2px var(--iw-selected), 0 0 0 1px var(--iw-brand), 0 12px 32px var(--shadow-black-a15);
 		transform: translateY(-4px);
 
 		.plan-strip__check {
@@ -446,7 +420,7 @@
 	position: relative;
 	height: 150px;
 	overflow: hidden;
-	background-color: var(--background-light-grey);
+	background-color: var(--iw-mist);
 }
 
 .plan-strip__image {
@@ -484,7 +458,7 @@
 	font-size: 13px;
 	font-weight: 700;
 	color: var(--text-reverse);
-	background: var(--brand-orange);
+	background: var(--iw-brand);
 	box-shadow: 0 2px 8px var(--shadow-primary-a40);
 	opacity: 0;
 	transform: scale(0.5);
@@ -540,7 +514,7 @@
 	width: 44px;
 	height: 44px;
 	border-radius: 50%;
-	border: 1px solid var(--border-light);
+	border: 1px solid var(--iw-border);
 	background: var(--background-white);
 	color: var(--text-base);
 	display: flex;
@@ -559,8 +533,8 @@
 	}
 
 	&:hover:not(:disabled) {
-		background: var(--brand-orange);
-		border-color: var(--brand-orange);
+		background: var(--iw-brand);
+		border-color: var(--iw-brand);
 		color: var(--text-reverse);
 	}
 
@@ -579,7 +553,7 @@
 /* 目的地输入框的金框闪烁 */
 @keyframes plan-dest-flash {
 	0% { box-shadow: none; }
-	30% { box-shadow: 0 0 0 3px var(--brand-orange-30); }
+	30% { box-shadow: 0 0 0 3px var(--iw-border); }
 	100% { box-shadow: none; }
 }
 
