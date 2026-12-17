@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>iswink · 首页三版对比</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;height:100vh;height:100dvh;display:flex;flex-direction:column;background:#e7e9eb;color:#f8fafb;font:13px/1.4 "Segoe UI","Microsoft Yahei",sans-serif}
+header,.modes,.versions,.viewports,.tools,button,.logo{display:flex;align-items:center}
+header{flex:none;min-height:62px;padding:9px clamp(12px,2.1vw,32px);background:#191c20;gap:clamp(10px,1.7vw,28px)}
+.logo{font-size:21px;letter-spacing:-.05em;font-weight:700;gap:14px;white-space:nowrap}
+.logo small{color:#bbc1c9;border-left:1px solid #454a50;padding-left:14px;font-size:12px;letter-spacing:.07em;font-weight:400}
+.tools,.modes{gap:6px}
+.tools{margin-left:auto}
+button,select{font:inherit;background:none;cursor:pointer;color:inherit;padding:0 clamp(8px,1.05vw,17px);border-radius:7px;white-space:nowrap;gap:8px;border:0;justify-content:center;height:36px;line-height:1.2}
+button,select{transition:background .16s,color .16s}
+button:hover,select:hover{background:#393d43;color:white}
+button:focus-visible,select:focus-visible{outline:2px solid #f7c764;outline-offset:2px}
+.versions,.viewports{background:#0f1114;padding:4px;gap:3px;border-radius:10px}
+.versions b{font:600 11px/1 "Segoe UI",sans-serif;color:var(--tint);letter-spacing:.04em}
+button[aria-pressed=true]{color:#191d21;font-weight:600;background:#f9fafb}
+.versions button[aria-pressed=true]{background:var(--tint);color:var(--active)}
+.versions button[aria-pressed=true] b{color:inherit}
+.versions [data-skin=gold]{--tint:#f5dbab;--active:#342616}
+.versions [data-skin=jade]{--tint:#abebde;--active:#0b3738}
+.versions [data-skin=print]{--tint:#ffc4ae;--active:#612518}
+.viewports button{width:40px;padding:0}
+.modes svg,.viewports svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+select{background:#2b3036;border:1px solid #494e53;width:116px;padding:0 8px}
+main{min-height:0;flex:1;display:grid;place-items:center;overflow:hidden}
+#single,#old{height:100%;width:100%;overflow:hidden;position:relative;background:white;color:#181a1a}
+#old{overflow:auto;overscroll-behavior:contain}
+#old img{width:100%;display:block}
+iframe{display:block;height:100%;width:100%;border:0;transform-origin:left top;background:white}
+#gallery{height:100%;width:100%;min-height:0;display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:100%;padding:12px 12px 16px}
+article{height:100%;min-width:0;display:flex;flex-direction:column;align-items:center}
+article button{color:#20252a;justify-content:space-between;width:100%;height:32px;margin-bottom:7px}
+article button span{font-size:12px;font-weight:400}
+.pane{width:100%;min-height:0;flex:1;overflow:hidden;border-radius:7px;box-shadow:0 4px 15px #25292e14}
+@media(min-width:501px){
+  .phone :is(#single,#old){width:390px;height:min(844px,100% - 24px);border-radius:18px;box-shadow:0 8px 24px #10161829,0 0 0 4px #1a2025}
+  .phone article>*{max-width:390px}
+}
+@media(max-width:1130px){.logo small{display:none}.modes svg{display:none}}
+@media(max-width:985px){.logo{display:none}header{gap:8px}.modes{gap:0}}
+@media(max-width:865px){
+  #compare{display:none}header{padding:8px}.modes button{padding:0 10px}.tools{gap:4px}
+}
+@media(max-width:750px){
+  header{flex-wrap:wrap;gap:4px;padding:6px 8px}
+  .versions{width:100%;padding:3px}
+  .versions button{flex:1;font-size:12px;gap:6px;padding:0 2px;height:32px}
+  .modes button,select,.viewports button{height:31px;font-size:12px}
+  .viewports{padding:2px}.viewports button{width:37px}
+  .logo{display:none}
+  .modes svg{display:block}
+}
+@media(max-width:355px){.modes svg{display:none}.modes button{padding:0 6px}select{width:103px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header aria-label="首页设计预览工具">
+  <div class="logo">iswink <small>首页设计对比</small></div>
+  <div class="versions" role="group" aria-label="选择设计">
+    <button data-skin="gold"><b>01</b>墨金长城</button>
+    <button data-skin="jade"><b>02</b>青碧漓江</button>
+    <button data-skin="print"><b>03</b>朱砂山水</button>
+  </div>
+  <div class="modes">
+    <button id="baseline" title="对照本地原首页，截图仅供浏览"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m3 16 5-5 5 5 3-3 5 5"/><circle cx="15" cy="9" r="1"/></svg>原版截图</button>
+    <button id="compare" title="同时查看三版，可用右侧菜单同步跳转"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M9 4v16m6-16v16"/></svg>三版并排</button>
+  </div>
+  <div class="tools">
+    <select aria-label="跳转到指定栏目">
+      <option value="" disabled selected>跳转栏目</option>
+      <option value="start">首屏 · 定制</option>
+      <option value="other">首屏 · 陪同</option>
+      <option value="why">品牌优势</option>
+      <option value="planner">定制表单</option>
+      <option value="ideas">行程示例</option>
+      <option value="companion">陪同对话</option>
+      <option value="team">服务团队</option>
+      <option value="options">服务组合</option>
+      <option value="routes">特色路线</option>
+      <option value="process">定制流程</option>
+      <option value="trust">服务保障</option>
+      <option value="faq">常见问题</option>
+      <option value="footer">页脚</option>
+    </select>
+    <div class="viewports" role="group" aria-label="选择设备">
+      <button data-size="desktop" aria-label="电脑" title="电脑"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4m-5 0h10"/></svg></button>
+      <button data-size="phone" aria-label="手机" title="手机"><svg viewBox="0 0 24 24"><rect x="5.5" y="2" width="13" height="20" rx="2"/><path d="M11 19h2"/></svg></button>
+    </div>
+  </div>
+</header>
+<main>
+  <div id="single"></div>
+  <div id="old" hidden tabindex="0" aria-label="原版整页截图"><img alt="本地原首页截图，无法操作页面中的按钮"></div>
+  <div id="gallery" hidden></div>
+</main>
+<script>
+const one=s=>document.querySelector(s)
+const versions=Array.from(document.querySelectorAll('.versions button'))
+const keys=versions.map(b=>b.dataset.skin)
+const portrait=matchMedia('(max-width:760px)')
+const narrow=matchMedia('(max-width:865px)')
+const menu=one('select'), gallery=one('#gallery'), old=one('#old'), single=one('#single')
+const originals={desktop:'media/old1440.webp',phone:'media/old390.webp'}
+// Section positions in the two local baseline screenshots.
+const anchors={
+  desktop:[0,648,1198,1774,2195,2730,3350,3950,4540,4935,5320,6168],
+  phone:[0,564,1297,2450,4089,5022,6582,7431,9282,9743,10236,10939]
+}
+const sections=Array.from(menu.options).map(o=>o.value).filter(x=>x&&x!=='other')
+let current=keys.includes(location.hash.slice(1))?location.hash.slice(1):'gold'
+let size=portrait.matches?'phone':'desktop', mode='single', active='start', slide=0
+const frames=[]
+function createFrame(host,skin){
+  const frame=document.createElement('iframe')
+  frame.title=versions[keys.indexOf(skin)].textContent+' · 英文首页'
+  frame.dataset.skin=skin
+  frames.push(frame)
+  frame.src='home.html?skin='+skin
+  host.append(frame)
+  return frame
+}
+function buildGallery(){
+  versions.forEach(v=>{
+    const box=document.createElement('article')
+    const pick=document.createElement('button')
+    pick.innerHTML='<strong>'+v.textContent.slice(0,2)+'　'+v.textContent.slice(2)+'</strong><span>单独查看 ↗</span>'
+    pick.onclick=()=>choose(v.dataset.skin)
+    const host=document.createElement('div')
+    host.className='pane'
+    box.append(pick,host)
+    gallery.append(box)
+    createFrame(host,v.dataset.skin)
+  })
+}
+function send(frame,props){
+  frame.contentWindow.postMessage({kind:'study',...props},'*')
+}
+function fit(frame){
+  const host=frame.parentElement
+  const width=host.clientWidth
+  if(!width)return
+  const base=size==='phone'?(mode==='gallery'?390:width):mode==='gallery'?1440:width<1001?1280:width
+  const scale=Math.min(1,width/base)
+  frame.style.width=scale===1?'100%':base+'px'
+  frame.style.height=scale===1?'100%':Math.ceil(host.clientHeight/scale)+'px'
+  frame.style.transform='scale('+scale+')'
+}
+function scrollOriginal(){
+  const pos=anchors[size][sections.indexOf(active)]
+  old.scrollTop=pos*one('#old img').clientWidth/(size==='desktop'?1440:390)
+}
+function position(){
+  if(mode==='old'){scrollOriginal();return}
+  for(const f of (mode==='single'?[mainFrame]:frames.slice(1))){
+    fit(f)
+    send(f,{id:active,show:slide})
+  }
+}
+function render(){
+  for(const b of versions)b.setAttribute('aria-pressed',mode==='single'&&b.dataset.skin===current)
+  for(const b of document.querySelectorAll('[data-size]'))b.setAttribute('aria-pressed',b.dataset.size===size)
+  one('#baseline').setAttribute('aria-pressed',mode==='old')
+  one('#compare').setAttribute('aria-pressed',mode==='gallery')
+  one('option[value=other]').disabled=mode==='old'
+  document.body.classList.toggle('phone',size==='phone')
+  old.hidden=mode!=='old'
+  single.hidden=mode!=='single'
+  gallery.hidden=mode!=='gallery'
+  if(mode==='old'&&one('#old img').getAttribute('src')!==originals[size])one('#old img').src=originals[size]
+  if(mode==='gallery'&&!gallery.children.length)buildGallery()
+  position()
+}
+function choose(key){
+  const returning=mode!=='single'
+  current=key
+  mainFrame.dataset.skin=key
+  mainFrame.title=versions[keys.indexOf(key)].textContent+' · 英文首页'
+  history.replaceState(null,'','#'+key)
+  send(mainFrame,{skin:key})
+  if(returning){mode='single';render()}
+  else for(const b of versions)b.setAttribute('aria-pressed',b.dataset.skin===key)
+}
+const mainFrame=createFrame(single,current)
+window.addEventListener('message',e=>{
+  const f=frames.find(x=>x.contentWindow===e.source)
+  if(!f)return
+  if(e.data?.kind==='ready'){
+    f.dataset.ready='yes'
+    fit(f)
+    send(f,{skin:f.dataset.skin,id:active,show:slide})
+    return
+  }
+  if(!f.dataset.ready||mode!=='single'||f!==mainFrame)return
+  if(e.data?.kind==='section'&&sections.includes(e.data.id))active=e.data.id
+  if(e.data?.kind==='slide')slide=e.data.slide===1?1:0
+})
+one('#old img').onload=scrollOriginal
+old.addEventListener('scroll',()=>{
+  if(mode!=='old')return
+  const y=old.scrollTop/one('#old img').clientWidth*(size==='desktop'?1440:390)
+  active=sections[anchors[size].filter(n=>n<=y+10).length-1]||'start'
+})
+versions.forEach(b=>b.onclick=()=>choose(b.dataset.skin))
+one('#compare').onclick=()=>{mode=mode==='gallery'?'single':'gallery';render()}
+one('#baseline').onclick=()=>{mode=mode==='old'?'single':'old';render()}
+document.querySelectorAll('[data-size]').forEach(b=>b.onclick=()=>{size=b.dataset.size;render()})
+menu.onchange=()=>{
+  const key=menu.value
+  menu.value=''
+  active=key==='other'?'start':key
+  if(active==='start')slide=Number(key==='other')
+  position()
+}
+window.addEventListener('resize',()=>{
+  if(narrow.matches&&mode==='gallery'){mode='single';render();return}
+  frames.forEach(fit)
+})
+portrait.addEventListener('change',()=>{size=portrait.matches?'phone':'desktop';render()})
+render()
+</script>
+</body>
+</html>

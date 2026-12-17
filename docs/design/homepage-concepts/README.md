@@ -1,5 +1,7 @@
 # iswink 英文首页设计参考
 
+第三轮沿用项目原首页的栏目和业务入口。[对照原版，体验三种视觉与交互方案](./refine/index.html) · [查看电脑和手机首屏](./refine/overview.jpg) · [查看关键区域](./refine/details.jpg)
+
 第二轮按电影感、在地生活、现代极简三个方向各做了两套。[打开六套首页对比](./compare.html) · [查看第二轮素材说明](./round2/README.md)
 
 直接打开 [index.html](./index.html) 切换方案、查看手机布局。三个页面均可离线浏览，设计保存在 `docs`，不参与 Nuxt 的线上路由、站点地图和打包。此目录和正式网站之间没有数据同步。
