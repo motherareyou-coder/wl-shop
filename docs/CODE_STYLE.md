@@ -1,5 +1,7 @@
 # 代码风格规范
 
+iswink 前台新页面和改版页面统一遵循 [视觉规范 v1.0](./design/iswink/README.md)。优先复用 [主题变量](../assets/css/iswink/tokens.css) 与 [公共组件样式](../assets/css/iswink/components.css)，按 [交互样张](./design/iswink/system.html) 核对多端布局、品牌与控件状态。
+
 > **强制等级**：**MUST**。新增/修改代码必须与项目现有风格一致。
 > **触发场景**：写任何 .vue / .ts / .scss 文件、改布局结构。
 > **总纲入口**：本规范是 `CLAUDE.md` 约束 2 的详细展开。

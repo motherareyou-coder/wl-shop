@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>iswink · 视觉规范 v1.0</title>
+<link rel="stylesheet" href="../../../assets/css/iswink/tokens.css">
+<link rel="stylesheet" href="../../../assets/css/iswink/components.css">
+<link rel="stylesheet" href="system.css">
+<script defer src="system.js"></script>
+</head>
+<body class="iw">
+<main class="iw-container">
+	<header>
+		<div><p class="iw-label">iswink &nbsp; / &nbsp; Design system &nbsp; 1.0</p><h1>雾青与暖白</h1>
+		<p>用安静的山水引出目的地，把清晰的选择留给旅行者。</p></div>
+		<div class="meter"><small>当前画布</small><b id="size"></b><span id="layout"></span></div>
+	</header>
+	<nav aria-label="规范目录">
+		<a href="#brand">标志</a><a href="#colors">颜色</a><a href="#type">字体</a><a href="#spacing">空间</a><a href="#grid">栅格</a><a href="#controls">交互</a><a href="#photos">图像</a><a href="#uses">页面应用</a>
+	</nav>
+	<section id="brand">
+		<h2><span>01</span>品牌标志</h2>
+		<p>两道山谷组成 W，右上方是晨日。导航和页脚使用完整字标，独立图标用于头像和收藏图标。</p>
+		<div class="duo">
+			<figure class="lock"><img alt="iswink 浅底横标" src="../../../assets/brand/iswink/iswink.svg"><img alt="浅底 W 图标" src="../../../assets/brand/iswink/mark.svg"><figcaption>浅底　/　Primary</figcaption></figure>
+			<figure class="lock inverse"><img alt="iswink 深底横标" src="../../../assets/brand/iswink/iswink-inverse.svg"><img alt="深底 W 图标" src="../../../assets/brand/iswink/mark-inverse.svg"><figcaption>深底　/　Inverse</figcaption></figure>
+		</div>
+		<p class="rule">完整标志的宽高比为 164∶40，最小显示宽度 104 px。四周净空至少留半个标志高度。图标最小宽度 24 px，缩放时保持比例。</p>
+	</section>
+	<section id="colors">
+		<h2><span>02</span>颜色与用途</h2>
+		<p>用暖白打底，雾青和浅砂区分长页面的章节。绿色表示行动和选中状态，晨金只用于标志。点色块可复制变量。</p>
+		<div class="swatches"></div>
+		<div class="ratios"></div>
+	</section>
+	<section id="type">
+		<h2><span>03</span>英文排版</h2>
+		<p>Manrope 负责正文、导航和标题。Newsreader Italic 只在主视觉里强调一句短语。下列字号随画布宽度更新。</p>
+		<div class="types" lang="en">
+			<div><div class="iw-display">Your China trip,<br><em>your way.</em></div><code>display</code></div>
+			<div><div class="iw-heading">Trips to make your own</div><code>heading</code></div>
+			<div><div class="iw-title">Guilin &amp; Yangshuo</div><code>title</code></div>
+			<div><div class="iw-lead">Travel at your own pace.</div><code>lead</code></div>
+			<div><div>A morning walk through the hutongs.</div><code>body</code></div>
+			<div><div style="font-size:var(--iw-small)">4 days · Private tour</div><code>small</code></div>
+			<div><div class="iw-label">Private travel in China</div><code>caption</code></div>
+		</div>
+	</section>
+	<section id="spacing">
+		<h2><span>04</span>间距、圆角与动效</h2>
+		<p>以 4 px 为基准。图标与文字间距 8 px，控件组用 12–16 px，标题与内容之间用 24–32 px。圆角按组件职责取值。</p>
+		<div class="spaces"></div>
+		<div class="shapes"></div>
+		<p class="rule">颜色反馈 160 ms，图片切换 360 ms，卡片悬停最多放大到 1.035 倍。系统开启减少动态效果时，关闭自动过渡。</p>
+	</section>
+	<section id="grid">
+		<h2><span>05</span>响应式栅格</h2>
+		<p>按窗口的可用宽度排版。调节上方设备或窗口大小，查看当前命中的规则。</p>
+		<div class="iw-grid" id="columns"></div>
+		<div class="facts"></div>
+		<div class="matrix" role="table" aria-label="响应式布局">
+			<div role="row"><b>宽度 px</b><b>栏数</b><b>卡片</b><b>内容上限</b></div>
+			<div role="row"><span>≤720</span><span>6</span><span>1 / 横滑</span><span>流式</span></div>
+			<div role="row"><span>721–1024</span><span>12</span><span>2</span><span>流式</span></div>
+			<div role="row"><span>1025–1440</span><span>12</span><span>4</span><span>1280</span></div>
+			<div role="row"><span>1441–1920</span><span>12</span><span>4</span><span>1440</span></div>
+			<div role="row"><span>≥1921</span><span>12</span><span>4</span><span>1560</span></div>
+		</div>
+		<p class="rule">手机正文左右各留 16 px，平板留 32 px。宽屏版心居中。平板竖屏保留双栏表单，字段改为单列。手机将说明和表单上下排列。</p>
+	</section>
+	<section id="controls">
+		<h2><span>06</span>控件与状态</h2>
+		<p>同一区域保留一个主操作。按钮和图标点击区域至少 44 × 44 px。可点选下面的控件，或按 Tab 检查焦点。</p>
+		<div class="iw-panel demo" lang="en">
+			<div class="buttons"><button id="action" class="iw-action">Plan my trip →</button><button id="reset" class="iw-action iw-action--outline">Reset demo</button><button class="iw-action" disabled>Unavailable</button><button class="iw-action" aria-busy="true" disabled>Preparing</button></div>
+			<div class="buttons switches"><button class="iw-tab" aria-pressed="true">Private tours</button><button class="iw-tab" aria-pressed="false">Local hosts</button></div>
+			<div class="buttons switches"><button class="iw-choice" aria-pressed="true">Cultural trips</button><button class="iw-choice" aria-pressed="false">Family travel</button><button class="iw-choice" aria-pressed="false">Business travel</button></div>
+			<div class="duo"><label class="iw-field">Destination<input class="iw-input" placeholder="e.g. Guilin"></label><label class="iw-field">Name<input id="name" class="iw-input" aria-invalid="true" aria-describedby="hint" placeholder="Your name"><span id="hint" class="iw-error">Please enter your name.</span></label></div>
+			<div id="demo-status" role="status" lang="zh-CN">示例控件不会发送或保存信息。</div>
+		</div>
+	</section>
+	<section id="photos">
+		<h2><span>07</span>图像与卡片</h2>
+		<p>风景横幅在文案一侧留白，手机单独检查主体位置。路线图比例 3∶2，人物图以 1∶1 为主。使用当地自然光和生活场景，保留真实色彩。</p>
+		<div class="photo-spec">
+			<img src="../homepage-concepts/refine/media/jade-mist.webp" alt="漓江薄雾和竹筏横幅示例">
+			<img src="../homepage-concepts/media/guilin-li-river-bend.webp" alt="桂林路线示意图">
+			<div class="face" role="img" aria-label="示意人物肖像"></div>
+		</div>
+		<p class="rule">本页主图与人像为概念素材。正式上线前核实图像授权、服务人员身份与行程信息。不要用概念图证明真实服务经历。</p>
+	</section>
+	<section id="uses">
+		<h2><span>08</span>后续页面</h2>
+		<div class="duo"><article><h3>目的地与路线</h3><p>一张主图、地点与天数、路线详情、定制入口。列表复用路线卡和天数标签。</p></article><article><h3>当地陪同</h3><p>城市、语言、服务范围、可预约时段、人物资料。明确服务边界和费用。</p></article><article><h3>定制与订单</h3><p>单一主操作，字段标签常驻，错误就地显示。空白、加载、成功、失败均有可读提示。</p></article><article><h3>攻略与商城</h3><p>正文限制行宽，图片提供说明。用一致的卡片、价格层级和购买按钮呈现商品。</p></article></div>
+	</section>
+	<footer>iswink　/　Visual system v1.0　·　组件共用项目中的 tokens.css 与 components.css</footer>
+</main>
+<output aria-live="polite"></output>
+</body>
+</html>

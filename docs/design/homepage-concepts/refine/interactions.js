@@ -5,6 +5,9 @@ let skin, slide=0, carouselTimer, scenario=0, packageIndex=0, tripType=-1, sameP
 const dialog=$('dialog')
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 const plan=$('#inquiry')
+const fixedSkin=document.body.dataset.template
+const compactNav=matchMedia(fixedSkin?'(max-width:1024px)':'(max-width:1000px)')
+const compactContent=matchMedia(fixedSkin?'(max-width:720px)':'(max-width:760px)')
 function bannerArt(){
   return designs[samePhoto&&designs[skin].family==='jade'?'jade':skin]
 }
@@ -27,12 +30,12 @@ function showSlide(value){
   banner.dataset.slide=slide
   $$('.shot').forEach((el,i)=>el.setAttribute('aria-hidden',String(slide!==i)))
   $$('.selector button').forEach((btn,i)=>btn.setAttribute('aria-pressed',String(i===slide)))
-  $('.hero .eyebrow span').textContent=slide?'Private companion service':'China private travel specialists'
+  $('.hero .eyebrow span').textContent=design.kickers?.[slide]||(slide?'Private companion service':'China private travel specialists')
   $('.hero h1').innerHTML=slide?'See China with<br><em>a local host.</em>':design.heading
   if(skin==='jade') $('.hero h1 em').insertAdjacentHTML('beforeend',inkUnderline)
-  $('.hero .lead').textContent=slide?design.hostIntro:
+  $('.hero .lead').textContent=slide?design.hostIntro:design.intro||
     'Our local planners build your private trip around your dates, interests and pace.'
-  $('.hero .button span').textContent=slide?'Meet our companions':'Customize for free'
+  $('.hero .button span').textContent=design.actions?.[slide]||(slide?'Meet our companions':'Customize for free')
   $('.hero .button').href=slide?'#companion':'#planner'
   $('.next-shot b').textContent=slide?'Custom travel':'Travel companions'
   $('.next-shot img').src=assets[design[slide?'first':'second'][0]]
@@ -64,7 +67,7 @@ $('.hero').addEventListener('touchend',e=>{
 })
 document.addEventListener('visibilitychange',()=>{if(document.hidden)play(false)})
 new IntersectionObserver(entries=>{if(!entries[0].isIntersecting)play(false)}).observe($('.hero'))
-changeSkin(new URLSearchParams(location.search).get('skin'))
+changeSkin(fixedSkin||new URLSearchParams(location.search).get('skin'))
 
 // Menus work with click, keyboard or touch. No automatic switching as the cursor crosses another group.
 const menus=[
@@ -105,13 +108,13 @@ document.addEventListener('keydown',e=>{
   const open=$('[data-menu][aria-expanded=true]')
   if(open||menuToggle.getAttribute('aria-expanded')==='true'){
     closeNav()
-    ;(matchMedia('(max-width:1000px)').matches?menuToggle:open)?.focus()
+    ;(compactNav.matches?menuToggle:open)?.focus()
   }
 })
 $('.sitebar').addEventListener('focusout',e=>{
   if(e.relatedTarget&&!$('.sitebar').contains(e.relatedTarget))closeNav()
 })
-matchMedia('(max-width:1000px)').addEventListener('change',()=>closeNav())
+compactNav.addEventListener('change',()=>closeNav())
 
 function jump(id,instant=false){
   const target=document.getElementById(id)
@@ -212,7 +215,7 @@ document.addEventListener('click',event=>{
   else if('clear' in d)selectStyle(-1)
   else if(d.scenario!=null) {
     talk(+d.scenario,true)
-    if(el.closest('.intro')&&matchMedia('(max-width:760px)').matches)jump('companion')
+    if(el.closest('.intro')&&compactContent.matches)jump('companion')
   }
   else if(d.package!=null)choosePackage(+d.package)
   else if(d.info)info(d.info)
@@ -284,10 +287,10 @@ if(window.parent!==window){
     if(event.source!==parent||message?.kind!=='study')return
     const current=activeSection()
     const top=document.getElementById(current).getBoundingClientRect().top
-    if(typeof message.samePhoto==='boolean'&&message.samePhoto!==samePhoto){
+    if(!fixedSkin&&typeof message.samePhoto==='boolean'&&message.samePhoto!==samePhoto){
       samePhoto=message.samePhoto
       changeSkin(message.skin||skin)
-    } else if(skinKeys.includes(message.skin))changeSkin(message.skin)
+    } else if(!fixedSkin&&skinKeys.includes(message.skin))changeSkin(message.skin)
     if(knownSections.includes(message.id)){
       if(message.id==='start'&&message.show!=null)manualSlide(message.show===1?1:0)
       jump(message.id,true)

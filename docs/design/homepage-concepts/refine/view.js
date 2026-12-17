@@ -39,7 +39,7 @@ const render = (target,inner) => {$(target).innerHTML=inner}
 const label = text => '<div class="eyebrow">'+text+'</div>'
 const heading = (title,sub='',link='') => '<div class="section-title'+(link?' with-link':'')+'"><div><h2>'+title+'</h2>'+(sub?'<p>'+sub+'</p>':'')+'</div>'+link+'</div>'
 const more = (action,text) => '<button class="text-link" '+action+'>'+text+icon('right')+'</button>'
-const button = (attr,text) => '<button class="button" '+attr+'>'+text+icon('right')+'</button>'
+const button = (attr,text) => '<button class="button'+(document.body.dataset.template?' iw-action':'')+'" '+attr+'>'+text+icon('right')+'</button>'
 const wrap = html => '<div class="wrap">'+html+'</div>'
 const mark = (light=false) => '<a href="#top" class="logo" aria-label="iswink home">'+img(light?'light':'w','',true)+'</a>'
 const navItems = ['Popular Destinations','Custom Travel','Themed Trips','Travel Tips']
