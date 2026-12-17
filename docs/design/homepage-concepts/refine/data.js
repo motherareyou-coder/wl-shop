@@ -1,6 +1,7 @@
 // English example content for local design review only. No production data writes.
 const assets = {
   wall:'media/wall.webp', river:'media/river.webp', scroll:'media/scroll.webp',
+  mist:'media/jade-mist.webp', wuzhen:'media/jade-canal.webp',
   city:'../media/shanghai-lujiazui-skyline-dusk.webp', tea:'../media/chengdu-tea.webp',
   hosts:'../round2/e2-beijing.webp', people:'media/people.webp',
   w:'media/mark.svg', light:'media/mark-on-dark.svg',
@@ -13,6 +14,11 @@ const assets = {
   canal:'../media/jiangnan-wuzhen-canal-night.webp', alley:'../media/beijing-hutong-red-lanterns.webp',
   shanghai:'../media/shanghai-wukang-road-lane-house.webp', palace:'../media/beijing-forbidden-city.webp'
 }
+const jadeHeading='Your China trip,<br><em>your way.</em>'
+const teaScene=['tea','People’s Park · Chengdu','Two people having tea at a table in Chengdu']
+const teaIntro='Share a table in a Chengdu teahouse with someone who knows the neighbourhood.'
+const laneScene=['hosts','The hutongs · Beijing','A photographer with a bicycle in a Beijing hutong']
+const laneIntro='Explore Beijing’s hutongs with a local photographer who knows the quiet lanes.'
 const designs = {
   gold: {
     first:['wall','Great Wall · Beijing','A watchtower on the Great Wall in the morning light'],
@@ -22,14 +28,21 @@ const designs = {
   },
   jade: {
     first:['river','Li River · Guilin','A raft on the Li River under green karst hills'],
-    second:['tea','People’s Park · Chengdu','Two people having tea at a table in Chengdu'],
-    hostIntro:'Share a table in a Chengdu teahouse with someone who knows the neighbourhood.',
-    heading:'Your China trip,<br><em>your way.</em>'
+    second:teaScene,hostIntro:teaIntro,heading:jadeHeading
+  },
+  mist: {
+    family:'jade',
+    first:['mist','Li River · Guilin','A bamboo raft crossing the Li River below misty limestone peaks'],
+    second:teaScene,hostIntro:teaIntro,heading:jadeHeading
+  },
+  canal: {
+    family:'jade',
+    first:['wuzhen','Wuzhen · Zhejiang','A wooden boat heading towards a stone bridge in the quiet canals of Wuzhen'],
+    second:laneScene,hostIntro:laneIntro,heading:jadeHeading
   },
   print: {
     first:['scroll','A journey in ink','An illustrated pagoda above the mountains and a red sail on a river'],
-    second:['hosts','The hutongs · Beijing','A photographer with a bicycle in a Beijing hutong'],
-    hostIntro:'Explore Beijing’s hutongs with a local photographer who knows the quiet lanes.',
+    second:laneScene,hostIntro:laneIntro,
     heading:'A private journey<br><em>through China.</em>'
   }
 }

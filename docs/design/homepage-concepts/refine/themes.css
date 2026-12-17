@@ -85,7 +85,7 @@
 [data-skin=jade] .facts :is(p,.ic,.feature-icon){margin-inline:0}
 [data-skin=jade] .facts p{color:#475961}
 [data-skin=jade] .feature-icon{height:44px;width:49px}
-[data-skin=jade] :is(.cards button,.messages,#inquiry,#steps){border:1px solid #122e361a;background:white;border-radius:var(--radius);box-shadow:0 10px 30px #112e3810}
+[data-skin=jade] .cards button,[data-skin=jade] :is(.messages,#inquiry,#steps){border:1px solid #122e361a;background:white;border-radius:var(--radius);box-shadow:0 10px 30px #112e3810}
 [data-skin=jade] .choices button,[data-skin=jade] .packages button{background:#fff;border-radius:12px}
 [data-skin=jade] :is(.choices,.packages) button[aria-pressed=true]{border-color:var(--accent);background:#e3f4ee}
 [data-skin=jade] .summary{padding:20px}

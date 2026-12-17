@@ -1,23 +1,28 @@
 // This is an offline UI study. No requests, account access, storage or enquiry submissions.
 const skinKeys=Object.keys(designs)
 const knownSections=['start','why','planner','ideas','companion','team','options','routes','process','trust','faq','footer']
-let skin, slide=0, carouselTimer, scenario=0, packageIndex=0, tripType=-1
+let skin, slide=0, carouselTimer, scenario=0, packageIndex=0, tripType=-1, samePhoto=false
 const dialog=$('dialog')
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 const plan=$('#inquiry')
+function bannerArt(){
+  return designs[samePhoto&&designs[skin].family==='jade'?'jade':skin]
+}
 function changeSkin(key) {
   skin=skinKeys.includes(key)?key:'gold'
-  document.body.dataset.skin=skin
+  document.body.dataset.skin=designs[skin].family||skin
+  document.body.dataset.edition=skin
+  document.body.classList.toggle('same-photo',samePhoto)
   for(const [i,el] of $$('.shot').entries()){
-    const [source,,alt]=designs[skin][i?'second':'first']
-    el.src=assets[source]
+    const [source,,alt]=bannerArt()[i?'second':'first']
+    if(el.getAttribute('src')!==assets[source])el.src=assets[source]
     el.alt=alt
   }
   showSlide(slide)
 }
 function showSlide(value){
   slide=value
-  const design=designs[skin]
+  const design=bannerArt()
   const banner=$('.hero')
   banner.dataset.slide=slide
   $$('.shot').forEach((el,i)=>el.setAttribute('aria-hidden',String(slide!==i)))
@@ -279,7 +284,10 @@ if(window.parent!==window){
     if(event.source!==parent||message?.kind!=='study')return
     const current=activeSection()
     const top=document.getElementById(current).getBoundingClientRect().top
-    if(skinKeys.includes(message.skin))changeSkin(message.skin)
+    if(typeof message.samePhoto==='boolean'&&message.samePhoto!==samePhoto){
+      samePhoto=message.samePhoto
+      changeSkin(message.skin||skin)
+    } else if(skinKeys.includes(message.skin))changeSkin(message.skin)
     if(knownSections.includes(message.id)){
       if(message.id==='start'&&message.show!=null)manualSlide(message.show===1?1:0)
       jump(message.id,true)

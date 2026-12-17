@@ -2,6 +2,7 @@
 const $ = (s,root=document) => root.querySelector(s)
 const $$ = (s,root=document) => Array.from(root.querySelectorAll(s))
 const pictograms = {
+  map:'<path d="m2 5 6-2.5 8 3L22 3v16l-6 2.5-8-3L2 21Zm6-2.5v16m8-13v16"/>',
   right:'<path d="M3 12h17m-7-7 7 7-7 7"/>',
   up:'<path d="M12 21V3m-7 7 7-7 7 7"/>',
   out:'<path d="M5 19 19 5M5 5h14v14"/>',
@@ -70,8 +71,8 @@ render('#start',`
     </div>
     <div class="controls">
       <div class="selector" aria-label="Select service" role="group">
-        <button data-slide="0" aria-label="Custom travel"><span>01</span><b>Custom travel</b></button>
-        <button data-slide="1" aria-label="Companion service"><span>02</span><b>Travel companions</b></button>
+        <button data-slide="0" aria-label="Custom travel"><span>01</span>${icon('map')}<b>Custom travel</b></button>
+        <button data-slide="1" aria-label="Companion service"><span>02</span>${icon('family')}<b>Travel companions</b></button>
       </div>
       <button class="autoplay" aria-pressed="false" aria-label="Play slideshow">${icon('play')}${icon('pause')}</button>
     </div>

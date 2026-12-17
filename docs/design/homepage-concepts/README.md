@@ -1,5 +1,7 @@
 # iswink 英文首页设计参考
 
+青碧漓江延伸版。[02A、02B 和原 02 并排预览](./refine/index.html?series=jade) · [电脑和手机首屏](./refine/jade-overview.jpg) · [比较细节与主图出处](./refine/JADE.md)
+
 第三轮沿用项目原首页的栏目和业务入口。[对照原版，体验三种视觉与交互方案](./refine/index.html) · [查看电脑和手机首屏](./refine/overview.jpg) · [查看关键区域](./refine/details.jpg)
 
 第二轮按电影感、在地生活、现代极简三个方向各做了两套。[打开六套首页对比](./compare.html) · [查看第二轮素材说明](./round2/README.md)
