@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import type { GuideCategory } from '~/composables/useGuideApi'
-import { categoryWithDescendants, findCategoryPath, flattenCategories, useGuideCategories, useGuides } from '~/composables/useGuideApi'
+import { categoryWithDescendants, findCategoryPath, flattenCategories, useGuideCategories, useGuidePage } from '~/composables/useGuideApi'
+
+import { destinationPhotos } from '~/config/destinations'
 
 defineOptions({ name: 'GuideList' })
 definePageMeta({ layout: 'travel', title: 'Travel Guides' })
@@ -16,9 +18,10 @@ gtag('event', 'screen_view', { screen_name: 'guide-list' })
 
 // ===== 数据：旅行攻略（promotion/mall-article）=====
 // 攻略列表是页面主体内容，必须服务端渲染（SEO 规范 §1.2）。分类树与导航菜单共用同一个请求
-const [{ data: categoryTree }, guides] = await Promise.all([
+const [{ data: categoryTree, error: categoryError, refresh: reloadCategories }, { guides, error, pending, refresh }, trips] = await Promise.all([
 	useGuideCategories(),
-	useGuides(),
+	useGuidePage(),
+	useAllTrips(),
 ])
 const categories = computed<GuideCategory[]>(() => flattenCategories(categoryTree.value))
 
@@ -51,129 +54,107 @@ const childTabs = computed(() => {
 // 选了一级分类时，挂在它各个子分类下的攻略一起算
 const visibleGuides = computed(() => {
 	if (!selectedId.value)
-		return guides
+		return guides.value
 	const ids = new Set(categoryWithDescendants(selectedPath.value[selectedPath.value.length - 1] || null))
-	return guides.filter(g => ids.has(g.categoryId))
+	return guides.value.filter(g => ids.has(g.categoryId))
 })
 
-function selectCategory(id: number) {
+function selectCategory(key: string) {
+	const id = Number(key)
 	router.push({ query: id ? { categoryId: String(id) } : {}, hash: route.hash })
 }
 
 // SEO：按分类筛选的页面带上分类名；分类下还没有已发布攻略时不收录（不给搜索引擎一个空页面）
-const isEmpty = !visibleGuides.value.length
-const isFiltered = selectedId.value > 0 && Boolean(selectedName.value)
+const hero = destinationPhotos.find(p => p.key === 'zhangjiajie')
+const isFiltered = computed(() => selectedId.value > 0 && Boolean(selectedName.value))
+const groups = computed(() => groupTabs.value.map(tab => ({ key: String(tab.id), label: tab.name })))
+const topics = computed(() => childTabs.value.map(tab => ({ key: String(tab.id), label: tab.name })))
+
 useSEO({
 	routeKey: 'articleList',
-	...(isFiltered
-		? {
-				title: `${selectedName.value} - China Travel Guides`,
-				description: `China travel guides about ${selectedName.value}, written by the iswink planning team.`,
-			}
-		: {}),
-	noIndex: isEmpty,
-	breadcrumbs: isFiltered
-		? [
-				{ name: 'Home', url: domain },
-				{ name: 'Travel Guides', url: `${domain}/en/articles` },
-				{ name: selectedName.value, url: `${domain}${route.path}` },
-			]
-		: [
-				{ name: 'Home', url: domain },
-				{ name: 'Travel Guides', url: `${domain}/en/articles` },
-			],
+	get title() {
+		return isFiltered.value ? `${selectedName.value} - China Travel Guides` : undefined
+	},
+	get description() {
+		return isFiltered.value ? `China travel guides about ${selectedName.value}, written by the iswink planning team.` : undefined
+	},
+	get noIndex() {
+		return !visibleGuides.value.length
+	},
+	get breadcrumbs() {
+		return [
+			{ name: 'Home', url: domain },
+			{ name: 'Travel Guides', url: `${domain}/en/articles` },
+			...(isFiltered.value ? [{ name: selectedName.value, url: `${domain}${route.path}?categoryId=${selectedId.value}` }] : []),
+		]
+	},
 })
 </script>
 
 <template>
-	<div class="guide-list-page">
-		<!-- ① Hero -->
-		<section class="guide-list-hero">
-			<div class="guide-list-hero__bg"></div>
-			<div class="guide-list-hero__inner">
-				<span class="guide-list-hero__eyebrow">{{ $t('tour.guideList.eyebrow') }}</span>
-				<h1 class="guide-list-hero__title">
-					{{ isFiltered ? selectedName : $t('tour.guideList.heroTitle') }}
-				</h1>
-				<p class="guide-list-hero__subtitle">
-					{{ isFiltered ? $t('seo.articleList.description') : $t('tour.guideList.heroSub') }}
+	<div>
+		<IwPageIntro :label="t('iw.journal.label')" :title="t('iw.journal.title')" :accent="t('iw.journal.accent')" :lead="t(guides.length || error ? 'iw.journal.lead' : 'iw.journal.empty')" :photo="hero?.photo">
+			<IwButton v-if="!guides.length" :to="$path('/case')" arrow>
+				{{ t('iw.allTrips') }}
+			</IwButton>
+		</IwPageIntro>
+
+		<section v-if="guides.length || pending || error || selectedId" class="iw-container directory" :aria-label="t('iw.journal.all')">
+			<div v-if="categoryError" role="alert">
+				{{ t('iw.loadError') }} <IwButton variant="link" @click="reloadCategories()">
+					{{ t('iw.retryLoad') }}
+				</IwButton>
+			</div>
+			<template v-else-if="categories.length">
+				<IwChoices :model-value="String(activeGroup?.id || 0)" :items="groups" :label="t('iw.journal.category')" tabs @update:model-value="selectCategory" />
+				<IwChoices v-if="topics.length" class="topics" :model-value="String(selectedId)" :items="topics" :label="t('iw.journal.topic')" @update:model-value="selectCategory" />
+			</template>
+			<p v-if="pending" role="status">
+				{{ t('iw.journal.loading') }}
+			</p>
+			<div v-else-if="error" role="alert">
+				{{ t('iw.loadError') }} <IwButton variant="link" @click="refresh()">
+					{{ t('iw.retryLoad') }}
+				</IwButton>
+			</div>
+			<template v-else-if="visibleGuides.length">
+				<header>
+					<h2 class="iw-heading">
+						{{ selectedName || t('iw.journal.all') }}
+					</h2>
+					<span role="status">{{ visibleGuides.length === 1 ? t('iw.journal.one') : t('tour.guideList.countLabel', { n: visibleGuides.length }) }}</span>
+				</header>
+				<div class="iw-grid-cards">
+					<GuideCard v-for="item in visibleGuides" :key="item.id" :item="item" />
+				</div>
+			</template>
+			<div v-else class="empty">
+				<p role="status">
+					{{ t('iw.journal.noMatch') }}
 				</p>
+				<IwButton variant="link" arrow @click="selectCategory('0')">
+					{{ t('iw.journal.all') }}
+				</IwButton>
 			</div>
 		</section>
 
-		<!-- ② 分类标签 + 攻略卡片 -->
-		<section class="guide-list-main">
-			<div class="guide-list-main__inner">
-				<div v-if="categories.length" class="guide-list-main__tabs">
-					<button
-						v-for="tab in groupTabs"
-						:key="tab.id"
-						class="guide-list-main__tab"
-						:class="{ 'guide-list-main__tab--active': (activeGroup?.id || 0) === tab.id }"
-						@click="selectCategory(tab.id)"
-					>
-						{{ tab.name }}
-					</button>
-				</div>
-				<div v-if="childTabs.length" class="guide-list-main__tabs guide-list-main__tabs--sub">
-					<button
-						v-for="tab in childTabs"
-						:key="tab.id"
-						class="guide-list-main__tab"
-						:class="{ 'guide-list-main__tab--active': selectedId === tab.id }"
-						@click="selectCategory(tab.id)"
-					>
-						{{ tab.name }}
-					</button>
-				</div>
-
-				<h2 class="guide-list-main__heading">
-					{{ isFiltered ? t('tour.guideList.allInGroup', { name: selectedName }) : t('tour.guideList.filterAll') }}
-					<span v-if="visibleGuides.length" class="guide-list-main__count">{{ t('tour.guideList.countLabel', { n: visibleGuides.length }) }}</span>
-				</h2>
-
-				<div v-if="visibleGuides.length" class="guide-list-main__grid">
-					<GuideCard v-for="g in visibleGuides" :key="g.id" :item="g" />
-				</div>
-				<!-- 空态：没有已发布的攻略就照实说，不拿占位内容顶替 -->
-				<div v-else class="guide-list-main__empty">
-					{{ $t('tour.guideList.empty') }}
-				</div>
-			</div>
-		</section>
-
-		<!-- ③ 示例行程入口 -->
-		<section class="guide-list-trips">
-			<div class="guide-list-trips__inner">
-				<h2 class="guide-list-trips__title">
-					{{ $t('tour.guideList.tripsTitle') }}
-				</h2>
-				<p class="guide-list-trips__desc">
-					{{ $t('tour.guideList.tripsDesc') }}
-				</p>
-				<NuxtLink :to="$path('/case')" class="guide-list-trips__link">
-					{{ $t('tour.guideList.tripsLink') }} →
-				</NuxtLink>
-			</div>
-		</section>
-
-		<!-- ④ 定制 CTA -->
-		<section class="guide-list-cta">
-			<div class="guide-list-cta__inner">
-				<h2 class="guide-list-cta__title">
-					{{ $t('tour.guideList.ctaTitle') }}
-				</h2>
-				<p class="guide-list-cta__desc">
-					{{ $t('tour.guideList.ctaDesc') }}
-				</p>
-				<NuxtLink :to="$path('/custom')" class="guide-list-cta__btn">
-					{{ $t('tour.guideList.ctaBtn') }}
-				</NuxtLink>
-			</div>
-		</section>
+		<IwSection v-if="trips.length" :tone="guides.length ? 'mist' : 'paper'" :title="t('iw.ideas')" :intro="t('iw.ideasIntro')" :action="t('iw.allTrips')" :to="$path('/case')">
+			<IwRail :label="t('iw.ideas')">
+				<TripCard v-for="trip in trips.slice(0, 4)" :key="trip.id" :item="trip" />
+			</IwRail>
+		</IwSection>
+		<IwGuideCta />
 	</div>
 </template>
 
-<style lang="scss" scoped>
-@import url('./guide-list.scss');
+<style scoped>
+.intro .iw-action, .topics { margin-top: var(--iw-space-6); }
+.directory { padding-block: var(--iw-padding) var(--iw-section); }
+.directory header { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-block: var(--iw-padding); }
+.directory header span { font-size: var(--iw-small); color: var(--iw-muted); }
+.directory .iw-grid-cards { row-gap: var(--iw-space-10); }
+.empty, [role=alert] { margin-top: 24px; }
+@media (min-width: 1025px) {
+	.iw-grid-cards { --iw-cols-cards: 3; }
+}
 </style>

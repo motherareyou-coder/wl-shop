@@ -90,3 +90,13 @@ export async function useStaffList(params: Parameters<ReturnType<typeof useStaff
 	const { mapStaff } = useStaffApi()
 	return error.value ? [] : ((data.value?.list || []) as any[]).map(mapStaff)
 }
+
+// 公开团队页和服务页使用相同的人员数据，保留加载失败与重试状态。
+export async function useTravelTeam() {
+	const { data, pending, error, refresh } = await useAPI<{ list: unknown[] }>('member/service-provider/public-page', {
+		params: { pageNo: 1, pageSize: 50 },
+		key: 'travel-team',
+	})
+	const team = computed(() => (data.value?.list ?? []).map(mapStaff))
+	return { team, pending, error, refresh }
+}

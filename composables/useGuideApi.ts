@@ -150,8 +150,8 @@ function reuseCachedData(key: string, nuxtApp: any) {
  * 已启用的攻略列表（服务端渲染用），按置顶 → 最新排序。
  * 接口异常时返回空数组（页面显示空态），不会让整页报错
  */
-export async function useGuides(params: { categoryId?: number, pageSize?: number } = {}, key = 'guides-all') {
-	const { data, error } = await useAPI<any>('promotion/mall-article/page', {
+export async function useGuidePage(params: { categoryId?: number, pageSize?: number } = {}, key = 'guides-all') {
+	const { data, error, pending, refresh } = await useAPI<any>('promotion/mall-article/page', {
 		params: {
 			pageNo: 1,
 			// 后端单页上限 100 条；攻略超过这个量级后再做分页
@@ -160,9 +160,17 @@ export async function useGuides(params: { categoryId?: number, pageSize?: number
 		},
 		key,
 		// 列表只需要摘要：在 transform 里丢掉正文，页面传给浏览器的数据才不会带上全文
-		transform: res => ((res?.list || []) as any[]).map(mapGuideSummary),
+		transform: res => ((res?.list || []) as unknown[]).map(mapGuideSummary),
 		getCachedData: reuseCachedData,
 	})
-	const list = error.value ? [] : ((data.value || []) as GuideSummary[])
-	return [...list].sort((a, b) => Number(b.isTop) - Number(a.isTop) || b.id - a.id)
+	const guides = computed<GuideSummary[]>(() => {
+		const list = error.value ? [] : ((data.value || []) as GuideSummary[])
+		return [...list].sort((a, b) => Number(b.isTop) - Number(a.isTop) || b.id - a.id)
+	})
+	return { guides, error, pending, refresh }
+}
+
+export async function useGuides(params: { categoryId?: number, pageSize?: number } = {}, key = 'guides-all') {
+	const { guides } = await useGuidePage(params, key)
+	return guides.value
 }

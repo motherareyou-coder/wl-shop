@@ -80,10 +80,11 @@ onMounted(() => {
 })
 
 // 动态面包屑：首页 > 行程参考 > [行程名]
-route.meta.breadcrumb = [
+const breadcrumbs = [
 	{ label: caseListLabel, to: '/case' },
 	{ label: detail.value.title || '' },
 ]
+route.meta.breadcrumb = breadcrumbs
 
 useSEO({
 	routeKey: 'articleDetail',
@@ -253,6 +254,7 @@ function avatarText(c: CaseCommentVO) {
 
 <template>
 	<div v-if="detail" class="case-detail-page">
+		<IwBreadcrumb :items="breadcrumbs" />
 		<div class="case-detail__container">
 			<!-- 双栏布局：左主内容 + 右交流区 -->
 			<div class="case-detail__layout">

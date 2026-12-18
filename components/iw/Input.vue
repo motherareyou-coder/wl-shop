@@ -3,7 +3,7 @@ defineOptions({ name: 'IwInput', inheritAttrs: false })
 
 withDefaults(defineProps<{
 	label: string
-	type?: 'text' | 'email' | 'tel' | 'textarea' | 'number'
+	type?: 'text' | 'email' | 'tel' | 'textarea' | 'number' | 'date' | 'search'
 	required?: boolean
 	error?: string
 	wide?: boolean

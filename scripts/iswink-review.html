@@ -34,12 +34,19 @@ figcaption { display:flex; justify-content:space-between; gap:12px; margin-botto
 <body>
 <header>
 	<div class="bar">
-		<strong>iswink <small>v1.0 · 正式页面截图</small></strong>
+		<strong>iswink <small>02A · 旅行页面验收</small></strong>
 		<nav aria-label="页面">
-			<button value="home" aria-pressed="true">首页</button>
+			<button value="home" aria-pressed="false">首页</button>
 			<button value="list" aria-pressed="false">行程列表</button>
 			<button value="detail" aria-pressed="false">行程详情</button>
 			<button value="custom" aria-pressed="false">定制表单</button>
+			<button value="companion" aria-pressed="true">当地陪同</button>
+			<button value="full" aria-pressed="false">全套服务</button>
+			<button value="staff" aria-pressed="false">团队</button>
+			<button value="profile" aria-pressed="false">成员详情</button>
+			<button value="articles" aria-pressed="false">攻略列表</button>
+			<button value="guides" aria-pressed="false">攻略列表 · 样例</button>
+			<button value="article" aria-pressed="false">攻略详情 · 样例</button>
 		</nav>
 		<select id="device" aria-label="视口">
 			<option value="1440">桌面 · 1440 × 900</option>
@@ -71,7 +78,7 @@ const buttons = document.querySelectorAll('nav button')
 function render() {
 	const page = find('nav button[aria-pressed=true]')
 	const title = page.textContent + ' · ' + device.value + 'px'
-	find('#caption').textContent = title
+	find('#caption').textContent = title + (['guides','article'].includes(page.value) ? ' · 本地验收样例，未发布' : ' · 接口数据')
 	capture.alt = title
 	capture.width = Number(device.value)
 	capture.src = engine.value + '/' + page.value + '-' + device.value + '.jpg'

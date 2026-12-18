@@ -10,13 +10,16 @@
 | 列表 | [A04 · /en/case](../../../pages/case/index.vue) | 分类、排序、无结果重置、路线卡片的示例与核实标记 |
 | 详情 | [A03 · /en/case/编号](../../../pages/case/%5Bid%5D.vue) | 头图、行程、相关内容、既有登录与评论边界 |
 | 表单 | [A06 · /en/custom](../../../pages/custom/components/CustomPlanZone.vue) | 目的地预填、日期选择、校验、附加选项与成功状态 |
+| 当地陪同与全套服务 | [/en/companion](../../../pages/companion/index.vue) · [/en/full](../../../pages/full/index.vue) | IwService、IwEnquiryForm 与 IwFaq。前者登录后提交，后者允许游客使用邮箱 |
+| 团队与个人 | [/en/staff](../../../pages/staff/index.vue) · [成员详情](../../../pages/staff/%5Bid%5D.vue) | 语言、专长、文字搜索，人员头像与城市替代图，指定意向人员及动态的权限边界 |
+| 攻略与阅读 | [/en/articles](../../../pages/articles/index.vue) · [攻略详情](../../../pages/articles/%5Bid%5D.vue) | 分类 URL、动态标题、无结果 noindex、富文本净化与同目的地行程 |
 | 轻量表单 | [首页询单](../../../pages/index/components/tour/AppTourCustom.vue) | IwInput、名称和邮箱校验、提交中、重试、成功弹窗 |
 
-[桌面与手机首屏对照](./nuxt-reference.jpg) · [静态交互规范](./system.html)
+[第一批首屏对照](./nuxt-reference.jpg) · [服务、团队和攻略首屏](./travel-reference.jpg) · [第二批验收](./TRAVEL-QA.md) · [静态交互规范](./system.html)
 
 ### 公共实现
 
-- [旅行布局](../../../layouts/travel.vue) 提供 `.iw`、跳过导航链接、全局导航、面包屑、main、页脚和客服。页面正文保留一个 H1。不要再嵌套 main。
+- [旅行布局](../../../layouts/travel.vue) 提供 `.iw`、跳过导航链接、全局导航、用户中心面包屑、main、页脚和客服。公开详情在获取标题后渲染 IwBreadcrumb。页面正文保留一个 H1。不要再嵌套 main。
 - [公共样式](../../../assets/css/iswink/components.css) 提供可复用类。[travel.scss](../../../assets/css/iswink/travel.scss) 负责旧变量、Element Plus 与旅行站外框。只在本页变化的样式留在组件内。
 - [品牌文件](../../../assets/brand/iswink/) 与 [BrandLogo](../../../components/BrandLogo/index.vue) 配套。浅底默认使用完整字标，深底传 `on-dark`。图片换版执行 `pnpm brand`，一并检查图标、logo 和分享图。旧品牌的环境变量覆盖仅用于历史对照。
 - [组件目录](../../../components/iw/) 由 Nuxt 自动导入。目录名 iw 是组件名前缀。业务链接传入已本地化的 `$path('/custom')` 等路径。跨异步回调导航先在 setup 里保存 `useLocalePath()` 的返回值。
@@ -24,7 +27,11 @@
 | 组件 | 用法 |
 | --- | --- |
 | IwPageIntro、IwSection | 页面 H1 与内容 H2。前者可选插图和斜体，后者可选 paper、mist、sand 分区及更多链接 |
-| IwCard、IwStaffCard | 整卡链接。media 插槽放图片，默认槽放说明。人员无头像时用姓名缩写。行程和攻略复用 TripCard 与 GuideCard |
+| IwCard、IwStaffCard | 整卡链接。media 插槽放图片，默认槽放说明。人员无头像时使用 IwPortrait 的城市风景与姓名缩写。指定人员按钮与资料链接同级。行程和攻略复用 TripCard 与 GuideCard |
+| IwBreadcrumb | 公开详情由页面传入 items，与 route.meta.breadcrumb 共用数据。小屏保留首页与列表入口，长标题在正文完整展示 |
+| IwService、IwEnquiryForm | 场景、城市和人员偏好在表单可见。两种询价保留各自的接口、日期必填规则和成功跳转。日期、数字、搜索框复用 IwInput |
+| IwTeamCta、IwGuideCta | 团队的两种服务入口与攻略的定制入口。避免将业务跳转放进通用 IwSection |
+| IwMoments、IwFaq | 动态由成员编号和关联用户编号驱动。问答使用原生 details 和 summary，首页的结构化数据和展示内容同源 |
 | IwRail | 宽屏沿用公共卡片网格，≤720px 横滑和首末按钮。提供 label，避免整页横滑 |
 | IwChoices、IwOptions | 字符串 v-model。前者为文字筛选，后者为双列服务选项。勾选 optional 后允许清空 |
 | IwButton、IwIcon | 主操作默认实心。次操作用 outline 或 link。传 to 渲染链接。提交传 type、loading。独立图标按钮补上可读名称 |
@@ -65,8 +72,30 @@ python scripts/check-iswink.py --url http://127.0.0.1:3000
 python scripts/check-iswink.py --url http://127.0.0.1:3000 --browser webkit
 ```
 
-- 打开 `.cache/iswink-review/index.html`，切换页面、设备与引擎。每个引擎保存 16 张长图和一份 review.json。可用 `--out` 分开存放两次验收结果，避免覆盖既有截图。
-- 详情默认取首页第一条可用行程。对比时用 `--trip 编号` 固定行程。可用 `--pages home list` 只查指定页。测试依赖本地可访问的公开内容，接口返回会随数据更新。
-- [检查脚本](../../../scripts/check-iswink.py) 限制到本地 Nuxt 服务，拦截浏览器写请求。首页模拟失败、重试与成功，完整定制页只验日期弹层、空表单与选卡。SSR 仍访问项目配置的公开读取接口。不会替代真实的询价、认证、订单、支付与真机测试。
+- 打开 `.cache/iswink-review/index.html`，切换页面、设备与引擎。默认每个引擎覆盖九个有公开路由的页面，保存 36 张长图和一份 review.json。运行下方验收样例时，每个引擎另存 8 张长图。可用 `--out` 分开存放两次验收结果，避免覆盖既有截图。
+- 详情默认取首页第一条可用行程。对比时用 `--trip 编号` 固定行程。团队详情默认取列表首位，也可用 `--staff 编号`。可用 `--pages home list` 只查指定页。测试依赖本地可访问的公开内容，接口返回会随数据更新。
+- [检查脚本](../../../scripts/check-iswink.py) 限制到本地 Nuxt 服务，拦截浏览器写请求。首页模拟失败、重试与成功，完整定制页只验日期弹层、空表单与选卡。两张服务页模拟游客登录或邮箱询单，校验提交数据和成功跳转。SSR 仍访问项目配置的公开读取接口。不会替代真实的询价、认证、订单、支付与真机测试。
 - 主视口为 390×844、834×1194、1194×834 和 1440×900。补查 320、720、721、1024、1025、1441、1920、1921 宽度。脚本检查单一 SSR 主标题、主要区域横向溢出、关键操作和渲染异常。截图用于人工比较，版式审阅仍需检查长标题、图源、焦点和实际文案。
 - 开发模式下可显式设置 `$env:NODE_ENV='development'` 后启动 `pnpm dev`。生产包需使用单独的终端构建。若需查看 SSR，使用上面的生产预览。
+
+### 攻略样例验收
+
+内容库为空时，保留正式列表的空态及 noindex。启动独立预览来检查有内容时的布局。下面的 3000 指上面的正式配置本地预览端口。只读样例服务仅绑定本机，独立预览使用相同构建产物，两条命令分别用不同终端运行。
+
+```powershell
+python scripts/iswink-guide-fixture.py --source 3000
+```
+
+```powershell
+$env:NUXT_PUBLIC_API_BASE_PROXY_PATH='http://127.0.0.1:3290/app-api'
+$env:HOST='127.0.0.1'
+$env:PORT='3291'
+node .output/server/index.mjs
+```
+
+仅在样例预览的终端设置上述接口地址。不要写进部署配置。在测试终端执行下列命令。样例页会在预览器标注，仅测试分类、阅读和关联行程。
+
+```powershell
+python scripts/check-iswink.py --url http://127.0.0.1:3000 --sample-url http://127.0.0.1:3291
+python scripts/check-iswink.py --url http://127.0.0.1:3000 --sample-url http://127.0.0.1:3291 --browser webkit
+```

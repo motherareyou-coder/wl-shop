@@ -25,6 +25,15 @@ def check_layout(page, name, width, height):
         return [document.documentElement.scrollWidth - w, bad.map(el => el.className)]
     }""")
     assert overflow[0] <= 1 and not overflow[1], (name, width, overflow)
+    if name in ("companion", "full"):
+        # An accidentally unstyled grid child can be only one column wide without overflowing the page.
+        layout = page.locator(".enquiry form").evaluate("""form => {
+            const rect = form.getBoundingClientRect()
+            return [getComputedStyle(form).display, rect.width / form.parentElement.clientWidth,
+                    rect.height, form.scrollWidth - form.clientWidth]
+        }""")
+        assert layout[0] == "grid" and layout[1] >= (0.98 if width <= 1024 else 0.5), (name, width, layout)
+        assert layout[2] < 2300 and layout[3] <= 1, (name, width, layout)
 
 
 def check_home(page, posts):
@@ -82,9 +91,149 @@ def check_home(page, posts):
     expect(page.locator(".site-slide-menu a[href='/en/companion']").first).to_be_visible()
 
 
+def check_enquiry_position(page):
+    page.wait_for_function("""() => {
+        const el = document.querySelector('.enquiry')
+        return el && Math.abs(el.getBoundingClientRect().top - parseFloat(getComputedStyle(el).scrollMarginTop)) < 3
+    }""", timeout=5000)
+
+
+def check_service(page, posts, full):
+    form = page.locator(".enquiry form")
+    page.locator("#cp-faq summary").nth(1).click()
+    expect(page.locator("#cp-faq details").nth(1).locator("p")).to_be_visible()
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.locator("#cp-flow").scroll_into_view_if_needed()
+    expect(page.locator(".shortcut a")).to_be_visible()
+    page.locator(".shortcut a").click()
+    expect(page).to_have_url(re.compile("#full-form$" if full else "#cp-form$"))
+    check_enquiry_position(page)
+    page.locator(".scene").first.click()
+    check_enquiry_position(page)
+    page.set_viewport_size({"width": 1440, "height": 900})
+    if full:
+        expect(form.locator(".options").first.locator("input:checked")).to_have_count(1)
+    else:
+        expect(form.locator(".activity")).to_contain_text("Cultural walks")
+        form.locator(".activity button").click()
+        expect(form.locator(".activity")).to_have_count(0)
+        page.locator(".scene").first.click()
+    city = form.locator("input[type=text]").first
+    dates = form.locator("input[type=date]")
+    submit = form.locator("button[type=submit]")
+    if not full:
+        form.locator(".check").last.click()
+        expect(form.locator("textarea")).to_have_count(2)
+        city.fill("Shanghai")
+        form.get_by_label("English", exact=True).check()
+        form.get_by_label("Local guiding", exact=True).check()
+        form.locator("textarea").first.fill("Old town in the morning")
+        dates.nth(0).fill("2099-03-01")
+        page.set_viewport_size({"width": 390, "height": 844})
+        submit.click()
+        expect(page).to_have_url(re.compile(r"/login\?redirect=.*companion"), timeout=20000)
+        assert not posts
+        login = page.locator(".mi-form__content").first
+        login.locator("input[placeholder=Email]").fill("ui-check@example.invalid")
+        login.locator("input[type=password]").fill("local-only-fixture")
+        login.locator("button.w-full").click()
+        expect(page).to_have_url(re.compile(r"/companion#cp-form$"), timeout=20000)
+        expect(city).to_have_value("Shanghai")
+        expect(form.locator(".activity")).to_contain_text("Cultural walks")
+        expect(form.locator("textarea").first).to_have_value("Old town in the morning")
+        submit.click()
+        expect(dates.nth(1)).to_have_attribute("aria-invalid", "true")
+        assert not posts
+        dates.nth(1).fill("2099-03-01")
+        submit.click()
+        expect(page.locator(".success a")).to_have_attribute("href", "/en/user/my-travel?tab=escort")
+        assert posts == [{
+            "destination": "Shanghai", "startDate": "2099-03-01", "endDate": "2099-03-01",
+            "travelerCount": 1, "serviceTypes": '["Guide"]', "languageNeeds": '["English"]',
+            "isOwnItinerary": True, "ownItineraryDesc": "Old town in the morning",
+            "specialRequirements": "Cultural walks",
+        }], posts
+        return
+
+    submit.click()
+    expect(form.locator("[aria-invalid=true]")).to_have_count(3)
+    page.locator("#destinations button.iw-card").first.click()
+    check_enquiry_position(page)
+    expect(city).to_have_value("Beijing")
+    expect(page.locator("#destinations button.iw-card").first).to_have_attribute("aria-pressed", "true")
+    form.locator("input[type=email]").fill("ui-check@example.invalid")
+    dates.nth(0).fill("2099-02-02")
+    dates.nth(1).fill("2099-02-01")
+    form.locator("input[type=number]").fill("51")
+    submit.click()
+    expect(form.locator("[aria-invalid=true]")).to_have_count(2)
+    assert not posts
+    dates.nth(1).fill("2099-02-05")
+    form.locator("input[type=number]").fill("2")
+    form.locator("select").select_option(index=1)
+    form.get_by_label("English", exact=True).check()
+    page.set_viewport_size({"width": 390, "height": 844})
+    expect(city).to_have_value("Beijing")
+    submit.click()
+    expect(form.get_by_role("alert")).to_be_visible()
+    expect(city).to_have_value("Beijing")
+    submit.click()
+    expect(page.locator(".success a")).to_have_attribute("href", "/en/user/my-travel")
+    assert len(posts) == 2 and posts[1] == posts[0]
+    assert posts[1] == {
+        "destination": "Beijing", "startDate": "2099-02-02", "endDate": "2099-02-05",
+        "email": "ui-check@example.invalid", "travelerCount": 2, "budget": "Under $1,500",
+        "preferences": '["Cultural Guide","English"]', "serviceType": 2, "needEscort": True,
+    }, posts
+
+
+def check_directory(page, routes):
+    cards = page.locator(".directory .staff-card")
+    total = cards.count()
+    if not total:
+        return
+    name = cards.first.locator(".iw-title").inner_text()
+    link = cards.first.locator("a.iw-card").get_attribute("href")
+    routes["profile"] = link.removeprefix("/en")
+    assert not page.locator("a a").count()
+    search = page.locator(".filters input")
+    search.fill("no matches expected xyz")
+    expect(cards).to_have_count(0)
+    search.fill(name)
+    expect(cards.first.locator(".iw-title")).to_have_text(name)
+    search.fill("")
+    page.locator(".filters select").select_option(index=1)
+    page.locator(".directory .tabs button").nth(1).click()
+    page.locator(".filters button").click()
+    expect(cards).to_have_count(total)
+    expect(cards.first.locator("a.iw-action")).to_have_attribute("href", "/en/companion?host=" + link.split("/")[-1] + "#cp-form")
+
+
+def check_sample_guides(page):
+    groups = page.locator(".directory .tabs")
+    cards = page.locator(".directory .iw-card")
+    robots = page.locator("meta[name=robots]").first
+    expect(cards).to_have_count(3)
+    groups.get_by_text("Destinations", exact=True).click()
+    expect(cards).to_have_count(2)
+    page.locator(".topics").get_by_text("Yunnan", exact=True).click()
+    expect(cards).to_have_count(1)
+    expect(page).to_have_url(re.compile(r"categoryId=52"))
+    expect(page).to_have_title(re.compile("Yunnan"))
+    groups.get_by_text("Getting around", exact=True).click()
+    expect(cards).to_have_count(0)
+    expect(robots).to_have_attribute("content", re.compile("noindex"))
+    page.locator(".directory .empty button").click()
+    expect(cards).to_have_count(3)
+    expect(robots).to_have_attribute("content", re.compile("^index"))
+
+
 def run(args):
     root = args.url.rstrip("/")
     assert urlsplit(root).hostname in ("127.0.0.1", "localhost", "::1"), "Use a local Nuxt server"
+    sample = args.sample_url.rstrip("/")
+    if sample:
+        assert urlsplit(sample).hostname in ("127.0.0.1", "localhost", "::1")
     out = args.out / args.browser
     out.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(Path(__file__).with_name("iswink-review.html"), args.out / "index.html")
@@ -98,9 +247,18 @@ def run(args):
             posts.append(req.post_data_json)
             payload = {"code": 1, "msg": "Test error"} if len(posts) == 1 else {"code": 0, "data": 123}
             route.fulfill(status=200, json=payload)
+        elif req.method == "POST" and target.path.endswith("/travel/escort-inquiry/create"):
+            posts.append(req.post_data_json)
+            route.fulfill(status=200, json={"code": 0, "data": 456})
+        elif req.method == "POST" and target.path.endswith("/member/auth/account-login"):
+            route.fulfill(status=200, json={"code": 0, "data": {"accessToken": "iswink-ui-check", "refreshToken": "test-only"}})
+        elif req.headers.get("authorization") == "iswink-ui-check":
+            # An isolated browser test account must never reach a backend.
+            data = {"id": 9999999, "nickname": "Local test"} if target.path.endswith("/member/user/get") else []
+            route.fulfill(status=200, json={"code": 0, "data": data})
         elif req.method not in ("GET", "HEAD", "OPTIONS"):
             route.abort()
-        elif target.netloc == urlsplit(root).netloc or req.resource_type == "image":
+        elif target.netloc in (urlsplit(root).netloc, urlsplit(sample).netloc) or req.resource_type == "image":
             route.continue_()
         else:
             route.abort()
@@ -108,14 +266,23 @@ def run(args):
     with sync_playwright() as playwright:
         browser = getattr(playwright, args.browser).launch()
         routes = {"home": "", "list": "/case", "custom": "/custom", "detail": "/case/" + args.trip}
-        for name in args.pages:
+        routes.update({"companion": "/companion", "full": "/full", "staff": "/staff", "profile": "/staff/" + args.staff, "articles": "/articles"})
+        if sample:
+            routes.update({"guides": "/articles", "article": "/articles/9001"})
+        for name in args.pages or list(routes):
+            posts.clear()
+            if name == "profile" and not re.fullmatch(r"/staff/\d+", routes[name]):
+                raise ValueError("Use --staff with a public ID or include staff first")
+            if name in ("guides", "article") and not sample:
+                raise ValueError("Sample guide checks require --sample-url")
             if name == "detail" and not re.fullmatch(r"/case/\d+", routes[name]):
                 raise ValueError("Use --trip with an existing ID or include home first")
             page = browser.new_page(viewport={"width": 390, "height": 844}, reduced_motion="reduce", service_workers="block")
             page.route("**/*", intercept)
-            page.on("pageerror", lambda error: failures.append(str(error)))
+            page.on("pageerror", lambda error, key=name: failures.append(f"{key}: {error}"))
             page.on("console", lambda m: failures.append(name + " " + m.text[:240]) if "hydration" in m.text.lower() else None)
-            response = page.goto(root + "/en" + routes[name], wait_until="domcontentloaded", timeout=120000)
+            target = sample if name in ("guides", "article") else root
+            response = page.goto(target + "/en" + routes[name], wait_until="domcontentloaded", timeout=120000)
             assert response.ok and len(re.findall(r"<h1\b", response.text())) == 1, (name, response.status, "SSR")
             page.wait_for_selector("main h1")
             page.evaluate("document.fonts.ready")
@@ -131,6 +298,7 @@ def run(args):
                 link = page.locator("main a[href*='/case/']").first
                 if not args.trip and link.count():
                     routes["detail"] = link.get_attribute("href").removeprefix("/en")
+            expect(page.locator("main")).not_to_contain_text(re.compile(r"(?:iw|travel\.companion|tour\.guideList)\.[a-zA-Z]+"))
             for width in EDGES:
                 check_layout(page, name, width, 900)
             for width, height in VIEWS:
@@ -155,10 +323,29 @@ def run(args):
                 if card.count():
                     card.click()
                     expect(card).to_have_attribute("aria-pressed", "true")
+            if name in ("full", "companion"):
+                check_service(page, posts, name == "full")
+            if name == "staff":
+                check_directory(page, routes)
+            if name == "profile":
+                profile = page.locator(".identity h1").inner_text()
+                page.locator(".identity a.iw-action").first.click()
+                expect(page.locator(".enquiry .check").first).to_contain_text(profile, timeout=20000)
+                check_enquiry_position(page)
+                expect(page.locator(".enquiry .check input").first).to_be_checked()
+                page.locator(".enquiry .check input").first.uncheck()
+            if name == "articles" and not page.locator(".directory .iw-card").count():
+                expect(page.locator("meta[name=robots]").first).to_have_attribute("content", re.compile("noindex"))
+            if name == "guides":
+                check_sample_guides(page)
+            if name == "article":
+                assert "Start at the water" in response.text() and "Article" in response.text()
+                expect(page.locator(".reading h2").first).to_be_visible()
+                expect(page.locator("main a[href*='/case/']").first).to_be_visible()
             print(name, routes[name] or "/", "OK", flush=True)
             page.close()
         browser.close()
-    (out / "review.json").write_text(json.dumps({"routes": routes, "errors": failures}, indent=2), encoding="utf8")
+    (out / "review.json").write_text(json.dumps({"routes": {k: routes[k] for k in args.pages or routes}, "fixture_pages": ["guides", "article"] if sample else [], "errors": failures}, indent=2), encoding="utf8")
     assert not failures, failures
 
 
@@ -167,6 +354,8 @@ if __name__ == "__main__":
     parser.add_argument("--url", default="http://127.0.0.1:3000")
     parser.add_argument("--out", type=Path, default=Path(".cache/iswink-review"))
     parser.add_argument("--browser", choices=("chromium", "webkit"), default="chromium")
-    parser.add_argument("--pages", nargs="+", choices=("home", "list", "custom", "detail"), default=["home", "list", "custom", "detail"])
+    parser.add_argument("--pages", nargs="+", choices=("home", "list", "custom", "detail", "companion", "full", "staff", "profile", "articles", "guides", "article"))
+    parser.add_argument("--staff", default="", help="Public staff ID. Defaults to first staff profile.")
+    parser.add_argument("--sample-url", default="", help="Optional second local Nuxt server using read-only sample guides.")
     parser.add_argument("--trip", default="", help="Public itinerary ID. Defaults to first homepage itinerary.")
     run(parser.parse_args())

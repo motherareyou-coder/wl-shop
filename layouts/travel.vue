@@ -12,7 +12,7 @@ defineOptions({
 		</noscript>
 		<!-- 旅游站导航：复用 AppHeader（与 /user 等商城页同构），仅数据源与快捷入口不同 -->
 		<AppHeader mode="travel" />
-		<UserBreadcrumb />
+		<UserBreadcrumb v-if="$route.meta.showBread" />
 		<main id="travel-main" tabindex="-1" class="app-container__main">
 			<slot></slot>
 		</main>

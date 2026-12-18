@@ -29,7 +29,8 @@ defineProps<{ label: string, title: string, lead: string, accent?: string, photo
 .intro { width: min(95%, 1810px); margin-inline: auto; border-radius: var(--iw-r-cover); background: var(--iw-mist); }
 .intro .iw-container { width: min(var(--iw-width), 100% - 2 * var(--iw-padding)); }
 .copy { padding-block: calc(var(--iw-section) * .78); }
-h1.iw-display { font-size: min(var(--iw-display), 3.625rem); margin: 14px 0; }
+h1.iw-display { font-size: min(var(--iw-display), 3.625rem); margin: 14px 0; text-wrap: balance; }
+h1.iw-display em { display: inline-block; }
 .iw-lead { max-width: 65ch; color: var(--iw-muted); }
 .illustrated { overflow: hidden; position: relative; }
 .illustrated .copy { width: 49%; padding-right: var(--iw-gutter); }

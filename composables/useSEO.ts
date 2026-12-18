@@ -298,7 +298,7 @@ export function useSEO(options: SEOOptions = {}) {
 	})
 
 	// hreflang / canonical 由 app.vue 的 useLocaleHead 统一输出，这里不再重复声明
-	useHead({
+	useHead(() => ({
 		title: title.value,
 		...(schemaGraph.value.length
 			? {
@@ -327,5 +327,5 @@ export function useSEO(options: SEOOptions = {}) {
 			{ name: 'twitter:image', content: image.value },
 			...(facebookAppId ? [{ property: 'fb:app_id', content: facebookAppId }] : []),
 		].filter(meta => meta.content !== undefined && meta.content !== null && meta.content !== ''),
-	})
+	}))
 }
