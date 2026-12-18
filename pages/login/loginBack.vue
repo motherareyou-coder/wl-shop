@@ -1,48 +1,42 @@
-<template>
-  <!-- ... existing code ... -->
-</template>
-
 <script setup lang="ts">
+import type { AuthToken } from '~/types'
 
-import type {AuthToken} from "~/types";
-
-defineOptions({ name: 'loginBack' })
-
-const router = useRouter()
+defineOptions({ name: 'LoginBack' })
+definePageMeta({ layout: 'login' })
+const { t } = useI18n()
+useSEO({ title: t('iw.auth.signIn'), noIndex: true })
+const user = useUserStore()
 const route = useRoute()
-const userStore = useUserStore()
-
-onMounted(async ()=>{
-  // 获取路由参数中的token
-  const accessToken = route.query.accessToken as string;
-  const refreshToken = route.query.refreshToken as string;
-  // const redirectUri = route.query.redirectUri as string;
-
-  if (accessToken) {
-    let authToken = {
-      accessToken: accessToken,
-      refreshToken: refreshToken
-    } as AuthToken
-    // 将token存储到store中
-    userStore.needAddCart = true
-    userStore.setToken(authToken);
-    await userStore.getInfo();
-    // 跳转到登录后的页面
-    // router.push(redirectUri);
-    // 确保状态更新后跳转
-    nextTick(() => {
-      router.push({
-        path: route.query.redirectUri as string,
-        query: { _t: Date.now() } // 可选：防止缓存
-      });
-    });
-  } else {
-    // 如果没有token，可以重定向到登录页面或其他页面
-    router.push('/login');
-  }
+const router = useRouter()
+const home = $path('/')
+const login = $path('/login')
+const failed = ref(false)
+onMounted(async () => {
+	const { accessToken, refreshToken, redirectUri } = route.query
+	if (!accessToken || typeof accessToken !== 'string') {
+		await router.replace(login)
+		return
+	}
+	try {
+		user.needAddCart = true
+		user.setToken({ accessToken, refreshToken } as AuthToken)
+		await user.getInfo()
+		const next = router.resolve(accountReturn(redirectUri, home))
+		await router.replace({ path: next.path, query: { ...next.query, _t: Date.now() }, hash: next.hash })
+	}
+	catch {
+		failed.value = true
+	}
 })
 </script>
 
-<style scoped>
-/* ... existing code ... */
-</style>
+<template>
+	<div>
+		<h1 class="iw-heading" role="status">
+			{{ t(failed ? 'iw.auth.waitFailed' : 'iw.auth.wait') }}
+		</h1>
+		<IwButton v-if="failed" :to="login">
+			{{ t('iw.auth.return') }}
+		</IwButton>
+	</div>
+</template>

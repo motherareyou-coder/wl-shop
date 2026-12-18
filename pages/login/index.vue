@@ -1,293 +1,165 @@
 <script setup lang="ts">
-import BannerBg from '@/assets/imgs/login-banner.jpg'
+import type { AuthToken } from '~/types'
 
-defineOptions({ name: 'Login' })
+defineOptions({ name: 'AccountLogin' })
 definePageMeta({ layout: 'login' })
-
-const router = useRouter()
 const route = useRoute()
-const { shortDomain, domain } = useRuntimeConfig().public
-const redirect = decodeURIComponent(route.query.redirect || '')
-
-const tab = ref(route.query.type == 1 ? 1 : 0)
-
+const router = useRouter()
 const { t } = useI18n()
-useHead({
-	title: `${t('login')}`,
-	link: [{ rel: 'canonical', href: `${domain}${route.path}` }],
-	meta: [{ name: 'description', content: 'login' }],
+const user = useUserStore()
+const home = $path('/')
+const callback = $path('/login/loginBack')
+const next = computed(() => accountReturn(route.query.redirect, home))
+const register = computed(() => route.query.type === '1')
+const useCode = ref(false)
+const form = reactive({ account: '', password: '', confirmPassword: '', code: '', agreed: false })
+const attempted = ref(false)
+const busy = ref(false)
+const google = ref(false)
+const failed = ref(false)
+const formEl = ref<HTMLFormElement>()
+useSEO({
+	get title() { return t(register.value ? 'iw.auth.signUp' : 'iw.auth.signIn') },
+	noIndex: true,
 })
-
-const userStore = useUserStore()
-
-const msg = $t('Password is inconsistent')
-const form = ref({ account: '', password: '', confirmPassword: '', code: '', agreed: true })
-const rules = {
-	account: [{ required: true, message: '' }],
-	password: [{ required: true, message: '' }],
-	code: [{ required: true, message: '' }],
-	confirmPassword: [
-		{ required: true, message: '' },
-		{
-			validator: (r, v, cb) => {
-				if (v && v !== form.value.password)
-					cb(new Error(msg))
-				else cb()
-			},
-		},
-	],
+watch([register, useCode], () => {
+	attempted.value = failed.value = false
+	form.password = form.confirmPassword = form.code = ''
+	form.agreed = false
+})
+const errors = computed(() => {
+	if (!attempted.value)
+		return {}
+	return {
+		account: register.value || useCode.value || !form.account.trim() ? memberEmailError(form.account, t) : '',
+		password: (register.value || !useCode.value) && !form.password ? t('iw.auth.required') : register.value && !/^(?=.*[a-z])(?=.*\d).{8,16}$/i.test(form.password) ? t('password-required') : '',
+		confirm: register.value && (!form.confirmPassword || form.password !== form.confirmPassword) ? t('iw.auth.repeatError') : '',
+		code: !register.value && useCode.value && !form.code.trim() ? t('iw.auth.missingCode') : '',
+		terms: register.value && !form.agreed ? t('iw.auth.check') : '',
+	}
+})
+async function submit() {
+	if (busy.value || google.value)
+		return
+	attempted.value = true
+	failed.value = false
+	if (Object.values(errors.value).some(Boolean)) {
+		await nextTick()
+		formEl.value?.querySelector<HTMLElement>('[aria-invalid=true]')?.focus()
+		return
+	}
+	const account = form.account.trim()
+	const endpoint = register.value ? 'email-account-register' : useCode.value ? 'email-sms-Login' : 'account-login'
+	const body = register.value
+		? { account, password: form.password, confirmPassword: form.confirmPassword }
+		: useCode.value ? { account, code: form.code.trim() } : { account, password: form.password }
+	busy.value = true
+	try {
+		const result = await $api<AuthToken>(`member/auth/${endpoint}`, { method: 'post', body })
+		user.needAddCart = true
+		user.setToken(result)
+		await router.push(next.value)
+	}
+	catch {
+		failed.value = true
+	}
+	finally {
+		busy.value = false
+	}
 }
-
-const showPsw = ref(false)
-const showPsw1 = ref(false)
-const showPsw2 = ref(false)
-const usePsw = ref(true)
-
-function sendCode() {
-	$api('member/auth/send-sms-email-code', {
-		method: 'post',
-		body: {
-			account: form.value.account,
-			scene: 0,
-		},
-	})
-}
-
-const { loading, wrapLoading } = useLoading(false)
-const formRef = ref()
-
-function handleLogin() {
-	formRef.value?.validate((v) => {
-		if (!v)
-			return
-		let promise
-		if (usePsw.value) {
-			promise = $api('member/auth/account-login', {
-				method: 'post',
-				body: {
-					account: form.value.account,
-					password: form.value.password,
-				},
-			})
-		}
-		else {
-			promise = $api('member/auth/email-sms-Login', {
-				method: 'post',
-				body: {
-					account: form.value.account,
-					code: form.value.code,
-				},
-			})
-		}
-		wrapLoading(promise.then((res) => {
-			userStore.needAddCart = true
-			userStore.setToken(res)
-			router.push(redirect || '/')
-		}))
-	})
-}
-
-function handleRegister() {
-	formRef.value?.validate((v) => {
-		if (!v)
-			return
-		wrapLoading(
-			$api('member/auth/email-account-register', {
-				method: 'post',
-				body: {
-					account: form.value.account,
-					password: form.value.password,
-					confirmPassword: form.value.confirmPassword,
-				},
-			}).then((res) => {
-				userStore.setToken(res)
-				router.push(redirect || '/')
-			}),
-		)
-	})
-}
-
-// 社交登录
-async function doSocialLogin(type: number) {
-	// 计算 redirectUri
-	// tricky: type、redirect需要先encode一次，否则钉钉回调会丢失。
-	// 配合 Login/SocialLogin.vue#getUrlValue() 使用
-	// 进行跳转
-	// const res = await LoginApi.socialAuthRedirect(type, encodeURIComponent(redirectUri))
-	// console.log("redirect",redirect)
-	// 获取当前页面的域名地址
-	const domain = window.location.origin
-	const loginbackUrl = domain + $path('/login/loginBack')
-	// console.log("loginbackUrl",loginbackUrl)
-	$api('member/auth/social-auth-redirect', {
-		params: { type, redirectUri: redirect, loginBack: decodeURIComponent(loginbackUrl) },
-	}).then((res) => {
-		window.location.href = res as string
-	})
+async function social() {
+	if (!import.meta.client || google.value || busy.value)
+		return
+	google.value = true
+	failed.value = false
+	try {
+		const target = await $api<string>('member/auth/social-auth-redirect', {
+			params: { type: 40, redirectUri: next.value, loginBack: window.location.origin + callback },
+		})
+		if (target)
+			window.location.assign(target)
+		else
+			failed.value = true
+	}
+	catch {
+		failed.value = true
+	}
+	finally {
+		google.value = false
+	}
 }
 </script>
 
 <template>
-	<div
-		class="mi-sider-layout"
-	>
-		<div class="mi-sider-layout__sider">
-			<div class="mi-sider-layout__banner" :style="{ backgroundImage: `url(${BannerBg})` }"></div>
-		</div>
-		<div class="mi-sider-layout__content">
-			<div class="mi-sider-layout__scroll">
-				<div class="mi-layout">
-					<div class="mi-layout__header">
-						<div class="mi-layout__title">
-							<div class="mi-layout__logo-wrap">
-								<nuxt-link class="logo__link" :to="$path('/')" aria-label="iswink home">
-									<!-- 品牌图形「线路 w」（原来这里是模板自带的旧版彩色标志，2026-12-14 换掉）；大小由组件自己定 -->
-									<BrandLogo size="lg" />
-								</nuxt-link>
-							</div>
-							Account
-						</div>
-						<div class="mi-nav">
-							<div class="mi-nav__item">
-								<language-select style="vertical-align: middle;font-size: 30px;" />
-							</div>
-						</div>
-					</div>
-					<div class="mi-layout__container">
-						<div class="mi-layout__card">
-							<el-tabs v-model="tab">
-								<el-tab-pane :label="$t('login')" :name="0">
-									<el-form
-										ref="formRef"
-										:model="form"
-										:rules="rules"
-									>
-										<div class="mi-form__content" @keyup.enter="handleLogin">
-											<el-form-item>
-												<el-select v-model="usePsw" class="mi-form-field__field">
-													<template #prefix>
-														<label>{{ $t('Login Type') }}</label>
-													</template>
-													<el-option :label="$t('Using Code Login')" :value="false" />
-													<el-option :label="$t('Using Password Login')" :value="true" />
-												</el-select>
-											</el-form-item>
-											<el-form-item prop="account">
-												<el-input v-model="form.account" :placeholder="$t('Email')" class="mi-form-field__field" />
-											</el-form-item>
-											<el-form-item v-if="usePsw" prop="password">
-												<el-input
-													v-model="form.password" :placeholder="$t('Password')"
-													:type="showPsw ? '' : 'password'" class="mi-form-field__field"
-												>
-													<template #suffix>
-														<PswEye v-model="showPsw" />
-													</template>
-												</el-input>
-											</el-form-item>
-											<el-form-item v-else prop="code">
-												<el-input v-model="form.code" class="mi-form-field__field code">
-													<template #suffix>
-														<CodeSender
-															token="login-timeout"
-															:disabled="!form.account"
-															@click="sendCode"
-														/>
-													</template>
-												</el-input>
-											</el-form-item>
-											<el-button
-												type="primary"
-												class="w-full"
-												:disabled="loading"
-												@click.prevent.stop="handleLogin"
-											>
-												{{ $t('login') }}
-											</el-button>
-											<div class="mi-form-actions mi-form-actions--inline">
-												<div class="mi-form-action mi-form-action--start" style="max-width: 100%">
-													<!-- <el-link :href="$path('/forgetPassword')" type="primary" :underline="false"> -->
-													<el-link type="primary" :underline="false" @click="usePsw = false">
-														{{ $t('Forgot password') }}?
-													</el-link>
-												</div>
-											</div>
-										</div>
-										<div class="mi-sns-login">
-											<div class="mi-sns-login__title">
-												{{ $t('More options') }}
-											</div>
-											<div class="mi-sns-login__content">
-												<div class="mi-sns-login__list">
-													<div class="mi-sns-login__item">
-														<span class="mi-sns-login__icon" style="padding:8px">
-															<Icon name="icon:google" @click="doSocialLogin(40)" />
-														</span>
-													</div>
-												</div>
-											</div>
-										</div>
-									</el-form>
-								</el-tab-pane>
-								<el-tab-pane :label="$t('register')" :name="1">
-									<el-form>
-										<div class="mi-form__content">
-											<el-form-item prop="account">
-												<el-input v-model="form.account" :placeholder="$t('Email')" class="mi-form-field__field" />
-											</el-form-item>
-											<el-form-item prop="password">
-												<el-input
-													v-model="form.password" :placeholder="$t('Set password')"
-													:type="showPsw1 ? '' : 'password'" class="mi-form-field__field"
-												>
-													<template #suffix>
-														<PswEye v-model="showPsw1" />
-													</template>
-												</el-input>
-											</el-form-item>
-											<el-form-item prop="confirmPassword">
-												<el-input
-													v-model="form.confirmPassword" :placeholder="$t('Enter your password again')"
-													:type="showPsw2 ? '' : 'password'" class="mi-form-field__field"
-												>
-													<template #suffix>
-														<PswEye v-model="showPsw2" />
-													</template>
-												</el-input>
-											</el-form-item>
-											<p class="my-2 text-sm " style="color:var(--title-light)">
-												{{ $t('password-required') }}
-											</p>
-											<el-form-item>
-												<div class="flex">
-													<el-checkbox
-														v-model="form.agreed" style="margin-right: 0.75rem;--mi-checkbox-height: 20px;"
-														class="leading-5 height-5"
-													/>
-													<span class="leading-5">
-														{{ $t("I've read and agreed to User Agreementand Privacy Policy") }}
-													</span>
-												</div>
-											</el-form-item>
-											<button class="mi-button mi-button--primary w-full" :aria-label="$t('Next')" @click.prevent.stop="handleRegister">
-												{{ $t('Next') }}
-											</button>
-										</div>
-									</el-form>
-								</el-tab-pane>
-							</el-tabs>
-						</div>
-					</div>
-					<div class="mi-copyright">
-						<!-- Xiaomi Inc., All rights reserved - Beijing ICP - 10046444 - <a href="https://www.beian.gov.cn/portal/registerSystemInfo?recordcode=11010802020134" target="_blank" rel="noopener noreferrer">Beijing Public Security ICP-11010802020134</a> - Beijing ICP licence No. - 110507 -->
-						Copyright © 2024 - 2034 {{ shortDomain }}.All Rights Reserved
-					</div>
+	<div class="auth">
+		<nav :aria-label="t('My account')">
+			<NuxtLink
+				v-for="type in ['0', '1']" :key="type" class="iw-tab" :aria-current="register === (type === '1') ? 'page' : undefined"
+				:to="{ path: route.path, query: { ...route.query, type } }" replace
+			>
+				{{ t(type === '0' ? 'iw.auth.signIn' : 'iw.auth.signUp') }}
+			</NuxtLink>
+		</nav>
+		<h1 class="iw-heading">
+			{{ t(register ? 'iw.auth.join' : 'iw.auth.welcome') }}
+		</h1>
+		<p>{{ t(register ? 'iw.auth.joinDescription' : 'iw.auth.description') }}</p>
+		<form ref="formEl" novalidate :aria-busy="busy" @submit.prevent="submit">
+			<IwInput v-model="form.account" name="account" :label="t('iw.email')" :placeholder="t('iw.emailHint')" autocomplete="username" type="email" required :error="errors.account" />
+			<CodeSender v-if="useCode && !register" v-model="form.code" token="login-timeout" :account="form.account" :scene="0" :error="errors.code" />
+			<IwInput v-else v-model="form.password" name="password" :label="t(register ? 'iw.auth.newPassword' : 'iw.auth.password')" :autocomplete="register ? 'new-password' : 'current-password'" type="password" required :error="errors.password" />
+			<template v-if="register">
+				<small v-if="!errors.password">{{ t('password-required') }}</small>
+				<IwInput v-model="form.confirmPassword" name="confirmPassword" :label="t('iw.auth.repeat')" autocomplete="new-password" type="password" required :error="errors.confirm" />
+				<div>
+					<label class="consent"><input v-model="form.agreed" type="checkbox" required :aria-invalid="!!errors.terms" :aria-describedby="errors.terms ? 'terms-error' : undefined">{{ t('iw.auth.agree') }}</label>
+					<span v-if="errors.terms" id="terms-error" class="iw-error" role="alert">{{ errors.terms }}</span>
 				</div>
+			</template>
+			<div v-else class="alternatives">
+				<IwButton variant="link" :disabled="busy" @click="useCode = !useCode">
+					{{ t(useCode ? 'iw.auth.byPassword' : 'iw.auth.byCode') }}
+				</IwButton>
+				<IwButton variant="link" :to="`${$path('/forgetPassword')}?redirect=${encodeURIComponent(next)}`">
+					{{ t('iw.auth.forgot') }}
+				</IwButton>
 			</div>
-		</div>
+			<p v-if="failed" class="iw-error" role="alert">
+				{{ t('iw.auth.failed') }}
+			</p>
+			<IwButton type="submit" :loading="busy" :disabled="google" arrow>
+				{{ t(register ? 'iw.auth.signUp' : 'iw.auth.signIn') }}
+			</IwButton>
+		</form>
+		<template v-if="!register">
+			<div class="divider">
+				{{ t('iw.auth.or') }}
+			</div>
+			<IwButton variant="outline" class="google" :disabled="busy" :loading="google" @click="social">
+				<Icon name="icon:google" aria-hidden="true" /> {{ t('iw.auth.google') }}
+			</IwButton>
+		</template>
 	</div>
 </template>
 
-<style lang="scss">
-@import url('./index.scss');
+<style scoped>
+nav, .alternatives, .consent, .divider { display: flex; align-items: center; flex-wrap: wrap; gap: 0 20px; }
+nav { border-bottom: 1px solid var(--iw-border); margin-bottom: var(--iw-padding); }
+nav .iw-tab[aria-current] { color: var(--iw-brand); font-weight: var(--iw-bold); }
+nav .iw-tab[aria-current]::after { transform: scaleX(1); }
+p, small, .consent, .divider { color: var(--iw-muted); font-size: var(--iw-small); }
+h1 + p { margin: 10px 0 24px; }
+form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+small { margin-top: -10px; }
+.alternatives { justify-content: space-between; margin-block: -8px; }
+.consent { flex-wrap: nowrap; gap: 10px; min-height: var(--iw-target); cursor: pointer; }
+.consent input { width: 18px; height: 18px; flex: none; accent-color: var(--iw-brand); }
+.divider { margin-block: 16px; }
+.divider::before, .divider::after { content: ''; height: 1px; background: var(--iw-border); flex: 1; }
+.google { width: 100%; }
+.google svg { width: 21px; height: 21px; }
+@media (max-width: 720px) {
+	nav { gap: 12px; }
+	.alternatives { gap: 0 8px; }
+}
 </style>

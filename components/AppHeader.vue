@@ -91,10 +91,11 @@ const showMobileMenu = computed(
 )
 const route = useRoute()
 const router = useRouter()
+const homePath = $path('/')
 function logout() {
 	userStore.logout().then(() => {
 		if (route.path.includes('user') && !route.path.includes('user/cart')) {
-			router.push($path('/'))
+			router.push(homePath)
 		}
 	})
 }
@@ -302,6 +303,11 @@ function handleDelete(p: CartItem) {
 									<a :href="$path('/user')" :aria-label="$t('My account')" class="view-account__link">
 										{{ $t('My account') }}
 									</a>
+								</li>
+								<li v-if="isTravel" class="view-account__item">
+									<NuxtLink class="view-account__link" :to="$path('/user/my-travel')">
+										{{ $t('iw.member.title') }}
+									</NuxtLink>
 								</li>
 								<li class="view-account__item">
 									<a :href="$path('/user/orderlist')" :aria-label="$t('My orders')" class="view-account__link">

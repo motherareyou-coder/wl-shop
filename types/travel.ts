@@ -5,6 +5,7 @@
 
 /* ===== 旅行诉求 ===== */
 export interface TravelInquiry {
+	preOrderId?: number
 	id: number
 	email?: string
 	mobile?: string
@@ -178,8 +179,8 @@ export interface CommunicationLog {
 	id: number
 	relatedType: 'CLUE' | 'PRE_ORDER' | 'ORDER'
 	relatedId: number
-	type: 'AUTO_EMAIL' | 'MANUAL_EMAIL' | 'MANUAL_INPUT' | 'SYSTEM'
-	direction: 'OUTGOING' | 'INCOMING'
+	type: 'AUTO_EMAIL' | 'MANUAL_EMAIL' | 'MANUAL_INPUT' | 'SYSTEM' | 1 | 2 | 3 | 4
+	direction: 'OUTGOING' | 'INCOMING' | 1 | 2
 	source?: string
 	content: string
 	attachments?: string
@@ -319,4 +320,55 @@ export function parseJsonArray(json?: string): string[] {
 	catch {
 		return []
 	}
+}
+
+/** App 端列表和详情使用数值状态，区别于旧的枚举名称 */
+export type BookingTab = 'travel' | 'escort' | 'preorder' | 'order'
+
+export interface BookingLine {
+	id: number
+	lineType: number
+	lineStatus?: number
+	destination?: string
+	startDate?: string
+	endDate?: string
+	amount?: number
+	ownItineraryDesc?: string
+	itineraryDetail?: string
+	assignments?: {
+		id: number
+		serviceDate: string
+		timeSlot: number
+		serviceProviderId?: number
+		serviceType?: string
+		actualPrice?: number
+	}[]
+	paymentType?: number
+	prepaymentRatio?: number
+	prepaymentAmount?: number
+	remainingAmount?: number
+	thirdPartyName?: string
+	remainingAuditStatus?: number | null
+	remainingAuditRemark?: string
+}
+
+export interface Booking {
+	id: number
+	no?: string
+	orderNo?: string
+	orderId?: number
+	status: number
+	createTime?: string
+	itinerarySummary?: string
+	orderType?: number
+	thirdPartyName?: string
+	thirdPartyInfo?: string
+	totalAmount?: number
+	onlineAmount?: number
+	thirdPartyAmount?: number
+	lines?: BookingLine[]
+}
+
+export type BookingRow = Pick<Booking, 'id' | 'createTime'> & Partial<Omit<Booking, 'status'>> & Partial<Omit<TravelInquiry, 'status'>> & {
+	status?: string | number
 }

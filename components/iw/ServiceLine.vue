@@ -1,0 +1,77 @@
+<script setup lang="ts">
+import type { BookingLine } from '~/types/travel'
+import { fmtYuan } from '~/types/travel'
+
+defineOptions({ name: 'IwServiceLine' })
+const props = defineProps<{ line: BookingLine, order: boolean, preOrderId: number, status: number }>()
+defineEmits<{ report: [line: BookingLine] }>()
+const { t } = useI18n()
+const { date, period, field } = useBookingLabels()
+const canReport = computed(() => {
+	const line = props.line
+	return props.order && Number(line.lineType) !== 1 && Number(line.lineStatus) === 5
+		&& (line.remainingAuditStatus == null || Number(line.remainingAuditStatus) === 2)
+})
+const amounts = computed(() => {
+	const line = props.line
+	return [
+		{ label: t('travel.preorder.payMethod'), value: line.paymentType ? field('pt', line.paymentType) : '' },
+		{ label: t('travel.preorder.thirdPartyPayee'), value: line.thirdPartyName },
+		{ label: t('travel.preorder.prepayRatio'), value: line.prepaymentRatio != null ? `${line.prepaymentRatio}%` : '' },
+		{ label: t('travel.preorder.prepayAmount'), value: line.prepaymentAmount != null ? fmtYuan(line.prepaymentAmount) : '' },
+		{ label: t('travel.preorder.remainingAmount'), value: line.remainingAmount != null ? fmtYuan(line.remainingAmount) : '' },
+		{ label: t('travel.order.remainingAudit'), value: line.remainingAuditStatus != null ? field('audit', line.remainingAuditStatus) : '' },
+		{ label: t('travel.order.auditRemark'), value: line.remainingAuditRemark },
+	]
+})
+</script>
+
+<template>
+	<article class="iw-panel booking-stack">
+		<div class="booking-row">
+			<h2 class="iw-title">
+				{{ line.destination || field('lt', line.lineType) }}
+			</h2>
+			<span v-if="line.lineStatus != null" class="booking-status">{{ field('line', line.lineStatus) }}</span>
+		</div>
+		<p class="booking-meta">
+			<span v-if="line.destination">{{ field('lt', line.lineType) }} · </span>{{ period(line.startDate, line.endDate) }}
+		</p>
+		<p v-if="line.ownItineraryDesc" class="booking-copy">
+			{{ line.ownItineraryDesc }}
+		</p>
+		<IwItinerary v-if="line.itineraryDetail" :detail="line.itineraryDetail" />
+		<div v-if="line.assignments?.length" class="schedule">
+			<div v-for="slot in line.assignments" :key="slot.id" class="booking-row">
+				<div>
+					<strong>{{ date(slot.serviceDate) }} · {{ field('ts', slot.timeSlot) }}</strong>
+					<p class="booking-meta">
+						<span v-if="slot.serviceType">{{ slot.serviceType }} · </span>{{ slot.serviceProviderId ? `${t('travel.preorder.staffNo')} #${slot.serviceProviderId}` : t('travel.preorder.toBeAssigned') }}
+					</p>
+				</div>
+				<span v-if="slot.actualPrice != null">{{ fmtYuan(slot.actualPrice) }}</span>
+			</div>
+		</div>
+		<IwFacts v-if="amounts.some(a => a.value)" :items="amounts" />
+		<div v-if="line.amount != null" class="booking-total booking-row">
+			<span>{{ t('travel.preorder.amount') }}</span>
+			<strong>{{ fmtYuan(line.amount) }}</strong>
+		</div>
+		<div v-if="!order && canPayLine(status, line)">
+			<IwButton arrow :to="`${$path(`/user/payment/${line.id}`)}?preOrderId=${preOrderId}`">
+				{{ t(line.paymentType === 2 ? 'iw.member.deposit' : 'travel.preorder.goPay') }}
+			</IwButton>
+		</div>
+		<div v-if="canReport">
+			<IwButton variant="outline" @click="$emit('report', line)">
+				{{ t('iw.member.balance') }}
+			</IwButton>
+		</div>
+	</article>
+</template>
+
+<style scoped>
+.schedule { padding: 4px 16px; border-radius: var(--iw-r-control); background: var(--iw-mist); }
+.schedule .booking-row { padding-block: 12px; }
+.schedule .booking-row + .booking-row { border-top: 1px solid var(--iw-border); }
+</style>

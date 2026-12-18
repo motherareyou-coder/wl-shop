@@ -14,8 +14,14 @@
 | 团队与个人 | [/en/staff](../../../pages/staff/index.vue) · [成员详情](../../../pages/staff/%5Bid%5D.vue) | 语言、专长、文字搜索，人员头像与城市替代图，指定意向人员及动态的权限边界 |
 | 攻略与阅读 | [/en/articles](../../../pages/articles/index.vue) · [攻略详情](../../../pages/articles/%5Bid%5D.vue) | 分类 URL、动态标题、无结果 noindex、富文本净化与同目的地行程 |
 | 轻量表单 | [首页询单](../../../pages/index/components/tour/AppTourCustom.vue) | IwInput、名称和邮箱校验、提交中、重试、成功弹窗 |
+| 登录和账户安全 | [登录注册](../../../pages/login/index.vue) · [密码表单](../../../components/iw/PasswordForm.vue) | 复用 login 布局。验证码倒计时、错误提示、密码显隐、原页面回跳 |
+| 个人中心和记录 | [个人中心](../../../pages/user/index.vue) · [我的旅行](../../../pages/user/my-travel/index.vue) | 复用 travel 布局和 IwAccount。查询参数保存选中分类和页码 |
+| 询单、预订单和正式订单 | [询单](../../../components/iw/InquiryDetail.vue) · [旅行订单](../../../components/iw/BookingDetail.vue) · [商城订单](../../../pages/user/orderview/%5Bid%5D.vue) | 事实字段、分项费用、行程、沟通记录、收货信息和状态操作 |
+| 付款和分享 | [旅行付款](../../../pages/user/payment/%5BlineId%5D.vue) · [分享](../../../pages/share/travel-order/%5Bid%5D.vue) | 核实付款行与金额。分享视图只取行程字段，保留后端访问限制 |
 
 [第一批首屏对照](./nuxt-reference.jpg) · [服务、团队和攻略首屏](./travel-reference.jpg) · [第二批验收](./TRAVEL-QA.md) · [静态交互规范](./system.html)
+
+[第三批账户与订单首屏](./account-reference.jpg) · [四端复测、交互清单及未覆盖项](./ACCOUNT-QA.md)
 
 ### 公共实现
 
@@ -36,6 +42,12 @@
 | IwChoices、IwOptions | 字符串 v-model。前者为文字筛选，后者为双列服务选项。勾选 optional 后允许清空 |
 | IwButton、IwIcon | 主操作默认实心。次操作用 outline 或 link。传 to 渲染链接。提交传 type、loading。独立图标按钮补上可读名称 |
 | IwInput、IwDialog | 字段使用字符串 v-model、label、error，跨列加 wide。弹窗使用布尔 v-model 与 title，支持 Escape 和焦点返回 |
+| IwAccount、IwFacts | 根组件提供唯一 H1 和返回链接。列表页可选 photo。详情页通过 actions 放状态和操作。字段按 label、value 传入，保留零值，缺失时隐藏 |
+| IwLoadState、IwEmptyList、IwPager | 先区分加载、失败、无访问权或记录不存在，再处理列表为空。用 change 事件更新页码，重试按钮触发 refresh |
+| IwServiceLine、IwItinerary、IwShopItem | 旅行服务、分日行程和商城商品分开渲染。旅行按原有分值处理，商城金额复用 ProductPrice |
+| IwProfileForm、IwPasswordForm、CodeSender | 在账户页用 IwDialog 承载编辑。密码模式为 recovery、first、change，登录邮箱验证码和密码验证码沿用原有场景号 |
+
+账户内页的栅格、状态和费用汇总复用 [account.css](../../../assets/css/iswink/account.css)，由 IwAccount 引入。宽度超过 1024px 时左侧看详情、右侧看费用和操作，较窄时按阅读顺序单列。720px 及以下的旅行记录分类排成两行，隐藏列表缩略图，保留名称、日期和状态。登录页小屏只保留窄幅风景，表单保持原有顺序。不同屏宽共用组件和状态。
 
 ## 同一份任务单给不同工具
 

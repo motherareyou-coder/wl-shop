@@ -1,6 +1,8 @@
 # iswink 前台视觉规范 v1.0
 
-[首页与设备预览](./index.html)　[交互规范](./system.html)　[电脑、平板、手机](./responsive.jpg)　[页面细节](./sections.jpg)　[规范速览](./guide.jpg)　[六个旅行页面](./travel-reference.jpg)　[旅行页验收](./TRAVEL-QA.md)
+[首页与设备预览](./index.html) · [交互规范](./system.html) · [电脑、平板、手机](./responsive.jpg) · [页面细节](./sections.jpg) · [规范速览](./guide.jpg) · [六个旅行页面](./travel-reference.jpg) · [旅行页验收](./TRAVEL-QA.md)
+
+[账户与订单首屏](./account-reference.jpg) · [账户页样板与验收](./ACCOUNT-QA.md)
 
 本版是 iswink 英文前台后续页面的设计基准。沿用 02A 的开阔景观和低饱和青绿，加入 02B 的暖白底色、少量斜体和新的 W 字标。旅行布局已接入主题。[Vue 组件、正式样板与截图验收](./IMPLEMENTATION.md) 用于团队协作。历史对比稿保留供追溯。
 
@@ -18,7 +20,9 @@ definePageMeta({ layout: 'travel' })
 
 <template>
 	<IwPageIntro :label="$t('iw.tours.label')" :title="$t('iw.plan')" :lead="$t('iw.planIntro')">
-		<IwButton :to="$path('/custom')" arrow>{{ $t('iw.tours.action') }}</IwButton>
+		<IwButton :to="$path('/custom')" arrow>
+			{{ $t('iw.tours.action') }}
+		</IwButton>
 	</IwPageIntro>
 </template>
 ```

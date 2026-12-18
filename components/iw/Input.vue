@@ -3,7 +3,7 @@ defineOptions({ name: 'IwInput', inheritAttrs: false })
 
 withDefaults(defineProps<{
 	label: string
-	type?: 'text' | 'email' | 'tel' | 'textarea' | 'number' | 'date' | 'search'
+	type?: 'text' | 'email' | 'tel' | 'textarea' | 'number' | 'date' | 'search' | 'password' | 'url'
 	required?: boolean
 	error?: string
 	wide?: boolean
@@ -11,13 +11,23 @@ withDefaults(defineProps<{
 
 const value = defineModel<string>({ required: true })
 const id = useId()
+const revealed = ref(false)
 </script>
 
 <template>
 	<div class="iw-field" :class="{ wide }">
 		<label :for="id">{{ label }} <span v-if="required" aria-hidden="true">*</span></label>
+		<div v-if="type === 'password'" class="password">
+			<input
+				:id="id" v-model="value" v-bind="$attrs" :type="revealed ? 'text' : 'password'" class="iw-input"
+				:required="required" :aria-invalid="!!error" :aria-describedby="error ? `${id}-error` : undefined"
+			>
+			<button type="button" class="iw-link" :aria-controls="id" :aria-pressed="revealed" @click="revealed = !revealed">
+				{{ $t(revealed ? 'iw.auth.hide' : 'iw.auth.show') }}
+			</button>
+		</div>
 		<textarea
-			v-if="type === 'textarea'"
+			v-else-if="type === 'textarea'"
 			:id="id" v-model="value" v-bind="$attrs" class="iw-input"
 			:required="required" :aria-invalid="!!error" :aria-describedby="error ? `${id}-error` : undefined"
 		></textarea>
@@ -33,5 +43,8 @@ const id = useId()
 <style scoped>
 .iw-field { min-width: 0; align-content: start; }
 .wide { grid-column: 1/-1; }
+.password { position: relative; min-width: 0; }
+.password .iw-input { padding-right: 5rem; }
+.password .iw-link { position: absolute; top: 50%; transform: translateY(-50%); right: 4px; padding-inline: 10px; }
 textarea { resize: vertical; min-height: 100px; }
 </style>

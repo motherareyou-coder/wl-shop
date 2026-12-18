@@ -133,10 +133,10 @@ def check_service(page, posts, full):
         submit.click()
         expect(page).to_have_url(re.compile(r"/login\?redirect=.*companion"), timeout=20000)
         assert not posts
-        login = page.locator(".mi-form__content").first
-        login.locator("input[placeholder=Email]").fill("ui-check@example.invalid")
+        login = page.locator("main form").first
+        login.locator("input[name=account]").fill("ui-check@example.invalid")
         login.locator("input[type=password]").fill("local-only-fixture")
-        login.locator("button.w-full").click()
+        login.locator("button[type=submit]").click()
         expect(page).to_have_url(re.compile(r"/companion#cp-form$"), timeout=20000)
         expect(city).to_have_value("Shanghai")
         expect(form.locator(".activity")).to_contain_text("Cultural walks")
