@@ -1,770 +1,217 @@
-<script setup lang="tsx">
-import cardsPic from '@/assets/imgs/cards.png'
-import paypalPic from '@/assets/imgs/paypal.png'
-import usdtPic from '@/assets/imgs/usdt.png'
-import { useAppStore } from '@/stores/app'
-import { pick } from 'lodash-es'
-import type { CartItem, Coupon, PayOrderSubmit } from '~/types'
+<script setup lang="ts">
+import type { Basket, Offer } from '../cart/utils'
+import type { Address, OrderDetail, PayOrderSubmit } from '~/types'
 import CouponDialog from '../cart/components/CouponDialog.vue'
-import { useCheckOut } from '../cart/utils'
-import Address from './components/Address.vue'
+import { skuParams, useCheckOut } from '../cart/utils'
 import AddressList from './components/AddressList.vue'
-import ProductInfoList from './components/ProductInfoList.vue'
 
-const router = useRouter()
-const route = useRoute()
-const orderId = route.query.orderId ? Number(route.query.orderId) : null
-const bargainRecordId = route.query.bargainRecordId ? Number(route.query.bargainRecordId) : null
-const seckillActivityId = route.query.seckillActivityId ? Number(route.query.seckillActivityId) : null
-const combinationActivityId = route.query.combinationActivityId ? Number(route.query.combinationActivityId) : null
-const combinationHeadId = route.query.combinationHeadId ? Number(route.query.combinationHeadId) : null
-const productList = ref<CartItem[]>([])
-const { shortDomain, domain } = useRuntimeConfig().public
+defineOptions({ name: 'ShopCheckout' })
+definePageMeta({ layout: 'travel', title: 'Checkout', key: route => route.fullPath.split('#')[0] })
+const { t } = useI18n()
+const { shortDomain } = useRuntimeConfig().public
 const { gtag } = useGtag()
-// 确认支付页面埋点
-gtag('event', 'screen_view', {
-	app_name: shortDomain,
-	screen_name: 'check-out',
-})
-useHead({
-	link: [{ rel: 'canonical', href: `${domain}${route.path}` }],
-	title: `${$t('Checkout')}`,
-})
-const cantUseCoupon = !!(orderId || bargainRecordId || seckillActivityId || combinationActivityId)
-
-const data = ref({
-	deliveryType: 1,
-	addressId: null,
-	receiverName: '',
-	receiverMobile: '',
-	pointStatus: true,
-	remark: '',
-	payKey: '',
-	agreed: false,
-})
-
-function onSelectAddress(v) {
-	data.value.addressId = v?.id
-	data.value.receiverName = v?.name
-	data.value.receiverMobile = v?.mobile
-}
-
-const shipOptions = ref([
-	{
-		name: $t('Standard delivery'),
-		type: 1, // 快递发货
-		expect_time: $t('Expected to be delivered within 5 ~ 14 working days'),
-	},
-])
-const appStore = useAppStore()
-const deviceType = computed(() => appStore.deviceType)
-const couponVisible = ref(false)
-const coupon = ref<Coupon | null>()
-const coupons = ref<Coupon[]>([])
-const unwatch = watch(coupons, () => {
-	if (coupons.value.length && route.query.couponId && !coupon.value) {
-		const match = coupons.value.find(c => c.id === Number(route.query.couponId))
-		coupon.value = match
-		match && unwatch()
+gtag('event', 'screen_view', { app_name: shortDomain, screen_name: 'check-out' })
+useSEO({ title: t('iw.shop.checkout'), noIndex: true })
+const route = useRoute()
+const path = useLocalePath()
+const router = useRouter()
+const user = useUserStore()
+const orderId = Number(route.query.orderId) || 0
+const activity = ['bargainRecordId', 'seckillActivityId', 'combinationActivityId'].find(key => Number(route.query[key]))
+const activityId = activity ? Number(route.query[activity]) : 0
+const promotion: Record<string, number> | undefined = activity ? { [activity]: activityId } : undefined
+if (promotion && activity === 'combinationActivityId' && Number(route.query.combinationHeadId))
+	promotion.combinationHeadId = Number(route.query.combinationHeadId)
+const { data: source, pending, error, refresh } = await useAsyncData(`checkout-source-${orderId}-${activity}-${activityId}`, async () => {
+	if (orderId) {
+		const order = await $api<OrderDetail>('trade/order/get-detail', { params: { id: orderId } })
+		return { order, items: [] as Offer[] }
 	}
+	const basket = activity ? null : await $api<Basket>('trade/cart/list')
+	return { order: null, items: basket?.validList?.filter(item => item.selected) || [] }
 })
-
-const { info, getInfo, items, additional } = useCheckOut(productList, coupon, data)
-const { data: payOptions1, refresh } = await useAPI<string[]>(
-	'pay/channel/get-enable-code-list',
-	{ params: { appId: info.value?.appId ?? 1 } },
-)
-watch(() => info.value?.appId, () => refresh())
-const Pays = [
-	{
-		// title: `${$t('Mock')} / ${$t('Debit Card')}`,
-		title: `${$t('Mock Pay')}`,
-		// image: 'https://i01.appmifile.com/webfile/globalimg/checkout/cards.png',
-		image: cardsPic,
-		key: 'mock',
-	},
-	{
-		title: 'PayPal',
-		image: paypalPic,
-		key: 'paypal',
-	},
-	{
-		title: 'USDT',
-		image: usdtPic,
-		key: 'cryptocurrencies',
-	},
-	{
-		title: 'Wallet',
-		// image: 'https://i01.appmifile.com/webfile/globalimg/checkout/cards.png',
-		image: cardsPic,
-		key: 'wallet',
-	},
-]
-const payOptions = computed(() => payOptions1.value?.length === 0 ? Pays : payOptions1.value?.map(k => Pays.find(p => p.key === k)))
-watch(payOptions1, (v) => {
-	data.value.payKey = v?.[0] || 'mock'
-}, { immediate: true })
-
-if (orderId) {
-	$api('trade/order/get-detail', {
-		params: { id: orderId },
-	}).then((res) => {
-		if (res.status !== 0)
-			return router.push($path(`/user/review/${orderId}`))
-		const { items = [], ...data } = res
-		productList.value = items
-		info.value = data
-		coupons.value = data.coupons || []
-		// coupon.value = res.couponId
-		// 	? { id: res.couponId, discountPrice: res.couponPrice }
-		// 	: null
-	})
-}
-else if (bargainRecordId) {
-	const d = useLocalStorage(`bargainRecordId-${bargainRecordId}`, {})
-	productList.value = [d.value]
-	data.value.pointStatus = false
-	additional.value = { bargainRecordId }
-	watch(() => data.value.addressId, getInfo)
-	watch(() => data.value.pointStatus, getInfo)
-	// getInfo({ bargainRecordId })
-}
-else if (seckillActivityId) {
-	const d = useLocalStorage(`seckillActivityId-${seckillActivityId}`, {})
-	productList.value = [d.value]
-	data.value.pointStatus = false
-	additional.value = { seckillActivityId }
-	watch(() => data.value.addressId, getInfo)
-	watch(() => data.value.pointStatus, getInfo)
-	// getInfo({ seckillActivityId })
-}
-else if (combinationActivityId) {
-	const d = useLocalStorage(`combinationActivityId-${combinationActivityId}`, {})
-	productList.value = [d.value]
-	data.value.pointStatus = false
-	additional.value = { combinationActivityId, combinationHeadId }
-	watch(() => data.value.addressId, getInfo)
-	watch(() => data.value.pointStatus, getInfo)
-	// getInfo({ combinationActivityId, combinationHeadId })
-}
-else {
-	$api('trade/cart/list', {}).then((res) => {
-		productList.value = res.validList.filter((d: CartItem) => d.selected)
-		productList.value.forEach((d) => {
-			d.price = d.price || d.sku.price
-		})
-		if (productList.value.length === 0)
-			router.push($path(`/user/cart`))
-	})
-	watch(items, getInfo, { deep: true })
-	watch(coupon, getInfo, { deep: true })
-	watch(
-		info,
-		(v) => {
-			if (v && v.coupons)
-				coupons.value = v.coupons
-		},
-	)
-	watch(() => data.value.pointStatus, getInfo)
-	watch(() => data.value.addressId, getInfo)
-	// getInfo()
-}
-
-const { loading, wrapLoading } = useLoading()
-const msg = $t('Please select a address.')
-
-function handleSubmit() {
-	if (!orderId) {
-		if (!data.value.addressId)
-			return ElMessage.info(msg)
-		const body: any = {
-			items: items.value,
-			...pick(data.value, [
-				'deliveryType',
-				'addressId',
-				'receiverName',
-				'receiverMobile',
-				'pointStatus',
-				'remark',
-			]),
+const order = computed(() => source.value?.order)
+const offer = shallowRef<Offer>()
+const loadingOffer = ref(!!activity)
+onMounted(() => {
+	if (order.value && order.value.status !== 0) {
+		router.replace(path(`/user/review/${orderId}`))
+		return
+	}
+	if (activity) {
+		try {
+			const value = JSON.parse(localStorage.getItem(`${activity}-${activityId}`) || 'null')
+			if ((value?.sku?.id || value?.skuId) && value?.count > 0)
+				offer.value = value
 		}
-		if (coupon.value)
-			body.couponId = coupon.value.id
-		if (bargainRecordId)
-			body.bargainRecordId = bargainRecordId
-		if (seckillActivityId)
-			body.seckillActivityId = seckillActivityId
-		if (combinationActivityId)
-			body.combinationActivityId = combinationActivityId
-		wrapLoading(
-			$api<{ id: number, payOrderId: number }>('trade/order/create', { method: 'post', body })
-				.then(res =>
-					handlePay(res.id, res.payOrderId)),
-		)
+		catch {
+			offer.value = undefined
+		}
+		loadingOffer.value = false
 	}
-	else if (info.value?.payOrderId) {
-		handlePay(orderId, info.value.payOrderId)
+})
+const lines = computed<Offer[]>(() => activity ? (offer.value ? [offer.value] : []) : source.value?.items || [])
+const address = ref<Address>()
+const note = ref('')
+const points = ref(!promotion && !orderId)
+const coupon = ref(!promotion && !orderId ? Number(route.query.couponId) || undefined : undefined)
+const { data, pending: calculating, error: quoteError, refresh: recalculate } = await useCheckOut('checkout', lines, coupon, { address, points, promotion })
+const quote = computed(() => data.value?.quote)
+const price = computed(() => order.value || quote.value?.price)
+const appId = computed(() => order.value?.appId || quote.value?.appId || 1)
+const { data: codes, pending: loadingMethods, error: methodError, refresh: reloadMethods } = await useAPI<string[]>('pay/channel/get-enable-code-list', { params: computed(() => ({ appId: appId.value })) })
+const names: Record<string, string> = { paypal: 'PayPal', cryptocurrencies: 'USDT', wallet: t('iw.member.wallet') }
+if (import.meta.dev)
+	names.mock = t('iw.shop.mock')
+const channels = computed(() => (codes.value || []).filter(code => Object.hasOwn(names, code)).map(key => ({ key, label: names[key] })))
+const channel = ref('')
+watch(channels, (rows) => {
+	if (!rows.some(row => row.key === channel.value))
+		channel.value = rows[0]?.key || ''
+}, { immediate: true })
+const busy = ref(false)
+const failed = ref(false)
+const created = ref<number>()
+const paymentLink = ref('')
+const canSubmit = computed(() => !busy.value && !created.value && !loadingMethods.value && !methodError.value && !!channel.value
+	&& price.value?.payPrice != null && (orderId
+	? order.value?.status === 0 && !!order.value.payOrderId
+	: !calculating.value && !quoteError.value && !!address.value && !!lines.value.length))
+async function submit() {
+	if (!canSubmit.value)
+		return
+	busy.value = true
+	failed.value = false
+	try {
+		const record = order.value || await $api<{ id: number, payOrderId: number }>('trade/order/create', {
+			method: 'post',
+			body: {
+				items: skuParams(lines.value, !!promotion),
+				deliveryType: 1,
+				addressId: address.value?.id,
+				receiverName: address.value?.name,
+				receiverMobile: address.value?.mobile,
+				pointStatus: points.value,
+				remark: note.value.trim(),
+				couponId: coupon.value,
+				...promotion,
+			},
+		})
+		if (!record?.id)
+			throw new Error('Missing order ID')
+		created.value = record.id
+		if (!record.payOrderId) {
+			await router.push(path(`/user/orderview/${record.id}`))
+			return
+		}
+		const result = await $api<PayOrderSubmit>('pay/order/submit', {
+			method: 'post',
+			body: { id: record.payOrderId, channelCode: channel.value, channelExtras: {} },
+		})
+		if (['url', 'iframe'].includes(result?.displayMode)) {
+			const url = new URL(result.displayContent)
+			if (url.protocol !== 'https:')
+				throw new Error('Invalid payment link')
+			paymentLink.value = url.href
+			const popup = window.open(url.href, '_blank', 'width=800,height=650')
+			if (!popup)
+				return
+			popup.opener = null
+		}
+		await router.push(`${path(`/user/review/${record.id}`)}?payOrderId=${record.payOrderId}`)
+	}
+	catch {
+		failed.value = true
+	}
+	finally {
+		busy.value = false
 	}
 }
-
-function handlePay(orderId: string | number, payOrderId: string | number) {
-	return payOrderId && $api<PayOrderSubmit>('pay/order/submit', {
-		method: 'post',
-		body: {
-			id: payOrderId,
-			channelCode: data.value.payKey,
-			channelExtras: {},
-		},
-	})
-		.then(payDisplay)
-		.finally(() => router.push($path(`/user/review/${orderId}?payOrderId=${payOrderId}`)))
-}
-
-function payDisplay({ status, displayMode, displayContent }: PayOrderSubmit) {
-	// 获取屏幕宽度和高度
-	const screenWidth = window.screen.width
-	const screenHeight = window.screen.height
-
-	const width = 800
-	const height = 650
-	// 计算新窗口的左边距和上边距，以便居中显示
-	const left = (screenWidth - width) / 2
-	const top = (screenHeight - height) / 2
-	let newWindow
-	if (displayMode === 'iframe') {
-		newWindow = window.open(displayContent, '_blank', `width=${width},height=${height},top=${top},left=${left}`)
-	}
-	else if (displayMode === 'url') {
-		newWindow = window.open(displayContent, '_blank', `width=${width},height=${height},top=${top},left=${left}`)
-	}
-	// 确保新窗口获得焦点（可选）
-	if (newWindow) {
-		newWindow.focus()
-	}
-}
-
-function clearCoupon() {
-	coupon.value = null
-}
-
-const showMore = ref(false)
-
-function CheckoutTerms() {
-	return (
-		<div class="checkout__terms">
-			<div class="mi-checkbox__item">
-				<div
-					class="checkbox-wrapper mi-checkbox__item--default mi-checkbox__item--left mi-checkbox__item--highlight checkout-footer__agree checkout-footer--terms"
-					style="display: flex"
-				>
-					<el-checkbox v-model={data.value.agreed} />
-					<span class="checkbox__content">
-						<p class="checkout-terms__item">
-							By placing an order, you have read and agreed to
-							Mi.com's
-							<a
-								class="mx-2"
-								target="_blank"
-								href="//www.mi.com/uk/support/terms/terms-of-use"
-							>
-								Terms of Use
-							</a>
-							and
-							<a
-								class="mx-2"
-								target="_blank"
-								href="//www.mi.com/uk/support/policy/privacy"
-							>
-								Privacy Policy
-							</a>
-							. PayPal is unregulated credit. T&amp;Cs &amp; late
-							fees apply. Visit www.paypal.com/uk/
-						</p>
-						<p class="checkout-terms__item">
-							I have read and agreed
-							<a
-								class="mx-2"
-								target="_blank"
-								href="//www.mi.com/uk/service/warranty/?v=0#warrant"
-							>
-								Return Policy
-							</a>
-							.
-						</p>
-					</span>
-				</div>
-			</div>
-		</div>
-	)
-}
-
-const open1 = ref(false)
-
-const payOpen = ref(true)
-const shipOpen = ref(true)
 </script>
 
 <template>
-	<CartNav v-if="!cantUseCoupon" :value="2" />
-	<div class="site-checkout">
-		<main class="site-checkout__container">
-			<article
-				class="checkout-article"
-				:class="[`checkout-article--${deviceType}`]"
-			>
-				<div
-					class="checkout-article__main"
-					:class="{ 'site-checkout__card': appStore.isPC }"
-				>
-					<section
-						class="checkout-address checkout-module"
-						:class="[`checkout-module--${deviceType}`]"
-					>
-						<div v-if="appStore.isPC" class="checkout-head">
-							<div class="checkout-head__box">
-								<div class="checkout-head__title-box">
-									<span class="checkout-head__title">
-										{{ $t('Delivery address') }}
-									</span>
-								</div>
-							</div>
-						</div>
-						<div
-							class="address-content"
-							:class="{ 'hide-more': !!orderId || !showMore }"
-						>
-							<Address v-if="orderId" :data="info" />
-							<template v-else>
-								<AddressList
-									class="show-address-content"
-									:is-checkout="true"
-									@select="onSelectAddress"
-								/>
-								<template v-if="appStore.isPC">
-									<div
-										v-if="showMore"
-										class="show-more"
-										role="button"
-										@click="showMore = false"
-									>
-										{{ $t('Close') }}
-										<i class="micon micon-up"></i>
-									</div>
-									<div
-										v-else
-										class="show-more"
-										role="button"
-										@click="showMore = true"
-									>
-										{{ $t('More') }}
-										<i class="micon micon-down"></i>
-									</div>
-								</template>
-							</template>
-						</div>
-					</section>
-					<section
-						class="checkout-remark checkout-module"
-						:class="[`checkout-module--${deviceType}`]"
-					>
-						<div class="checkout-head">
-							<div class="checkout-head__box">
-								<div class="checkout-head__title-box">
-									<span class="checkout-head__title">
-										{{ $t('Order remark') }}
-									</span>
-								</div>
-							</div>
-						</div>
-						<div class="checkout-remark__content">
-							<el-input
-								v-model="data.remark"
-								rows="5"
-								type="textarea"
-								:disabled="!!orderId"
-							/>
-						</div>
-					</section>
-					<section
-						class="checkout-delivery checkout-module"
-						:class="[`checkout-module--${deviceType}`]"
-					>
-						<div
-							class="checkout-head"
-							@click="shipOpen = !shipOpen"
-						>
-							<div
-								class="checkout-head__box"
-								:class="{
-									'checkout-head__box--open': shipOpen,
-								}"
-							>
-								<div class="checkout-head__title-box">
-									<span class="checkout-head__title">
-										{{ $t('Shipping method') }}
-									</span>
-								</div>
-								<el-icon
-									v-if="appStore.isMobile"
-									class="checkout-head__icon"
-								>
-									<ElIconArrowRight />
-								</el-icon>
-							</div>
-						</div>
-						<el-radio-group
-							v-model="data.deliveryType"
-							class="checkout-delivery__content"
-							style="display: block"
-						>
-							<template v-for="o in shipOptions" :key="o.type">
-								<section
-									v-if="
-										appStore.isPC
-											|| shipOpen
-											|| data.deliveryType === o.type
-									"
-									class="checkout-delivery-item"
-								>
-									<div
-										class="mi-radio__item"
-										@click="data.deliveryType = o.type"
-									>
-										<div
-											class="radio-wrapper mi-radio__item--card mi-radio__item--left item-box"
-											:class="{
-												'is-checked':
-													data.deliveryType
-													=== o.type,
-											}"
-										>
-											<el-radio
-												:value="o.type"
-												style="margin-right: 0"
-											/>
-											<div class="radio__content">
-												<div class="item-flex">
-													<div class="item-context">
-														<div class="item-title">
-															{{ o.name }}
-														</div>
-														<div
-															class="item-content"
-														>
-															<span
-																class="item-date"
-															>{{
-																o.expect_time
-															}}</span>
-														</div>
-													</div>
-													<div class="item-price">
-														<span>
-															<ProductPrice
-																:data="
-																	info?.price?.deliveryPrice
-																		|| info?.deliveryPrice
-																		|| $t('Free')
-																"
-																class="price-summary__item-fee"
-															/>
-														</span>
-													</div>
-												</div>
-											</div>
-										</div>
-									</div>
-								</section>
-							</template>
-						</el-radio-group>
-					</section>
-					<section
-						class="checkout-product-overview checkout-product-overview--main checkout-module"
-						:class="[`checkout-module--${deviceType}`]"
-					>
-						<ProductInfoList :data="productList" />
-					</section>
-					<section
-						class="checkout-pay checkout-module checkout-module--widescreen"
-						:class="[`checkout-module--${deviceType}`]"
-					>
-						<div class="checkout-head" @click="payOpen = !payOpen">
-							<div
-								class="checkout-head__box"
-								:class="{ 'checkout-head__box--open': payOpen }"
-							>
-								<div class="checkout-head__title-box">
-									<span class="checkout-head__title">
-										{{ $t('Payment method') }}
-									</span>
-								</div>
-								<el-icon
-									v-if="appStore.isMobile"
-									class="checkout-head__icon"
-								>
-									<ElIconArrowRight />
-								</el-icon>
-							</div>
-						</div>
-						<div class="checkout-pay__body">
-							<el-radio-group
-								v-model="data.payKey"
-								class="mi-radio__group"
-								style="display: block"
-							>
-								<template v-for="o in payOptions" :key="o.key">
-									<div
-										v-if="
-											appStore.isPC
-												|| payOpen
-												|| data.payKey === o.key
-										"
-										class="mi-radio__item radio-wrapper mi-radio__item--card mi-radio__item--left checkout-pay__item pay-item"
-										:class="{
-											'is-checked': data.payKey === o.key,
-										}"
-										@click="data.payKey = o.key"
-									>
-										<el-radio
-											:value="o.key"
-											style="margin-right: 0"
-										/>
-										<div class="radio__content">
-											<article class="pay-item__right">
-												<div class="pay-item__logo">
-													<app-image :src="o.image" :alt="o.title" />
-												</div>
-												<div class="pay-item__content">
-													<div
-														class="pay-item__title"
-													>
-														{{ o.title }}
-													</div>
-												</div>
-											</article>
-										</div>
-									</div>
-								</template>
-							</el-radio-group>
-						</div>
-					</section>
+	<IwAccount :title="t('iw.shop.checkout')" :back="orderId ? $path(`/user/orderview/${orderId}`) : $path('/user/cart')" :back-label="t(orderId ? 'iw.shop.orderLink' : 'iw.shop.backCart')">
+		<template #actions>
+			<IwShopSupport />
+		</template>
+		<IwLoadState :pending="pending || loadingOffer" :error="!!error" :missing="!!orderId && !order" @retry="refresh()">
+			<IwEmptyList v-if="!orderId && !lines.length" :title="t('iw.shop.emptyCart')" :action="t('iw.shop.backCart')" :to="$path('/user/cart')" />
+			<div v-else-if="created && !busy" class="iw-panel booking-stack" role="status">
+				<p>{{ t(failed ? 'iw.shop.payFailed' : 'iw.shop.placed') }}</p>
+				<div class="booking-actions">
+					<a v-if="paymentLink" :href="paymentLink" target="_blank" rel="noopener noreferrer" class="iw-action">{{ t('iw.shop.opened') }} <IwIcon name="out" /></a>
+					<IwButton variant="outline" arrow :to="$path(`/user/orderview/${created}`)">
+						{{ t('iw.shop.checkOrder') }}
+					</IwButton>
 				</div>
-			</article>
-			<aside class="order-summary">
-				<div
-					class="order-summary__main"
-					:class="{ 'site-checkout__card': appStore.isPC }"
-				>
-					<h2 class="order-summary__title">
-						{{ $t('Order summary') }}
-					</h2>
-					<section
-						class="checkout-product-overview checkout-product-overview--summary"
-					>
-						<ProductInfoList :data="productList" />
-					</section>
-					<section class="price-summary">
-						<div class="price-summary__total">
-							<h3>{{ $t('Total') }}</h3>
-							<ProductPrice
-								:data="info?.price?.payPrice || info?.payPrice"
-							/>
-						</div>
-						<ul class="price-summary__list">
-							<li class="price-summary__item">
-								<span class="Subtotal">
-									{{ $t('Subtotal') }}
-								</span>
-								<ProductPrice
-									:data="info?.price?.totalPrice || info?.totalPrice"
-								/>
-							</li>
-							<li
-								v-if="info?.promotions"
-								class="price-summary__item price-summary__item--saved"
-								:class="{ 'price-summary__item--open': open1 }"
-							>
-								<span>{{ $t('优惠') }}</span>
-								<span>
-									<ProductPrice
-										class="price-summary__item-fee"
-										:data="info.promotions.reduce((t, c) => t - c.discountPrice, 0)"
-									/>
-									<button class="price-summary__item-more" aria-label="price-summary">
-										<el-icon
-											class="cursor-pointer price-summary__item-more-icon"
-											@click="open1 = !open1"
-										>
-											<ElIconArrowDown />
-										</el-icon>
-									</button>
-								</span>
-								<div class="price-summary__box">
-									<ul class="price-summary__detail">
-										<li
-											v-for="(d, i) in info.promotions" :key="i"
-											class="price-summary__item"
-										>
-											<span>{{ d.description }}</span>
-											<ProductPrice
-												class="price-summary__item-fee"
-												:data="0 - d.discountPrice"
-											/>
-										</li>
-									</ul>
-								</div>
-							</li>
-							<li
-								class="price-summary__item price-summary__shipment"
-							>
-								<span class="">{{ $t('Shipping fee') }}</span>
-								<ProductPrice
-									:data="
-										info?.price?.deliveryPrice
-											|| info?.deliveryPrice
-											|| $t('Free')
-									"
-									class="price-summary__item-fee"
-								/>
-							</li>
-							<li class="price-summary__item"></li>
-						</ul>
-					</section>
-					<section v-if="!cantUseCoupon && !orderId" class="coupons-info">
-						<div class="coupons-info__header">
-							<h2 class="coupons-info__title">
-								{{ $t('Coupons') }}
-							</h2>
-							<button
-								class="mi-button--text coupons-info__view"
-								:aria-label="$t('Apply coupons')"
-								@click="couponVisible = true"
-							>
-								<u>
-									{{ $t('Apply coupons') }}
-								</u>
-								<el-icon
-									class="micon micon-link-arrow coupons-info__view-icon"
-								/>
-							</button>
-						</div>
-						<span
-							v-if="coupons.length && !orderId"
-							class="coupons-info__tip"
-						>
-							{{ coupons.length }}
-							{{ $t('coupons available') }}</span>
-						<div class="coupons-list">
-							<template v-if="coupon">
-								<div class="coupon-card coupons-list__item">
-									<ul class="coupon-card__content">
-										<li class="coupon-name card-item">
-											{{ coupon.name }}
-										</li>
-										<li
-											class="coupon-price card-item notranslate"
-										>
-											{{ $t('Value') }}:
-											<ProductPrice
-												:data="coupon.discountPrice"
-											/>
-										</li>
-										<li
-											v-if="coupon.validStartTime"
-											class="coupon-time card-item"
-										>
-											{{ $t('Expiry') }}:
-											<app-time :data="coupon.validStartTime" format="YYYY-MM-DD" />
-											-
-											<app-time :data="coupon.validEndTime" format="YYYY-MM-DD" />
-										</li>
-									</ul>
-									<el-icon
-										v-if="!orderId"
-										class="micon micon-close coupon-card__clear"
-										@click="clearCoupon"
-									/>
-								</div>
-								<!-- <strong class="coupons-info__message">
-                  The best coupon has been selected.
-                </strong> -->
-							</template>
-							<span
-								v-if="!orderId && !coupons.length"
-								class="no-used-coupon"
-							>{{ $t('No coupon used') }}</span>
-						</div>
-					</section>
-					<section v-if="!seckillActivityId && !combinationActivityId && !orderId" class="points-info">
-						<h2 class="points-info__title">
-							{{ $t('Points') }}
-						</h2>
-						<div class="points-info__tip flex items-center">
-							<app-checkbox v-model="data.pointStatus" />
-							<span style="margin: 0 0.5rem">
-								{{ $t('Points saved') }}
-							</span>
-							<ProductPrice
-								:data="
-									info?.price?.pointPrice || info?.pointPrice
-								"
-							/>
-						</div>
-					</section>
-					<el-button
-						v-if="appStore.isPC"
-						type="info"
-						class="mi-btn mi-btn--primary checkout-footer__submit--pc checkout-footer"
-						:disabled="
-							loading
-								|| !(info?.price?.totalPrice || info?.totalPrice)
-						"
-						@click.prevent="handleSubmit"
-					>
-						{{ $t('Pay Now') }}
-					</el-button>
-				</div>
-				<CartService
-					class="site-checkout__support-service"
-					:class="{ 'site-checkout__card': appStore.isPC }"
-				/>
-			</aside>
-			<!-- <CheckoutTerms v-if="appStore.isMobile" /> -->
-			<div class="checkout-footer__submit--m checkout-footer">
-				<div
-					class="checkout-footer__submit--total checkout-footer__price notranslate"
-				>
-					<div class="checkout-footer__price-total">
-						<div class="mi-price">
-							<span>{{ $t('Total') }}: </span>
-							<ProductPrice
-								:data="info?.price?.payPrice || info?.payPrice"
-							/>
-						</div>
-					</div>
-				</div>
-				<el-button
-					type="info"
-					class="checkout-footer__submit--pay"
-					:disabled="
-						loading
-							|| !(info?.price?.totalPrice || info?.totalPrice)
-					"
-					@click="handleSubmit"
-				>
-					{{ $t('Pay Now') }}
-				</el-button>
 			</div>
-		</main>
-	</div>
-	<CouponDialog
-		v-if="!orderId"
-		v-model:visible="couponVisible"
-		v-model="coupon"
-		v-model:list="coupons"
-	/>
+			<div v-else class="booking-columns">
+				<div class="booking-stack">
+					<section v-if="order" class="iw-panel booking-stack">
+						<h2 class="iw-title">
+							{{ t('iw.shop.yourAddress') }}
+						</h2>
+						<strong>{{ order.receiverName }} {{ order.receiverMobile }}</strong>
+						<p>{{ [order.receiverAreaName, order.receiverDetailAddress, order.receiverDetailAddress2, order.receiverHouseNumber].filter(Boolean).join(', ') }}</p>
+					</section>
+					<AddressList v-else v-model="address" is-checkout />
+					<section class="iw-panel booking-stack">
+						<div class="booking-row">
+							<h2 class="iw-title">
+								{{ t('iw.member.items') }}
+							</h2>
+							<span class="booking-meta">{{ t('iw.shop.delivery') }}</span>
+						</div>
+						<template v-if="order">
+							<IwShopItem v-for="item in order.items" :key="item.id" :item="item" />
+							<p v-if="order.userRemark" class="booking-copy">
+								{{ order.userRemark }}
+							</p>
+						</template>
+						<template v-else>
+							<IwBasketLine v-for="item in lines" :key="item.id || item.skuId" :item="item" :price="item.sku ? data?.prices[item.sku.id] : undefined" />
+							<IwInput v-model="note" name="remark" type="textarea" :label="t('iw.shop.orderNote')" />
+						</template>
+					</section>
+				</div>
+				<aside class="iw-panel booking-stack">
+					<h2 class="iw-title">
+						{{ t('iw.shop.summary') }}
+					</h2>
+					<template v-if="!order && !promotion">
+						<CouponDialog v-model="coupon" :coupons="quote?.coupons || []" />
+						<label class="iw-choice"><input v-model="points" type="checkbox"> {{ t('iw.shop.usePoints') }} <span class="booking-meta">{{ t('iw.shop.pointsLeft', { n: quote?.totalPoint ?? user.user.point ?? 0 }) }}</span></label>
+					</template>
+					<p v-if="calculating && !order" role="status">
+						{{ t('iw.member.loading') }}
+					</p>
+					<div v-else-if="quoteError || !price" role="alert">
+						<p class="iw-error">
+							{{ t('iw.shop.totalsError') }}
+						</p>
+						<IwButton variant="link" @click="recalculate()">
+							{{ t('travel.common.retry') }}
+						</IwButton>
+					</div>
+					<IwShopTotals v-else :price="price" :promotions="quote?.promotions" />
+					<h3>{{ t('iw.shop.payment') }}</h3>
+					<IwLoadState :pending="loadingMethods" :error="!!methodError" @retry="reloadMethods()">
+						<IwChoices v-if="channels.length" v-model="channel" :label="t('iw.shop.payment')" :items="channels" />
+						<p v-else role="status">
+							{{ t('iw.shop.noPayment') }}
+						</p>
+					</IwLoadState>
+					<p v-if="!order && !address" class="booking-meta">
+						{{ t('iw.shop.chooseAddress') }}
+					</p>
+					<p v-if="failed" class="iw-error" role="alert">
+						{{ t('iw.member.actionError') }}
+					</p>
+					<IwButton :disabled="!canSubmit" :loading="busy" arrow @click="submit">
+						{{ t(order ? 'iw.shop.pay' : 'iw.shop.submit') }}
+					</IwButton>
+				</aside>
+			</div>
+		</IwLoadState>
+	</IwAccount>
 </template>
-
-<style lang="scss">
-@import url('./index.scss');
-</style>

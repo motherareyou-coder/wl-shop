@@ -1,8 +1,10 @@
-<script setup>
-import Orderview from '../orderview/[id].vue'
+<script setup lang="ts">
+import OrderView from '../orderview/[id].vue'
+
+defineOptions({ name: 'PaymentReturn' })
+definePageMeta({ layout: 'travel', title: 'ORDER DETAILS' })
 </script>
 
 <template>
-	<!-- <CartNav :value="3" /> -->
-	<Orderview class="mt-5" />
+	<OrderView />
 </template>

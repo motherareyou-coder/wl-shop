@@ -1,266 +1,172 @@
 <script setup lang="ts">
-import { isString } from 'lodash-es'
-import type { Address, City, Country, State } from '~/types'
+import type { Address, Country } from '~/types'
 
+defineOptions({ name: 'CheckoutAddressForm' })
+const props = defineProps<{ address?: Address }>()
+const emit = defineEmits<{ saved: [id?: number] }>()
+interface Region { id: number, name: string, leaf?: boolean }
 const { t } = useI18n()
-const data = defineModel<Address>({ default: () => ({}) })
-watch(data, (v) => {
-	if (isString(v.countryId))
-		v.countryId = Number(v.countryId)
-	if (isString(v.stateId))
-		v.stateId = Number(v.stateId)
-	if (isString(v.cityId))
-		v.cityId = Number(v.cityId)
-	if (isString(v.areaId))
-		v.areaId = Number(v.areaId)
-	const cityId = v.cityId || v.areaId
-	data.value.areaCity = (v.stateId === cityId || !cityId) ? [v.stateId] : [v.stateId, cityId]
-}, { immediate: true })
-
-const paramsStore = useParamsStore()
-paramsStore.getCountries()
-const countries = computed(() => paramsStore.countries)
-
-function refreshStates() {
-	return !data.value.countryId
-		? Promise.resolve([])
-		: $api('system/area/getAreaStateByCountryId', {
-			params: { countryId: data.value.countryId },
-		}).then((res) => {
-			if (!Array.isArray(res)) {
-				res = [res]
-			}
-			return res?.map(d => ({
-				label: d.name,
-				value: d.id,
-				leaf: d.leaf, // TODO: 需要后端返回是否叶子节点
-			})) || []
-		})
-}
-function refreshCities(stateId: number) {
-	return !stateId
-		? Promise.resolve([])
-		: $api('system/area/getAreaCityByStateId', { params: { stateId } }).then((res) => {
-			if (!Array.isArray(res)) {
-				res = [res]
-			}
-			return res?.map(d => ({
-				label: d.name,
-				value: d.id,
-				leaf: true,
-			})) || []
-		})
-}
-
-const rules = {
-	name: [
-		{ required: true, message: `${t('Name')} ${t('is required')}` },
-		{
-			min: 1,
-			max: 17,
-			message: t('It should be 1-17 letters or spaces.'),
-		},
-	],
-	lastName: [
-		{ required: true, message: `${t('Last Name')} ${t('is required')}` },
-		{
-			min: 1,
-			max: 17,
-			message: t('It should be 1-17 letters or spaces.'),
-		},
-	],
-	postCode: [
-		{ required: true, message: `${t('Post code')} ${t('is required')}` },
-		{ min: 5, max: 10, message: t('It should be 5-10 digits.') },
-	],
-	areaCity: [{ required: true, message: `${t('City')} ${t('is required')}` }],
-	countryId: [{ required: true, message: `${t('Country')} ${t('is required')}` }],
-	houseNumber: [
-		{ required: true, message: `${t('House number')} ${t('is required')}` },
-		{
-			min: 1,
-			max: 10,
-			message: t('It should contain 1-10 digits or letters.'),
-		},
-	],
-	detailAddress: [
-		{ required: true, message: `${t('Address')} 1 ${t('is required')}` },
-		{
-			min: 2,
-			max: 30,
-			message: t('It should contain 2-30 letters, digits or spaces.'),
-		},
-	],
-	detailAddress2: [
-		{ required: true, message: `${t('Address')} 2 ${t('is required')}` },
-		{
-			min: 2,
-			max: 28,
-			message: t('It should contain 2-28 letters, digits or spaces.'),
-		},
-	],
-	mobile: [
-		{ required: true, message: `${t('Mobile')} ${t('is required')}` },
-		// ,
-		// {
-		// 	message: t('It should be max 11 digit number.'),
-		// 	validator(rule, v, cb) {
-		// 		if (!/^\d{1,11}$/.test(v))
-		// 			cb(new Error(t('It should be max 11 digit number.')))
-		// 		else cb()
-		// 	},
-		// },
-	],
-	email: [
-		{ required: true, message: `${t('Email')} ${t('is required')}` },
-		{
-			type: 'email',
-			message: t('It should be email format.'),
-		},
-		{
-			min: 5,
-			max: 50,
-			message: t('It should be 7-50 characters.'),
-		},
-	],
-}
-
-const CityProps = {
-	lazy: true,
-	lazyLoad(node, resolve) {
-		const { level } = node
-		if (level === 0)
-			refreshStates().then(resolve)
-		else if (level === 1)
-			refreshCities(node.value).then(resolve)
-		else
-			resolve([])
-	},
-}
-function cityChange(v) {
-	data.value.stateId = v?.[0]
-	data.value.cityId = v?.[1]
-	data.value.areaId = v?.[1] || v?.[0]
-}
-
-const columns = [
-	{
-		label: t('Country'),
-		prop: 'countryId',
-		options: countries.value,
-		width: '100%',
-		onChange: (v: number) => {
-			const country = countries.value?.find(c => c.value === v)
-			data.value.countryPhoneCode = country?.phonecode ? `+${country.phonecode}` : ''
-			data.value.areaCity = []
-			data.value.stateId = ''
-			data.value.cityId = ''
-			data.value.areaId = ''
-		},
-	},
-	{ label: t('First Name'), prop: 'name', width: '49%' },
-	{ label: t('Last Name'), prop: 'lastName', width: '49%' },
-	{ label: t('Post code'), prop: 'postCode', width: '49%' },
-	// {
-	// 	label: t('Area'),
-	// 	prop: 'areaId',
-	// 	options: states.value,
-	// 	width: '49%',
-	// 	onChange: () => {
-	// 		data.value.stateId = ''
-	// 	},
-	// },
-	{ label: t('City'), prop: 'areaCity', width: '49%' },
-	{ label: t('House number'), prop: 'houseNumber' },
-	{ label: `${t('Address')} 1`, prop: 'detailAddress' },
-	{ label: `${t('Address')} 2`, prop: 'detailAddress2' },
-	{ label: t('Mobile'), prop: 'mobile' },
-	{ label: t('Email'), prop: 'email' },
-]
-
-const formRef = ref()
-defineExpose({
-	resetFields: (...args: any) => formRef.value?.resetFields(...args),
-	clearValidate: (...args: any) => formRef.value?.clearValidate(...args),
-	validate: (...args: any) => formRef.value?.validate(...args),
+const original = props.address
+const country = ref(Number(original?.countryId) || 0)
+const state = ref(Number(original?.stateId) || 0)
+const city = ref(Number(original?.cityId || original?.areaId) || 0)
+const makeDefault = ref(!!original?.defaultStatus)
+const fields = [
+	{ key: 'name', label: 'first', min: 1, max: 17, autocomplete: 'given-name' },
+	{ key: 'lastName', label: 'last', min: 1, max: 17, autocomplete: 'family-name' },
+	{ key: 'detailAddress', label: 'street', min: 2, max: 30, autocomplete: 'address-line1' },
+	{ key: 'detailAddress2', label: 'street2', min: 2, max: 28, autocomplete: 'address-line2' },
+	{ key: 'houseNumber', label: 'house', min: 1, max: 10, autocomplete: 'off' },
+	{ key: 'postCode', label: 'post', min: 5, max: 10, autocomplete: 'postal-code' },
+	{ key: 'mobile', label: 'mobile', min: 1, max: undefined, autocomplete: 'tel-national' },
+	{ key: 'email', label: 'email', min: 5, max: 50, autocomplete: 'email' },
+] as const
+const values = reactive<Record<string, string>>(Object.fromEntries(fields.map(f => [f.key, String(original?.[f.key] || '')])))
+const params = useParamsStore()
+const countries = ref<Country[]>([])
+const states = ref<Region[]>([])
+const cities = ref<Region[]>([])
+const phone = computed(() => {
+	const code = countries.value.find(c => Number(c.id) === country.value)?.phonecode
+	return code ? `+${String(code).replace(/^\+/, '')}` : ''
 })
+const busy = ref(false)
+const loading = ref(false)
+const failed = ref(false)
+const areaError = ref(false)
+const submitted = ref(false)
+const form = ref<HTMLFormElement>()
+const errors = computed(() => Object.fromEntries(fields.map(({ key, min, max }) => {
+	const value = values[key].trim()
+	let message = ''
+	if (!value)
+		message = t('iw.shop.required')
+	else if (max && (value.length < min || value.length > max))
+		message = t('iw.shop.characterLimit', { min, max })
+	else if (key === 'email')
+		message = memberEmailError(value, t)
+	return [key, message]
+})))
+const canSelectCity = computed(() => state.value && !states.value.find(item => Number(item.id) === state.value)?.leaf)
+const needsCity = computed(() => !!canSelectCity.value && !!cities.value.length)
+async function regions(url: string, filter: Record<string, number>) {
+	const result = await $api<Region | Region[]>(url, { params: filter })
+	return Array.isArray(result) ? result : result ? [result] : []
+}
+async function load(change?: 'country' | 'state') {
+	areaError.value = false
+	loading.value = true
+	if (change === 'country') {
+		state.value = 0
+		states.value = []
+	}
+	if (change) {
+		city.value = 0
+		cities.value = []
+	}
+	try {
+		if (!countries.value.length) {
+			await params.getCountries()
+			countries.value = params.countries
+		}
+		if (country.value && change !== 'state')
+			states.value = await regions('system/area/getAreaStateByCountryId', { countryId: country.value })
+		if (canSelectCity.value)
+			cities.value = await regions('system/area/getAreaCityByStateId', { stateId: state.value })
+		if (!countries.value.length || (country.value && !states.value.length))
+			areaError.value = true
+	}
+	catch {
+		areaError.value = true
+	}
+	finally {
+		loading.value = false
+	}
+}
+onMounted(() => load())
+async function submit() {
+	submitted.value = true
+	if (busy.value || loading.value || areaError.value)
+		return
+	if (Object.values(errors.value).some(Boolean) || !country.value || !state.value || (needsCity.value && !city.value)) {
+		await nextTick()
+		form.value?.querySelector<HTMLElement>('[aria-invalid=true]')?.focus()
+		return
+	}
+	busy.value = true
+	failed.value = false
+	try {
+		const id = original?.id
+		const created = await $api<number | boolean>(`member/address/${id ? 'update' : 'create'}`, {
+			method: id ? 'put' : 'post',
+			body: {
+				...Object.fromEntries(Object.entries(values).map(([key, value]) => [key, value.trim()])),
+				id,
+				defaultStatus: makeDefault.value,
+				countryId: country.value,
+				countryPhoneCode: phone.value,
+				stateId: state.value,
+				cityId: needsCity.value ? city.value : undefined,
+				areaId: needsCity.value ? city.value : state.value,
+			},
+		})
+		emit('saved', id || (typeof created === 'number' ? created : undefined))
+	}
+	catch {
+		failed.value = true
+	}
+	finally {
+		busy.value = false
+	}
+}
 </script>
 
 <template>
-	<el-form
-		ref="formRef"
-		class="mi-form address-form mi-form-block"
-		:model="data"
-		:rules="rules"
-		size="large"
-		label-position="top"
-		require-asterisk-position="right"
-	>
-		<el-form-item
-			v-for="c in columns"
-			:key="c.prop"
-			:label="c.label"
-			:prop="c.prop"
-			class="mi-form-item address-form__item mi-form-column"
-			:style="{ width: c.width }"
-		>
-			<!-- :disabled="data.id && !editableProps.includes(c.prop)" -->
-			<el-cascader
-				v-if="c.prop === 'areaCity'"
-				:key="data.countryId"
-				v-model="data[c.prop]"
-				:props="CityProps"
-				style="width:100%"
-				@change="cityChange"
-			/>
-			<el-select
-				v-else-if="c.options"
-				v-model="data[c.prop]"
-				filterable
-				@change="c.onChange"
-			>
-				<el-option v-for="o in c.options" :key="o.value" v-bind="o" />
-			</el-select>
-			<el-input v-else v-model="data[c.prop]">
-				<template v-if="c.prop === 'mobile'" #prefix>
-					<span>{{ data.countryPhoneCode }}</span>
-				</template>
-			</el-input>
-		</el-form-item>
-		<el-checkbox v-model="data.defaultStatus" size="large">
-			{{ t('Set as default address') }}
-		</el-checkbox>
-	</el-form>
+	<form ref="form" novalidate class="booking-stack" @submit.prevent="submit">
+		<div class="fields">
+			<label class="iw-field wide">
+				{{ t('iw.shop.country') }}
+				<select v-model.number="country" name="country" class="iw-input" required :disabled="loading" :aria-invalid="submitted && !country" @change="load('country')">
+					<option :value="0" disabled>{{ t('iw.shop.chooseRegion') }}</option>
+					<option v-for="item in countries" :key="item.id" :value="item.id">{{ item.name }}</option>
+				</select>
+			</label>
+			<label v-if="country" class="iw-field" :class="{ wide: !needsCity }">
+				{{ t('iw.shop.state') }}
+				<select v-model.number="state" name="state" class="iw-input" required :disabled="loading" :aria-invalid="submitted && !state" @change="load('state')">
+					<option :value="0" disabled>{{ t('iw.shop.chooseRegion') }}</option>
+					<option v-for="item in states" :key="item.id" :value="item.id">{{ item.name }}</option>
+				</select>
+			</label>
+			<label v-if="needsCity" class="iw-field">
+				{{ t('iw.shop.city') }}
+				<select v-model.number="city" name="city" class="iw-input" required :disabled="loading" :aria-invalid="submitted && !city">
+					<option :value="0" disabled>{{ t('iw.shop.chooseRegion') }}</option>
+					<option v-for="item in cities" :key="item.id" :value="item.id">{{ item.name }}</option>
+				</select>
+			</label>
+			<p v-if="areaError" role="alert" class="wide iw-error">
+				{{ t('iw.shop.areaUnavailable') }} <IwButton variant="link" @click="load()">
+					{{ t('travel.common.retry') }}
+				</IwButton>
+			</p>
+			<IwInput v-for="f in fields" :key="f.key" v-model="values[f.key]" :label="f.key === 'mobile' ? `${t('iw.shop.mobile')} ${phone}` : f.key === 'email' ? t('iw.email') : t(`iw.shop.${f.label}`)" :name="f.key" :autocomplete="f.autocomplete" :maxlength="f.max" :type="f.key === 'email' ? 'email' : f.key === 'mobile' ? 'tel' : 'text'" required :error="submitted ? errors[f.key] : ''" />
+		</div>
+		<label class="iw-choice"><input v-model="makeDefault" type="checkbox"> {{ t('iw.shop.makeDefault') }}</label>
+		<p v-if="submitted && (!country || !state || (needsCity && !city))" role="alert" class="iw-error">
+			{{ t('iw.shop.required') }}
+		</p>
+		<p v-if="failed" role="alert" class="iw-error">
+			{{ t('iw.member.actionError') }}
+		</p>
+		<IwButton type="submit" :disabled="loading || areaError" :loading="busy">
+			{{ t('iw.shop.saveAddress') }}
+		</IwButton>
+	</form>
 </template>
 
-<style lang="scss" scoped>
-.mi-form--large:deep {
-	.mi-form-item:last-of-type{
-		margin-bottom: 10px;
-	}
-	.mi-input--large {
-		--mi-input-border-radius: 12px;
-	}
-
-	.mi-input--prefix .mi-input__wrapper {
-		padding-left: 2px;
-	}
-
-	.mi-input__prefix {
-		border-radius: var(--mi-input-border-radius, var(--mi-border-radius-base));
-		border-top-right-radius: 0;
-		border-bottom-right-radius: 0;
-		background: #f3f3f3;
-		padding: 0 8px;
-		margin-right: 15px;
-	}
-	.mi-form-item.is-required:not(.is-no-asterisk).asterisk-right>.mi-form-item__label:after,
-	.mi-form-item.is-required:not(.is-no-asterisk).asterisk-right>.mi-form-item__label-wrap>.mi-form-item__label:after {
-		color: var(--text-secondary)
-	}
-}
-</style>
-
-<style lang="scss">
-@import url('./AddressDialog.scss');
+<style scoped>
+.fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+.wide { grid-column:1/-1; }
+@media (max-width:720px) { .fields { grid-template-columns:minmax(0,1fr); } }
 </style>

@@ -1,79 +1,39 @@
 <script setup lang="ts">
-import Mobile from './components/Mobile.vue'
-import PC from './components/PC.vue'
+import type { ProductBrowseHistory } from '~/types'
 
-definePageMeta({
-	title: 'Favorites',
-	showBread: true,
-})
-const appStore = useAppStore()
-const route = useRoute()
-const { shortDomain, domain } = useRuntimeConfig().public
-
-useHead({
-	link: [{ rel: 'canonical', href: `${domain}${route.path}` }],
-	title: `${$t('Favorites')}`,
-})
+defineOptions({ name: 'MemberFavourites' })
+definePageMeta({ layout: 'travel', title: 'MemberFavourites' })
+const { t } = useI18n()
+useSEO({ title: t('iw.member.saved'), noIndex: true })
+const { page, show } = useShopPage()
+const { data, pending, error, refresh } = await useShopRecords<ProductBrowseHistory>('product/favorite/page', () => ({ pageNo: page.value, pageSize: 12 }))
+const open = ref(false)
+const target = ref<ProductBrowseHistory>()
+async function remove() {
+	if (target.value) {
+		await $api('product/favorite/delete', { method: 'delete', body: { spuId: target.value.spuId } })
+		if (page.value > 1 && data.value?.list.length === 1)
+			await show(page.value - 1)
+		else
+			await refresh()
+	}
+}
 </script>
 
 <template>
-	<div class="favorite-list" :class="[appStore.isMobile ? 'bg-white' : '']">
-		<div class="product-list__container site-container-1400">
-			<component
-				:is="{ pc: PC, mobile: Mobile }[appStore.deviceType as string]"
-			/>
-		</div>
-	</div>
+	<IwAccount :title="t('iw.member.saved')" :back="$path('/user')">
+		<template #actions>
+			<IwButton variant="outline" arrow :to="$path('/product-list')">
+				{{ t('iw.shop.browse') }}
+			</IwButton>
+		</template>
+		<IwRecords :pending="pending" :error="!!error" :data="data" :page="page" :size="12" :empty="t('iw.shop.emptyFav')" :to="$path('/product-list')" :action="t('iw.shop.browse')" @change="show" @retry="refresh()">
+			<IwShopGrid>
+				<IwProductCard v-for="item in data?.list" :id="item.spuId" :key="item.id" :name="item.spuName" :price="item.price" :photo="item.picUrl" saved @remove="target = item;open = true" />
+			</IwShopGrid>
+		</IwRecords>
+		<IwShopConfirm v-model="open" :title="t('iw.shop.cancelProduct')" :label="t('iw.shop.remove')" :action="remove">
+			<p>{{ target?.spuName }}</p>
+		</IwShopConfirm>
+	</IwAccount>
 </template>
-
-<style lang="scss">
-.favorite-list {
-	@media screen and (max-width: 720px) {
-		--grid-columns: 1;
-		--grid-gap: 16px;
-		--category-filter-width: 100px;
-		--filter-font-size: 12px;
-		--filter-item-margin-right: 8px;
-		--cat-padding-horizontal: 6px;
-	}
-	@media screen and (min-width: 721px) and (max-width: 1024px) {
-		--grid-columns: 3;
-		--grid-gap: 8px;
-		--category-filter-width: 100px;
-		--filter-font-size: 18px;
-		--filter-item-margin-right: 24px;
-		--cat-padding-horizontal: 20px;
-	}
-	@media screen and (min-width: 1025px) and (max-width: 1440px) {
-		--grid-columns: 4;
-		--grid-gap: 12px;
-		--category-filter-width: 120px;
-		--filter-font-size: 18px;
-		--filter-item-margin-right: 24px;
-		--cat-padding-horizontal: 20px;
-	}
-	@media screen and (min-width: 1441px) and (max-width: 1920px) {
-		--grid-columns: 4;
-		--grid-gap: 12px;
-		--category-filter-width: 150px;
-		--filter-font-size: 18px;
-		--filter-item-margin-right: 24px;
-		--cat-padding-horizontal: 20px;
-	}
-	@media screen and (min-width: 1921px) {
-		--grid-columns: 4;
-		--grid-gap: 16px;
-		--category-filter-width: 180px;
-		--filter-font-size: 18px;
-		--filter-item-margin-right: 24px;
-		--cat-padding-horizontal: 20px;
-	}
-	.product-list__container {
-		margin: var(--grid-gap) auto;
-		position: relative;
-		@media screen and (max-width: 720px) {
-			margin: 0 auto;
-		}
-	}
-}
-</style>

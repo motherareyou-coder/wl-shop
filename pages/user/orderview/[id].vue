@@ -85,14 +85,8 @@ async function submit() {
 	}
 }
 function openItem(item: OrderItem, review: boolean) {
-	if (review) {
-		localStorage.setItem(`orderItem-${item.id}`, JSON.stringify(item))
-		router.push(path(`/user/orderview/review/${item.id}`))
-	}
-	else {
-		localStorage.setItem('after-sale-apply', JSON.stringify(info.value))
-		router.push(`${path('/user/aftersale/apply')}?item=${item.id}`)
-	}
+	const target = review ? path(`/user/orderview/review/${item.id}`) : path('/user/aftersale/apply')
+	router.push({ path: target, query: { orderId: id, item: review ? undefined : item.id } })
 }
 </script>
 

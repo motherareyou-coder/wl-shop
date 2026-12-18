@@ -2,158 +2,51 @@
 import type { CombinationRecord } from '~/types'
 import UserGroup from './components/UserGroup.vue'
 
-definePageMeta({
-	showBread: true,
-	title: '拼团记录',
-})
-
-const appStore = useAppStore()
+defineOptions({ name: 'GroupOrders' })
+definePageMeta({ layout: 'travel', title: 'GroupOrders' })
+const { t } = useI18n()
+useSEO({ title: t('iw.member.group'), noIndex: true })
 const route = useRoute()
-const { shortDomain, domain } = useRuntimeConfig().public
-
-useHead({
-	link: [{ rel: 'canonical', href: `${domain}${route.path}` }],
-	title: `${$t('拼团记录')}`,
-})
-// 0.进行中 1.拼团成功 2.拼团失败）
-const status = ref(0)
-const statusOptions = [
-	{ value: 0, label: '进行中' },
-	{ value: 1, label: '拼团成功' },
-	{ value: 2, label: '拼团失败' },
-]
-
-function method(p: any) {
-	return $api<CombinationRecord[]>('promotion/combination-record/get-head-list', { params: { ...p, status: status.value } })
-}
-
-const now = new Date().getTime()
+const { page, show } = useShopPage()
+const dayjs = useDayjs()
+const filters = computed(() => ['forming', 'formed', 'missed'].map((key, i) => ({ key: String(i), label: t(`iw.shop.${key}`) })))
+const status = computed(() => ['1', '2'].includes(String(route.query.status)) ? String(route.query.status) : '0')
+const { data: result, pending, error, refresh } = await useAPI<CombinationRecord[] | { list: CombinationRecord[], total: number }>('promotion/combination-record/get-head-list', { params: computed(() => ({ pageNo: page.value, pageSize: 10, status: Number(status.value) })), transform: rows => rows || [] })
+const data = computed(() => Array.isArray(result.value) ? { list: result.value, total: result.value.length } : result.value)
 </script>
 
 <template>
-	<div class="miv4">
-		<div
-			:class="[
-				appStore.isPC
-					? 'site-container-1400 bg-white mb-10 mx-auto w-full p-12'
-					: '',
-			]"
-		>
-			<h1 v-if="appStore.isPC" class="user-order-list-container_title">
-				{{ $t('拼团记录') }}
-			</h1>
-			<ul v-if="appStore.isPC" class="order-list__nav">
-				<li
-					v-for="option in statusOptions"
-					:key="option.value"
-					class="title"
-					@click="status = option.value"
-				>
-					<span
-						:class="{
-							'title-active':
-								`${status}` === `${option.value}`,
-						}"
-					>
-						{{ $t(option.label) }}
-					</span>
-				</li>
-			</ul>
-			<div v-if="appStore.isMobile" class="order-list-header--mobile">
-				<ul class="flex my-1">
-					<li
-						v-for="option in statusOptions"
-						:key="option.value"
-						class="whitespace-nowrap"
-						:class="{ 'is-active': status === option.value }"
-						@click="status = option.value"
-					>
-						{{ $t(option.label) }}
-					</li>
-				</ul>
-			</div>
-			<keep-alive>
-				<app-list :key="status" :method="method">
-					<template #default="{ row }: { row: CombinationRecord }">
-						<li>
-							<div
-								class="bg-white rounded flex items-center"
-								:class="[appStore.isPC ? 'mb-5' : 'm-2']"
-								:style="appStore.isPC ? 'border: 1px solid rgb(224, 224, 224);' : ''"
-							>
-								<app-image :src="row.picUrl" :class="[appStore.isPC ? 'w-40 h-40' : 'w-28 h-28']" :alt="row.spuName" />
-								<div
-									class="flex flex-col justify-between py-2"
-									:class="appStore.isPC ? ' leading-8' : ' leading-6'"
-								>
-									<div>{{ row.spuName }}</div>
-									<div>
-										<product-price :data="row.combinationPrice" />
-									</div>
-									<div>
-										<UserGroup :id="row.id" class="mr-2" />
-										<span v-if="row.userSize != row.userCount">
-											{{ $t('还差x人成团', { number: row.userSize - row.userCount }) }}
-										</span>
-									</div>
-									<div>
-										<app-count-down
-											v-if="row.expireTime > now"
-											class="bar-items__num"
-											:end-time="row.expireTime"
-										/>
-										<span v-else>{{ $t('已过期') }}</span>
-									</div>
-								</div>
-							</div>
-						</li>
-					</template>
-				</app-list>
-			</keep-alive>
+	<IwAccount :title="t('iw.member.group')" :back="$path('/user')">
+		<div class="booking-stack">
+			<IwChoices :model-value="status" :label="t('iw.member.group')" :items="filters" tabs @update:model-value="show(1, { status: $event })" />
+			<IwRecords :data="data" :page="page" :pending="pending" :error="!!error" :empty="t('iw.shop.noGroups')" @retry="refresh()" @change="show">
+				<article v-for="row in data?.list" :key="row.id" class="iw-panel booking-row">
+					<img v-if="row.picUrl" width="92" height="92" :src="row.picUrl" alt="">
+					<div class="info">
+						<h2 class="iw-title">
+							{{ row.spuName }}
+						</h2>
+						<strong><ProductPrice :data="row.combinationPrice" plain /></strong>
+						<p v-if="row.status === 0 && row.expireTime" class="booking-meta">
+							{{ t('iw.shop.expires', { date: dayjs(row.expireTime).format('D MMM YYYY · HH:mm') }) }}
+						</p>
+					</div>
+					<div>
+						<UserGroup :id="row.id" />
+						<p v-if="row.status === 0 && row.userCount < row.userSize" class="booking-meta">
+							{{ t('iw.shop.needed', { n: row.userSize - row.userCount }) }}
+						</p>
+					</div>
+					<IwButton v-if="row.orderId" :to="$path(`/user/orderview/${row.orderId}`)" variant="link" arrow>
+						{{ t('iw.member.details') }}
+					</IwButton>
+				</article>
+			</IwRecords>
 		</div>
-	</div>
+	</IwAccount>
 </template>
 
-<style lang="scss">
-@import url('./index.scss');
-.order-list-header--mobile {
-	position: sticky;
-	top: var(--header-height);
-	background: #fff;
-	z-index: 20;
-	margin-top: -2px;
-
-	.mi-tabs__header {
-		margin: 0;
-		padding: 0 8px;
-	}
-
-	.mi-tabs__item {
-		padding: 0 20px !important;
-	}
-
-	li {
-		margin: 10px 16px;
-	}
-
-	.is-active {
-		color: var(--text-primary);
-	}
-}
-
-.order-list-wrapper--mobile {
-	.status {
-		color: #616161;
-	}
-
-	.order--paying .status,
-	.order--waiting .status {
-		color: #ff6700;
-	}
-
-	.order--paid .status,
-	.order--ship .status {
-		color: #83c44e;
-	}
-}
+<style scoped>
+.info { flex:1 1 240px; }
+img { border-radius:var(--iw-r-control); object-fit:cover; }
 </style>

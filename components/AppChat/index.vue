@@ -11,21 +11,16 @@ defineOptions({
 })
 
 const { shortDomain, kefuWsUrl } = useRuntimeConfig().public
-const route = useRoute()
 const userStore = useUserStore()
 const appStore = useAppStore()
 const chatStore = useChatStore()
 const { t } = useI18n()
 
-const showChat = computed(() => {
-	return (route.path.includes('user/cart') || route.path.includes('user/checkout')) && userStore.id
-})
 const visible = ref(false)
 const msgList = computed(() => chatStore.msgList)
 const msg = ref('')
 
-// const { status, data, send, open, close } = useWebSocket(`ws://122.190.56.101:6060/shop-server/infra/ws?token=${userStore.accessToken}`, {
-const { status, data, send, open, close } = useWebSocket(`${kefuWsUrl}?token=${userStore.accessToken}`, {
+const { status, data, open, close } = useWebSocket(`${kefuWsUrl}?token=${userStore.accessToken}`, {
 	autoReconnect: {
 		retries: 5,
 		delay: 1000,
@@ -53,7 +48,6 @@ watch(() => chatStore.openSignal, (n) => {
 })
 
 function handleSend({ type, value }: Pick<Message, 'type' | 'value'>) {
-	// console.log('handleSend:', type, value)
 	const obj = {
 		type,
 		value,
@@ -77,37 +71,24 @@ function handleSend({ type, value }: Pick<Message, 'type' | 'value'>) {
 			break
 	}
 	pushMsg(obj)
-	// todo-wl 消息列表是否从后台获取
-	// send(JSON.stringify(obj))
-	// 发送消息
-	// await KeFuApi.sendKefuMessage(data);
-	// //刷新消息
-	// await messageListRef.value.refreshMessageList();
 }
 
 // 接收消息
 function handleReceive(data: string | Message) {
-	// console.log('handleReceive', data)
 	if (!data)
 		return
-	if (data == 'pong') {
-		console.log('连接心跳...')
+	if (data === 'pong')
 		return
-	}
 	const m = isString(data) ? JSON.parse(data) : data
-	if (m.type === 'kefu_message_read_status_change') {
-		console.log('The administrator has read the message')
-		return
-	}
-	receiveHandlerMsg(m)
+	if (m.type !== 'kefu_message_read_status_change')
+		receiveHandlerMsg(m)
 }
 
 // 接收消息后处理，只能接收两种消息,文字+文字表情，图片
 async function receiveHandlerMsg(data: string) {
-	console.log('receiveHandlerMsg:', data)
 	const msgDataTemp = {}
 	switch (data.type) {
-		case 'kefu_message_type':
+		case 'kefu_message_type': {
 			// 接收到消息,消息三种类型，contentType.1 表情,文字 2.图片
 			const messageTemp = JSON.parse(data.content)
 			if (messageTemp.contentType === MessageType.Text || messageTemp.contentType === MessageType.Emoji) {
@@ -120,11 +101,11 @@ async function receiveHandlerMsg(data: string) {
 				msgDataTemp.value = messageTemp.content
 			}
 			break
+		}
 	}
 	msgDataTemp.sender = shortDomain
 	msgDataTemp.senderAvatar = new URL('@/assets/emoji/iswink.png', import.meta.url).href
 	msgDataTemp.createTime = dayjs(data.createTime).format('YYYY-MM-DD HH:mm:ss')// 将时间戳格式化为指定格式
-	console.log('接收消息，加入列表', msgDataTemp)
 	msgList.value.push(msgDataTemp)
 }
 
@@ -156,7 +137,6 @@ function replaceEmoji(content: string) {
 
 // 发送消息
 async function pushMsg(data: Message) {
-	// console.log('pushMsg:', data)
 	switch (data.type) {
 		case MessageType.Order:
 			data.value = JSON.stringify((await $api<OrderDetail>(
@@ -179,7 +159,6 @@ async function pushMsg(data: Message) {
 		},
 	})
 	msgList.value.push(data)
-	// console.log('加入msgList之后数据为：', msgList)
 }
 
 watch(data, handleReceive, { immediate: true })
@@ -198,11 +177,6 @@ useResizeObserver(computed(() => scrollbar.value?.wrapRef?.children[0]), scrollT
 </script>
 
 <template>
-	<div v-if="showChat" class="mi-livechat mi-livechat--icon-model site-cart__customer-service" @click="handleOpen">
-		<div class="support-contact__customer-service">
-			<i class="micon micon-customer-service support-contact__customer-service-icon"></i>
-		</div>
-	</div>
 	<app-modal
 		v-model="visible" :title="$t('在线客服')" :style="appStore.isMobile ? 'min-height: 100vh' : ''"
 		class="customer-service" :class="[appStore.isPC ? 'is-pc' : 'is-mobile']"

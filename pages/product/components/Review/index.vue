@@ -1,61 +1,47 @@
 <script setup lang="ts">
 import type { Review } from '~/types'
-import Mobile from './Mobile.vue'
-import PC from './PC.vue'
 
-const route = useRoute()
-const id = route.params.id
-const tags = ref([
-	{ label: $t('All'), value: 0 },
-	{ label: $t('Good'), value: 1 },
-	{ label: $t('Neutral'), value: 2 },
-	{ label: $t('Bad'), value: 3 },
-])
-const tag = ref(0)
-
-const { data, load, reset, total, loading } = useInfiteLoad<Review>(params =>
-	$api('product/comment/page', {
-		params: { ...params, spuId: id, type: tag.value },
-	}),
-)
-
-watch(tag, reset)
-
-const appStore = useAppStore()
+defineOptions({ name: 'ProductReviews' })
+const { t } = useI18n()
+const dayjs = useDayjs()
+const id = Number(useRoute().params.id)
+const tag = ref('0')
+const page = ref(1)
+const choices = computed(() => ['All', 'Good', 'Neutral', 'Bad'].map((label, i) => ({ key: String(i), label: t(label) })))
+const { data, pending, error, refresh } = await useShopRecords<Review>('product/comment/page', () => ({ spuId: id, type: Number(tag.value), pageNo: page.value, pageSize: 10 }))
 </script>
 
 <template>
-	<div
-		class="review-container"
-		:class="{ 'site-container-1400': appStore.isPC }"
-	>
-		<ul class="review-tags">
-			<li
-				v-for="t in tags"
-				:key="t.value"
-				class="review-tag"
-				:class="{ active: tag === t.value }"
-				@click="tag = t.value"
-			>
-				{{ t.label }}
-			</li>
-		</ul>
-		<el-empty v-if="!loading && total === 0" :description="$t('No data')" />
-		<div
-			v-else
-			v-infinite-scroll="load"
-			class="infinite-scroll"
-			:class="{ 'infinite-scroll--mobile': appStore.isMobile }"
-		>
-			<component
-				:is="{ pc: PC, mobile: Mobile }[appStore.deviceType as string]"
-				:data="data"
-			/>
-		</div>
-		<div v-loading="loading"></div>
-	</div>
+	<section class="booking-stack">
+		<h2 class="iw-title">
+			{{ t('iw.shop.productReviews') }}
+		</h2>
+		<IwChoices v-model="tag" :items="choices" :label="t('iw.shop.productReviews')" tabs @update:model-value="page = 1" />
+		<IwRecords :data="data" :pending="pending" :error="!!error" :page="page" :empty="t('iw.shop.noReviews')" @retry="refresh()" @change="page = $event">
+			<article v-for="entry in data?.list" :key="entry.id" class="iw-panel booking-stack">
+				<div class="booking-row">
+					<strong>{{ entry.anonymous ? t('iw.shop.anonymous') : entry.userNickname }}</strong>
+					<span v-if="entry.scores" class="score">★ {{ entry.scores }} / 5</span>
+					<span class="booking-meta">{{ dayjs(entry.createTime).format('D MMM YYYY') }}</span>
+				</div>
+				<p class="booking-copy">
+					{{ entry.content }}
+				</p>
+				<p v-if="entry.additionalContent" class="booking-copy">
+					{{ entry.additionalContent }}
+				</p>
+				<div v-if="entry.picUrls?.length || entry.additionalPicUrls?.length" class="booking-actions">
+					<img v-for="photo in [...(entry.picUrls || []), ...(entry.additionalPicUrls || [])]" :key="photo" :src="photo" :alt="entry.spuName" loading="lazy" width="100" height="100">
+				</div>
+				<p v-if="entry.replyStatus && entry.replyContent" class="booking-meta">
+					<strong>{{ t('iw.shop.replied') }}</strong> {{ entry.replyContent }}
+				</p>
+			</article>
+		</IwRecords>
+	</section>
 </template>
 
-<style lang="scss">
-@import url('./index.scss');
+<style scoped>
+.score { color:var(--iw-brand); }
+img { border-radius:var(--iw-r-control); object-fit:cover; }
 </style>

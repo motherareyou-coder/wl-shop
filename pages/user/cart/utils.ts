@@ -1,75 +1,75 @@
-import type { CartItem, Coupon, OrderSettlement } from '~/types'
+import type { Address, CartItem, Coupon, OrderSettlement, Price, SKU } from '~/types'
 
-export function useCheckOut(
-	productList: Ref<CartItem[] | null | undefined>,
-	coupon: Ref<Coupon | null | undefined>,
-	data?: any,
-) {
-	const info = ref<OrderSettlement>()
+export interface Basket {
+	validList: CartItem[]
+	invalidList: CartItem[]
+}
 
-	const items = computed(() =>
-		(productList.value || []).map(d => ({
-			skuId: d.sku?.id || d.skuId,
-			count: d.count,
-			// productId: d.id,
-			cartId: d.id,
-			productPrice: d.sku?.price || d.price,
-			categoryId: d.spu?.categoryId || d.categoryId,
-		})),
-	)
-	const additional = ref()
-	function getInfo() {
-		if (productList.value?.length) {
-			// console.log('additional.value', additional.value)
-			const params = {
-				couponId: coupon.value?.id,
-				pointStatus: data?.value?.pointStatus || false,
-				deliveryType: data?.value?.deliveryType || 1,
-				addressId: data?.value?.addressId,
-				...(additional.value || {}),
+export interface Offer extends Partial<CartItem> {
+	name?: string
+	price?: number
+	picUrl?: string
+	spuName?: string
+	spuId?: number
+	skuId?: number
+	categoryId?: number
+	count: number
+}
+
+export type Totals = Partial<Price>
+export interface Quote extends OrderSettlement {
+	coupons?: Coupon[]
+	promotions?: { description: string, discountPrice: number }[]
+}
+
+export function skuParams(lines: Offer[], omitCartId: boolean) {
+	return lines.map(row => ({
+		skuId: row.sku?.id || row.skuId,
+		count: row.count,
+		cartId: omitCartId ? undefined : row.id,
+		productPrice: row.sku?.price ?? row.price,
+		categoryId: row.spu?.categoryId ?? row.categoryId,
+	}))
+}
+
+export function useCheckOut(key: string, lines: Ref<Offer[]>, coupon: Ref<number | undefined>, options: {
+	address?: Ref<Address | undefined>
+	points?: Ref<boolean>
+	promotion?: Record<string, number>
+} = {}) {
+	const api = useNuxtApp().$api
+	const user = useUserStore()
+	const query = computed(() => {
+		if (!lines.value.length)
+			return null
+		const params: Record<string, number | boolean | undefined> = {
+			couponId: coupon.value,
+			pointStatus: options.points?.value ?? false,
+			deliveryType: 1,
+			addressId: options.address?.value?.id,
+			...options.promotion,
+		}
+		skuParams(lines.value, !!options.promotion || !user.id).forEach((line, index) => {
+			for (const [name, value] of Object.entries(line))
+				params[`items[${index}].${name}`] = value
+		})
+		return params
+	})
+	return useAsyncData(`shop-quote-${key}`, async () => {
+		if (!query.value)
+			return { quote: null, prices: {} as Record<number, number> }
+		const quote = await api<Quote>('trade/order/settlement', { params: query.value })
+		const prices: Record<number, number> = {}
+		if (!options.promotion && lines.value.length) {
+			const spuIds = lines.value.map(row => row.spu?.id ?? row.spuId)
+			const offers = await api<{ skus: (SKU & { promotionPrice?: number })[] }[]>('trade/order/settlement-product', { params: { spuIds } }).catch(() => [])
+			for (const offer of offers || []) {
+				for (const sku of offer.skus || []) {
+					if (sku.promotionPrice != null)
+						prices[sku.id] = sku.promotionPrice
+				}
 			}
-			items.value.forEach((item, i) => {
-				Object.entries(item).forEach(([k, v]) => {
-					params[`items[${i}].${k}`] = v
-				})
-			})
-			$api('trade/order/settlement', {
-				params,
-			}).then((res) => {
-				info.value = res
-			}).catch((res) => {
-				if (res.code == 1011003006)
-					coupon.value = null
-			})
-			// console.log('productList.value', productList.value)
-			const spuIds = productList.value.map((d) => {
-				d.skuId = d.sku?.id || d.skuId
-				d.spuId = d.spu?.id || d.spuId || d.id
-				return d.spuId
-			})
-			additional.value || $api('trade/order/settlement-product', { params: { spuIds } }).then((res) => {
-				productList.value?.forEach((d) => {
-					res.forEach((dd) => {
-						if (dd.spuId == d.spuId) {
-							dd.skus.forEach((sku) => {
-								if (sku.id === d.skuId) {
-									d.price = sku.promotionPrice
-								}
-							})
-						}
-					})
-				})
-			})
 		}
-		else {
-			info.value = null
-		}
-	}
-
-	return {
-		info,
-		getInfo,
-		items,
-		additional,
-	}
+		return { quote, prices }
+	}, { watch: [query] })
 }

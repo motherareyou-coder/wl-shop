@@ -1,27 +1,14 @@
-<script setup>
+<script setup lang="ts">
 import AddressList from './checkout/components/AddressList.vue'
 
-definePageMeta({
-	title: 'Delivery address',
-	showBread: true,
-})
+defineOptions({ name: 'DeliveryAddresses' })
+definePageMeta({ layout: 'travel', title: 'DeliveryAddresses' })
+const { t } = useI18n()
+useSEO({ title: t('iw.shop.address'), noIndex: true })
 </script>
 
 <template>
-	<section class="user-address--wrapper">
-		<div class="user-address">
-			<div class="page-headings">
-				<h1 class="page-headings__title" fmp-c="1">
-					{{ $t('Delivery address') }}
-				</h1>
-			</div>
-			<div class="user-address__list-wrapper">
-				<AddressList class="user-address__list" />
-			</div>
-		</div>
-	</section>
+	<IwAccount :title="t('iw.shop.address')" :back="$path('/user')">
+		<AddressList />
+	</IwAccount>
 </template>
-
-<style lang="scss">
-@import url('./address.scss');
-</style>

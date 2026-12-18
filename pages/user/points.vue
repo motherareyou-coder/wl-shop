@@ -1,97 +1,21 @@
 <script setup lang="ts">
-import type { PayWalletTransaction, PointRecord } from '~/types'
-
-const userStore = useUserStore()
-const user = computed(() => userStore.user)
-const createTime = ref([])
-const type = ref('')
-const {
-	data: list,
-	load,
-	reset,
-} = useInfiteLoad<PointRecord>(
-	params =>
-		$api('member/point/record/page', {
-			params: {
-				...params,
-				createTime: createTime.value || [],
-				addStatus: { 1: true, 2: false }[type.value],
-			},
-		}),
-	'',
-)
-watch(createTime, reset)
-watch(type, reset)
+defineOptions({ name: 'MemberPoints' })
+definePageMeta({ layout: 'travel', title: 'MemberPoints' })
+const { t } = useI18n()
+useSEO({ title: t('iw.shop.points'), noIndex: true })
+const user = useUserStore()
 </script>
 
 <template>
-	<div class="user-wallet--mobile">
-		<div class="rounded-lg bg-white flex flex-col p-4 m-2">
-			<h2 class="text-xl">
-				{{ $t('Points') }}
-			</h2>
-			<p class="text-4xl mt-4 mb-2">
-				{{ user.point }}
-			</p>
-		</div>
-		<div class="flex">
-			<div></div>
-			<div class="flex flex-col">
-				<span></span>
-				<span></span>
+	<IwAccount :title="t('iw.shop.points')" :back="$path('/user')">
+		<div class="booking-stack">
+			<div class="iw-panel booking-row">
+				<strong class="iw-heading">{{ user.user.point ?? '—' }}</strong>
+				<IwButton :to="$path('/user/signin')" arrow>
+					{{ t('iw.member.rewards') }}
+				</IwButton>
 			</div>
+			<IwLedger kind="points" />
 		</div>
-		<div v-infinite-scroll="load" class="bg-white">
-			<el-tabs v-model="type" stretch>
-				<el-tab-pane :label="$t('All')" name="" />
-				<el-tab-pane :label="$t('Earning')" :name="1" />
-				<el-tab-pane :label="$t('Spend')" :name="2" />
-			</el-tabs>
-			<ul>
-				<li v-for="item in list" :key="item.id">
-					<div>
-						<span class="title">{{ item.title }}</span>
-						<span
-							class="price-wrap"
-							:class="[
-								item.bizType === 1 ? 'increase' : 'decrease',
-							]"
-						>
-							{{ item.point }}
-						</span>
-					</div>
-					<span class="time">
-						<app-time :data="item.createTime" />
-					</span>
-				</li>
-			</ul>
-		</div>
-	</div>
+	</IwAccount>
 </template>
-
-<style lang="scss" scoped>
-.user-wallet--mobile:deep {
-	ul {
-		padding: 10px;
-		padding-top: 0;
-	}
-	li {
-		margin-bottom: 10px;
-		div {
-			display: flex;
-			justify-content: space-between;
-		}
-		.price-wrap {
-			font-weight: 900;
-			color: #333;
-			&.increase {
-				color: var(--mi-color-primary);
-			}
-		}
-		.time {
-			font-size: 12px;
-			color: var(--title-light);
-		}
-	}
-}
-</style>

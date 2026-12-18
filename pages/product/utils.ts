@@ -1,43 +1,33 @@
-import { isArray, isString, uniqBy } from 'lodash-es'
 import type { ProductDetail } from '~/types'
 
-export function useProperties(info: Ref<ProductDetail | null>) {
-	watch(
-		info,
-		(v) => {
-			v?.skus.forEach((s) => {
-				s.propertyMap = s.properties.reduce((t, p) => {
-					t[p.propertyId] = p.valueId
-					return t
-				}, {})
-			})
-		},
-		{ immediate: true },
-	)
-	const properties = computed(() => {
-		if (!info.value)
+export function useProperties(info: Ref<ProductDetail | null | undefined>) {
+	const options = computed(() => {
+		const product = info.value
+		if (!product)
 			return []
-		if (isString(info.value.propertyList)) {
-			const a = JSON.parse(info.value.propertyList)
-			if (a.length)
-				return a
-		}
-		if (isArray(info.value.propertyList))
-			return info.value.propertyList
-		const arr = info.value.skus.map(s => s.properties).flat()
-		const map: Record<any, any> = {}
-		arr.forEach((c) => {
-			const { propertyId, propertyName, valueId, valueName } = c
-			const property = map[propertyId] || {
-				id: propertyId,
-				name: propertyName,
-				values: [],
+		if (typeof product.propertyList === 'string') {
+			try {
+				const list = JSON.parse(product.propertyList)
+				if (Array.isArray(list) && list.length)
+					return list as ProductDetail['propertyList']
 			}
-			property.values.push({ id: valueId, name: valueName })
-			property.values = uniqBy(property.values, 'id')
-			map[propertyId] = property
-		})
-		return Object.values(map)
+			catch {
+				// 按实际 SKU 还原选项
+			}
+		}
+		else if (product.propertyList?.length) {
+			return product.propertyList
+		}
+		const groups = new Map<number, ProductDetail['propertyList'][number]>()
+		for (const sku of product.skus || []) {
+			for (const p of sku.properties || []) {
+				const group = groups.get(p.propertyId) || { id: p.propertyId, name: p.propertyName, values: [] as { id: number, name: string }[] }
+				if (!group.values.some(item => item.id === p.valueId))
+					group.values.push({ id: p.valueId, name: p.valueName })
+				groups.set(p.propertyId, group)
+			}
+		}
+		return [...groups.values()]
 	})
-	return properties
+	return options
 }
