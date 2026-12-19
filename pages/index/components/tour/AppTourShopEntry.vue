@@ -1,45 +1,64 @@
 <script setup lang="ts">
+import type { Product } from '~/types'
+
 defineOptions({ name: 'AppTourShopEntry' })
 
-// 礼物商城入口（附属业务，次要位置，不抢主业务 CTA）
-const shopItems = [
-	{ src: '/product-list', labelKey: 'tour.shop.allProducts', labelFallback: '全部商品', icon: 'icon:shop' },
-	{ src: '/seckill', labelKey: 'tour.shop.seckill', labelFallback: '每日秒杀', icon: 'icon:like' },
-	{ src: '/combination', labelKey: 'tour.shop.groupBuy', labelFallback: '拼团优惠', icon: 'icon:user' },
-	{ src: '/coupon', labelKey: 'tour.shop.coupon', labelFallback: '优惠券', icon: 'icon:menu' },
-]
-
-function tr(key: string, fallback: string) {
-	return $t(key) !== key ? $t(key) : fallback
-}
+// 首页与商品列表共用货源。产地只在商品资料明确提供时显示。
+type ShopPick = Product & { originCity?: string }
+const { data } = await useAPI<ShopPick[] | { list: ShopPick[] }>('product/spu/page', {
+	key: 'home-shop-picks',
+	params: { pageNo: 1, pageSize: 12 },
+	timeout: 2500,
+	retry: 0,
+	transform: (result) => {
+		const items = Array.isArray(result) ? result : result?.list
+		if (!Array.isArray(items))
+			return []
+		return items
+			.filter(item => item?.id > 0 && item.name && item.picUrl && item.stock > 0 && Number.isFinite(item.price) && item.price >= 0)
+			.slice(0, 4)
+	},
+})
+const products = computed(() => Array.isArray(data.value) ? data.value : [])
 </script>
 
 <template>
-	<section class="tour-shop site-grid site-grid--vertical-100 site-grid--full">
-		<header class="tour-shop__header">
-			<h2 class="tour-shop__title">
-				{{ tr('tour.shop.heading', '礼物商城') }}
-			</h2>
-			<p class="tour-shop__subtitle">
-				{{ tr('tour.shop.subheading', '精选惊喜礼物，为旅程增添更多美好回忆') }}
-			</p>
-		</header>
-
-		<div class="tour-shop__grid site-container">
-			<NuxtLink
-				v-for="item in shopItems"
-				:key="item.src"
-				:to="$path(item.src)"
-				class="tour-shop__card"
-			>
-				<Icon :name="item.icon" class="tour-shop__icon" />
-				<span class="tour-shop__label">{{ tr(item.labelKey, item.labelFallback) }}</span>
-				<span class="tour-shop__arrow">→</span>
-			</NuxtLink>
+	<section v-if="products.length" id="shop" class="iw-section tour-shop" aria-labelledby="shop-heading">
+		<div class="iw-container">
+			<header class="tour-shop__head">
+				<div>
+					<div class="iw-label">
+						<IwIcon name="bag" />{{ $t('iw.shop.shop') }}
+					</div>
+					<h2 id="shop-heading" class="iw-heading">
+						{{ $t('iw.shop.featureTitle') }} <em>{{ $t('iw.shop.featurePlace') }}</em>
+					</h2>
+				</div>
+				<IwButton variant="link" :to="$path('/product-list')" arrow>
+					{{ $t('iw.shop.explore') }}
+				</IwButton>
+			</header>
+			<IwRail :label="$t('iw.shop.featured')">
+				<NuxtLink v-for="item in products" :key="item.id" class="iw-card" :to="$path(`/product/${item.id}`)">
+					<div class="iw-photo">
+						<img :src="item.picUrl" :alt="item.name" width="640" height="640" loading="lazy" decoding="async">
+						<span class="tour-shop__open"><IwIcon name="out" /></span>
+					</div>
+					<span v-if="item.originCity" class="tour-shop__place">
+						<IwIcon name="pin" />{{ item.originCity }}
+					</span>
+					<div class="tour-shop__line">
+						<h3 class="iw-title">
+							{{ item.name }}
+						</h3>
+						<span class="notranslate"><ProductPrice :data="item.price" plain /></span>
+					</div>
+				</NuxtLink>
+			</IwRail>
 		</div>
 	</section>
 </template>
 
-<style lang="scss">
+<style lang="scss" scoped>
 @import url('./AppTourShopEntry.scss');
 </style>

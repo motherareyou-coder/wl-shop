@@ -4,7 +4,7 @@
 
 [账户与订单首屏](./account-reference.jpg) · [账户页样板与验收](./ACCOUNT-QA.md)
 
-[商城与会员首屏](./shop-reference.jpg) · [商城、结算与售后样板及验收](./SHOP-QA.md)
+[首页商城入口](./shop-entry.jpg) · [商城与会员首屏](./shop-reference.jpg) · [商城、结算与售后样板及验收](./SHOP-QA.md)
 
 [路线与攻略、促销首屏](./launch-reference.jpg) · [全站验收、搜索检查与部署清单](./LAUNCH-QA.md)
 
@@ -70,6 +70,7 @@ definePageMeta({ layout: 'travel' })
 
 - 一个决策区保留一个主操作 `.iw-action`。备选操作用 `.iw-action--outline` 或 `.iw-link`。切换用 `.iw-tab`，多项选择用 `.iw-choice`，绑定 `aria-pressed`。图标按钮用 `.iw-icon` 并提供可读名称。
 - 卡片组合使用 `.iw-card`、`.iw-photo`、`.iw-title`、`.iw-badge`。进入详情页用链接，打开对话框用按钮。整卡可点击时内部不再嵌套可点击控件。
+- [首页商城](../../../pages/index/components/tour/AppTourShopEntry.vue)放在攻略与常见问题之间。浅砂底、方形商品图、可选产地和原商城价格。桌面四列，平板竖屏两列，手机用 IwRail。Shop 与 Explore the shop 进入商品列表，整卡直达原商品详情。仅在开启入口后收紧中等宽度桌面导航的间距。
 - 表单使用 `.iw-panel`、`.iw-field`、`.iw-input`、`.iw-error`。标签常驻，错误用 `aria-invalid` 与 `aria-describedby` 关联。提交中禁用重复触发并注明 `aria-busy`，失败保留已填内容。
 - 目标尺寸至少 44 × 44 px。键盘焦点可见，弹层支持 Escape。横滑须有替代按钮。常规反馈 160 ms，图片切换 360 ms。减少动态效果时取消过渡，首屏轮播默认手动。
 - 目的地、路线页优先展示地点、天数、每日安排、真实价格条件和定制入口。陪同页说明城市、语言、服务边界与时段。一站式服务页交代规划和当地服务的衔接。攻略正文建议一栏、约 65 个拉丁字符宽。详情页首行放 IwBreadcrumb，手机显示首页和列表入口。人员使用接口头像，缺图时展示姓名缩写与可匹配的常驻城市风景。商城与订单复用相同按钮、卡片和表单状态。

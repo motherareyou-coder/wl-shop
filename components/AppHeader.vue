@@ -9,10 +9,12 @@ const props = defineProps({
 	mode: { type: String as () => 'mall' | 'travel', default: 'mall' },
 })
 const isTravel = computed(() => props.mode === 'travel')
+const { shopEntryEnabled } = useRuntimeConfig().public
 
 const appStore = useAppStore()
 const userStore = useUserStore()
 const sideShow = ref(false)
+const menuButton = ref<HTMLButtonElement>()
 const searchShow = ref(false)
 
 userStore.getInfo()
@@ -120,12 +122,14 @@ function handleDelete(p: CartItem) {
 		:data="categories"
 		:mode="mode"
 		:empty-label="isTravel ? $t('tour.guide.menuEmpty') : undefined"
+		@dismiss="menuButton?.focus()"
 	/>
 	<header class="site-header site-header--sticky">
-		<nav class="site-container site-header__navigation">
+		<nav class="site-container site-header__navigation" :class="{ 'with-shop': isTravel && shopEntryEnabled }">
 			<!-- 移动端汉堡菜单按钮 -->
 			<button
 				v-if="isTravel || showMobileMenu"
+				ref="menuButton"
 				class="navigation__menu-btn"
 				:aria-expanded="sideShow"
 				:aria-label="$t('iw.menu')"
@@ -165,6 +169,11 @@ function handleDelete(p: CartItem) {
 						<nuxt-link class="navigation__link" :to="$path('/staff')">
 							{{ $t('tour.nav.team') }}
 						</nuxt-link>
+					</li>
+					<li v-if="shopEntryEnabled" class="navigation__item shortcut__item travel-shortcut">
+						<NuxtLink class="navigation__link" :to="$path('/product-list')">
+							{{ $t('iw.shop.nav') }}
+						</NuxtLink>
 					</li>
 				</template>
 				<li v-else-if="appStore.isPC" class="navigation__item shortcut__item">

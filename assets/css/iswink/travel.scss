@@ -58,6 +58,16 @@
 				width: calc(100% - 48px);
 				.navigation__logo { margin-right: 12px; }
 				.navigation__item .navigation__link { font-size: 13px; padding-inline: 6px; }
+				&:where(.with-shop) {
+					.navigation__logo { --iw-logo: 120px; margin-right: 10px; }
+					.navigation__item .navigation__link { min-width: var(--iw-target); padding-inline: 5px; }
+				}
+			}
+			@media (min-width: 1200px) and (max-width: 1320px) {
+				&:where(.with-shop) {
+					.navigation__logo { margin-right: 18px; }
+					.navigation__item .navigation__link { padding-inline: clamp(6px, 3vw - 30px, 10px); }
+				}
 			}
 			@media (max-width: 1024px) {
 				.navigation__menu-btn { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; margin: 0 8px 0 -10px; color: inherit; }

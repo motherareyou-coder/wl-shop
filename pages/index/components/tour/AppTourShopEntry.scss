@@ -1,81 +1,65 @@
 .tour-shop {
-	&__header {
-		text-align: center;
-		margin-bottom: var(--mid-gap);
+	background: var(--iw-sand);
+
+	&__head {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		align-items: end;
+		gap: 24px;
+		margin-bottom: clamp(26px, 2.5vw, 44px);
+
+		.iw-label { display: flex; align-items: center; gap: 9px; margin-bottom: 13px; }
+		.iw-label .ic { width: 17px; height: 17px; }
+		.iw-heading { font-size: clamp(2.125rem, 3.2vw, 3.5rem); text-wrap: balance; line-height: 1.14; }
+		em { display: inline-block; font: italic 400 1.12em/.94 var(--iw-serif); letter-spacing: -.035em; color: var(--iw-brand); }
+		.iw-link { font-size: var(--iw-body); gap: 12px; }
 	}
 
-	&__title {
-		font-size: var(--mid-font-size);
-		font-weight: 600;
-		margin: 0 0 var(--mini-gap);
-		color: var(--text-secondary);
-	}
+	.iw-photo { aspect-ratio: 1; }
 
-	&__subtitle {
-		font-size: var(--small-font-size);
-		color: var(--text-secondary);
-		margin: 0;
-		opacity: 0.8;
-	}
-
-	&__grid {
+	&__open {
+		position: absolute;
+		inset: auto 14px 14px auto;
 		display: grid;
-		grid-template-columns: repeat(4, 1fr);
-		gap: var(--mid-gap);
+		place-items: center;
+		width: 40px;
+		height: 40px;
+		border-radius: 50%;
+		background: var(--iw-paper);
+		color: var(--iw-brand);
+		opacity: 0;
+		transition: opacity var(--iw-fast);
 	}
 
-	&__card {
+	.iw-card:is(:hover, :focus-visible) &__open { opacity: 1; }
+
+	&__place {
 		display: flex;
 		align-items: center;
-		gap: var(--small-gap);
-		padding: var(--mid-gap);
-		background: var(--background-white);
-		border-radius: 12px;
-		border: 1px solid var(--border-light);
-		transition: all 0.3s;
-
-		&:hover {
-			border-color: var(--brand-orange);
-			transform: translateY(-2px);
-			box-shadow: 0 4px 16px var(--shadow-black-a8);
-
-			.tour-shop__arrow {
-				transform: translateX(4px);
-				color: var(--brand-orange);
-			}
-		}
+		gap: 5px;
+		font-size: var(--iw-small);
+		font-weight: var(--iw-medium);
+		color: var(--iw-brand);
+		margin-top: var(--iw-space-4);
+		.ic { width: 15px; height: 15px; }
 	}
 
-	&__icon {
-		width: 28px;
-		height: 28px;
-		color: var(--brand-orange);
-		flex-shrink: 0;
+	&__line {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 8px;
+		margin-top: var(--iw-space-4);
+		.iw-title { margin: 0; font-size: clamp(1.0625rem, 1.4vw, 1.4375rem); font-weight: var(--iw-bold); overflow-wrap: anywhere; }
+		.notranslate { font-weight: var(--iw-medium); white-space: nowrap; }
 	}
 
-	&__label {
-		font-size: var(--default-font-size);
-		font-weight: 500;
-		color: var(--text-base);
-		flex: 1;
-	}
+	&__place + &__line { margin-top: 5px; }
 
-	&__arrow {
-		color: var(--text-secondary);
-		font-size: var(--default-font-size);
-		transition: all 0.3s;
-	}
-}
-
-@media screen and (max-width: 720px) {
-	.tour-shop {
-		&__grid {
-			grid-template-columns: repeat(2, 1fr);
-			gap: var(--small-gap);
-		}
-
-		&__card {
-			padding: var(--small-gap);
-		}
+	@media (max-width: 720px) {
+		&__head { align-items: start; flex-direction: column; gap: 4px; margin-bottom: 16px; }
+		&__head .iw-heading { font-size: clamp(1.875rem, 8.2vw, 2.3rem); text-wrap: initial; }
+		&__head .iw-label { margin-bottom: 10px; }
 	}
 }

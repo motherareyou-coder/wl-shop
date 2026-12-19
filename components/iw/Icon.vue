@@ -1,12 +1,16 @@
 <script setup lang="ts">
 defineOptions({ name: 'IwIcon' })
-defineProps<{ name: 'map' | 'right' | 'up' | 'out' | 'down' | 'pause' | 'play' | 'globe' | 'person' | 'menu' | 'close' | 'check' | 'pin' | 'plus' | 'spark' | 'family' | 'case' | 'temple' | 'culture' | 'camera' | 'shield' | 'calendar' | 'headset' | 'wallet' | 'heart' | 'route' | 'chat' | 'clock' | 'sun' | 'compass' }>()
+defineProps<{ name: 'bag' | 'map' | 'right' | 'up' | 'out' | 'down' | 'pause' | 'play' | 'globe' | 'person' | 'menu' | 'close' | 'check' | 'pin' | 'plus' | 'spark' | 'family' | 'case' | 'temple' | 'culture' | 'camera' | 'shield' | 'calendar' | 'headset' | 'wallet' | 'heart' | 'route' | 'chat' | 'clock' | 'sun' | 'compass' }>()
 </script>
 
 <template>
 	<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.65">
 		<g v-if="name === 'map'">
 			<path d="m2 5 6-2.5 8 3L22 3v16l-6 2.5-8-3L2 21Zm6-2.5v16m8-13v16" />
+		</g>
+		<g v-else-if="name === 'bag'">
+			<path d="M4.5 7.5h15L21 21H3L4.5 7.5Z" />
+			<path d="M8.5 10V6a3.5 3.5 0 0 1 7 0v4" />
 		</g>
 		<g v-else-if="name === 'right'">
 			<path d="M3 12h17m-7-7 7 7-7 7" />

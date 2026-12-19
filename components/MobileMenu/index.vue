@@ -10,9 +10,11 @@ const props = defineProps({
 	/** 二级分类下一条内容都没有时的提示语；不传则不显示 */
 	emptyLabel: { type: String, default: '' },
 })
+const emit = defineEmits<{ dismiss: [] }>()
 const data = toRef(props, 'data')
 // 模板里按模式切换链接地址
 const isTravel = computed(() => props.mode === 'travel')
+const { shopEntryEnabled } = useRuntimeConfig().public
 
 // 手机端缩略图只有 68 像素：同名的 -800 小图够用；不符合命名约定的地址原样返回
 const thumbUrl = (url: string) => smallPhotoUrl(url) || url
@@ -27,9 +29,18 @@ const userStore = useUserStore()
 const appStore = useAppStore()
 
 const show = defineModel()
+const closeButton = ref<HTMLButtonElement>()
+watch(show, (open) => {
+	if (open)
+		nextTick(() => closeButton.value?.focus())
+})
 function hide() {
 	show.value = false
 	currentCat.value = null
+}
+function dismiss() {
+	hide()
+	emit('dismiss')
 }
 const route = useRoute()
 watch(() => route.fullPath, hide)
@@ -47,7 +58,7 @@ watch(
 			type="checkbox"
 			class="site-slide-menu__controller"
 		>
-		<div class="site-slide-menu__wrapper">
+		<div class="site-slide-menu__wrapper" :inert="!show" @keydown.esc="dismiss">
 			<div class="site-slide-menu__card">
 				<div
 					class="site-slide-menu__header"
@@ -62,7 +73,14 @@ watch(
 								{{ currentCat?.name }}
 							</span>
 						</div>
+						<button
+							v-if="isTravel" ref="closeButton" class="iw-icon" type="button"
+							:aria-label="$t('iw.close')" @click="dismiss"
+						>
+							<IwIcon name="close" />
+						</button>
 						<el-icon
+							v-else
 							class="mi-btn mi-btn--icon mi-btn--light header__close"
 							@click="hide"
 						>
@@ -138,6 +156,11 @@ watch(
 									<nuxt-link class="navigation__link" :to="$path('/staff')">
 										{{ $t('tour.nav.team') }}
 									</nuxt-link>
+								</li>
+								<li v-if="shopEntryEnabled" class="nav__link">
+									<NuxtLink class="navigation__link" :to="$path('/product-list')" @click="hide">
+										{{ $t('iw.shop.nav') }}
+									</NuxtLink>
 								</li>
 								<li class="nav__link">
 									<nuxt-link class="navigation__link" :to="$path('/articles')">

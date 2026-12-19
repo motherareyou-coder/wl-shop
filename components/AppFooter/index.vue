@@ -2,7 +2,7 @@
 defineOptions({ name: 'AppFooter' })
 
 const { t } = useI18n()
-const { shortDomain, socialLinks } = useRuntimeConfig().public
+const { shortDomain, socialLinks, shopEntryEnabled } = useRuntimeConfig().public
 const form = ref({ email: '' })
 const rules = {
 	email: [{ type: 'email' }, { required: true }],
@@ -11,7 +11,7 @@ const rules = {
 // 攻略分类：旅行页上和导航菜单（AppHeader）是同一个请求，不会多发一次
 const { data: categoryTree } = useGuideCategories()
 
-// 页脚导航只列站内真实存在的页面。商城暂停期间不放商品 / 秒杀 / 拼团 / 积分等入口；
+// 页脚导航只列站内真实存在的页面。旅行站与商城共用同一个商品列表。
 // 隐私政策、服务条款等法务页面还没有，也不挂空链接
 // 文案和固定链接在 setup 阶段算好：翻译函数、地址函数只能在 setup 上下文里调用，
 // 放进 computed 的话，分类数据晚到时会在渲染之外被重新求值而报错
@@ -24,6 +24,8 @@ const servicesLinks = [
 	{ label: $t('tour.ctaNav.full'), src: localePath('/full') },
 	{ label: $t('tour.nav.team'), src: localePath('/staff') },
 ]
+if (shopEntryEnabled)
+	servicesLinks.push({ label: t('iw.shop.shop'), src: localePath('/product-list') })
 const allGuidesLink = { label: $t('tour.guideList.filterAll'), src: localePath('/articles') }
 const supportLinks = [
 	{ label: $t('footer.faq'), src: localePath('/#faq') },
@@ -141,6 +143,9 @@ const year = new Date().getFullYear()
 								</li>
 							</ul>
 						</div>
+						<NuxtLink v-if="shopEntryEnabled" class="mobile-shop-link" :to="$path('/product-list')">
+							<IwIcon name="bag" />{{ t('iw.shop.shop') }}<IwIcon name="out" />
+						</NuxtLink>
 						<div class="site-footer__connect">
 							<h3 class="site-footer__title">
 								{{ $t('iw.newsletter') }}
@@ -194,4 +199,12 @@ const year = new Date().getFullYear()
 
 <style lang="scss">
 @import url( './index.scss');
+</style>
+
+<style scoped>
+.mobile-shop-link { display: none; }
+@media (max-width: 720px) {
+	.mobile-shop-link { display: flex; width: 100%; align-items: center; gap: 10px; min-height: 52px; margin-bottom: 20px; color: var(--iw-paper); border-bottom: 1px solid #ffffff40; }
+	.mobile-shop-link .ic:last-child { margin-left: auto; }
+}
 </style>

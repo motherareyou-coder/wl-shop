@@ -190,6 +190,7 @@ def run(args):
             if args.journeys:
                 journeys(page,visit,sign_in,writes)
             else:
+                check_entry(page, visit)
                 interactions(page, visit, sign_in, writes, scenario)
         browser.close()
     print("Browser errors", failures)
@@ -197,6 +198,41 @@ def run(args):
     result = dict(pages=tested, errors=failures, intercepted=[entry[1] for entry in writes])
     (out / (name + ".json")).write_text(json.dumps(result, indent=2), encoding="utf8")
     assert not failures
+
+
+def check_entry(page, visit):
+    html = visit("")
+    shop = page.locator("#shop")
+    if not page.evaluate("window.__NUXT__.config.public.shopEntryEnabled"):
+        expect(shop).to_have_count(0)
+        expect(page.locator('a[href="/en/product-list"]')).to_have_count(0)
+        return
+
+    assert 'id="shop"' in html and 'href="/en/product/78"' in html
+    expect(shop.locator(".iw-card")).to_have_count(3)
+    for width in (390, 834, 1025, 1194, 1200, 1440):
+        page.set_viewport_size({"width": width, "height": 900})
+        page.evaluate("new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))")
+        expect(page.locator('footer a[href="/en/product-list"]:visible')).to_have_count(1)
+        if width > 1024:
+            expect(page.locator('.site-header a[href="/en/product-list"]')).to_be_visible()
+        else:
+            menu = button(page, "Menu")
+            menu.click()
+            drawer = page.locator(".site-slide-menu")
+            expect(drawer.get_by_role("link", name="Shop", exact=True)).to_have_attribute("href", "/en/product-list")
+            expect(button(drawer, "Close")).to_be_focused()
+            page.keyboard.press("Escape")
+            expect(menu).to_be_focused()
+    page.set_viewport_size({"width": 390, "height": 844})
+    expect(button(shop, "Next")).to_be_enabled()
+    shop.get_by_role("link", name="Explore the shop").click()
+    expect(page.locator(".goods article")).to_have_count(3)
+    page.go_back()
+    shop.locator(".iw-card").first.click()
+    expect(page.locator("main h1")).to_have_text("Morning on the Li River")
+    expect(page.locator('main a[href="/en/user/cart"]')).to_be_visible()
+    print("OK home shop entry", flush=True)
 
 
 def interactions(page, navigate, sign_in, writes, scenario):

@@ -375,6 +375,8 @@ export default defineNuxtConfig({
 		apiTargetUrl: process.env.NUXT_API_TARGET_URL || '',
 		// public中的键也可以在客户端使用
 		public: {
+			// 只控制旅行站的商城入口。发布时由 NUXT_PUBLIC_SHOP_ENTRY_ENABLED 开启。
+			shopEntryEnabled: false,
 			// API 请求基础路径 - 统一使用相对路径，走 Nitro Proxy
 			// SSR模式下走 /app-api (nitro.routeRules代理)，非SSR模式走 /api (vite.server.proxy代理)
 			apiBaseProxyPath: process.env.ENABLE_SSR === 'true' ? (process.env.NUXT_API_PROXY_PATH || '/app-api') : '/api',

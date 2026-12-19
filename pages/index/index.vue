@@ -8,7 +8,7 @@ import AppTourFloatCta from './components/tour/AppTourFloatCta.vue'
 import AppTourGuide from './components/tour/AppTourGuide.vue'
 import AppTourPackages from './components/tour/AppTourPackages.vue'
 import AppTourProcess from './components/tour/AppTourProcess.vue'
-// AppTourShopEntry（礼物商城入口）：商城暂停期间不在首页展示，恢复商城时把 import 和 <AppTourShopEntry /> 加回来即可
+import AppTourShopEntry from './components/tour/AppTourShopEntry.vue'
 import AppTourTrust from './components/tour/AppTourTrust.vue'
 
 defineOptions({ name: 'TourHome' })
@@ -17,7 +17,7 @@ definePageMeta({
 	layout: 'travel',
 })
 
-const { domain } = useRuntimeConfig().public
+const { domain, shopEntryEnabled } = useRuntimeConfig().public
 
 // SEO：首页核心关键词围绕「中国私人定制旅行」
 useSEO({
@@ -37,6 +37,7 @@ useSEO({
 		<AppTourProcess />
 		<AppTourTrust />
 		<AppTourGuide />
+		<AppTourShopEntry v-if="shopEntryEnabled" />
 		<AppTourFaq />
 
 		<AppTourFloatCta />
