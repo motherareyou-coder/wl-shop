@@ -10,8 +10,12 @@ definePageMeta({
 // SEO
 const route = useRoute()
 const { domain } = useRuntimeConfig().public
+const caseList = ref<CaseShareVO[]>(await useAllTrips())
 useSEO({
 	routeKey: 'caseList',
+	get noIndex() {
+		return !caseList.value.length
+	},
 	breadcrumbs: [
 		{ name: 'Home', url: domain },
 		{ name: 'Trip Ideas', url: `${domain}${route.path}` },
@@ -25,7 +29,6 @@ gtag('event', 'screen_view', { screen_name: 'case-list' })
 // ===== 数据源：promotion/case-share 公开分页 =====
 // 行程列表是页面主体内容，必须服务端渲染（SEO 规范 §1.2），否则搜索引擎读到的是空列表
 // 行程库全站共用一份请求（见 useTripApi），和顶部导航菜单同源；接口异常时为空数组，页面显示空态
-const caseList = ref<CaseShareVO[]>(await useAllTrips())
 
 // 精选：接口 topHome 优先，不足 3 个补最新
 const featuredCases = computed(() => {
@@ -166,6 +169,9 @@ const stats = [
 			<div class="actions">
 				<IwButton :to="$path('/custom')" arrow>
 					{{ $t('iw.tours.action') }}
+				</IwButton>
+				<IwButton :to="$path('/packages')" variant="outline">
+					{{ $t('journeys.nav') }}
 				</IwButton>
 				<IwButton :to="$path('/companion')" variant="outline">
 					{{ $t('iw.hosts.tab') }}

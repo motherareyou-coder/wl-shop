@@ -1,24 +1,5 @@
+// 域名、品牌和默认文案来自 nuxt.config.ts 的 runtimeConfig.public。
 export interface SEOConfig {
-	siteName: string
-	siteUrl: string
-	defaultTitle: string
-	defaultDescription: string
-	defaultKeywords: string[]
-	defaultImage: string
-	siteLogo: string
-	social: {
-		facebook?: {
-			appId?: string
-		}
-		twitter?: {
-			handle?: string
-		}
-	}
-	organization: {
-		name: string
-		url: string
-		logo: string
-	}
 	noIndexRoutes: string[]
 	customRoutes: {
 		[key: string]: {
@@ -35,31 +16,7 @@ export interface SEOConfig {
 }
 
 export const seoConfig: SEOConfig = {
-	siteName: process.env.NUXT_SITE_NAME || 'iswink',
-	siteUrl: process.env.DOMAIN_URL || 'https://www.iswink.com',
-	defaultTitle: process.env.NUXT_APP_TITLE_SUFFIX || 'iswink - Surprise Gifts for Love',
-	defaultDescription: process.env.NUXT_DEFAULT_DESCRIPTION || 'Discover unique surprise gifts at iswink.',
-	defaultKeywords: process.env.NUXT_DEFAULT_KEYWORDS?.split(',') || [
-		'surprise gifts',
-		'love gifts',
-		'relationship gifts',
-	],
-	defaultImage: process.env.NUXT_DEFAULT_OG_IMAGE || '',
-	siteLogo: process.env.NUXT_SITE_LOGO || '',
-	social: {
-		facebook: {
-			appId: process.env.NUXT_FACEBOOK_APP_ID || '',
-		},
-		twitter: {
-			handle: process.env.NUXT_TWITTER_HANDLE || '',
-		},
-	},
-	organization: {
-		name: process.env.NUXT_ORGANIZATION_NAME || 'iswink',
-		url: process.env.NUXT_ORGANIZATION_URL || 'https://www.iswink.com',
-		logo: process.env.NUXT_SITE_LOGO || '',
-	},
-	// 不收录的页面（路径不带语言前缀）。新增时同步 nuxt.config.ts 的 robots.disallow + sitemap.exclude
+	// 不收录的页面（路径不带语言前缀）。爬虫可读取 noindex，站点地图按允许列表生成
 	noIndexRoutes: [
 		'/user',
 		'/login',
@@ -75,8 +32,6 @@ export const seoConfig: SEOConfig = {
 		'/combination',
 		'/bargin',
 		'/coupon',
-		// 套餐页仍是中文静态占位数据，翻译并核实前不收录
-		'/packages',
 		// 商城暂停（2026-12 决策）：没有在售商品，商品列表和详情页不收录；恢复商城时删掉这两行
 		'/product-list',
 		'/product',
@@ -166,6 +121,10 @@ export const seoConfig: SEOConfig = {
 			priority: 0.8,
 			changeFreq: 'weekly',
 		},
+		staffDetail: { title: 'seo.staffList.title', description: 'seo.staffList.description' },
+		caseDetail: { title: 'seo.caseList.title', description: 'seo.caseList.description' },
+		bargain: { title: 'offers.bargain', description: 'offers.bargainLead' },
+		packageDetail: { title: 'seo.packages.title', description: 'seo.packages.description' },
 		packages: {
 			title: 'seo.packages.title',
 			description: 'seo.packages.description',

@@ -34,6 +34,7 @@ interface SEOOptions {
 	description?: string
 	keywords?: string[]
 	image?: string
+	service?: boolean
 	type?: 'website' | 'product' | 'article' | 'profile'
 	price?: number
 	currency?: string
@@ -201,7 +202,7 @@ export function useSEO(options: SEOOptions = {}) {
 	const canonical = computed(() => {
 		if (options.canonical)
 			return options.canonical
-		return `${domain}${route.path}`
+		return `${domain}${route.path.replace(/\/$/, '')}`
 	})
 
 	// 结构化数据：统一输出成一个 @graph。注意必须挂在 script 下 ——
@@ -223,6 +224,18 @@ export function useSEO(options: SEOOptions = {}) {
 			}))
 		}
 
+		if (options.service) {
+			graph.push({
+				'@type': 'Service',
+				'@id': `${canonical.value}#service`,
+				'name': title.value,
+				'description': description.value,
+				'url': canonical.value,
+				'areaServed': { '@type': 'Country', 'name': 'China' },
+				'provider': { '@type': 'Organization', '@id': `${organizationUrl || domain}/#organization`, 'name': organizationName || siteName, 'url': organizationUrl || domain },
+			})
+		}
+
 		if (options.type === 'product' && options.product) {
 			const rating = options.aggregateRating
 			graph.push(compact({
@@ -236,8 +249,8 @@ export function useSEO(options: SEOOptions = {}) {
 				},
 				'offers': {
 					'@type': 'Offer',
-					'price': options.price || 0,
-					'priceCurrency': options.currency || 'USD',
+					'price': (options.price || 0) / 100,
+					'priceCurrency': options.currency === '$' ? 'USD' : options.currency || 'USD',
 					'availability': options.availability || 'https://schema.org/InStock',
 					'url': canonical.value,
 				},
@@ -304,7 +317,7 @@ export function useSEO(options: SEOOptions = {}) {
 			? {
 					script: [{
 						type: 'application/ld+json',
-						innerHTML: JSON.stringify({ '@context': 'https://schema.org', '@graph': schemaGraph.value }),
+						innerHTML: JSON.stringify({ '@context': 'https://schema.org', '@graph': schemaGraph.value }).replace(/</g, '\\u003C'),
 					}],
 				}
 			: {}),
@@ -316,10 +329,8 @@ export function useSEO(options: SEOOptions = {}) {
 			{ property: 'og:title', content: title.value },
 			{ property: 'og:description', content: description.value },
 			{ property: 'og:image', content: image.value },
-			{ property: 'og:url', content: canonical.value },
 			{ property: 'og:type', content: options.type === 'profile' ? 'profile' : (options.type || 'website') },
 			{ property: 'og:site_name', content: siteName },
-			{ property: 'og:locale', content: locale.value },
 			{ name: 'twitter:card', content: 'summary_large_image' },
 			{ name: 'twitter:site', content: twitterHandle },
 			{ name: 'twitter:title', content: title.value },

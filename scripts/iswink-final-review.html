@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>iswink · 02A 全站验收</title>
+<style>
+* { box-sizing:border-box }
+:root { --ink:#132f2c; --brand:#116659; --rule:#dce5de; --muted:#526966; --soft:#e2efea; --paper:#fffefa; }
+body { margin:0; background:#edf1ed; color:var(--ink); font:14px/1.55 system-ui,"Microsoft Yahei",sans-serif }
+select,button { color:inherit; font:inherit; cursor:pointer; border:0; background:none; border-radius:9px; min-height:40px; padding:8px 12px }
+select { border:1px solid var(--rule); background:var(--paper); max-width:100% }
+button { font-weight:500 }
+button:hover { background:#edf3ef }
+button[aria-pressed=true] { color:#fff; background:var(--brand) }
+:focus-visible { outline:3px solid #b1762e; outline-offset:1px }
+header { display:flex; flex-wrap:wrap; align-items:center; gap:16px 30px; padding:20px 3vw; background:var(--paper); border-bottom:1px solid var(--rule) }
+header img { width:132px }
+h1 { font-size:17px; font-weight:600; margin:0 }
+header small { color:var(--muted); margin-left:auto; font-size:13px }
+#groups,.tools,.devices,.choices { display:flex; align-items:center; gap:5px; flex-wrap:wrap }
+.tools { position:sticky; top:0; z-index:2; background:var(--paper); border-bottom:1px solid var(--rule); padding:10px 3vw; justify-content:space-between; gap:10px }
+#select { width:205px }
+.devices { padding:3px; border-radius:12px; background:#f0f4ef }
+.devices button { min-height:36px; font-size:13px }
+h2 { font-size:22px; margin:0; letter-spacing:.02em }
+.heading { padding:24px 3vw 18px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px }
+#source,#caption { font-size:13px; color:var(--muted) }
+#source { border:1px solid #c5d6ce; border-radius:18px; padding:5px 12px }
+.stage { padding:0 2.5vw 46px; overflow:auto; text-align:center }
+#shot { display:block; margin:auto; max-width:100%; background:white; border-radius:10px; box-shadow:0 6px 32px #24463e14 }
+.native #shot { max-width:none }
+#switch,.arrows button { color:var(--brand); border:1px solid var(--rule) }
+.arrows button { font-size:18px; line-height:1 }
+#switch[aria-pressed=true] { color:white }
+@media(max-width:800px) {
+ header { padding:14px; gap:10px }
+ header img { width:100px }
+ header small { display:none }
+ #groups { width:100%; justify-content:space-between }
+ #groups button { padding:6px 7px; font-size:13px }
+ .tools { padding:8px 12px; gap:6px }
+ .tools,.devices button,select,button { font-size:12px }
+ .choices { flex:1; flex-wrap:nowrap; min-width:0 }
+ .arrows { display:none }
+ #select { width:100%; min-width:0 }
+ .devices { width:100%; order:3; flex-wrap:nowrap; gap:2px }
+ .devices button { flex:1; padding:3px 0; white-space:nowrap; min-height:34px }
+ #engine,#switch { padding:5px }
+ .heading { padding:14px 12px }
+ h2 { font-size:18px }
+ #source { padding:0; border:0 }
+}
+</style>
+</head>
+<body>
+<header>
+ <img src="./iswink.svg" alt="iswink"><h1>青碧漓江 · 全站验收</h1>
+ <nav id="groups" aria-label="页面分组"></nav><small id="total"></small>
+</header>
+<div class="tools">
+ <div class="choices">
+  <div class="arrows"><button id="prev" aria-label="上一页">←</button></div>
+  <select id="select" aria-label="选择页面"></select>
+  <div class="arrows"><button id="next" aria-label="下一页">→</button></div>
+ </div>
+ <div class="devices" aria-label="视口宽度">
+  <button value="390">手机 390</button><button value="834">竖屏 834</button>
+  <button value="1194">横屏 1194</button><button value="1440">桌面 1440</button>
+ </div>
+ <div>
+  <select id="engine" aria-label="浏览器引擎"><option value="chromium">Chromium</option><option value="webkit">WebKit</option></select>
+  <button id="switch" aria-pressed="false">原尺寸</button>
+ </div>
+</div>
+<main>
+ <div class="heading">
+  <div><h2 id="title"></h2><div id="caption" aria-live="polite"></div></div>
+  <span id="source"></span>
+ </div>
+ <div class="stage"><img id="shot" alt=""></div>
+</main>
+<script>
+const data = [] /*MANIFEST*/
+const $ = q => document.querySelector(q)
+const params = new URLSearchParams(location.hash.slice(1))
+const sizes = ['390','834','1194','1440']
+let group = data.find(s => s.key === params.get('g')) || data[0]
+let width = sizes.includes(params.get('w')) ? params.get('w') : innerWidth <= 660 ? '390' : '1440'
+if (params.get('e') === 'webkit') $('#engine').value = 'webkit'
+const count = data.reduce((n,s) => n+s.pages.length,0)
+$('#total').textContent = count + ' 个页面状态 · ' + count*8 + ' 张全页截图'
+for (const item of data) {
+ const b = document.createElement('button')
+ b.value = item.key
+ b.textContent = item.title
+ b.onclick = () => choose(item)
+ $('#groups').append(b)
+}
+function choose(item,page) {
+ group = item
+ $('#select').replaceChildren(...group.pages.map((p,i) => new Option(String(i+1).padStart(2,'0')+'  '+p.title,p.key)))
+ if (group.pages.some(p => p.key===page)) $('#select').value = page
+ for(const el of $('#groups').children) el.setAttribute('aria-pressed',el.value===group.key)
+ show()
+}
+function show() {
+ const item = group.pages[$('#select').selectedIndex]
+ const engine = $('#engine').value
+ for (const el of $('.devices').children) el.setAttribute('aria-pressed',el.value===width)
+ $('#title').textContent = item.title
+ $('#caption').textContent = group.title+'  /  '+($('#select').selectedIndex+1)+' of '+group.pages.length+'  ·  '+width+' px  ·  '+$('#engine').selectedOptions[0].text
+ $('#source').textContent = item.note
+ $('#shot').alt = item.title+'，'+width+' 像素宽，全页截图'
+ $('#shot').width = Number(width)
+ $('#shot').src = './'+[group.key,engine,item.key+'-'+width+'.jpg'].join('/')
+ location.replace('#'+new URLSearchParams({g:group.key,p:item.key,w:width,e:engine}))
+ $('.stage').scrollLeft=0
+ window.scrollTo(0,0)
+}
+function step(n) {
+ $('#select').selectedIndex=($('#select').selectedIndex+n+group.pages.length)%group.pages.length
+ show()
+}
+$('#prev').onclick=()=>step(-1)
+$('#next').onclick=()=>step(1)
+$('#select').onchange=show
+$('#engine').onchange=show
+for (const el of $('.devices').children) el.onclick=()=>{ width=el.value; show() }
+$('#switch').onclick=() => {
+ const on=$('.stage').classList.toggle('native')
+ $('#switch').setAttribute('aria-pressed',on)
+ $('#switch').textContent=on?'适应宽度':'原尺寸'
+}
+choose(group,params.get('p'))
+</script>
+</body>
+</html>

@@ -79,7 +79,7 @@ useSEO({
 		return isFiltered.value ? `China travel guides about ${selectedName.value}, written by the iswink planning team.` : undefined
 	},
 	get noIndex() {
-		return !visibleGuides.value.length
+		return selectedId.value > 0 && !visibleGuides.value.some(guide => guide.indexable)
 	},
 	get breadcrumbs() {
 		return [
@@ -93,11 +93,15 @@ useSEO({
 
 <template>
 	<div>
-		<IwPageIntro :label="t('iw.journal.label')" :title="t('iw.journal.title')" :accent="t('iw.journal.accent')" :lead="t(guides.length || error ? 'iw.journal.lead' : 'iw.journal.empty')" :photo="hero?.photo">
+		<IwPageIntro :label="t('iw.journal.label')" :title="t('iw.journal.title')" :accent="t('iw.journal.accent')" :lead="t('iw.journal.lead')" :photo="hero?.photo">
 			<IwButton v-if="!guides.length" :to="$path('/case')" arrow>
 				{{ t('iw.allTrips') }}
 			</IwButton>
 		</IwPageIntro>
+
+		<IwSection v-if="!selectedId" :title="t('planning.title')" :intro="t('planning.intro')">
+			<IwPlanningCards />
+		</IwSection>
 
 		<section v-if="guides.length || pending || error || selectedId" class="iw-container directory" :aria-label="t('iw.journal.all')">
 			<div v-if="categoryError" role="alert">
@@ -138,7 +142,7 @@ useSEO({
 			</div>
 		</section>
 
-		<IwSection v-if="trips.length" :tone="guides.length ? 'mist' : 'paper'" :title="t('iw.ideas')" :intro="t('iw.ideasIntro')" :action="t('iw.allTrips')" :to="$path('/case')">
+		<IwSection v-if="trips.length" tone="mist" :title="t('iw.ideas')" :intro="t('iw.ideasIntro')" :action="t('iw.allTrips')" :to="$path('/case')">
 			<IwRail :label="t('iw.ideas')">
 				<TripCard v-for="trip in trips.slice(0, 4)" :key="trip.id" :item="trip" />
 			</IwRail>

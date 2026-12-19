@@ -2,12 +2,12 @@
 import type { StaffVO } from '~/composables/useStaffApi'
 
 defineOptions({ name: 'IwStaffCard' })
-defineProps<{ item: StaffVO, book?: boolean, detailed?: boolean }>()
+defineProps<{ item: StaffVO, book?: boolean, detailed?: boolean, heading?: 'h2' | 'h3' }>()
 </script>
 
 <template>
 	<div class="staff-card">
-		<IwCard :to="$path(`/staff/${item.id}`)" :title="item.name" :action="$t('iw.profile')">
+		<IwCard :heading="heading" :to="$path(`/staff/${item.id}`)" :title="item.name" :action="$t('iw.profile')">
 			<template #media>
 				<IwPortrait :item="item" />
 				<span v-if="item.rating" class="iw-badge">★ {{ item.rating }}</span>

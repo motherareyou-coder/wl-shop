@@ -21,6 +21,7 @@ const { domain } = useRuntimeConfig().public
 
 // SEO：首页核心关键词围绕「中国私人定制旅行」
 useSEO({
+	type: 'website',
 	routeKey: 'home',
 	breadcrumbs: [{ name: 'Home', url: domain }],
 })

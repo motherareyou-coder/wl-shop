@@ -35,13 +35,34 @@ PAGES = {
 }
 
 
-def gallery(out):
+EXTRA = {
+    "routes": ("/packages", "套餐总览", "China tour packages"),
+    "silkroad": ("/packages/silk-road", "丝绸之路", "12 days on China’s Silk Road"),
+    "yunnan": ("/packages/yunnan", "云南", "8 days in Yunnan"),
+    "tibet": ("/packages/tibet", "西藏", "A 10-day Tibet itinerary"),
+    "hangzhou": ("/packages/jiangnan", "江南", "6 days in Shanghai, Suzhou and Hangzhou"),
+    "beijing": ("/packages/beijing", "北京", "5 days in Beijing for a first visit"),
+    "chengdu": ("/packages/chengdu", "成都", "4 days in Chengdu"),
+    "flash": ("/seckill", "秒杀", "Flash offers"),
+    "groups": ("/combination", "拼团", "Group offers"),
+    "invite": ("/bargin", "砍价活动", "Invite a friend"),
+    "friend": ("/bargin/303?recordId=402", "好友助力", "Morning on the Li River"),
+    "deal": ("/bargin/303?recordId=403", "砍价成功", "Morning on the Li River"),
+    "flashProduct": ("/product/78?seckillActivityId=302", "秒杀详情", "Morning on the Li River"),
+    "groupProduct": ("/product/78?combinationActivityId=301", "拼团详情", "Morning on the Li River"),
+    "offerProduct": ("/product/78?bargainActivityId=303", "砍价商品", "Morning on the Li River"),
+}
+
+
+def gallery(out, pages):
     html = Path(__file__).with_name("iswink-review.html").read_text(encoding="utf8")
-    nav = "\n".join(f'<button value="{name}" aria-pressed="{str(name == "shop").lower()}">{title}</button>'
-                    for name, (_, title, _) in PAGES.items())
+    nav = "\n".join(f'<button value="{name}" aria-pressed="{str(name == next(iter(pages))).lower()}">{title}</button>'
+                    for name, (_, title, _) in pages.items())
     html = re.sub(r'(<nav .*?>).*?</nav>', r"\1" + nav + "</nav>", html, flags=re.S)
     html = re.sub(r"find\('#caption'\).textContent = .*", "find('#caption').textContent = title + ' · 本地模拟数据，未发布'", html)
     html = html.replace("02A · 旅行页面验收", "02A · 商城与会员").replace("四端页面对照", "商城与会员四端对照")
+    if pages is EXTRA:
+        html=html.replace("商城与会员","套餐与促销")
     (out / "index.html").write_text(html, encoding="utf8")
 
 
@@ -62,7 +83,8 @@ def run(args):
     api = f"http://127.0.0.1:{args.fixture}/app-api"
     out = args.out / args.browser
     out.mkdir(parents=True, exist_ok=True)
-    gallery(args.out)
+    pages = EXTRA if args.journeys else PAGES
+    gallery(args.out, pages)
     failures, writes, tested = [], [], []
     scenario = {}
     current = "init"
@@ -71,7 +93,9 @@ def run(args):
         request = route.request
         target = urlsplit(request.url)
         if request.method in ("GET", "HEAD", "OPTIONS"):
-            if target.hostname in {"api.iconify.design", "api.unisvg.com", "api.simplesvg.com"}:
+            if target.hostname=="img.iswink.com" and request.resource_type=="image":
+                route.continue_(headers={"accept":"image/*"})
+            elif target.hostname in {"api.iconify.design", "api.unisvg.com", "api.simplesvg.com"}:
                 # Keep the optional remote icon lookup offline, including on WebKit.
                 route.fulfill(status=200, json={"prefix": target.path[1:].split(".")[0], "icons": {}},
                               headers={"Access-Control-Allow-Origin": "*"})
@@ -94,7 +118,7 @@ def run(args):
         writes.append((request.method, key, parse_qs(target.query), payload))
         data = {"member/auth/account-login": {"accessToken": TOKEN, "refreshToken": "test-only"},
                 "trade/order/create": {"id": 51, "payOrderId": 105}, "pay/order/submit": {"status": 10},
-                "member/address/create": 61, "trade/after-sale/create": 101,
+                "member/address/create": 61, "promotion/bargain-record/create": 401, "trade/after-sale/create": 101,
                 "infra/file/upload": api + "/prints/river"}.get(key, True)
         if key == "pay/order/submit" and scenario.get("declined"):
             route.fulfill(status=200, json={"code": 1, "msg": "Declined locally"},
@@ -135,15 +159,15 @@ def run(args):
 
         if not args.actions:
             signed_in = False
-            for current in args.pages or PAGES:
-                path, _, expected = PAGES[current]
-                if current not in ("shop","product","offers","guest") and not signed_in:
+            for current in args.pages or pages:
+                path, _, expected = (PAGES | EXTRA)[current]
+                if (current=="friend" or (current in PAGES and current not in ("shop","product","offers","guest"))) and not signed_in:
                     sign_in()
                     signed_in = True
                 print("Checking", current, flush=True)
                 html = visit(path)
                 assert len(re.findall(r"<h1\b", html)) == 1 and expected in html, (current, page.url, "SSR", page.inner_text("main")[:240])
-                if path.startswith("/user"):
+                if path.startswith(("/user","/product","/seckill","/combination","/bargin","/coupon")):
                     assert "noindex" in page.locator('meta[name="robots"]').first.get_attribute("content"), current
                 main = page.locator("main")
                 expect(main).to_contain_text(expected)
@@ -163,7 +187,10 @@ def run(args):
                 print("OK", current, flush=True)
         else:
             current = "actions"
-            interactions(page, visit, sign_in, writes, scenario)
+            if args.journeys:
+                journeys(page,visit,sign_in,writes)
+            else:
+                interactions(page, visit, sign_in, writes, scenario)
         browser.close()
     print("Browser errors", failures)
     name = "actions" if args.actions else "review"
@@ -388,12 +415,95 @@ def interactions(page, navigate, sign_in, writes, scenario):
     assert sum(key=="trade/order/create" for _,key,*_ in writes)==2
     settle()
     print("OK no supported payment method, failed payment and recovery link", flush=True)
+
+def journeys(page, visit, sign_in, writes):
+    main = page.locator("main")
+
+    def click(label):
+        button(main, label).click()
+
+    def write(key, label):
+        with page.expect_request(lambda req: req.method=="POST" and urlsplit(req.url).path.endswith("/"+key)):
+            click(label)
+        page.wait_for_load_state("networkidle")
+        return next(row[3] for row in reversed(writes) if row[1]==key)
+
+    visit("/packages")
+    expect(main.locator(".routes .iw-card")).to_have_count(6)
+    main.locator("a[href$='/packages/beijing']").first.click()
+    expect(main.locator(".schedule li")).to_have_count(5)
+    main.locator("a[href='#tailor'],a[href$='beijing#tailor']").first.click()
+    main.locator("#tailor input").first.check()
+    main.locator("#tailor input").last.check()
+    main.locator("#tailor a").click()
+    expect(page).to_have_url(re.compile(r"/en/custom\?journey=beijing.*#custom-form"))
+    expect(main.locator(".plan-form__card input").first).to_have_value("Beijing")
+    expect(main.locator("#custom-form textarea").first).to_have_value(re.compile("5-day Beijing"))
+    expect(main.locator("#custom-form .plan-form__pill--on")).to_have_count(2)
+    visit("/custom?journey=bad&extras=private,unknown")
+    expect(main.locator(".plan-form__card input").first).to_have_value("")
+    expect(main.locator("#custom-form .plan-form__pill--on")).to_have_count(0)
+    print("OK route cards, day list, enquiry prefill and unrecognised query", flush=True)
+    visit("/seckill")
+    main.locator(".choices button").last.click()
+    expect(main).to_contain_text("There are no offers")
+    main.locator(".choices button").first.click()
+    expect(main.locator(".iw-card")).to_have_count(3)
+    main.locator(".iw-card").first.click()
+    expect(page).to_have_url(re.compile(r"seckillActivityId=302"))
+    click("Buy now")
+    expect(page).to_have_url(re.compile(r"/login\?redirect="))
+    assert not writes
+    sign_in()
+    visit("/product/78?seckillActivityId=302")
+    click("A4")
+    expect(button(main,"Buy now")).to_be_disabled()
+    click("A5")
+    click("Buy now")
+    expect(page).to_have_url(re.compile(r"/checkout\?seckillActivityId=302"))
+    expect(main.locator(".line")).to_have_count(1)
+    body=write("trade/order/create","Place order and pay")
+    assert body["seckillActivityId"]==302 and body["items"][0]["skuId"]==80 and "cartId" not in body["items"][0]
+    expect(page).to_have_url(re.compile("/user/review/51"))
+    visit("/combination")
+    main.locator(".iw-card").first.click()
+    click("Join group")
+    expect(page).to_have_url(re.compile(r"combinationHeadId=91"))
+    body=write("trade/order/create","Place order and pay")
+    assert body["combinationActivityId"]==301 and body["combinationHeadId"]==91
+    expect(page).to_have_url(re.compile("/user/review/51"))
+    print("OK time filter, sign-in gate, unavailable option, flash checkout and joining a group",flush=True)
+    visit("/bargin")
+    main.locator(".iw-card").first.click()
+    assert write("promotion/bargain-record/create","Start my offer")=={"activityId":303}
+    expect(page).to_have_url(re.compile("bargainRecordId=401"))
+    click("Copy invite link")
+    expect(main.locator("input[readonly]").first).to_have_value(re.compile(r"/bargin/303\?recordId=401$"))
+    visit("/bargin/303?recordId=402")
+    assert write("promotion/bargain-help/create","Help a friend")=={"recordId":402}
+    expect(main).to_contain_text("Your help was recorded")
+    visit("/bargin/303?recordId=403")
+    click("Buy at this price")
+    expect(page).to_have_url(re.compile("bargainRecordId=403"))
+    body=write("trade/order/create","Place order and pay")
+    assert body["bargainRecordId"]==403 and body["items"][0]["skuId"]==80
+    expect(page).to_have_url(re.compile("/user/review/51"))
+    visit("/bargin/303?recordId=404")
+    expect(main.locator("a[href$='/checkout?orderId=52']")).to_have_count(1)
+    visit("/bargin/303?recordId=405")
+    expect(main.locator("a[href$='/orderview/52']")).to_have_count(1)
+    visit("/bargin/303?recordId=999")
+    expect(button(main,"Start my offer")).to_have_count(0)
+    assert all(body["channelCode"]!="mock" for _,key,_,body in writes if key=="pay/order/submit")
+    print("OK invitation link, help, new order, existing order and invalid record",flush=True)
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", type=Path, default=Path(".cache/iswink-shop"))
     parser.add_argument("--preview", type=int, default=3297)
     parser.add_argument("--fixture", type=int, default=3296)
     parser.add_argument("--browser", default="chromium", choices=("chromium", "webkit"))
-    parser.add_argument("--pages", nargs="+", choices=list(PAGES))
+    parser.add_argument("--pages", nargs="+", choices=list(PAGES | EXTRA))
+    parser.add_argument("--journeys", action="store_true")
     parser.add_argument("--actions", action="store_true")
     run(parser.parse_args())

@@ -12,6 +12,8 @@ const head = useLocaleHead({
 	identifierAttribute: 'id',
 	addSeoAttributes: true,
 })
+// SEO 模块已经按 property 写入 og:url 和 og:locale。带 id 再渲染一遍会绕过 Unhead 去重。
+const alternateMeta = computed(() => head.value.meta?.filter(meta => meta.property !== 'og:url' && meta.property !== 'og:locale'))
 
 // 不收录页面的全局兜底：没有调用 useSEO 的页面（登录、找回密码、营销页等）也要输出 noindex。
 // 路由带语言前缀（/en/user/...），noIndexRoutes 里配的是不带前缀的路径，比对前先去掉前缀
@@ -30,6 +32,7 @@ useSeoMeta({
 	description: defaultDescription,
 	ogDescription: defaultDescription,
 	ogTitle: routeTitle || undefined,
+	ogLocale: () => head.value.meta?.find(meta => meta.property === 'og:locale')?.content || locale.value,
 	ogImage: defaultOgImage || undefined,
 	twitterCard: 'summary_large_image',
 })
@@ -41,7 +44,7 @@ useHead({
 if (routeTitle)
 	useHead({ title: routeTitle })
 
-const appStore = useAppStore()
+useAppStore()
 </script>
 
 <template>
@@ -56,7 +59,7 @@ const appStore = useAppStore()
 					:hreflang="link.hreflang"
 				/>
 			</template>
-			<template v-for="meta in head.meta" :key="meta.id">
+			<template v-for="meta in alternateMeta" :key="meta.id">
 				<Meta
 					:id="meta.id"
 					:property="meta.property"

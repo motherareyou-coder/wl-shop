@@ -87,7 +87,8 @@ const breadcrumbs = [
 route.meta.breadcrumb = breadcrumbs
 
 useSEO({
-	routeKey: 'articleDetail',
+	routeKey: 'caseDetail',
+	noIndex: !canIndexTravel('case', caseRaw.value),
 	title: detail.value.title || 'Trip Ideas',
 	description: String(detail.value.introduction || '').slice(0, 160),
 	keywords: [detail.value.title || '', destination.value].filter(Boolean),

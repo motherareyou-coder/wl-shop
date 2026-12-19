@@ -267,6 +267,7 @@ def run(args):
         browser = getattr(playwright, args.browser).launch()
         routes = {"home": "", "list": "/case", "custom": "/custom", "detail": "/case/" + args.trip}
         routes.update({"companion": "/companion", "full": "/full", "staff": "/staff", "profile": "/staff/" + args.staff, "articles": "/articles"})
+        routes.update({"first": "/articles/planning/first-trip-to-china", "quotes": "/articles/planning/compare-private-china-tour-quotes", "withHost": "/articles/planning/when-to-book-a-local-host"})
         if sample:
             routes.update({"guides": "/articles", "article": "/articles/9001"})
         for name in args.pages or list(routes):
@@ -334,8 +335,20 @@ def run(args):
                 check_enquiry_position(page)
                 expect(page.locator(".enquiry .check input").first).to_be_checked()
                 page.locator(".enquiry .check input").first.uncheck()
-            if name == "articles" and not page.locator(".directory .iw-card").count():
-                expect(page.locator("meta[name=robots]").first).to_have_attribute("content", re.compile("noindex"))
+            if name == "articles":
+                expect(page.locator(".essentials .iw-card")).to_have_count(3)
+                expect(page.locator("meta[name=robots]").first).to_have_attribute("content", re.compile("^index"))
+            if name in ("first", "quotes", "withHost"):
+                checks = page.locator(".reading aside input")
+                expect(checks).to_have_count(4)
+                checks.first.check()
+                expect(page.locator(".reading [role=status]")).to_have_text("1 of 4 checked")
+                page.locator(".reading aside button").click()
+                expect(checks.first).not_to_be_checked()
+                expect(page.locator(".essentials .iw-card")).to_have_count(2)
+                assert "Article" in response.text() and "Your checklist" in response.text()
+                target = {"first": "/packages/beijing", "quotes": "/custom", "withHost": "/companion"}
+                expect(page.locator(".reading aside a")).to_have_attribute("href", "/en" + target[name])
             if name == "guides":
                 check_sample_guides(page)
             if name == "article":
@@ -354,7 +367,7 @@ if __name__ == "__main__":
     parser.add_argument("--url", default="http://127.0.0.1:3000")
     parser.add_argument("--out", type=Path, default=Path(".cache/iswink-review"))
     parser.add_argument("--browser", choices=("chromium", "webkit"), default="chromium")
-    parser.add_argument("--pages", nargs="+", choices=("home", "list", "custom", "detail", "companion", "full", "staff", "profile", "articles", "guides", "article"))
+    parser.add_argument("--pages", nargs="+", choices=("home", "list", "custom", "detail", "companion", "full", "staff", "profile", "articles", "first", "quotes", "withHost", "guides", "article"))
     parser.add_argument("--staff", default="", help="Public staff ID. Defaults to first staff profile.")
     parser.add_argument("--sample-url", default="", help="Optional second local Nuxt server using read-only sample guides.")
     parser.add_argument("--trip", default="", help="Public itinerary ID. Defaults to first homepage itinerary.")

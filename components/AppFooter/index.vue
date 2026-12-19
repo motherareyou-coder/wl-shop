@@ -19,6 +19,7 @@ const localePath = useLocalePath()
 const servicesLinks = [
 	{ label: $t('tour.ctaNav.trip'), src: localePath('/custom') },
 	{ label: $t('tour.nav.tripIdeas'), src: localePath('/case') },
+	{ label: $t('journeys.nav'), src: localePath('/packages') },
 	{ label: $t('tour.ctaNav.assistant'), src: localePath('/companion') },
 	{ label: $t('tour.ctaNav.full'), src: localePath('/full') },
 	{ label: $t('tour.nav.team'), src: localePath('/staff') },

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { FormInstance, FormRules } from 'element-plus'
 import { buildDestinationCards } from '~/config/destinations'
+import { getPackage, journeyExtras } from '~/config/tour-packages'
 
 defineOptions({ name: 'CustomPlanZone' })
 
@@ -82,6 +83,16 @@ const form = reactive({
 	needEscort: false,
 })
 const selectedAddons = ref<string[]>([])
+// 限定公开的行程和选项。只预填可编辑字段，不添加跟踪参数或个人信息。
+const initialQuery = useRoute().query
+const journey = getPackage(initialQuery.journey)
+if (journey) {
+	const name = $t(`journeys.places.${journey.key}.name`)
+	form.destination = name
+	form.specialRequirements = $t('journeys.brief', { name, n: journey.days })
+}
+const requested = String(initialQuery.extras || '').split(',')
+selectedAddons.value = journeyExtras.filter(key => requested.includes(key))
 
 const rules = computed<FormRules>(() => ({
 	email: [
@@ -179,6 +190,8 @@ async function submit() {
 function resetForm() {
 	submitted.value = false
 	formRef.value?.resetFields()
+	form.destination = ''
+	form.specialRequirements = ''
 	form.preferences = []
 	selectedAddons.value = []
 	form.needEscort = false
@@ -600,8 +613,8 @@ onBeforeUnmount(() => {
 					</IwButton>
 					<p class="plan-form__trust">
 						<span>✓ {{ $t('travel.custom.freeConsult') }}</span>
-						<span>✓ {{ $t('travel.custom.noHiddenFee') }}</span>
-						<span>✓ {{ $t('travel.custom.replyIn24h') }}</span>
+						<span>✓ {{ $t('travel.custom.privateParty') }}</span>
+						<span>✓ {{ $t('travel.custom.yourDates') }}</span>
 					</p>
 				</el-form>
 
@@ -618,9 +631,9 @@ onBeforeUnmount(() => {
 						<div v-for="v in valuePoints" :key="v.no" class="plan-form__value">
 							<span class="plan-form__value-no">{{ v.no }}</span>
 							<div>
-								<h4 class="plan-form__value-title">
+								<h3 class="plan-form__value-title">
 									{{ v.title }}
-								</h4>
+								</h3>
 								<p class="plan-form__value-desc">
 									{{ v.desc }}
 								</p>

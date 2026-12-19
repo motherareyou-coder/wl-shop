@@ -77,8 +77,9 @@ const schemaBreadcrumbs = [
 
 useSEO({
 	routeKey: 'articleDetail',
+	noIndex: !canIndexTravel('articles', raw.value),
 	title: guide.value.title,
-	description: guide.value.introduction,
+	description: guide.value.introduction || String(guide.value.content || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 155),
 	keywords: guide.value.keyWords ? guide.value.keyWords.split(',').map(s => s.trim()).filter(Boolean) : [],
 	// 结构化数据里只放页面真实拥有的图片，没有封面就不输出 image
 	image: guide.value.picUrl || undefined,

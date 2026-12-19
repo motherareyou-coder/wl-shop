@@ -5,7 +5,9 @@ definePageMeta({ layout: 'travel', title: 'Service Team' })
 // SEO
 const route = useRoute()
 const { domain } = useRuntimeConfig().public
+const { team, pending, error, refresh } = await useTravelTeam()
 useSEO({
+	get noIndex() { return !team.value.some(person => person.name.trim() && person.bio.trim()) },
 	routeKey: 'staffList',
 	breadcrumbs: [
 		{ name: 'Home', url: domain },
@@ -18,7 +20,6 @@ const { gtag } = useGtag()
 gtag('event', 'screen_view', { screen_name: 'staff-list' })
 
 const { t } = useI18n()
-const { team, pending, error, refresh } = await useTravelTeam()
 const activeCategory = ref('all')
 const activeLanguage = ref('all')
 const searchQuery = ref('')
@@ -92,7 +93,7 @@ function reset() {
 					<span v-if="filteredStaff.length" role="status">{{ $t('iw.people.count', { n: filteredStaff.length }) }}</span>
 				</div>
 				<div v-if="filteredStaff.length" class="iw-grid-cards">
-					<IwStaffCard v-for="person in filteredStaff" :key="person.id" :item="person" book detailed />
+					<IwStaffCard v-for="person in filteredStaff" :key="person.id" :item="person" book detailed heading="h2" />
 				</div>
 				<p v-else role="status">
 					{{ $t('iw.people.empty') }}

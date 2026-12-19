@@ -1,23 +1,5 @@
 import process from 'node:process'
 
-// https://nuxt.com/docs/api/configuration/nuxt-config
-console.log('🔍 环境变量检查:')
-console.log('NUXT_API_TARGET_URL:', process.env.NUXT_API_TARGET_URL)
-console.log('DOMAIN_URL:', process.env.DOMAIN_URL)
-console.log('NODE_ENV:', process.env.NODE_ENV)
-
-// sitemap 条目：站点只服务英语客户，所有可收录页面都在 /en 下。
-// _sitemap 必须与 SEO 模块给英文语言起的分表名一致（取的是 i18n 的 iso：en-US），否则条目会被丢弃
-function buildEntry(loc: string, priority: number, lastmod?: string) {
-	return {
-		loc,
-		_sitemap: 'en-US',
-		...(lastmod ? { lastmod } : {}),
-		changefreq: 'weekly' as const,
-		priority,
-	}
-}
-
 // pages/ 目录下的 components/*.vue 是页面私有组件，*.ts 是工具模块，都不是页面。
 // Nuxt 默认会把 pages 下的 .vue / .ts 全部注册成路由（实测多出 60 多个空页面并进了 sitemap），这里统一剔除
 function pruneNonPageRoutes(pages: any[]): any[] {
@@ -64,7 +46,7 @@ export default defineNuxtConfig({
 				},
 				{
 					name: 'description',
-					content: process.env.NUXT_DEFAULT_DESCRIPTION || 'Plan a private custom trip in China with iswink. A dedicated planner designs your itinerary, and a vetted travel companion hosts you on the ground.',
+					content: process.env.NUXT_DEFAULT_DESCRIPTION || 'Plan a private China trip with iswink. Explore sample itineraries, tailor your route with a planner or spend a day with a local host.',
 				},
 				{ name: 'author', content: process.env.NUXT_SITE_NAME || 'iswink' },
 				// robots 不在这里全局声明：全局 index,follow 会让 404 页、测试页也被判定为可收录，由各页面 + nuxt-robots 按需输出
@@ -121,115 +103,18 @@ export default defineNuxtConfig({
 		// 关键异步参数
 		loadingStrategy: 'async', // 启用模块级异步加载[1](@ref)
 	},
+	// 页面上的 noindex 需要爬虫能读取。接口、管理端和本地样稿无需抓取。
 	robots: {
-		// 允许被哪个搜索引擎抓取
-		userAgent: '*',
-		// 配置 robots.txt
 		allow: '/',
-		// 不允许抓取的页面（与 seoConfig.noIndexRoutes、sitemap.exclude 三处保持一致）
-		disallow: [
-			'/admin',
-			'/components',
-			'/user',
-			'/login',
-			'/share',
-			'/forgetPassword',
-			// 以下营销页暂无真实数据，属于空壳页，待有数据后再开放收录
-			'/seckill',
-			'/combination',
-			'/bargin',
-			'/coupon',
-			// 商城暂停（2026-12 决策）：没有在售商品，商品列表和详情页不收录；恢复商城时删掉这两行
-			'/product-list',
-			'/product',
-			// 设计稿预览页（仅本地开发用，生产环境同样会跳回首页）
-			'/design-preview',
-		],
+		disallow: ['/admin', '/app-api/', '/api/', '/components/', '/design-preview/'],
 	},
+	// 只收录公开英文路由。动态目录在请求阶段获取，避免构建时的数据快照永久过期。
 	sitemap: {
-		// 开发环境不生成 sitemap，加快启动速度
 		enabled: process.env.NODE_ENV === 'production',
-		gzip: true,
-		// 配置 sitemap
-		hostname: process.env.DOMAIN_URL,
-		// 新内容发布后最迟 1 小时进 sitemap（旧写法 cacheTime 不是本模块的参数，等于没设）
 		cacheMaxAgeSeconds: 3600,
-		exclude: [
-			'/components/**',
-			'/**/components/**',
-			'/admin/**',
-			'/user/**',
-			'/login/**',
-			'/share/**',
-			'/forgetPassword/**',
-			// 营销页暂无真实数据
-			'/seckill/**',
-			'/combination/**',
-			'/bargin/**',
-			'/coupon/**',
-			// 套餐页仍是中文静态占位数据，翻译并核实前不进 sitemap
-			'/packages/**',
-			// 商城暂停：没有在售商品，商品列表和详情页不进 sitemap
-			'/product-list/**',
-			'/product/**',
-			// 攻略列表页在还没有已发布攻略时是空态 + noindex，先不进 sitemap；
-			// 有已发布攻略后由下面 urls 里的代码按同样优先级加回来（只排除列表页本身，不影响 /en/articles/[id]）
-			'/en/articles',
-		],
-		// 只列「对外可见、内容真实」的页面：
-		// - 商品：只取上架商品（get-spu-all-id 会把已下架的也返回）
-		// - lastmod 用接口返回的真实创建时间，拿不到就不写（写「此刻」等于给搜索引擎假信息）
-		// - priority 分级：详情页 0.7，不再全部填 1
-		urls: async () => {
-			try {
-				const apiTargetUrl = process.env.NUXT_API_TARGET_URL
-				const tenantId = process.env.NUXT_PUBLIC_TENANT_ID
-				const fetchList = async (endpoint: string): Promise<Array<Record<string, any>>> => {
-					try {
-						// 必须带 /app-api 前缀：不带前缀时后端返回「未登录」(code 401)，
-						// 旧代码就是这么漏掉前缀的，结果 sitemap 里从来没有过商品和文章
-						const res = await fetch(`${apiTargetUrl}/app-api${endpoint}`, {
-							headers: { 'tenant-id': `${tenantId}` },
-						}).then(r => r.json())
-						return res?.code === 0 ? (res.data?.list || []) : []
-					}
-					catch (e: any) {
-						console.error('【Sitemap】接口错误:', endpoint, e?.message)
-						return []
-					}
-				}
-				const pageSize = 100
-				// 只取 /articles/[id] 实际会渲染的旅行攻略（promotion/mall-article）：
-				// 旧的 promotion/article 是商城积分 / 会员说明，攻略页已不再读取，id 还会和新文章重叠
-				const [mallArticles, cases, staff] = await Promise.all([
-					fetchList(`/promotion/mall-article/page?pageNo=1&pageSize=${pageSize}`),
-					fetchList(`/promotion/case-share/page?pageNo=1&pageSize=${pageSize}`),
-					fetchList(`/member/service-provider/public-page?pageNo=1&pageSize=${pageSize}`),
-				])
-				const toIso = (ms?: number | string) => {
-					const time = new Date(ms as any).getTime()
-					return Number.isNaN(time) ? undefined : new Date(time).toISOString()
-				}
-				// 正文少于 300 个字符的空壳文章不进 sitemap
-				const publishedArticles = mallArticles.filter((a: any) => {
-					const textLength = String(a.content || '').replace(/<[^>]+>/g, '').trim().length
-					return textLength >= 300
-				})
-
-				// 商城暂停期间没有商品页；恢复商城时把 /en/product/{id} 加回来
-				return [
-					// 攻略列表页：有已发布攻略才收录（静态路由已在 exclude 里排除，这里按需加回）
-					...(publishedArticles.length ? [buildEntry('/en/articles', 0.8)] : []),
-					...publishedArticles.map((a: any) => buildEntry(`/en/articles/${a.id}`, 0.7, toIso(a.createTime))),
-					...cases.map((c: any) => buildEntry(`/en/case/${c.id}`, 0.7, toIso(c.updateTime || c.createTime))),
-					...staff.map((s: any) => buildEntry(`/en/staff/${s.id}`, 0.7, toIso(s.createTime))),
-				]
-			}
-			catch (e) {
-				console.error('Sitemap generation error:', e)
-				return []
-			}
-		},
+		autoLastmod: false,
+		excludeAppSources: true,
+		sources: ['/api/travel-sitemap'],
 	},
 	imports: {
 		presets: [
@@ -412,6 +297,8 @@ export default defineNuxtConfig({
 
 	icon: {
 		class: 'svg-icon',
+		clientBundle: { includeCustomCollections: true },
+		fallbackToApi: false,
 		mode: 'svg', // SVG | CSS
 		customCollections: [
 			{
@@ -485,6 +372,7 @@ export default defineNuxtConfig({
 		},
 	},
 	runtimeConfig: {
+		apiTargetUrl: process.env.NUXT_API_TARGET_URL || '',
 		// public中的键也可以在客户端使用
 		public: {
 			// API 请求基础路径 - 统一使用相对路径，走 Nitro Proxy
@@ -533,25 +421,10 @@ export default defineNuxtConfig({
 			'/zh': {
 				redirect: { to: '/en', statusCode: 301 },
 			},
-			// 套餐页（/packages）目前还是中文静态占位数据，翻译并核实前临时跳到定制页，
-			// 避免英文访客从首页点进去看到中文页。套餐页内容定稿后删掉这两条即可恢复
-			'/en/packages/**': {
-				redirect: { to: '/en/custom', statusCode: 302 },
-			},
-			'/en/packages': {
-				redirect: { to: '/en/custom', statusCode: 302 },
-			},
+			'/': { redirect: { to: '/en', statusCode: 301 } },
 			// 设计稿预览页（public/design-preview/*.html）只在本地开发时用来对比方案，
 			// 不该跟着生产构建对外发布：生产环境一律跳回首页
 			...(process.env.NODE_ENV === 'production' ? { '/design-preview/**': { redirect: { to: '/en', statusCode: 301 } } } : {}),
-			// sitemap 优先级分级（SEO 模块会把 routeRules.sitemap 合并进 sitemap 条目）
-			'/en': { sitemap: { priority: 1, changefreq: 'daily' } },
-			'/en/custom': { sitemap: { priority: 0.9, changefreq: 'weekly' } },
-			'/en/companion': { sitemap: { priority: 0.9, changefreq: 'weekly' } },
-			'/en/full': { sitemap: { priority: 0.9, changefreq: 'weekly' } },
-			'/en/case': { sitemap: { priority: 0.8, changefreq: 'weekly' } },
-			'/en/staff': { sitemap: { priority: 0.8, changefreq: 'weekly' } },
-			// /en/articles 列表页不在这里配：它按「是否有已发布攻略」由 sitemap.urls 动态加入（优先级 0.8）
 			// 静态资源缓存
 			'/**/*.{js,css,svg,png,jpg,jpeg,webp}': {
 				headers: {

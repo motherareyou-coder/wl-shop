@@ -8,11 +8,12 @@ const guides = await useGuides({ pageSize: 4 }, 'home-guides')
 
 <template>
 	<IwSection
-		v-if="guides.length" :title="$t('tour.guide.heading')" :intro="$t('tour.guide.subheading')"
+		:title="$t(guides.length ? 'tour.guide.heading' : 'planning.title')" :intro="$t(guides.length ? 'tour.guide.subheading' : 'planning.intro')"
 		:to="$path('/articles')" :action="$t('tour.guide.viewAll')"
 	>
-		<IwRail :label="$t('tour.guide.heading')">
+		<IwRail v-if="guides.length" :label="$t('tour.guide.heading')">
 			<GuideCard v-for="guide in guides" :key="guide.id" :item="guide" />
 		</IwRail>
+		<IwPlanningCards v-else />
 	</IwSection>
 </template>

@@ -38,7 +38,8 @@ const seoTitle = computed(() => {
 })
 
 useSEO({
-	routeKey: 'articleDetail',
+	routeKey: 'staffDetail',
+	noIndex: !canIndexTravel('staff', staffRaw.value),
 	title: seoTitle.value,
 	description: String(detail.value?.bio || '').slice(0, 160),
 	image: detail.value?.avatar,

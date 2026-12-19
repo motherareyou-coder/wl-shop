@@ -1,8 +1,6 @@
 <script setup lang="ts">
-import type { BargainActivity, BargainHelp, CombinationActivityDetail, ProductDetail, SeckillActivity, SKU } from '~/types'
-import ActivityTips from './components/ActivityTips.vue'
-import BargainHelpList from './components/BargainHelpList.vue'
-import Countdown from './components/Countdown.vue'
+import type { CombinationActivityDetail, ProductDetail, SeckillActivity, SKU } from '~/types'
+import CombinationRecord from './components/CombinationRecord.vue'
 import Offers from './components/Offers.vue'
 import Review from './components/Review/index.vue'
 import { useProperties } from './utils'
@@ -31,162 +29,38 @@ const { data: info, error: infoError } = await useAPI<ProductDetail>('product/sp
 // 商品不存在或已下线 → 真实 404（不留空的 200 页面给搜索引擎和用户）；服务端故障 → 5xx 让搜索引擎稍后重试
 if (infoError.value || !info.value)
 	failDetailPage(infoError.value, 'Product not found', 'Failed to load product')
-provide('info', info)
-const curSku = ref<SKU | null>()
-provide('curSku', curSku)
-const initial = info.value?.skus?.find(row => row.stock > 0) || info.value?.skus?.[0]
-const selected = ref<Record<string, number>>(Object.fromEntries((initial?.properties || []).map(p => [p.propertyId, p.valueId])))
-const failed = ref(false)
-
-// 开团---start
-const combinationActivityId = route.query.combinationActivityId ? Number(route.query.combinationActivityId) : null
-const combinationActivity = ref<CombinationActivityDetail | null>(combinationActivityId ? { id: combinationActivityId } as CombinationActivityDetail : null)
-if (combinationActivityId) {
-	$api<CombinationActivityDetail>('promotion/combination-activity/get-detail', { params: { id: combinationActivityId } }).then((res) => {
-		combinationActivity.value = res
-	}).catch(() => {
-		failed.value = true
-	})
-}
-const skuDisabled = ref(false)
-provide('combinationActivity', combinationActivity)
-provide('combinationActivityId', combinationActivityId)
-provide('skuDisabled', skuDisabled)
-watch([info, combinationActivity], () => {
-	const ps = combinationActivity.value?.products || []
-	if (!ps.length)
-		return
-	info.value?.skus?.forEach((sku) => {
-		const item = ps.find(s => s.skuId === sku.id)
-		if (item) {
-			sku.marketPrice = sku.price
-			sku.price = item.combinationPrice
-			sku.combinationPrice = item.combinationPrice
-		}
-	})
-	if (!ps.find(s => s.skuId === curSku.value?.id)) {
-		info.value?.skus.find(s => s.id === ps[0].skuId)?.properties.forEach((p) => {
-			selected.value[p.propertyId] = p.valueId
-		})
-	}
+const combinationActivityId = Number(route.query.combinationActivityId) || 0
+const seckillActivityId = Number(route.query.seckillActivityId) || 0
+const bargainActivityId = Number(route.query.bargainActivityId) || 0
+const promotion = combinationActivityId || seckillActivityId
+const isAcActivity = !!(promotion || bargainActivityId)
+const { now, active, remaining } = useOfferClock(!!promotion)
+const { data: detail, error: offerError, refresh: retryOffer } = await useAsyncData(`shop-offer-${combinationActivityId}-${seckillActivityId}`, async () => {
+	const combination = combinationActivityId ? await $api<CombinationActivityDetail>('promotion/combination-activity/get-detail', { params: { id: combinationActivityId } }) : null
+	const flash = seckillActivityId ? await $api<SeckillActivity>('promotion/seckill-activity/get-detail', { params: { id: seckillActivityId } }) : null
+	return { combination, flash }
+}, { immediate: !!promotion })
+const combinationActivity = computed(() => detail.value?.combination)
+const seckillActivity = computed(() => detail.value?.flash)
+const activity = computed(() => combinationActivity.value || seckillActivity.value)
+const available = computed(() => active(activity.value?.startTime, activity.value?.endTime))
+const isValid = computed(() => activity.value && (!activity.value.spuId || activity.value.spuId === id) && !!activity.value.products?.length)
+const variants = computed(() => (info.value?.skus || []).map((sku) => {
+	const group = combinationActivity.value?.products?.find(p => p.skuId === sku.id)
+	const flash = seckillActivity.value?.products?.find(p => p.skuId === sku.id)
+	if (!flash && !group)
+		return sku
+	return { ...sku, marketPrice: sku.price, price: flash?.seckillPrice ?? group?.combinationPrice ?? sku.price, stock: Math.min(sku.stock, flash?.stock ?? group?.stock ?? sku.stock), seckillPrice: flash?.seckillPrice, combinationPrice: group?.combinationPrice }
+}))
+const selected = ref<Record<string, number>>({})
+watch(variants, (rows) => {
+	const first = rows.find(row => row.stock > 0 && (!promotion || activity.value?.products?.some(p => p.skuId === row.id))) || rows[0]
+	selected.value = Object.fromEntries((first?.properties || []).map(p => [p.propertyId, p.valueId]))
 }, { immediate: true })
-// 开团---end
-
-// 秒杀---start
-const seckillActivityId = route.query.seckillActivityId ? Number(route.query.seckillActivityId) : null
-const seckillActivity = ref<SeckillActivity | null>(seckillActivityId ? { id: seckillActivityId } as SeckillActivity : null)
-provide('seckillActivity', seckillActivity)
-if (seckillActivityId) {
-	$api<SeckillActivity>('promotion/seckill-activity/get-detail', { params: { id: seckillActivityId } }).then((res) => {
-		seckillActivity.value = res
-	}).catch(() => {
-		failed.value = true
-	})
-}
-watchEffect(() => {
-	info.value?.skus?.forEach((sku) => {
-		const item = seckillActivity.value?.products?.find(s => s.skuId === sku.id)
-		if (item) {
-			sku.marketPrice = sku.price
-			sku.price = item.seckillPrice
-			sku.seckillPrice = item.seckillPrice
-			sku.stock = item.stock
-		}
-	})
-})
-// 秒杀---end
-
-// 砍价---start
-const bargainActivityId = route.query.bargainActivityId ? Number(route.query.bargainActivityId) : null
-const bargainRecordId = route.query.bargainRecordId ? Number(route.query.bargainRecordId) : null
-const bargainActivity = ref<BargainActivity | null>(bargainActivityId ? { id: bargainActivityId } as BargainActivity : null)
-const bargainRecord = ref<BargainActivity | null>()
-const bargainHelpList = ref<BargainHelp[]>([])
-const hasHelp = computed(() => !!bargainHelpList.value?.find(d => d.userId === userStore.id))
-const isCurrentUser = computed(() => bargainRecord.value?.userId === userStore.id)
-provide('bargainActivity', bargainActivity)
-provide('bargainRecord', bargainRecord)
-provide('bargainHelpList', bargainHelpList)
-provide('hasHelp', hasHelp)
-provide('isCurrentUser', isCurrentUser)
-function getBargainRecord() {
-	$api<BargainActivity>('promotion/bargain-record/get-detail', { params: { id: bargainRecordId, activityId: bargainActivityId } }).then((res) => {
-		bargainRecord.value = res
-	}).catch(() => {
-		failed.value = true
-	})
-	$api<BargainHelp[]>('promotion/bargain-help/list', { params: { recordId: bargainRecordId } }).then((res) => {
-		bargainHelpList.value = res
-	}).catch(() => {
-		failed.value = true
-	})
-}
-if (bargainActivityId) {
-	$api<BargainActivity>('promotion/bargain-activity/get-detail', { params: { id: bargainActivityId } }).then((res) => {
-		bargainActivity.value = res
-		curSku.value = info.value?.skus?.find(s => s.id === res.skuId)
-	}).catch(() => {
-		failed.value = true
-	})
-	if (bargainRecordId === null) {
-		$api<{ list: BargainActivity[] }>('promotion/bargain-record/page', { params: { pageNo: 1, pageSize: 1000, activityId: bargainActivityId } }).then((res) => {
-			const d = res?.list.filter(dd => dd.activityId === bargainActivityId)[0]
-			if (d) {
-				if (d.status === 1 || (d.status === 2 && (!d.orderId || d.payStatus === false))) {
-					router.replace({
-						path: path(`/product/${id}`),
-						query: {
-							bargainActivityId,
-							bargainRecordId: d.id,
-						},
-					})
-				}
-			}
-		})
-	}
-	else {
-		getBargainRecord()
-	}
-}
-watchEffect(() => {
-	info.value?.skus?.forEach((sku) => {
-		const item = bargainActivity.value?.products?.find(s => s.skuId === sku.id)
-		if (item) {
-			sku.price = item.seckillPrice
-			sku.seckillPrice = item.seckillPrice
-			sku.stock = item.stock
-		}
-	})
-})
-// 砍价---end
-
-const inTimerange = ref(true)
-const isAcActivity = computed(() => !!(
-	seckillActivity.value
-	|| combinationActivity.value
-	|| bargainActivity.value
-))
-provide('inTimerange', inTimerange)
-provide('isAcActivity', isAcActivity)
-
-watch(selected, (values) => {
-	curSku.value = info.value?.skus?.find(row => Object.entries(values).every(([key, value]) =>
-		row.properties?.some(p => String(p.propertyId) === key && p.valueId === value))) || null
-}, { deep: true, immediate: true })
-watchEffect(() => {
-	if (!inTimerange.value) {
-		skuDisabled.value = true
-	}
-	else if (combinationActivity.value) {
-		skuDisabled.value = !combinationActivity.value?.products?.find(p => p.skuId === curSku.value?.id)
-	}
-	else if (seckillActivity.value) {
-		skuDisabled.value = !seckillActivity.value?.products?.find(p => p.skuId === curSku.value?.id)
-	}
-	else {
-		skuDisabled.value = false
-	}
-})
+const curSku = computed<SKU | undefined>(() => variants.value.find(row => Object.entries(selected.value).every(([key, value]) =>
+	row.properties?.some(p => String(p.propertyId) === key && p.valueId === value))))
+const skuDisabled = computed(() => !isValid.value || !available.value || !curSku.value?.stock || !activity.value?.products?.some(p => p.skuId === curSku.value?.id))
+const failed = ref(false)
 const properties = useProperties(info)
 const { data: stared } = await useAPI<boolean>(
 	'product/favorite/exits',
@@ -238,70 +112,27 @@ async function goCart() {
 		adding.value = false
 	}
 }
-function goSeckill() {
-	if (!count.value || !curSku.value)
+const maxCount = computed(() => Math.min(curSku.value?.stock ?? 0, seckillActivity.value?.singleLimitCount ?? combinationActivity.value?.singleLimitCount ?? Infinity))
+async function buyOffer(combinationHeadId?: number) {
+	if (skuDisabled.value || !count.value || !curSku.value || !info.value || count.value > maxCount.value)
 		return
-	if (seckillActivity.value) {
-		localStorage.setItem(`seckillActivityId-${seckillActivity.value.id}`, JSON.stringify({
-			...info.value,
-			count: count.value,
-			sku: curSku.value,
-			skuId: curSku.value.id,
+	const key = combinationActivityId ? 'combinationActivityId' : 'seckillActivityId'
+	try {
+		localStorage.setItem(`${key}-${promotion}`, JSON.stringify({
 			spuId: id,
-		}))
-		router.push({
-			path: path('/user/checkout'),
-			query: { seckillActivityId: seckillActivity.value.id },
-		})
-	}
-}
-function goCombination({ combinationHeadId }: { combinationHeadId?: number } = {}) {
-	if (!count.value || !curSku.value)
-		return
-	if (!skuDisabled.value) {
-		localStorage.setItem(`combinationActivityId-${combinationActivityId}`, JSON.stringify({
-			...info.value,
-			count: count.value,
-			sku: curSku.value,
 			skuId: curSku.value.id,
-			spuId: id,
+			sku: curSku.value,
+			count: count.value,
+			name: info.value.name,
+			categoryId: info.value.categoryId,
+			picUrl: info.value.picUrl,
 		}))
-		router.push({
-			path: path('/user/checkout'),
-			query: { combinationActivityId, combinationHeadId },
-		})
+		await router.push({ path: path('/user/checkout'), query: { [key]: promotion, combinationHeadId } })
 	}
-}
-
-function goNoraml() {
-	router.push(path(`/product/${id}`))
-}
-const msg = t('Please sign in first')
-function goBargain() {
-	// 需要先登陆
-	if (!userStore.id) {
-		ElMessage.info(msg)
-		router.push(`${path(`/login`)}?redirect=${encodeURIComponent(route.fullPath)}`)
-		return
-	}
-	$api<number>('promotion/bargain-record/create', {
-		method: 'post',
-		body: { activityId: bargainActivityId },
-	}).then((bargainRecordId: number) => {
-		ElMessage.info(t('参与成功，请邀请好友砍价'))
-		router.push({
-			path: path(`/product/${id}`),
-			query: {
-				bargainActivityId,
-				bargainRecordId,
-			},
-		})
-	}).catch(() => {
+	catch {
 		failed.value = true
-	})
+	}
 }
-
-const { copy } = useClipboard()
 function checkUser() {
 	if (!userStore.id) {
 		ElMessage.info(t('Please sign in first'))
@@ -311,49 +142,10 @@ function checkUser() {
 	return true
 }
 const { currency } = useRuntimeConfig().public
-function handleCommand(type: string) {
-	switch (type) {
-		case 'invite':
-			copy(window.location.href)
-			ElMessage.info(t('链接已复制'))
-			break
-		case 'help':
-			if (!checkUser())
-				return
-			if (bargainRecord.value) {
-				$api<number>('promotion/bargain-help/create', { method: 'post', body: { recordId: bargainRecordId } }).then((res) => {
-					res && ElMessage.info(`${t('恭喜帮砍成功')} ${currency}${res / 100}`)
-					bargainRecord.value!.helpCount = (bargainRecord.value!.helpCount || 0) + 1
-					getBargainRecord()
-				})
-			}
-			break
-		case 'bargain-buy':
-			localStorage.setItem(`bargainRecordId-${bargainRecordId}`, JSON.stringify({
-				...info.value,
-				count: count.value,
-				sku: curSku.value,
-				skuId: curSku.value?.id,
-				spuId: info.value?.id,
-			}))
-			router.push(path(`/user/checkout?bargainRecordId=${bargainRecordId}&activityId=${bargainActivityId}`))
-			break
-		case 'bargin-pay':
-			bargainRecord.value && router.push(path(`/user/checkout?orderId=${bargainRecord.value.orderId}&payOrderId=${bargainRecord.value.payOrderId}`))
-			break
-		case 'bargin-order':
-			bargainRecord.value?.orderId && router.push(path(`/user/orderview/${bargainRecord.value.orderId}`))
-			break
-	}
-}
-
 // SEO 优化 - 使用统一的 useSEO
 const price = computed(() => {
-	if (bargainActivity.value)
-		return bargainRecord.value?.bargainPrice ?? bargainActivity.value.bargainFirstPrice
 	return curSku.value?.seckillPrice ?? curSku.value?.combinationPrice ?? (curSku.value?.vipPrice || curSku.value?.price || info.value?.price)
 })
-const maxCount = computed(() => Math.min(curSku.value?.stock ?? 0, seckillActivity.value?.singleLimitCount ?? combinationActivity.value?.singleLimitCount ?? Infinity))
 const photos = computed(() => [...new Set([curSku.value?.picUrl, info.value?.picUrl, ...(info.value?.sliderPicUrls || [])].filter((url): url is string => !!url))])
 const photo = ref(0)
 watch(curSku, () => {
@@ -381,7 +173,7 @@ useSEO({
 	image: info.value?.picUrl,
 	breadcrumbs: [
 		{ name: 'Home', url: domain },
-		{ name: info.value?.categoryName || 'Products', url: `${domain}/product-list` },
+		{ name: info.value?.categoryName || 'Products', url: `${domain}/en/product-list` },
 		{ name: info.value?.name || 'Product Detail', url: `${domain}${route.path}` },
 	],
 })
@@ -412,7 +204,7 @@ useSEO({
 				</div>
 			</section>
 			<section class="iw-panel booking-stack options">
-				<div class="booking-row">
+				<div v-if="!bargainActivityId" class="booking-row">
 					<strong class="iw-heading"><ProductPrice :data="price" plain /></strong>
 					<span class="booking-status">{{ t(curSku?.stock ? 'iw.shop.available' : 'iw.shop.unavailable') }}</span>
 				</div>
@@ -420,11 +212,30 @@ useSEO({
 					{{ info.introduction }}
 				</p>
 				<Offers :id="info.id" />
-				<template v-if="isAcActivity">
-					<Countdown />
-					<ActivityTips @click="goCombination($event)" />
-				</template>
-				<template v-if="!bargainActivity">
+				<IwBargain v-if="bargainActivityId" :id="bargainActivityId" :product="info" />
+				<div v-else-if="promotion && (!isValid || offerError)" role="alert">
+					<p class="iw-error">
+						{{ t('offers.error') }}
+					</p>
+					<IwButton variant="link" @click="retryOffer()">
+						{{ t('iw.retryLoad') }}
+					</IwButton>
+				</div>
+				<template v-else>
+					<div v-if="activity" class="booking-stack">
+						<div class="booking-row">
+							<strong>{{ t(combinationActivity ? 'offers.combination' : 'offers.seckill') }}</strong>
+							<span v-if="available" class="booking-status">{{ t('offers.until') }} {{ t('offers.time', remaining(activity.endTime)) }}</span>
+							<span v-else-if="now < offerTime(activity.startTime)" class="booking-status">{{ t('offers.before') }} {{ t('offers.time', remaining(activity.startTime)) }}</span>
+							<span v-else>{{ t('offers.ended') }}</span>
+						</div>
+						<p v-if="combinationActivity">
+							{{ t('offers.members', { n: combinationActivity.userSize }) }}
+						</p>
+						<p v-if="activity.singleLimitCount" class="booking-meta">
+							{{ t('offers.limit', { n: activity.singleLimitCount }) }}
+						</p>
+					</div>
 					<div v-for="group in properties" :key="group.id" class="variants">
 						<h2 class="iw-title">
 							{{ group.name }}
@@ -442,28 +253,13 @@ useSEO({
 					{{ t('iw.shop.add') }}
 				</IwButton>
 				<template v-else>
-					<IwButton v-if="seckillActivity" :disabled="skuDisabled || !maxCount" @click="goSeckill">
-						{{ t('iw.shop.saleBuy') }}
-					</IwButton>
-					<IwButton v-if="combinationActivity" :disabled="skuDisabled || !maxCount" @click="goCombination()">
-						{{ t('iw.shop.createGroup') }}
-					</IwButton>
-					<template v-if="bargainActivity">
-						<IwButton v-if="!bargainRecord || (!isCurrentUser && hasHelp)" :disabled="skuDisabled" @click="goBargain">
-							{{ t('iw.shop.bargain') }}
+					<template v-if="!bargainActivityId && isValid">
+						<IwButton :disabled="skuDisabled || !maxCount" @click="buyOffer()">
+							{{ t(combinationActivity ? 'iw.shop.createGroup' : 'iw.shop.saleBuy') }}
 						</IwButton>
-						<IwButton v-else-if="isCurrentUser && bargainRecord.orderId" @click="handleCommand(bargainRecord.payStatus ? 'bargin-order' : 'bargin-pay')">
-							{{ t(bargainRecord.payStatus ? 'iw.member.details' : 'iw.shop.pay') }}
-						</IwButton>
-						<IwButton v-else-if="isCurrentUser && bargainRecord.status === 2" @click="handleCommand('bargain-buy')">
-							{{ t('iw.shop.bargainBuy') }}
-						</IwButton>
-						<IwButton v-else-if="bargainRecord.status === 1" @click="handleCommand(isCurrentUser ? 'invite' : 'help')">
-							{{ t(isCurrentUser ? 'iw.shop.invite' : 'iw.shop.help') }}
-						</IwButton>
-						<BargainHelpList v-if="bargainHelpList.length" />
+						<CombinationRecord v-if="combinationActivityId" :activity-id="combinationActivityId" :disabled="skuDisabled || !maxCount" @join="buyOffer" />
 					</template>
-					<IwButton variant="link" @click="goNoraml">
+					<IwButton variant="link" :to="path(`/product/${id}`)">
 						{{ t('iw.shop.normal') }}
 					</IwButton>
 				</template>

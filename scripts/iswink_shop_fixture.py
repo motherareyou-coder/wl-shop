@@ -1,5 +1,6 @@
 """Read-only, loopback-only examples for the shop and member previews."""
 import json
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit, parse_qs
@@ -49,8 +50,54 @@ def rows(items):
     return {"list": items, "total": len(items)}
 
 
+def offers(key, q):
+    selected = int(q.get("id", ["0"])[0])
+    now = int(time.time()*1000)
+    item = dict(spuId=78, skuId=80, name="Morning on the Li River", stock=5, picUrl=BASE+"river",
+                startTime=now-86400000, endTime=now+86400000, marketPrice=1500, singleLimitCount=2)
+    group = dict(item, id=301, userSize=4, combinationPrice=1000,
+                 products=[dict(skuId=80, stock=4, combinationPrice=1000)])
+    sale = dict(item, id=302, totalStock=20, seckillPrice=900,
+                products=[dict(skuId=80, stock=3, seckillPrice=900)])
+    invite = dict(item, id=303, bargainFirstPrice=1200, bargainMinPrice=800)
+    slots = [dict(id=11, startTime="00:00:00",endTime="11:59:59"),
+             dict(id=12, startTime="12:00:00",endTime="23:59:59")]
+    if key == "promotion/seckill-config/list":
+        return slots
+    if key == "promotion/seckill-activity/get-now":
+        return dict(config=slots[0],activities=[sale])
+    for slug, offer in [("combination",group),("seckill",sale),("bargain",invite)]:
+        if key == f"promotion/{slug}-activity/page":
+            if q.get("configId") == ["12"] or q.get("pageNo",["1"]) != ["1"]:
+                return rows([])
+            return rows([offer,dict(offer, id=offer["id"]+100,spuId=79,name=PRODUCTS[1]["name"],picUrl=BASE+"tea"),
+                         dict(offer, id=offer["id"]+200,spuId=80,name=PRODUCTS[2]["name"],picUrl=BASE+"wall")])
+        if key == f"promotion/{slug}-activity/get-detail":
+            index=(selected-offer["id"])//100
+            if index not in range(3) or (selected-offer["id"])%100:
+                return None
+            product=PRODUCTS[index]
+            variant=product["skus"][0]["id"]
+            return dict(offer,id=selected,name=product["name"],picUrl=product["picUrl"],spuId=product["id"],
+                        skuId=variant,products=[dict(p,skuId=variant) for p in offer.get("products",[])])
+    if key == "promotion/bargain-record/page":
+        return rows([])
+    if key == "promotion/bargain-record/get-detail":
+        if selected not in range(401,407):
+            return None
+        return dict(id=selected,activityId=303,userId=1002 if selected==402 else MEMBER["id"],
+                    status=2 if selected in (403,404,405) else 3 if selected==406 else 1,
+                    bargainPrice=800 if selected>=403 else 950,orderId=52 if selected in (404,405) else None,
+                    payStatus=selected==405)
+    if key == "promotion/bargain-help/list":
+        return [dict(userId=1003,nickname="Sam",reducePrice=250,createTime=DATE)]
+    return []
+
+
 def shop(key, q):
     selected = int(q.get("id", ["0"])[0])
+    if key.startswith(("promotion/seckill-","promotion/bargain-","promotion/combination-activity")):
+        return offers(key,q)
     if key == "member/user/get":
         return dict(MEMBER, level=LEVELS[1], point=320)
     if key == "product/category/list/top":

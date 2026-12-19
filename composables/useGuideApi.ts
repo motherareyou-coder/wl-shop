@@ -5,6 +5,7 @@
  */
 
 export interface GuideSummary {
+	indexable: boolean
 	id: number
 	categoryId: number
 	categoryName: string
@@ -85,6 +86,7 @@ function mapSummary(raw: any, content: string): GuideSummary {
 		date: formatGuideDate(raw.createTime),
 		dateIso: d ? d.toISOString() : '',
 		readingMinutes: readingMinutes(content),
+		indexable: canIndexTravel('articles', raw),
 	}
 }
 

@@ -71,7 +71,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(next((g for g in GUIDES if str(g["id"]) == selected), None))
         if parsed.path == "/app-api/promotion/mall-article-category/list/top":
             return self.reply(CATEGORIES)
-        if parsed.path in ("/app-api/promotion/case-share/page", "/app-api/member/service-provider/public-page"):
+        if parsed.path in ("/app-api/promotion/case-share/page", "/app-api/member/service-provider/public-page",
+                           "/app-api/promotion/case-share/get", "/app-api/member/service-provider/public-get"):
             # Public sample routes from a separate local Nuxt instance. No cookies or user headers.
             req = Request(f"http://127.0.0.1:{args.source}{self.path}", headers={"tenant-id": "1"})
             with urlopen(req, timeout=20) as res:

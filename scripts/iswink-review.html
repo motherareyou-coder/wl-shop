@@ -45,6 +45,9 @@ figcaption { display:flex; justify-content:space-between; gap:12px; margin-botto
 			<button value="staff" aria-pressed="false">团队</button>
 			<button value="profile" aria-pressed="false">成员详情</button>
 			<button value="articles" aria-pressed="false">攻略列表</button>
+			<button value="first" aria-pressed="false">首次来华</button>
+			<button value="quotes" aria-pressed="false">报价对比</button>
+			<button value="withHost" aria-pressed="false">陪同选择指南</button>
 			<button value="guides" aria-pressed="false">攻略列表 · 样例</button>
 			<button value="article" aria-pressed="false">攻略详情 · 样例</button>
 		</nav>
@@ -78,7 +81,7 @@ const buttons = document.querySelectorAll('nav button')
 function render() {
 	const page = find('nav button[aria-pressed=true]')
 	const title = page.textContent + ' · ' + device.value + 'px'
-	find('#caption').textContent = title + (['guides','article'].includes(page.value) ? ' · 本地验收样例，未发布' : ' · 接口数据')
+	find('#caption').textContent = title + (['guides','article'].includes(page.value) ? ' · 本地验收样例，未发布' : ['first','quotes','withHost'].includes(page.value) ? ' · 站内原创攻略' : ' · 本地渲染')
 	capture.alt = title
 	capture.width = Number(device.value)
 	capture.src = engine.value + '/' + page.value + '-' + device.value + '.jpg'

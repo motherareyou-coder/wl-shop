@@ -11,6 +11,7 @@ definePageMeta({
 const route = useRoute()
 const { domain } = useRuntimeConfig().public
 useSEO({
+	service: true,
 	routeKey: 'full',
 	breadcrumbs: [
 		{ name: 'Home', url: domain },
