@@ -103,12 +103,8 @@ useSEO({
 			<IwPlanningCards />
 		</IwSection>
 
-		<section v-if="guides.length || pending || error || selectedId" class="iw-container directory" :aria-label="t('iw.journal.all')">
-			<div v-if="categoryError" role="alert">
-				{{ t('iw.loadError') }} <IwButton variant="link" @click="reloadCategories()">
-					{{ t('iw.retryLoad') }}
-				</IwButton>
-			</div>
+		<section v-if="guides.length || pending || error || selectedId || categoryError" class="iw-container directory" :aria-label="t('iw.journal.all')">
+			<IwNotice v-if="categoryError" kind="error" :message="t('iw.categoriesUnavailable')" @retry="reloadCategories()" />
 			<template v-else-if="categories.length">
 				<IwChoices :model-value="String(activeGroup?.id || 0)" :items="groups" :label="t('iw.journal.category')" tabs @update:model-value="selectCategory" />
 				<label v-if="topics.length > 6" class="topics topic-select iw-field">
@@ -125,11 +121,7 @@ useSEO({
 			<p v-if="pending" role="status">
 				{{ t('iw.journal.loading') }}
 			</p>
-			<div v-else-if="error" role="alert">
-				{{ t('iw.loadError') }} <IwButton variant="link" @click="refresh()">
-					{{ t('iw.retryLoad') }}
-				</IwButton>
-			</div>
+			<IwNotice v-else-if="error" kind="error" :message="t('iw.member.unable')" @retry="refresh()" />
 			<template v-else-if="visibleGuides.length">
 				<header>
 					<h2 class="iw-heading">
@@ -141,14 +133,11 @@ useSEO({
 					<GuideCard v-for="item in visibleGuides" :key="item.id" :item="item" />
 				</div>
 			</template>
-			<div v-else class="empty">
-				<p role="status">
-					{{ t('iw.journal.noMatch') }}
-				</p>
+			<IwNotice v-else-if="!categoryError" class="empty" :message="t('iw.journal.noMatch')">
 				<IwButton variant="link" arrow @click="selectCategory('0')">
 					{{ t('iw.journal.all') }}
 				</IwButton>
-			</div>
+			</IwNotice>
 		</section>
 
 		<IwSection v-if="trips.length" tone="mist" :title="t('iw.ideas')" :intro="t('iw.ideasIntro')" :action="t('iw.allTrips')" :to="$path('/case')">

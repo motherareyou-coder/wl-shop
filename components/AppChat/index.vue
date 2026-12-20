@@ -15,6 +15,7 @@ const userStore = useUserStore()
 const appStore = useAppStore()
 const chatStore = useChatStore()
 const { t } = useI18n()
+const notify = useSiteFeedback()
 
 const visible = ref(false)
 const msgList = computed(() => chatStore.msgList)
@@ -28,7 +29,7 @@ const { status, data, open, close } = useWebSocket(socketUrl, {
 		delay: 1000,
 		onFailed() {
 			unavailable.value = true
-			ElMessage.info(t('连接客服失败'))
+			notify(t('连接客服失败'))
 		},
 	},
 	immediate: false,

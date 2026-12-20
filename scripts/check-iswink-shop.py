@@ -298,7 +298,7 @@ def interactions(page, navigate, sign_in, writes, scenario):
     visit("/product-list")
     fill(page,"query","no-such-print")
     click("Search the shop")
-    expect(main).to_contain_text("no products")
+    expect(main.get_by_role("status").filter(has_text="No products match")).to_be_visible()
     main.get_by_role("link", name="Clear filters").click()
     expect(main.locator(".goods article")).to_have_count(3)
     main.locator("select[name=sort]").select_option("high")

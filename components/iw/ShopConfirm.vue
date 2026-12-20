@@ -43,3 +43,12 @@ async function confirm() {
 		</div>
 	</IwDialog>
 </template>
+
+<style scoped>
+/* Travel comments and team updates share this dialog outside the account layout. */
+.booking-stack { display: grid; gap: var(--iw-space-5); min-width: 0; }
+.booking-actions { display: flex; align-items: center; flex-wrap: wrap; gap: var(--iw-space-2) var(--iw-space-4); }
+@media (max-width: 720px) {
+	.booking-stack { gap: var(--iw-space-4); }
+}
+</style>

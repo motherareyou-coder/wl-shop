@@ -71,11 +71,7 @@ function reset() {
 			<p v-if="pending" role="status">
 				{{ $t('iw.loadingTeam') }}
 			</p>
-			<div v-else-if="error" role="alert">
-				{{ $t('iw.loadError') }} <IwButton variant="link" @click="refresh()">
-					{{ $t('iw.retryLoad') }}
-				</IwButton>
-			</div>
+			<IwNotice v-else-if="error" kind="error" :message="$t('iw.member.unable')" @retry="refresh()" />
 			<template v-else-if="team.length">
 				<IwChoices v-model="activeCategory" :items="categories" :label="$t('iw.people.specialty')" tabs />
 				<div class="filters">
@@ -95,13 +91,17 @@ function reset() {
 				<div v-if="filteredStaff.length" class="iw-grid-cards">
 					<IwStaffCard v-for="person in filteredStaff" :key="person.id" :item="person" book detailed heading="h2" />
 				</div>
-				<p v-else role="status">
-					{{ $t('iw.people.empty') }}
-				</p>
+				<IwNotice v-else :message="$t('iw.people.empty')">
+					<IwButton variant="link" @click="reset">
+						{{ $t('iw.reset') }}
+					</IwButton>
+				</IwNotice>
 			</template>
-			<p v-else>
-				{{ $t('iw.noHosts') }}
-			</p>
+			<IwNotice v-else :message="$t('iw.noHosts')">
+				<IwButton :to="$path('/companion')" variant="link" arrow>
+					{{ $t('iw.hosts.tab') }}
+				</IwButton>
+			</IwNotice>
 		</section>
 		<IwTeamCta />
 	</div>

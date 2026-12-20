@@ -11,7 +11,7 @@ const { shortDomain, domain } = useRuntimeConfig().public
 const { gtag } = useGtag()
 gtag('event', 'screen_view', { app_name: shortDomain, screen_name: 'product-list' })
 const scope = computed(() => String(route.query.productScopeValues || '').split(',').map(Number).filter(value => value > 0))
-const { data: categories } = await useAPI<Category[]>('product/category/list/top', { params: computed(() => ({ ids: scope.value, num: 5 })), transform: rows => rows || [] })
+const { data: categories, error: categoryError, refresh: reloadCategories } = await useAPI<Category[]>('product/category/list/top', { params: computed(() => ({ ids: scope.value, num: 5 })), transform: rows => rows || [] })
 const choices = computed(() => (categories.value || []).flatMap(group => group.childCategory?.length ? group.childCategory : [group]))
 const category = computed(() => String(route.query.categoryId || ''))
 const search = ref(String(route.query.query || ''))
@@ -78,12 +78,13 @@ useSEO({
 					</select>
 				</label>
 			</form>
+			<IwNotice v-if="categoryError" kind="error" :message="t('iw.categoriesUnavailable')" @retry="reloadCategories()" />
 			<div v-if="category || route.query.query || scope.length || route.query.sort">
 				<IwButton :to="$path('/product-list')" variant="link">
 					{{ t('iw.shop.clear') }}
 				</IwButton>
 			</div>
-			<IwRecords :data="data" :page="page" :size="12" :pending="pending" :error="!!error" :empty="t('iw.shop.emptyShop')" @retry="refresh()" @change="show">
+			<IwRecords :data="data" :page="page" :size="12" :pending="pending" :error="!!error" :empty="t(category || route.query.query ? 'iw.shop.noMatch' : 'iw.shop.emptyShop')" @retry="refresh()" @change="show">
 				<IwShopGrid>
 					<ProductItem v-for="item in data?.list" :key="item.id" :data="item" />
 				</IwShopGrid>

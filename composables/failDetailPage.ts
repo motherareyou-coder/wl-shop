@@ -4,10 +4,10 @@
  */
 export function parseRouteId(param: unknown): number | null {
 	const raw = Array.isArray(param) ? param[0] : param
-	if (raw === undefined || raw === null || raw === '')
+	if (typeof raw !== 'number' && (typeof raw !== 'string' || !/^\d+$/.test(raw)))
 		return null
 	const n = Number(raw)
-	return Number.isInteger(n) && n > 0 ? n : null
+	return Number.isSafeInteger(n) && n > 0 ? n : null
 }
 
 /**
@@ -15,8 +15,8 @@ export function parseRouteId(param: unknown): number | null {
  *
  * 后端正常应答但记录不存在、已下线时，返回的是 HTTP 200 + 业务错误码（code≠0）；
  * `plugins/api.ts` 把响应体 `{ code, data, msg }` 作为 cause 抛出，它是一个普通对象（不是 Error）。
- * - 业务错误（code≠0 且 code≠500）→ 真实 404，不留一个空页面被收录
- * - 其余情况（后端 HTTP 5xx、code 500「系统异常」、网络不通、超时）→ 5xx，让搜索引擎稍后重试
+ * HTTP 错误和同号业务码保留原状态。其他业务码沿用未发布记录的处理方式。
+ * 网络故障不视作下架。只传静态描述，页面不展示接口原文。
  *
  * 返回类型是 never：调用之后代码不会再往下走，调用方不需要再写 return / throw。
  */
@@ -24,12 +24,13 @@ export function failDetailPage(error: unknown, notFoundMessage: string, serverMe
 	// 没有错误对象：接口正常返回但数据为空（记录不存在），或路由 id 不合法 → 404
 	if (!error)
 		throw createError({ statusCode: 404, statusMessage: notFoundMessage, fatal: true })
-	const cause = (error as { cause?: unknown }).cause
+	const { cause, statusCode } = error as { cause?: unknown, statusCode?: number }
 	const businessCode = cause && typeof cause === 'object' && !(cause instanceof Error)
 		? (cause as { code?: unknown }).code
 		: undefined
-	const isNotFound = typeof businessCode === 'number' && businessCode !== 0 && businessCode !== 500
-	if (isNotFound)
-		throw createError({ statusCode: 404, statusMessage: notFoundMessage, fatal: true })
-	throw createError({ statusCode: 500, statusMessage: serverMessage, fatal: true })
+	const httpStatus = (value: unknown): value is number => typeof value === 'number' && Number.isInteger(value) && value >= 400 && value <= 599
+	let status = httpStatus(statusCode) ? statusCode : 500
+	if (typeof businessCode === 'number' && businessCode !== 0)
+		status = httpStatus(businessCode) ? businessCode : 404
+	throw createError({ statusCode: status, statusMessage: status === 404 ? notFoundMessage : serverMessage, fatal: true })
 }

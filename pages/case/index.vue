@@ -10,7 +10,8 @@ definePageMeta({
 // SEO
 const route = useRoute()
 const { domain } = useRuntimeConfig().public
-const caseList = ref<CaseShareVO[]>(await useAllTrips())
+const { data, pending, error, refresh } = await useTripDirectory()
+const caseList = computed<CaseShareVO[]>(() => data.value || [])
 useSEO({
 	routeKey: 'caseList',
 	get noIndex() {
@@ -28,7 +29,7 @@ gtag('event', 'screen_view', { screen_name: 'case-list' })
 
 // ===== 数据源：promotion/case-share 公开分页 =====
 // 行程列表是页面主体内容，必须服务端渲染（SEO 规范 §1.2），否则搜索引擎读到的是空列表
-// 行程库全站共用一份请求（见 useTripApi），和顶部导航菜单同源；接口异常时为空数组，页面显示空态
+// 和顶部导航共用同一份请求。接口故障与有效列表中无匹配项分开呈现。
 
 // 精选：接口 topHome 优先，不足 3 个补最新
 const featuredCases = computed(() => {
@@ -134,7 +135,7 @@ const stats = [
 			</div>
 		</IwSection>
 		<IwSection :title="$t('tour.caseList.allHeading')" tone="sand">
-			<div class="filters">
+			<div v-if="caseList.length" class="filters">
 				<IwChoices v-model="activeService" tabs :label="$t('tour.caseList.serviceGroupLabel')" :items="labels(serviceTabs)" />
 				<IwChoices v-model="activeFilter" :label="$t('tour.caseList.sceneGroupLabel')" :items="labels(filterTabs)" />
 				<label>
@@ -144,18 +145,18 @@ const stats = [
 					</select>
 				</label>
 			</div>
-			<div v-if="filteredAndSortedCases.length" class="routes">
+			<IwLoadState v-if="pending || error" :pending="pending" :error="!!error" @retry="refresh()" />
+			<div v-else-if="filteredAndSortedCases.length" class="routes">
 				<TripCard v-for="item in filteredAndSortedCases" :key="item.id" :item="item" />
 			</div>
-			<div v-else class="iw-panel" role="status">
-				<p>{{ $t('tour.caseList.emptyHint') }}</p>
+			<IwNotice v-else :message="$t(caseList.length ? 'tour.caseList.emptyHint' : 'iw.noTrips')">
 				<IwButton v-if="caseList.length" variant="link" @click="reset">
 					{{ $t('iw.reset') }}
 				</IwButton>
 				<IwButton v-else :to="$path('/custom')" variant="link" arrow>
 					{{ $t('iw.tours.action') }}
 				</IwButton>
-			</div>
+			</IwNotice>
 		</IwSection>
 		<IwSection :title="$t('tour.caseList.plannerNotes')">
 			<p class="iw-lead">

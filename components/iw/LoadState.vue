@@ -9,15 +9,8 @@ defineEmits<{ retry: [] }>()
 		<span class="sr-only">{{ $t('iw.member.loading') }}</span>
 		<div v-for="n in 3" :key="n"></div>
 	</div>
-	<div v-else-if="error" class="iw-panel" role="alert">
-		<p>{{ $t('iw.member.unable') }}</p>
-		<IwButton variant="link" arrow @click="$emit('retry')">
-			{{ $t('iw.retryLoad') }}
-		</IwButton>
-	</div>
-	<p v-else-if="missing" class="iw-panel" role="status">
-		{{ $t('travel.common.notFound') }}
-	</p>
+	<IwNotice v-else-if="error" kind="error" :message="$t('iw.member.unable')" @retry="$emit('retry')" />
+	<IwNotice v-else-if="missing" kind="restricted" :message="$t('travel.common.notFound')" />
 	<slot v-else></slot>
 </template>
 

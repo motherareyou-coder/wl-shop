@@ -72,7 +72,9 @@ const relatedGuides = computed<any[]>(() => relatedByDestination(detail.value?.t
 const caseListLabel = $t('tour.caseList.heroTitle') !== 'tour.caseList.heroTitle' ? $t('tour.caseList.heroTitle') : 'Trip Ideas'
 
 const { gtag } = useGtag()
+const commentsReady = ref(false)
 onMounted(() => {
+	commentsReady.value = true
 	// 浏览量和评论是客户端行为，不参与服务端渲染
 	addBrowseCount(id).catch(() => {})
 	loadComments()
@@ -147,15 +149,19 @@ const { commentPage, comment: commentApi, deleteComment, mapCaseComment } = useC
 // 一级评论（每条带 replies）；写操作成功后以远端为准刷新
 const comments = ref<CaseCommentVO[]>([])
 const commentsLoading = ref(false)
+const commentsFailed = ref(false)
+const notify = useSiteFeedback()
 
 async function loadComments() {
 	commentsLoading.value = true
+	commentsFailed.value = false
 	try {
 		const res = await commentPage(id)
 		comments.value = (res?.list || []).map(mapCaseComment)
 	}
 	catch {
 		comments.value = []
+		commentsFailed.value = true
 	}
 	finally {
 		commentsLoading.value = false
@@ -176,7 +182,7 @@ const loginRedirect = `${$path('/login')}?redirect=${encodeURIComponent(route.fu
 function requireLogin() {
 	if (isLoggedIn.value)
 		return true
-	ElMessage.info(msgNeedLogin)
+	notify(msgNeedLogin)
 	router.push(loginRedirect)
 	return false
 }
@@ -205,7 +211,7 @@ function cancelReply() {
 async function submitComment() {
 	const text = commentText.value.trim()
 	if (!text) {
-		ElMessage.info(msgCommentEmpty)
+		notify(msgCommentEmpty)
 		return
 	}
 	if (!requireLogin())
@@ -215,7 +221,7 @@ async function submitComment() {
 		await commentApi({ caseShareId: id, content: text, parentId: replyTarget.value?.id })
 		commentText.value = ''
 		replyTarget.value = null
-		ElMessage.success(msgCommentOk)
+		notify(msgCommentOk, 'success')
 		await loadComments()
 	}
 	catch {
@@ -226,23 +232,21 @@ async function submitComment() {
 	}
 }
 
-async function removeComment(c: CaseCommentVO) {
-	try {
-		await ElMessageBox.confirm(msgDeleteConfirm, { type: 'warning' })
-	}
-	catch {
-		return // 用户取消
-	}
-	try {
-		await deleteComment(c.id)
-		ElMessage.success(msgDeleteOk)
-		if (replyTarget.value?.id === c.id)
-			replyTarget.value = null
-		await loadComments()
-	}
-	catch {
-		// 全局拦截器已弹错误提示
-	}
+const confirmOpen = ref(false)
+const selectedComment = ref<CaseCommentVO>()
+function removeComment(comment: CaseCommentVO) {
+	selectedComment.value = comment
+	confirmOpen.value = true
+}
+async function confirmDelete() {
+	const comment = selectedComment.value
+	if (!comment || !requireLogin() || comment.userId !== currentUser.value.id)
+		return
+	await deleteComment(comment.id)
+	notify(msgDeleteOk, 'success')
+	if (replyTarget.value?.id === comment.id)
+		replyTarget.value = null
+	await loadComments()
 }
 
 // 交流总数 = 一级评论 + 回复
@@ -405,7 +409,7 @@ function avatarText(c: CaseCommentVO) {
 
 						<!-- 输入区 -->
 						<div class="case-detail__comment-input">
-							<div v-if="!isLoggedIn" class="case-detail__login-hint">
+							<div v-if="!commentsReady || !isLoggedIn" class="case-detail__login-hint">
 								<p>{{ tr('tour.caseDetail.loginToComment', 'Sign in to join the discussion') }}</p>
 								<IwButton :to="`${$path('/login')}?redirect=${encodeURIComponent(route.fullPath)}`" variant="outline">
 									{{ $t('Please sign in first') }}
@@ -448,6 +452,7 @@ function avatarText(c: CaseCommentVO) {
 							<div v-if="commentsLoading" class="case-detail__comment-empty">
 								{{ $t('Loading') }}
 							</div>
+							<IwNotice v-else-if="commentsFailed" kind="error" :message="$t('iw.member.unable')" @retry="loadComments" />
 							<div v-else-if="!comments.length" class="case-detail__comment-empty">
 								{{ tr('tour.caseDetail.noComments', 'No comments yet') }}
 							</div>
@@ -529,6 +534,7 @@ function avatarText(c: CaseCommentVO) {
 				</aside>
 			</div>
 		</div>
+		<IwShopConfirm v-model="confirmOpen" :title="msgDeleteConfirm" :label="$t('tour.caseDetail.delete')" :action="confirmDelete" />
 	</div>
 </template>
 
@@ -903,7 +909,7 @@ function avatarText(c: CaseCommentVO) {
 	}
 
 	&::-webkit-scrollbar-thumb {
-		background: #d6d0c0;
+		background: var(--iw-control-border);
 		border-radius: 2px;
 	}
 }
@@ -1011,14 +1017,15 @@ function avatarText(c: CaseCommentVO) {
 
 .case-detail__comment-btn {
 	font-family: inherit;
-	font-size: 12px;
+	font-size: var(--iw-small);
+	min-height: var(--iw-target);
 	color: var(--iw-muted);
 	background: none;
 	border: none;
 	cursor: pointer;
 	padding: 2px 8px;
-	border-radius: 999px;
-	transition: all 0.2s;
+	border-radius: var(--iw-r-pill);
+	transition: color var(--iw-fast), background-color var(--iw-fast);
 
 	&:hover {
 		color: var(--iw-brand);
@@ -1026,8 +1033,8 @@ function avatarText(c: CaseCommentVO) {
 	}
 
 	&--danger:hover {
-		color: #E03131;
-		background: rgba(224, 49, 49, 0.08);
+		color: var(--iw-danger);
+		background: var(--iw-paper);
 	}
 }
 

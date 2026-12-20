@@ -11,12 +11,9 @@ function reuseCachedData(key: string, nuxtApp: any) {
 	return nuxtApp.payload.data[key] ?? nuxtApp.static.data[key]
 }
 
-/**
- * 全部对外可见的行程，接口顺序是「置顶首页的在前，其余按最新在前」。
- * 接口异常时返回空数组（页面显示空态），不会让整页报错。
- */
-export async function useAllTrips() {
-	const { data, error } = await useAPI<any>('promotion/case-share/page', {
+// 主列表保留错误与重试状态。推荐区、导航等可选内容仍通过 useAllTrips 降级。
+export function useTripDirectory() {
+	return useAPI<any>('promotion/case-share/page', {
 		params: { pageNo: 1, pageSize: 50 },
 		key: 'trips-all',
 		// 同一次渲染里多处同时要这份数据时共用一个请求，不各发各的
@@ -28,6 +25,10 @@ export async function useAllTrips() {
 		}),
 		getCachedData: reuseCachedData,
 	})
+}
+
+export async function useAllTrips() {
+	const { data, error } = await useTripDirectory()
 	return error.value ? [] : ((data.value || []) as any[])
 }
 

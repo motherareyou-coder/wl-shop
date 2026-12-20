@@ -120,13 +120,13 @@ body {
 }
 
 
-.mi-message {
+.mi-message:not(.iw-toast) {
 	position: fixed;
 	top: 50% !important;
 	transform: translate(-50%, -50%);
 }
 
-.mi-message.mi-message--info {
+.mi-message.mi-message--info:not(.iw-toast) {
 	align-items: center;
 	background: rgba(25, 25, 25, .8);
 	border-radius: 12px;
@@ -157,7 +157,7 @@ body {
 }
 
 @media screen and (max-width: 720px) {
-	.mi-message.mi-message--info {
+	.mi-message.mi-message--info:not(.iw-toast) {
 		border-radius: 8px;
 		font-size: 14px;
 		max-width: 80%;

@@ -50,9 +50,7 @@ async function pay() {
 
 <template>
 	<IwAccount :title="t(paid ? 'iw.member.success' : 'iw.member.payment')" :back="valid ? $path(`/user/preorder/${id}`) : `${$path('/user/my-travel')}?tab=preorder`" :back-label="t(valid ? 'travel.payment.backToPreorderDetail' : 'travel.payment.backToPreorder')">
-		<p v-if="!valid" class="iw-panel" role="alert">
-			{{ t('travel.payment.missingParam') }}
-		</p>
+		<IwNotice v-if="!valid" kind="restricted" :message="t('travel.payment.missingParam')" />
 		<IwLoadState v-else :pending="pending" :error="!!error" @retry="refresh()">
 			<div v-if="paid" class="iw-panel booking-stack" role="status">
 				<p>{{ t('travel.payment.successDesc') }}</p>
@@ -100,9 +98,7 @@ async function pay() {
 					</IwButton>
 				</aside>
 			</div>
-			<p v-else role="alert" class="iw-panel">
-				{{ t('iw.member.unpayable') }}
-			</p>
+			<IwNotice v-else kind="restricted" :message="t('iw.member.unpayable')" />
 		</IwLoadState>
 	</IwAccount>
 </template>

@@ -3,6 +3,6 @@
 export function useMemberRecord<T>(endpoint: string, id: number, immediate = true) {
 	const { $api } = useNuxtApp()
 	return useAsyncData(`member:${endpoint}:${id}`, async () => ({
-		record: await $api<T | null>(endpoint, { params: { id } }),
+		record: Number.isSafeInteger(id) && id > 0 ? await $api<T | null>(endpoint, { params: { id } }) : null,
 	}), { immediate })
 }

@@ -112,6 +112,8 @@ export function useGuideCategories() {
 		params: { num: 6 },
 		lazy: false,
 		dedupe: 'defer',
+		// 顶层 null 会在浏览器接管时触发重取，导致导航从服务端菜单退回骨架屏。
+		transform: rows => Array.isArray(rows) ? rows : [],
 	})
 }
 

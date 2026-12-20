@@ -9,6 +9,7 @@ defineOptions({ name: 'ShopProduct' })
 definePageMeta({ layout: 'travel', title: 'Product Detail', key: route => route.fullPath.split('#')[0] })
 const path = useLocalePath()
 const { t } = useI18n()
+const notify = useSiteFeedback()
 const userStore = useUserStore()
 const router = useRouter()
 const route = useRoute()
@@ -135,7 +136,7 @@ async function buyOffer(combinationHeadId?: number) {
 }
 function checkUser() {
 	if (!userStore.id) {
-		ElMessage.info(t('Please sign in first'))
+		notify(t('Please sign in first'))
 		router.push(`${path(`/login`)}?redirect=${encodeURIComponent(route.fullPath)}`)
 		return false
 	}

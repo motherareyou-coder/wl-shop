@@ -85,17 +85,11 @@ function choose(idea: typeof ideas[number]) {
 				<p v-if="pending" role="status">
 					{{ $t('iw.loadingTeam') }}
 				</p>
-				<div v-else-if="error" role="alert">
-					{{ $t('iw.loadError') }} <IwButton variant="link" @click="refresh()">
-						{{ $t('iw.retryLoad') }}
-					</IwButton>
-				</div>
+				<IwNotice v-else-if="error" kind="error" :message="$t('iw.member.unable')" @retry="refresh()" />
 				<IwRail v-else-if="team.length" :label="$t('iw.staff')">
 					<IwStaffCard v-for="person in team.slice(0, 4)" :key="person.id" :item="person" :book="!full" />
 				</IwRail>
-				<p v-else>
-					{{ $t('iw.noHosts') }}
-				</p>
+				<IwNotice v-else :message="$t('iw.noHosts')" />
 			</IwSection>
 			<IwSection id="cp-flow" :title="$t(`iw.service.${kind}Steps`)" :tone="full ? 'mist' : 'paper'">
 				<ol class="iw-grid-cards">

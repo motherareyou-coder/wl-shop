@@ -4,6 +4,7 @@ import { buildDestinationCards } from '~/config/destinations'
 import { getPackage, journeyExtras } from '~/config/tour-packages'
 
 defineOptions({ name: 'CustomPlanZone' })
+const notify = useSiteFeedback()
 
 // ===== 目的地横向卡片带（照片卡，点选带入表单）=====
 // 照片是存放在自家对象存储、逐张核实过的实景图；天数和预算取自行程库里对应的示例行程
@@ -176,7 +177,7 @@ async function submit() {
 		return
 	await formRef.value.validate(async (valid) => {
 		if (!valid) {
-			ElMessage.info(msgFillRequired)
+			notify(msgFillRequired)
 			return
 		}
 		submitting.value = true
@@ -202,7 +203,7 @@ async function submit() {
 			})
 			submittedInquiryId.value = result
 			submitted.value = true
-			ElMessage.success(msgSubmitOk)
+			notify(msgSubmitOk, 'success')
 			gtag('event', 'generate_lead', { source: 'custom-trip-page' })
 		}
 		catch {

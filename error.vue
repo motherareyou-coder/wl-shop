@@ -1,266 +1,176 @@
 <script setup lang="ts">
 import type { NuxtError } from '#app'
+import river from '~/assets/images/iswink/jade-mist.webp'
+import english from '~/locales/en-errors'
 
-const props = defineProps<{
-	error: NuxtError
-}>()
+defineOptions({ name: 'SiteError' })
+const props = defineProps<{ error: NuxtError }>()
 
-const is404 = computed(() => props.error?.statusCode === 404)
+// This screen must also work when the normal layout or one of its API calls failed.
+const app = useNuxtApp()
+const { shopEntryEnabled } = useRuntimeConfig().public
+const code = computed(() => props.error?.statusCode || 500)
+const pathname = useRequestURL().pathname
+const section = computed(() => (props.error?.url || pathname).split(/[?#]/)[0].match(/^\/(?:en\/)?([^/]+)\//)?.[1])
+const home = { path: '/', label: 'home' } as const
+const trips = { path: '/case', label: 'trips' } as const
 
-// error.vue 在 Nuxt app context 之外，composables 自动导入不可用
-// 用 useNuxtApp 手动获取 i18n，带 fallback（i18n 未初始化时用中文兜底）
-const nuxtApp = useNuxtApp()
-
-// 双语文案（i18n 不可用时用 fallback）
-const messages = {
-	en: {
-		notFoundTitle: 'Page Not Found',
-		notFoundDesc: 'The page you are looking for doesn\'t exist or has been removed. Let us get you back on track.',
-		errorTitle: 'Something Went Wrong',
-		errorDesc: 'The server is having a moment. Please try again later or return to the homepage.',
-		goHome: 'Back to Home',
-		goCustom: 'Customize Trip',
-		popularLinks: 'Popular:',
-		home: 'Home',
-		custom: 'Custom Trip',
-		articles: 'Travel Guide',
-		shop: 'Shop',
-	},
-	zh: {
-		notFoundTitle: '页面走丢了',
-		notFoundDesc: '您访问的页面不存在或已被移除，让我们带您回到正轨。',
-		errorTitle: '出错了',
-		errorDesc: '服务器开小差了，请稍后重试或返回首页。',
-		goHome: '返回首页',
-		goCustom: '定制行程',
-		popularLinks: '热门：',
-		home: '首页',
-		custom: '定制行程',
-		articles: '旅行攻略',
-		shop: '礼物商城',
-	},
+function missing() {
+	switch (section.value) {
+		case 'case': return { copy: 'trip', action: trips } as const
+		case 'packages': return { copy: 'route', action: { path: '/packages', label: 'routes' } } as const
+		case 'articles': return { copy: 'guide', action: { path: '/articles', label: 'guides' } } as const
+		case 'staff': return { copy: 'host', action: { path: '/staff', label: 'hosts' } } as const
+		case 'product':
+		case 'bargin': return { copy: 'item', action: shopEntryEnabled ? { path: '/product-list', label: 'shop' } : home } as const
+		default: return { copy: 'page', action: home } as const
+	}
 }
 
-// 获取当前语言：error.vue 不走 i18n 中间件，从 URL 路径检测（/zh/ → 中文）
-const locale = computed(() => {
-	// 客户端：从 window.location 检测
-	if (import.meta.client) {
-		return window.location.pathname.startsWith('/zh') ? 'zh' : 'en'
+const state = computed(() => {
+	const retry = { path: '', label: 'retry' } as const
+	switch (code.value) {
+		case 404: return missing()
+		case 401: return { copy: 'signIn', action: { path: '/login', label: 'login' } } as const
+		case 403: return { copy: 'restricted', action: home } as const
+		case 410: return { copy: 'expired', action: home } as const
+		case 429: return { copy: 'busy', action: retry } as const
+		case 408:
+		case 504: return { copy: 'timeout', action: retry } as const
+		default: return code.value >= 500 ? { copy: 'unavailable', action: retry } as const : { copy: 'invalid', action: home } as const
 	}
-	// SSR：从 error.url 检测
-	const url = props.error?.url || ''
-	return url.includes('/zh/') || url.match(/^\/zh([/?]|$)/) ? 'zh' : 'en'
 })
 
-const t = computed(() => messages[locale.value as 'en' | 'zh'] || messages.en)
+// Use only known destinations, never an error message, request URL or redirect parameter.
+// Native links restart the app even when hydration failed. An empty href reloads the same document.
+function destination(path: string) {
+	if (!path)
+		return ''
+	if (app.$i18n)
+		return $path(path)
+	return path === '/' ? '/en' : `/en${path}`
+}
 
-const pageTitle = computed(() => (is404.value ? t.value.notFoundTitle : t.value.errorTitle))
-const pageDesc = computed(() => (is404.value ? t.value.notFoundDesc : t.value.errorDesc))
+const actions = computed(() => [state.value.action, state.value.action === home ? trips : home])
+function label(key: keyof typeof english) {
+	return app.$i18n?.t(`pageError.${key}`, { code: code.value }) ?? String(english[key]).replace('{code}', String(code.value))
+}
+function copy(key: 'title' | 'accent' | 'description') {
+	const group = state.value.copy
+	return app.$i18n?.t(`pageError.${group}.${key}`) ?? english[group][key]
+}
 
-// 错误页一律不收录：404 / 500 页面不能带 index 标记（品牌后缀由 SEO 模块自动追加）
-useHead({
-	title: pageTitle,
+useHead(() => ({
+	title: `${copy('title')} ${copy('accent')}`,
 	meta: [
 		{ name: 'robots', content: 'noindex, nofollow' },
-		{ name: 'description', content: pageDesc },
+		{ name: 'description', content: copy('description') },
 	],
-})
-
-// 热门链接（双语）
-const links = computed(() => [
-	{ label: t.value.home, path: '/' },
-	{ label: t.value.custom, path: '/custom' },
-	{ label: t.value.articles, path: '/articles' },
-	{ label: t.value.shop, path: '/product-list' },
-])
-
-// 跳转：用 localePath 加语言前缀，fallback 到裸路径
-function localePath(path: string) {
-	try {
-		const i18n = nuxtApp.$i18n
-		const loc = i18n?.locale?.value || 'en'
-		return path === '/' ? `/${loc}` : `/${loc}${path}`
-	}
-	catch {
-		return path
-	}
-}
-
-function goHome() {
-	clearError({ redirect: localePath('/') })
-}
-
-function goCustom() {
-	clearError({ redirect: localePath('/custom') })
-}
+}))
 </script>
 
 <template>
-	<div class="error-page">
-		<div class="error-page__bg"></div>
-		<div class="error-page__content">
-			<!-- 大号 404 / 错误码 -->
-			<div class="error-page__code">
-				{{ error?.statusCode || 500 }}
+	<div class="iw recovery">
+		<header class="iw-container recovery__header">
+			<a class="iw-link" :href="destination('/')" :aria-label="label('home')">
+				<BrandLogo />
+			</a>
+			<a class="iw-link" :href="destination('/custom')">
+				{{ label('plan') }} <IwIcon name="out" />
+			</a>
+		</header>
+		<main class="recovery__scene">
+			<img class="recovery__river" :src="river" width="1962" height="801" alt="" fetchpriority="high">
+			<div class="iw-container recovery__inner">
+				<div class="recovery__copy">
+					<p class="iw-label">
+						<IwIcon name="compass" />{{ label('code') }}
+					</p>
+					<h1 class="iw-display">
+						{{ copy('title') }} <em>{{ copy('accent') }}</em>
+					</h1>
+					<p class="iw-lead">
+						{{ copy('description') }}
+					</p>
+					<div class="recovery__actions">
+						<a v-for="(action, index) in actions" :key="action.label" :href="destination(action.path)" :class="index ? 'iw-link' : 'iw-action'">
+							{{ label(action.label) }} <IwIcon v-if="!index" name="right" />
+						</a>
+					</div>
+				</div>
+				<span class="recovery__place"><IwIcon name="pin" />{{ label('place') }}</span>
 			</div>
-			<h1 class="error-page__title">
-				{{ pageTitle }}
-			</h1>
-			<p class="error-page__desc">
-				{{ pageDesc }}
-			</p>
-
-			<!-- CTA 按钮 -->
-			<div class="error-page__actions">
-				<button class="error-page__btn error-page__btn--primary" @click="goHome">
-					{{ t.goHome }}
-				</button>
-				<button class="error-page__btn error-page__btn--secondary" @click="goCustom">
-					{{ t.goCustom }}
-				</button>
-			</div>
-
-			<!-- 热门链接 -->
-			<div class="error-page__links">
-				<span class="error-page__links-label">{{ t.popularLinks }}</span>
-				<NuxtLink
-					v-for="link in links"
-					:key="link.path"
-					:to="localePath(link.path)"
-					class="error-page__link"
-				>
-					{{ link.label }}
-				</NuxtLink>
-			</div>
-		</div>
+		</main>
 	</div>
 </template>
 
-<style lang="scss" scoped>
-.error-page {
+<style scoped>
+.recovery {
+	--edge: min(2.5vw, var(--iw-space-10));
 	min-height: 100vh;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	position: relative;
-	overflow: hidden;
-	padding: 40px 20px;
+	min-height: 100svh;
 	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	padding-bottom: var(--edge);
 }
-
-.error-page__bg {
+.recovery__header { display: flex; align-items: center; justify-content: space-between; min-height: var(--iw-bar); }
+.recovery__scene {
+	position: relative;
+	isolation: isolate;
+	overflow: hidden;
+	display: flex;
+	flex: 1;
+	width: min(100% - 2 * var(--edge), 1810px);
+	margin-inline: auto;
+	border-radius: var(--iw-r-cover);
+	background: var(--iw-mist);
+}
+.recovery__river, .recovery__scene::after {
 	position: absolute;
 	inset: 0;
-	background: linear-gradient(135deg, #1C1917 0%, #292524 50%, #1C1917 100%);
-	z-index: 0;
-
-	&::after {
-		content: '';
-		position: absolute;
-		inset: 0;
-		background: radial-gradient(circle at 50% 30%, rgba(161, 98, 7, 0.2), transparent 50%);
-	}
+	z-index: -1;
+	width: 100%;
+	height: 100%;
+	pointer-events: none;
 }
-
-.error-page__content {
+.recovery__river { object-fit: cover; object-position: 74% 60%; }
+.recovery__scene::after {
+	content: '';
+	background: linear-gradient(90deg, var(--iw-mist), #eef5f2e8 28%, transparent 68%),
+		radial-gradient(ellipse 38% 28% at 95% 100%, #103c35ce, transparent);
+}
+.recovery__inner {
 	position: relative;
-	z-index: 1;
-	text-align: center;
-	max-width: 560px;
-}
-
-.error-page__code {
-	font-size: clamp(80px, 18vw, 160px);
-	font-weight: 800;
-	line-height: 1;
-	background: linear-gradient(135deg, #A16207, #CA8A04, #D4A437);
-	-webkit-background-clip: text;
-	background-clip: text;
-	-webkit-text-fill-color: transparent;
-	margin-bottom: 16px;
-	letter-spacing: -4px;
-}
-
-.error-page__title {
-	font-size: clamp(20px, 4vw, 28px);
-	font-weight: 700;
-	color: #fff;
-	margin: 0 0 12px;
-}
-
-.error-page__desc {
-	font-size: 15px;
-	color: rgba(255, 255, 255, 0.6);
-	line-height: 1.7;
-	margin: 0 0 32px;
-}
-
-.error-page__actions {
-	display: flex;
-	gap: 14px;
-	justify-content: center;
-	flex-wrap: wrap;
-	margin-bottom: 40px;
-}
-
-.error-page__btn {
-	padding: 13px 32px;
-	border-radius: 999px;
-	font-size: 15px;
-	font-weight: 600;
-	cursor: pointer;
-	border: none;
-	transition: transform 0.25s, box-shadow 0.25s;
-	font-family: inherit;
-
-	&--primary {
-		background: linear-gradient(135deg, #A16207, #CA8A04);
-		color: #fff;
-
-		&:hover {
-			transform: translateY(-2px);
-			box-shadow: 0 8px 24px rgba(161, 98, 7, 0.4);
-		}
-	}
-
-	&--secondary {
-		background: transparent;
-		color: #fff;
-		border: 1px solid rgba(202, 138, 4, 0.5);
-
-		&:hover {
-			border-color: #CA8A04;
-			background: rgba(202, 138, 4, 0.1);
-		}
-	}
-}
-
-.error-page__links {
 	display: flex;
 	align-items: center;
-	gap: 8px;
-	flex-wrap: wrap;
-	justify-content: center;
+	padding-block: var(--iw-section);
 }
-
-.error-page__links-label {
-	font-size: 13px;
-	color: rgba(255, 255, 255, 0.4);
+.recovery__copy { width: 53%; overflow-wrap: anywhere; }
+.recovery__copy .iw-label, .recovery__place { display: flex; align-items: center; gap: var(--iw-space-3); }
+.recovery__copy .iw-label { margin-bottom: var(--iw-space-5); }
+.recovery__copy .iw-display { text-wrap: balance; }
+.recovery__copy .iw-lead { max-width: min(100%, 42ch); color: var(--iw-muted); margin-top: var(--iw-space-4); }
+.recovery__actions { display: flex; align-items: center; flex-wrap: wrap; gap: var(--iw-space-2) var(--iw-space-8); margin-top: var(--iw-space-8); }
+.recovery__actions .iw-link { text-decoration: underline; text-underline-offset: .32em; }
+.recovery__place { position: absolute; right: 0; bottom: var(--iw-space-8); font-size: var(--iw-small); color: var(--iw-surface); }
+.recovery__place .ic { width: 18px; height: 18px; }
+@media (max-width: 720px), (max-width: 1024px) and (orientation: portrait) {
+	.recovery__inner { align-items: flex-start; padding-block: var(--iw-section) 52svh; }
+	.recovery__copy { width: 100%; }
+	.recovery__river { top: auto; height: min(65%, 62svh); object-position: 79% 60%; mask-image: linear-gradient(transparent, #000 34%); }
+	.recovery__scene::after { background: linear-gradient(transparent 86%, #103c35cb); }
+	.recovery__place { bottom: var(--iw-space-5); }
 }
-
-.error-page__link {
-	font-size: 13px;
-	color: rgba(202, 138, 4, 0.8);
-	text-decoration: none;
-	padding: 4px 14px;
-	border-radius: 999px;
-	border: 1px solid rgba(202, 138, 4, 0.25);
-	transition: all 0.2s;
-
-	&:hover {
-		border-color: #CA8A04;
-		background: rgba(202, 138, 4, 0.1);
-		color: #D4A437;
-	}
+@media (max-width: 720px) {
+	.recovery { --edge: var(--iw-space-3); }
+	.recovery__inner { padding: var(--iw-space-10) var(--iw-space-2) max(13rem, 41svh); }
+	.recovery__river { height: min(58%, max(14rem, 45svh)); }
+	.recovery__copy .iw-label { margin-bottom: var(--iw-space-4); }
+	.recovery__actions { margin-top: var(--iw-space-6); column-gap: var(--iw-space-5); }
+	.recovery__place { right: var(--iw-space-2); }
+}
+@media (max-width: 410px) {
+	.recovery__actions { flex-direction: column; align-items: stretch; gap: var(--iw-space-1); }
 }
 </style>

@@ -18,7 +18,7 @@
 		<div class="meter"><small>当前画布</small><b id="size"></b><span id="layout"></span></div>
 	</header>
 	<nav aria-label="规范目录">
-		<a href="#brand">标志</a><a href="#colors">颜色</a><a href="#type">字体</a><a href="#spacing">空间</a><a href="#grid">栅格</a><a href="#controls">交互</a><a href="#photos">图像</a><a href="#uses">页面应用</a>
+		<a href="#brand">标志</a><a href="#colors">颜色</a><a href="#type">字体</a><a href="#spacing">空间</a><a href="#grid">栅格</a><a href="#controls">交互</a><a href="#photos">图像</a><a href="#uses">页面应用</a><a href="#recovery">错误与恢复</a>
 	</nav>
 	<section id="brand">
 		<h2><span>01</span>品牌标志</h2>
@@ -94,6 +94,16 @@
 	<section id="uses">
 		<h2><span>08</span>后续页面</h2>
 		<div class="duo"><article><h3>目的地与路线</h3><p>一张主图、地点与天数、路线详情、定制入口。列表复用路线卡和天数标签。</p></article><article><h3>当地陪同</h3><p>城市、语言、服务范围、可预约时段、人物资料。明确服务边界和费用。</p></article><article><h3>定制与订单</h3><p>单一主操作，字段标签常驻，错误就地显示。空白、加载、成功、失败均有可读提示。</p></article><article><h3>攻略与商城</h3><p>正文限制行宽，图片提供说明。用一致的卡片、价格层级和购买按钮呈现商品。</p></article></div>
+	</section>
+	<section id="recovery">
+		<h2><span>09</span>错误与恢复</h2>
+		<p>整页无法访问时，保留品牌、状态码和一条明确的返回路径。详情失效回同类列表，服务异常可重试。手机把操作放在风景上方。</p>
+		<div class="recovery-spec">
+			<img src="error-desktop.jpg" alt="桌面端 404 页面，左侧为返回操作，右侧为漓江风景" loading="lazy" width="1440" height="900">
+			<img src="error-mobile.jpg" alt="手机 404 页面，主操作为返回首页" loading="lazy" width="390" height="844">
+			<img src="error-retry.jpg" alt="手机 503 页面，主操作为重试" loading="lazy" width="390" height="844">
+		</div>
+		<p class="rule">局部加载失败时，在原处提供重试。筛选没有结果时允许清空筛选。保留已填内容，临时通知放在顶部。删除操作使用确认框，取消后回到原控件。</p>
 	</section>
 	<footer>iswink　/　Visual system v1.0　·　组件共用项目中的 tokens.css 与 components.css</footer>
 </main>

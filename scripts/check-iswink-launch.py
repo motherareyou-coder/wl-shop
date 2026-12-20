@@ -188,9 +188,15 @@ def run(args):
         status,_,headers=request(p)
         if status!=301 or urlsplit(headers.get("location","")).path!=target:
             issues.append([p,"redirect",status,headers.get("location")])
-    for p in ["/en/packages/not-a-route","/en/articles/not-a-number","/en/articles/planning/no-guide","/en/case/no-such-id","/en/unknown"]:
-        if request(p)[0]!=404:
-            issues.append([p,"missing 404"])
+    for p in ["/en/packages/not-a-route","/en/articles/not-a-number","/en/articles/planning/no-guide",
+              "/en/case/no-such-id","/en/staff/invalid","/en/product/invalid","/en/unknown"]:
+        status, data, _ = request(p)
+        doc = Document()
+        doc.feed(data.decode())
+        if status != 404 or "noindex" not in str(doc.tags.get("robots")) or doc.headings.count(1) != 1:
+            issues.append([p,"missing 404, noindex or main heading",status])
+        if "/en" not in doc.links or "/en/custom" not in doc.links or ("/product/" not in p and "/en/product-list" in doc.links):
+            issues.append([p,"incorrect recovery links",doc.links])
     for p in ["/en/login","/en/user/cart","/en/product-list","/en/coupon","/en/seckill","/en/combination","/en/bargin"]:
         status,data,_=request(p)
         doc=Document()

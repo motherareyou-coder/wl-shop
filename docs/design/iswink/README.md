@@ -91,6 +91,14 @@ definePageMeta({ layout: 'travel' })
 
 路由决定当前选项时，服务端输出须在对应的 `option` 上体现 `selected`。可对照[商品分类与排序](../../../pages/product-list/index.vue)。同时验收直达、刷新、站内切换和从详情返回，检查筛选值与结果一致。
 
+### 错误与恢复
+
+[桌面 404](./error-desktop.jpg) · [手机 404](./error-mobile.jpg) · [手机 503](./error-retry.jpg) · [规范样张](./system.html#recovery) · [复测记录](../../release/ERRORS.md)
+
+- [全屏错误页](../../../error.vue)与主站共用字标、漓江图、主题变量和英文语言包。单独渲染轻量页头，避免分类或账户接口故障再次中断。保留真实 HTTP 状态、一个 H1 和 noindex。主要动作直接用本地化链接，脚本未加载时也能返回。
+- 404 详情页优先回对应目录。商品与活动仅在商城入口开启时推荐商城。401 提供登录，403 不展示受限资料。限流、超时、服务异常允许用户主动重试，禁止自动重复提交。
+- [IwNotice](../../../components/iw/Notice.vue)显示局部短提示。读取失败用 `kind="error"` 和 `@retry`，无结果用默认样式和重置操作，无权查看或记录不存在沿用 `kind="restricted"`。账户、订单和商城继续从 [IwLoadState](../../../components/iw/LoadState.vue) 和 [IwRecords](../../../components/iw/Records.vue) 进入。提交反馈用 [useSiteFeedback](../../../composables/useSiteFeedback.ts)，只读失败有就地提示时避免重复弹窗。
+
 ## 5. 验收与交付
 
 检查 320、390、720、721、834、1024、1025、1194、1440、1920 和宽屏。重点确认平板横竖切换、手机横滑首末项、键盘操作、窄屏英文换行、错误信息以及未填写、加载、成功、失败等状态。设计预览可用顶部菜单定位到具体组件并切换设备。

@@ -1,10 +1,29 @@
 import { TerminalEnum } from '~/types'
 
+// 页面已提供错误文案、返回入口或局部重试的读取接口。
+const inlineErrors = [
+	'promotion/case-share/get',
+	'promotion/case-share/page',
+	'promotion/case-share/comment-page',
+	'promotion/mall-article/get',
+	'promotion/mall-article/page',
+	'promotion/mall-article-category/list/top',
+	'member/service-provider/public-get',
+	'member/service-provider/public-page',
+	'member/moment/page-by-user',
+	'member/moment/comment-page',
+	'product/spu/page',
+	'product/spu/get-detail',
+	'product/spu/list-by-ids',
+	'product/category/list/top',
+]
+
 export default defineNuxtPlugin(() => {
 	// const { session } = useUserSession()
 	const { apiBaseProxyPath, tenantId } = useRuntimeConfig().public
 	const userStore = useUserStore()
 	const nuxtApp = useNuxtApp()
+	const notify = useSiteFeedback()
 	const appStore = useAppStore()
 
 	function getTerminal() {
@@ -19,10 +38,19 @@ export default defineNuxtPlugin(() => {
 	// 「Cannot read properties of undefined (reading 'body')」，把后端返回的真实业务错误盖成一个 500，
 	// 页面就没法按「记录不存在 → 404」处理。服务端直接把业务错误抛给调用方。
 	const canToast = import.meta.client
+	// 这些只读区域有自己的重试提示或专用错误页，避免再弹出接口原文。
+	function showFailure(url: string, message: unknown) {
+		if (!canToast || typeof message !== 'string')
+			return
+		const path = url.split('?')[0]
+		if (inlineErrors.some(endpoint => path.endsWith(`/${endpoint}`)))
+			return
+		notify(message)
+	}
 
 	const api = $fetch.create({
 		baseURL: apiBaseProxyPath,
-		onRequest({ request, options, error }) {
+		onRequest({ options }) {
 			options.params = options.params || {}
 			Object.entries(options.params).forEach(([k, v]) => {
 				if (v === '' || v === null || v === undefined)
@@ -38,13 +66,18 @@ export default defineNuxtPlugin(() => {
 			}
 		},
 		onResponse({ request: url, options, response }) {
-			const { code, data, msg } = response._data
+			// HTTP 错误交还 ofetch，保留 404、限流和网关状态。客户端登录过期仍走已有刷新流程。
+			if (!response.ok && !(canToast && response._data?.code === 401))
+				return
+			const { code, data, msg } = response._data || {}
 			if (code === 0) {
 				response._data = data
 				if ((url as string)?.includes?.('member/auth/refresh-token'))
 					return response
 			}
 			else if (code === 401) {
+				if (import.meta.server)
+					return Promise.reject(response._data)
 				// eslint-disable-next-line ts/no-use-before-define
 				const p = refreshToken(url, options)
 				// console.log(url, p)
@@ -52,14 +85,12 @@ export default defineNuxtPlugin(() => {
 				return p
 			}
 			else {
-				if (canToast)
-					ElMessage.info(msg, nuxtApp.vueApp._context)
+				showFailure(response.url, msg)
 				return Promise.reject(response._data)
 			}
 		},
 		onResponseError({ response }) {
-			if (canToast)
-				ElMessage.info(response._data?.data?.msg || response.statusText, nuxtApp.vueApp._context)
+			showFailure(response.url, response._data?.data?.msg || response._data?.msg || response.statusText)
 		},
 	})
 
@@ -107,7 +138,7 @@ export default defineNuxtPlugin(() => {
 				requestList = []
 				return api(url, config)
 			}
-			catch (e) {
+			catch {
 				// 为什么需要 catch 异常呢？刷新失败时，请求因为 Promise.reject 触发异常。
 				// 2.2 刷新失败，只回放队列的请求
 				requestList.forEach((cb) => {

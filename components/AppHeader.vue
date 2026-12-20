@@ -24,14 +24,14 @@ userStore.getInfo()
 // 商城：商品分类；旅游：文章分类（childArticle/title 结构，需映射为 AppMenu 兼容格式）
 // 旅行版还要行程库：分类下已发布的攻略不满 5 条时，用同分类的示例行程补作三级缩略图
 const [categoryRes, tripList] = await Promise.all([
-	useAPI<any[]>(
-		isTravel.value ? 'promotion/mall-article-category/list/top' : 'product/category/list/top',
-		{
-			params: isTravel.value ? { num: 6 } : { num: 5 },
+	isTravel.value
+		? useGuideCategories()
+		: useAPI<Category[]>('product/category/list/top', {
+			params: { num: 5 },
 			lazy: false,
 			dedupe: 'defer',
-		},
-	),
+			transform: rows => rows || [],
+		}),
 	isTravel.value ? useAllTrips() : Promise.resolve([] as any[]),
 ])
 const { data: rawCategories, pending } = categoryRes
@@ -271,7 +271,7 @@ function handleDelete(p: CartItem) {
 											:show-zero="false"
 											:is-dot="appStore.isMobile"
 											:value="cartCount"
-											color="#A16207"
+											color="var(--iw-brand, var(--brand-orange))"
 											class="shortcut__item--wrapper"
 										>
 											<i class="micon micon-shopping-cart shortcut__icon"></i>

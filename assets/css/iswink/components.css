@@ -19,6 +19,19 @@
 .iw .iw-grid-cards { display: grid; grid-template-columns: repeat(var(--iw-cols-cards), minmax(0, 1fr)); gap: var(--iw-gutter); }
 .iw .iw-section { padding-block: var(--iw-section); }
 .iw .iw-panel { padding: var(--iw-padding); background: var(--iw-surface); border: 1px solid var(--iw-border); border-radius: var(--iw-r-card); box-shadow: var(--iw-elevation); }
+.iw.iw-toast {
+	max-width: min(32rem, 100vw - 2 * var(--iw-space-4));
+	padding: var(--iw-space-4) var(--iw-space-5);
+	background: var(--iw-pine);
+	color: var(--iw-surface);
+	border: 0;
+	border-radius: var(--iw-r-card);
+	box-shadow: var(--iw-overlay);
+	font: var(--iw-medium) var(--iw-small)/1.5 var(--iw-sans);
+	overflow-wrap: anywhere;
+}
+.iw.iw-toast :is(p, i) { font: inherit; color: inherit; }
+.iw.iw-toast i { flex: none; font-size: var(--iw-lead); }
 .iw :where(.iw-action, .iw-icon, .iw-link, .iw-choice, .iw-tab) {
 	box-sizing: border-box;
 	font: var(--iw-medium) var(--iw-small)/1.45 var(--iw-sans);

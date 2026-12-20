@@ -1,8 +1,10 @@
+import pageError from './en-errors'
 import journeys from './en-journeys'
 import planning from './en-planning'
 import policies from './en-policies'
 
 export default {
+	'pageError': pageError,
 	'journeys': journeys,
 	'planning': planning,
 	'policies': policies,
@@ -97,6 +99,7 @@ export default {
 			detail: 'Product details',
 			emptyCart: 'Your cart is empty',
 			emptyShop: 'There are no products to show right now.',
+			noMatch: 'No products match your search. Try another keyword or clear your filters.',
 			clear: 'Clear filters',
 			search: 'Search the shop',
 			keyword: 'Search products',
@@ -575,6 +578,8 @@ export default {
 		teamLink: 'Meet the team',
 		retryLoad: 'Try again',
 		loadError: 'We couldn’t load this section. Please try again.',
+		categoriesUnavailable: 'We couldn’t load the categories.',
+		noTrips: 'There are no trip ideas to show right now. You can still plan a trip with us.',
 		noHosts: 'No profiles are available right now. You can still send a request for a local host.',
 		skip: 'Skip to content',
 		newsletter: 'Travel notes from China',
@@ -1364,8 +1369,8 @@ export default {
 		metaTitle: 'Shared Trip Itinerary',
 		metaDescription: 'View this trip itinerary and plan your own private China trip with iswink.',
 		loading: 'Loading...',
-		fallbackTitle: 'A Great Trip Itinerary',
-		fallbackDesc: 'Plan your own private China trip with iswink',
+		fallbackTitle: 'Itinerary unavailable',
+		fallbackDesc: 'We can’t open this itinerary. Ask the person who shared it to check the link and your access.',
 		cta: 'Plan My Trip for Free',
 		itinerary: 'Itinerary',
 		ctaTitle: 'Want a trip like this?',

@@ -13,12 +13,14 @@ useSEO({
 	breadcrumbs: [{ name: t('home'), url: domain }],
 })
 
-const id = Number(useRoute().params.id)
+const id = parseRouteId(useRoute().params.id)
 const { date, category } = useBookingLabels()
 // 只序列化行程摘要和公开展示字段，避免将费用、联系人或服务人员带到分享内容。
-const { data, pending } = await useAsyncData(`itinerary-${id}`, async () => {
+const { data, pending, error, refresh } = await useAsyncData(`itinerary-${id}`, async () => {
+	if (!id)
+		return { available: false }
 	const order = await $api<Booking>('travel/order/get', { params: { id } })
-	if (!order?.id)
+	if (!order || Number(order.id) !== id)
 		return { available: false }
 	const first = order.lines?.[0]
 	const days = parseItinerary(first?.itineraryDetail).map(({ day, title, desc }) => ({ day, title, desc }))
@@ -34,8 +36,9 @@ const { data, pending } = await useAsyncData(`itinerary-${id}`, async () => {
 </script>
 
 <template>
-	<IwAccount :label="category(data?.type) || t('share.defaultType')" :title="pending ? t('share.loading') : data?.available ? data.destination || t('share.defaultTitle') : t('share.fallbackTitle')" :description="data?.available ? date(data.date) : t('share.fallbackDesc')" photo>
-		<div v-if="data?.available" class="booking-columns">
+	<IwAccount :label="category(data?.type) || t('share.defaultType')" :title="pending ? t('share.loading') : data?.available ? data.destination || t('share.defaultTitle') : t('share.fallbackTitle')" :description="data?.available ? date(data.date) : pending || error ? '' : t('share.fallbackDesc')" photo>
+		<IwNotice v-if="error && !pending" kind="error" :message="t('iw.member.unable')" @retry="refresh()" />
+		<div v-else-if="data?.available" class="booking-columns">
 			<section class="iw-panel booking-stack">
 				<h2 class="iw-title">
 					{{ t('share.itinerary') }}

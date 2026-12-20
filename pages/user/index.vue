@@ -126,12 +126,7 @@ async function logout() {
 				<NuxtLink v-for="item in other" :key="item.key" class="row" :to="$path(item.link)">
 					<IwIcon :name="item.icon" />{{ t(`iw.member.${item.key}`) }}<span>{{ item.key === 'saved' ? favourites.data.value : '' }}</span><IwIcon name="right" />
 				</NuxtLink>
-				<div v-if="wallet.error.value || favourites.error.value" role="alert">
-					{{ t('iw.loadError') }}
-					<IwButton variant="link" @click="wallet.refresh(); favourites.refresh()">
-						{{ t('iw.retryLoad') }}
-					</IwButton>
-				</div>
+				<IwNotice v-if="wallet.error.value || favourites.error.value" kind="error" :message="t('iw.member.unable')" @retry="wallet.refresh(); favourites.refresh()" />
 				<div v-else-if="wallet.pending.value || favourites.pending.value" role="status">
 					{{ t('iw.member.loading') }}
 				</div>

@@ -7,7 +7,7 @@ const root = dirname(fileURLToPath(import.meta.url))
 const target = process.argv[2]
 if (!target || !target.endsWith('.html')) throw new Error('Supply an output .html file')
 const read = file => readFileSync(file, 'utf8')
-const types = { '.woff2': 'font/woff2', '.webp': 'image/webp', '.svg': 'image/svg+xml' }
+const types = { '.woff2': 'font/woff2', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml' }
 function embed(file) {
 	const type = types[extname(file)]
 	if (!type) throw new Error('Unknown asset type ' + file)

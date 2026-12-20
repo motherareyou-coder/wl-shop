@@ -14,14 +14,18 @@ const router = useRouter()
 const remoteMoments = ref<MomentVO[]>([])
 const loading = ref(false)
 const failed = ref(false)
+const notify = useSiteFeedback()
 const remoteComments = ref<Record<number, ReturnType<typeof mapComment>[]>>({})
+const commentsFailed = ref(new Set<number>())
 
 async function loadComments(momentId: number) {
+	commentsFailed.value.delete(momentId)
 	try {
 		const cr = await commentPage({ momentId, pageNo: 1, pageSize: 20 })
 		remoteComments.value[momentId] = (cr?.list || []).map(mapComment)
 	}
 	catch {
+		commentsFailed.value.add(momentId)
 		remoteComments.value[momentId] = []
 	}
 }
@@ -38,6 +42,7 @@ async function loadMoments() {
 		await Promise.all(remoteMoments.value.map(m => loadComments(m.id)))
 	}
 	catch {
+		remoteMoments.value = []
 		failed.value = true
 	}
 	finally {
@@ -64,7 +69,7 @@ const loginRedirect = `${$path('/login')}?redirect=${encodeURIComponent(route.fu
 function requireLogin() {
 	if (isLoggedIn.value)
 		return true
-	ElMessage.info(msgNeedLogin)
+	notify(msgNeedLogin)
 	router.push(loginRedirect)
 	return false
 }
@@ -109,9 +114,10 @@ async function postComment(momentId: number, content: string, parentId?: number)
 		if (m)
 			m.commentCount += 1
 		await loadComments(momentId)
+		return true
 	}
 	catch {
-		// 全局拦截器已弹错误提示
+		return false
 	}
 	finally {
 		commentBusy.value.delete(momentId)
@@ -122,14 +128,16 @@ async function submitComment(momentId: number) {
 	const text = (commentInputs.value[momentId] || '').trim()
 	if (!text || !requireLogin())
 		return
-	commentInputs.value[momentId] = ''
 	gtag('event', 'moment_comment', { moment_id: momentId, staff_id: id })
-	await postComment(momentId, text)
+	const sent = await postComment(momentId, text)
+	if (sent && commentInputs.value[momentId]?.trim() === text)
+		commentInputs.value[momentId] = ''
 }
 
 // ===== 本人态：仅陪侍师本人（登录用户 = 该陪侍师绑定的会员）可发布 / 回复 / 删除 =====
 // 身份依据：member/service-provider 公开接口返回的 userId 即陪侍师绑定的会员编号
-const isOwner = computed(() => !!userStore.id && userStore.id === props.userId)
+const ready = ref(false)
+const isOwner = computed(() => ready.value && !!userStore.id && userStore.id === props.userId)
 
 const msgPublishOk = $t('travel.moments.publishSuccess')
 const msgDeleteOk = $t('travel.moments.deleteSuccess')
@@ -145,7 +153,7 @@ function onPickImages(e: Event) {
 	const files = Array.from(input.files || [])
 	const room = 4 - publishFiles.value.length
 	if (files.length > room)
-		ElMessage.info(msgPickImages)
+		notify(msgPickImages)
 	publishFiles.value = [...publishFiles.value, ...files.slice(0, room).map(file => ({ file, preview: URL.createObjectURL(file) }))]
 	input.value = ''
 }
@@ -182,7 +190,7 @@ async function publishMoment() {
 			content: text,
 			images: urls.length ? JSON.stringify(urls) : undefined,
 		})
-		ElMessage.success(msgPublishOk)
+		notify(msgPublishOk, 'success')
 		resetPublish()
 		await loadMoments() // 以远端为准刷新
 		gtag('event', 'moment_publish', { staff_id: id })
@@ -195,21 +203,14 @@ async function publishMoment() {
 	}
 }
 
-async function deleteMoment(momentId: number) {
-	try {
-		await ElMessageBox.confirm(msgDeleteConfirm, { type: 'warning' })
-	}
-	catch {
-		return // 用户取消
-	}
-	try {
-		await deleteMomentApi(momentId)
-		ElMessage.success(msgDeleteOk)
-		await loadMoments()
-	}
-	catch {
-		// 全局拦截器已弹错误提示
-	}
+const confirmOpen = ref(false)
+const selectedMoment = ref<number>()
+async function deleteMoment() {
+	if (!selectedMoment.value || !isOwner.value)
+		return
+	await deleteMomentApi(selectedMoment.value)
+	notify(msgDeleteOk, 'success')
+	await loadMoments()
 }
 
 // ===== 回复互动：陪侍师点「回复」展开输入，提交时带 parentId 关联原评论 =====
@@ -226,13 +227,18 @@ async function submitReply() {
 	if (!text || !replyTarget.value)
 		return
 	const { momentId, commentId } = replyTarget.value
-	replyTarget.value = null
-	replyInput.value = ''
 	gtag('event', 'moment_reply', { moment_id: momentId, staff_id: id })
-	await postComment(momentId, text, commentId)
+	const sent = await postComment(momentId, text, commentId)
+	if (sent && replyTarget.value?.commentId === commentId && replyInput.value.trim() === text) {
+		replyTarget.value = null
+		replyInput.value = ''
+	}
 }
 
-onMounted(loadMoments)
+onMounted(() => {
+	ready.value = true
+	loadMoments()
+})
 onBeforeUnmount(resetPublish)
 </script>
 
@@ -262,11 +268,7 @@ onBeforeUnmount(resetPublish)
 			<p v-if="loading" role="status">
 				{{ $t('iw.loadingPosts') }}
 			</p>
-			<div v-if="failed" role="alert">
-				{{ $t('iw.loadError') }} <IwButton variant="link" @click="loadMoments">
-					{{ $t('iw.retryLoad') }}
-				</IwButton>
-			</div>
+			<IwNotice v-if="failed" kind="error" :message="$t('iw.member.unable')" @retry="loadMoments" />
 			<article v-for="m in remoteMoments" :key="m.id" class="iw-panel">
 				<small>{{ m.date }}</small>
 				<p>{{ m.text }}</p>
@@ -281,10 +283,11 @@ onBeforeUnmount(resetPublish)
 						<IwIcon name="heart" /> {{ m.likes }}
 					</button>
 					<span><IwIcon name="chat" /> {{ $t('iw.people.comments') }} ({{ m.commentCount }})</span>
-					<IwButton v-if="isOwner" variant="link" @click="deleteMoment(m.id)">
+					<IwButton v-if="isOwner" variant="link" @click="selectedMoment = m.id; confirmOpen = true">
 						{{ $t('travel.moments.delete') }}
 					</IwButton>
 				</div>
+				<IwNotice v-if="commentsFailed.has(m.id)" kind="error" :message="$t('iw.member.unable')" @retry="loadComments(m.id)" />
 				<div v-for="c in commentsView(m)" :key="c.id" class="comment" :class="{ nested: c.parentId }">
 					<strong>{{ c.author }}</strong>
 					<small v-if="replyToAuthor(m, c)">{{ $t('travel.moments.reply') }} @{{ replyToAuthor(m, c) }}</small>
@@ -308,6 +311,7 @@ onBeforeUnmount(resetPublish)
 				</form>
 			</article>
 		</div>
+		<IwShopConfirm v-if="isOwner" v-model="confirmOpen" :title="msgDeleteConfirm" :label="$t('travel.moments.delete')" :action="deleteMoment" />
 	</IwSection>
 </template>
 
