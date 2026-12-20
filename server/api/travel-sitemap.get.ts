@@ -64,7 +64,7 @@ export default defineCachedEventHandler(async (event) => {
 	}
 	const publishes = await Promise.all([directory('articles'), directory('case'), directory('staff')])
 	return [
-		...['', '/custom', '/companion', '/full', '/packages', '/articles'].map(path => entry(path)),
+		...['', '/custom', '/companion', '/full', '/packages', '/articles', '/privacy', '/terms'].map(path => entry(path)),
 		...tourPackages.map(route => entry(`/packages/${route.slug}`)),
 		...planningGuides.map(guide => entry(`/articles/planning/${guide.slug}`)),
 		...publishes.flat(),

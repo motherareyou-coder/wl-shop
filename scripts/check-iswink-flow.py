@@ -51,6 +51,7 @@ def preview(args, name, port, fixture, *options):
     env = dict(os.environ, HOST=HOST, NITRO_HOST=HOST, PORT=web, NITRO_PORT=web,
                NUXT_PUBLIC_API_BASE_PROXY_PATH=api + "/app-api", NUXT_API_TARGET_URL=api,
                NUXT_PUBLIC_SHOP_ENTRY_ENABLED="true" if name.startswith(("shop", "journeys")) else "false",
+               NUXT_PUBLIC_NEWSLETTER_ENABLED="true" if name == "guides" else "false",
                NUXT_PUBLIC_KEFU_WS_URL=f"ws://{HOST}:{port}/ws", NUXT_PUBLIC_GTAG_ENABLED="false",
                NUXT_PUBLIC_GTAG_ID="")
     command = PYTHON + [SCRIPTS / fixture, "--port", str(port), "--preview", web, *options]

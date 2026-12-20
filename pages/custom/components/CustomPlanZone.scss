@@ -128,7 +128,7 @@
 		.mi-date-picker {
 			/* 为 Popper 两侧各留 5px 及 1px 边框，320px 屏幕仍能排下七列 44px。 */
 			width: min(100vw - 12px, 7 * var(--iw-target) + 2 * var(--iw-space-3));
-			max-height: calc(100dvh - var(--iw-space-4));
+			max-height: min(var(--iw-calendar-room, 100dvh), 100dvh - var(--iw-space-4));
 			overflow: auto;
 			overscroll-behavior: contain;
 		}

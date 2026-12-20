@@ -232,7 +232,7 @@ async function submit() {
 				<IwInput v-if="form.own" v-model="form.outline" wide :label="$t('iw.enquiry.outline')" type="textarea" />
 				<IwInput v-model="form.notes" wide type="textarea" :label="$t('iw.enquiry.notes')" :placeholder="$t('iw.enquiry.placeholder')" />
 				<div class="wide submit">
-					<small>{{ $t('iw.privacy') }}</small>
+					<IwPrivacyNote />
 					<IwButton type="submit" :loading="submitting" arrow>
 						{{ $t(full ? 'iw.submit' : user.accessToken ? 'iw.enquiry.hostAction' : 'iw.loginToSend') }}
 					</IwButton>

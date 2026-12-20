@@ -86,9 +86,28 @@ function emptyForm() {
 }
 const form = reactive(emptyForm())
 const selectedAddons = ref<string[]>([])
-// 日期面板挂在 body 上。小屏上输入框两侧都放不下完整月份时，让浮层在两个方向避开视口边缘。
+// Popper 选择上下方向前先用实际可用空间限高。短屏滚动月份面板，保持输入框可见。
+interface CalendarState {
+	elements: { reference: Pick<Element, 'getBoundingClientRect'>, popper: HTMLElement }
+	rects: { popper: { height: number } }
+}
+function sizeCalendar({ state }: { state: CalendarState }) {
+	const { reference, popper } = state.elements
+	const anchor = reference.getBoundingClientRect()
+	const viewport = window.visualViewport
+	const top = viewport?.offsetTop || 0
+	const bottom = top + (viewport?.height || window.innerHeight)
+	const above = anchor.top - top
+	const below = bottom - anchor.bottom
+	const height = Math.max(1, Math.floor(Math.max(above, below)) - 20)
+	popper.style.setProperty('--iw-calendar-room', `${height}px`)
+	state.rects.popper.height = popper.offsetHeight
+}
 const calendarOptions = {
-	modifiers: [{ name: 'preventOverflow', options: { altAxis: true, tether: false } }],
+	modifiers: [
+		{ name: 'calendarRoom', enabled: true, phase: 'beforeRead' as const, fn: sizeCalendar },
+		{ name: 'preventOverflow', options: { altAxis: true, tether: false } },
+	],
 }
 // 限定公开的行程和选项。只预填可编辑字段，不添加跟踪参数或个人信息。
 const initialQuery = useRoute().query
@@ -505,7 +524,7 @@ onBeforeUnmount(() => {
 					@submit.prevent="submit"
 				>
 					<h3 class="plan-form__card-title">
-						{{ tr('tour.customPage.cardTitle', '免费定制咨询') }}
+						{{ tr('tour.customPage.cardTitle', '说说你的行程') }}
 					</h3>
 					<p class="plan-form__card-sub">
 						{{ tr('tour.customPage.cardSub', '提交后规划师 24 小时内联系您') }}
@@ -619,6 +638,7 @@ onBeforeUnmount(() => {
 						{{ $t('travel.custom.needEscort') }}
 					</label>
 
+					<IwPrivacyNote />
 					<IwButton class="plan-form__submit" type="submit" :loading="submitting" arrow>
 						{{ submitting ? $t('travel.custom.submitting') : $t('iw.submit') }}
 					</IwButton>

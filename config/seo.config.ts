@@ -37,6 +37,14 @@ export const seoConfig: SEOConfig = {
 		'/product',
 	],
 	customRoutes: {
+		privacy: {
+			title: 'policies.privacy.metaTitle',
+			description: 'policies.privacy.description',
+		},
+		terms: {
+			title: 'policies.terms.metaTitle',
+			description: 'policies.terms.description',
+		},
 		home: {
 			title: 'seo.home.title',
 			description: 'seo.home.description',

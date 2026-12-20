@@ -10,7 +10,7 @@ defineOptions({
 	name: 'AppChat',
 })
 
-const { shortDomain, kefuWsUrl } = useRuntimeConfig().public
+const { shortDomain, kefuWsUrl, supportEmail } = useRuntimeConfig().public
 const userStore = useUserStore()
 const appStore = useAppStore()
 const chatStore = useChatStore()
@@ -20,11 +20,14 @@ const visible = ref(false)
 const msgList = computed(() => chatStore.msgList)
 const msg = ref('')
 
-const { status, data, open, close } = useWebSocket(`${kefuWsUrl}?token=${userStore.accessToken}`, {
+const unavailable = ref(false)
+const socketUrl = ref<string>()
+const { status, data, open, close } = useWebSocket(socketUrl, {
 	autoReconnect: {
 		retries: 5,
 		delay: 1000,
 		onFailed() {
+			unavailable.value = true
 			ElMessage.info(t('连接客服失败'))
 		},
 	},
@@ -33,13 +36,41 @@ const { status, data, open, close } = useWebSocket(`${kefuWsUrl}?token=${userSto
 })
 onBeforeUnmount(close)
 
-// const isOpen = computed(() => true)
 const isOpen = computed(() => status.value === 'OPEN')
 
 function handleOpen() {
 	visible.value = true
-	status.value === 'CONNECTING' || open()
+	// 用当前会话建立连接。HTTPS 页不会把登录凭证交给明文客服地址。
+	try {
+		const url = new URL(kefuWsUrl)
+		if (url.protocol !== 'wss:' && !(url.protocol === 'ws:' && location.protocol === 'http:')) {
+			unavailable.value = true
+			return
+		}
+		url.searchParams.set('token', userStore.accessToken || '')
+		unavailable.value = false
+		// useWebSocket 监听地址变化，重开相同地址时才需要手动 open。
+		if (socketUrl.value !== url.href)
+			socketUrl.value = url.href
+		else if (status.value === 'CLOSED')
+			open()
+	}
+	catch {
+		unavailable.value = true
+	}
 }
+
+watch(() => userStore.accessToken, (token) => {
+	close()
+	socketUrl.value = undefined
+	if (!token) {
+		visible.value = false
+		msg.value = ''
+	}
+	else if (visible.value) {
+		handleOpen()
+	}
+})
 
 // 监听跨组件的"打开聊天"信号（如首页悬浮咨询按钮触发）
 watch(() => chatStore.openSignal, (n) => {
@@ -181,7 +212,11 @@ useResizeObserver(computed(() => scrollbar.value?.wrapRef?.children[0]), scrollT
 		v-model="visible" :title="$t('在线客服')" :style="appStore.isMobile ? 'min-height: 100vh' : ''"
 		class="customer-service" :class="[appStore.isPC ? 'is-pc' : 'is-mobile']"
 	>
-		<div class="message-list">
+		<div v-if="unavailable" class="chat-fallback" role="status">
+			<p>{{ t('policies.offline') }}</p>
+			<a :href="`mailto:${supportEmail}`">{{ supportEmail }}</a>
+		</div>
+		<div v-else class="message-list">
 			<el-scrollbar ref="scrollbar">
 				<MessageItem
 					v-for="item in msgList" :key="item.id" :data="item" class="my-4"
@@ -190,11 +225,16 @@ useResizeObserver(computed(() => scrollbar.value?.wrapRef?.children[0]), scrollT
 			</el-scrollbar>
 		</div>
 		<template #footer>
-			<MessageInput v-model="msg" :disabled="!isOpen" @send="handleSend" />
+			<MessageInput v-if="!unavailable" v-model="msg" :disabled="!isOpen" @send="handleSend" />
 		</template>
 	</app-modal>
 </template>
 
 <style lang="scss">
 @import url('./index.scss');
+</style>
+
+<style scoped>
+.chat-fallback { padding: 24px; line-height: 1.65; }
+.chat-fallback a { display: inline-flex; align-items: center; min-height: 44px; overflow-wrap: anywhere; text-decoration: underline; }
 </style>

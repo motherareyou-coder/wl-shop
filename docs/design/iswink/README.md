@@ -85,7 +85,9 @@ definePageMeta({ layout: 'travel' })
 | 旅行导航 | 下拉沿用暖白背景。只给选中项使用浅青绿。超过 7 个子项分两栏，预览最多 3 条，所有分类保持可达。短视口允许面板内滚动 | [桌面展开](./nav-reference.jpg) · [手机子菜单](./drawer-reference.jpg) · [AppMenu](../../../components/AppMenu/index.vue) |
 | 攻略筛选 | 选项数含全部。超过 6 项用带标签的单选下拉，较短列表保留 IwChoices。分类 ID 写入 URL，刷新和后退可恢复 | [手机筛选](./filter-reference.jpg) · [正式列表](../../../pages/articles/index.vue) |
 | 语言 | 沿用 Nuxt i18n 启用清单。只有一种站点语言时不显示切换器。旅行服务语言筛选、意向选择独立保留 | [LanguageSelect](../../../components/LanguageSelect.vue) |
-| 日期 | 原生日期继续使用 IwInput。定制表单使用局部主题的 Element Plus 日历。锚点与可见框同高，错误提示允许换行，窄屏不能横向溢出 | [手机日历](./calendar-reference.png) · [控件复测](../../release/UI-CONTROLS.md) |
+| 日期 | 原生日期继续使用 IwInput。定制表单使用局部主题的 Element Plus 日历。锚点与可见框同高，错误提示允许换行，窄屏不能横向溢出 | [手机日历](./calendar-reference.png) · [短屏日历](./calendar-short.jpg) · [控件复测](../../release/UI-CONTROLS.md) |
+
+用户协议与隐私说明复用 [IwPolicy](../../../components/iw/Policy.vue) 的目录、正文和联系区。询单使用 [IwPrivacyNote](../../../components/iw/PrivacyNote.vue)，点击隐私入口在新标签页阅读，保留原表单。小屏日历优先保留输入框，月份放不下时允许面板内部滚动。
 
 路由决定当前选项时，服务端输出须在对应的 `option` 上体现 `selected`。可对照[商品分类与排序](../../../pages/product-list/index.vue)。同时验收直达、刷新、站内切换和从详情返回，检查筛选值与结果一致。
 

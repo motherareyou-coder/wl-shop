@@ -1,9 +1,11 @@
 import journeys from './en-journeys'
 import planning from './en-planning'
+import policies from './en-policies'
 
 export default {
 	'journeys': journeys,
 	'planning': planning,
+	'policies': policies,
 	'offers': {
 		seckill: 'Flash offers',
 		bargain: 'Invite a friend',
@@ -418,7 +420,7 @@ export default {
 			noEmail: 'An email address is needed to change your password.',
 			google: 'Continue with Google',
 			or: 'or',
-			agree: 'I agree to the User Agreement and Privacy Policy.',
+			agree: 'I agree to the {terms} and have read the {privacy}.',
 			check: 'Review and accept the terms to continue.',
 			failed: 'We couldn’t complete that request. Please try again.',
 			home: 'Back to home',
@@ -626,7 +628,7 @@ export default {
 		themed: 'Themed trips',
 		themedText: 'Food, photography & more',
 		formTitle: 'Tell us about your trip',
-		formLead: 'Start with a few details. The first conversation is free.',
+		formLead: 'Tell us who’s travelling and where you’d like to go.',
 		name: 'Name',
 		yourName: 'Your name',
 		email: 'Email',
@@ -987,7 +989,7 @@ export default {
 			specialNeedsPlaceholder: 'Dietary restrictions, accessibility, child seats, language, other needs',
 			submitting: 'Submitting...',
 			needEscortFlag: 'Companion service needed',
-			freeConsult: 'Free Consultation',
+			freeConsult: 'Personal planning',
 			privateParty: 'Private group',
 			yourDates: 'Your dates',
 			// 主题
@@ -1857,7 +1859,7 @@ export default {
 			},
 			plannerNote: 'A planner will review your ideas and reply by email. You can send this request without creating an account.',
 			formTitle: 'Customize Your Trip for Free',
-			cardTitle: 'Free Trip Consultation',
+			cardTitle: 'Tell us about your trip',
 			cardSub: 'Share your dates and ideas for a first route by email.',
 			asideLead: 'Private by design, discreet by default, and yours to change.',
 			planTitle: 'Why travel private with iswink',

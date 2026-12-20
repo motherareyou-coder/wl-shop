@@ -197,6 +197,11 @@ def interactions(page, visit, sign_in, writes):
         return next(entry for entry in reversed(writes) if entry[1] == key)
 
     visit("/login?type=1&redirect=%2Fen%2Fuser")
+    for policy in ("terms", "privacy"):
+        link = main.locator(f'.consent a[href="/en/{policy}"]')
+        expect(link).to_be_visible()
+        expect(link).to_have_attribute("target", "_blank")
+    expect(main.locator("#accept-terms")).to_have_accessible_name(re.compile("User Agreement.*Privacy Policy"))
     submit(page)
     expect(main.locator("input[aria-invalid=true]")).to_have_count(4)
     fill(page, "account", CONTACT)

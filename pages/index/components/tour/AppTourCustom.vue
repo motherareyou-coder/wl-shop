@@ -103,7 +103,7 @@ async function submit(event: Event) {
 					<IwButton type="submit" :loading="submitting" arrow>
 						{{ $t('iw.submit') }}
 					</IwButton>
-					<small>{{ $t('iw.privacy') }}</small>
+					<IwPrivacyNote />
 				</form>
 				<IwDialog v-model="sent" :title="$t('iw.sent')">
 					<p>{{ $t('Submitted successfully, a planner will contact you soon!') }}</p>

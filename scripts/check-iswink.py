@@ -125,6 +125,21 @@ def check_custom(page, posts):
     date.click()
     expect(page.locator(".mi-date-picker").first).to_be_visible()
     page.keyboard.press("Escape")
+    for width, height in [(320, 610), (640, 320)]:
+        page.set_viewport_size(dict(width=width, height=height))
+        date.evaluate("el => el.scrollIntoView({block: 'center', behavior: 'instant'})")
+        date.click()
+        panel = page.locator(".plan-form__calendar .mi-date-picker:visible")
+        expect(panel).to_be_visible()
+        page.wait_for_function("""() => {
+            const a = document.querySelector('.plan-form__card .mi-date-editor').getBoundingClientRect()
+            const b = document.querySelector('.plan-form__calendar .mi-date-picker').getBoundingClientRect()
+            return b.height > 80 && b.top >= -1 && b.bottom <= innerHeight + 1 &&
+                b.left >= -1 && b.right <= innerWidth + 1 && (a.bottom < b.top || b.bottom < a.top)
+        }""", timeout=5000)
+        page.keyboard.press("Escape")
+        expect(date).to_be_focused()
+    page.set_viewport_size({"width": 1440, "height": 900})
     submit.click()
     expect(form.locator(".is-error").first).to_be_visible()
     card = page.locator(".plan-strip__card").first
@@ -353,6 +368,27 @@ def check_topic_selects(page, origin, snapshot):
     return checked
 
 
+def check_subscription(page, posts):
+    form = page.locator("footer form.site-footer__form")
+    email = form.locator("#newsletter-email")
+    submit = form.locator("button[type=submit]")
+    expect(form.locator('a[href="/en/privacy#email"]')).to_be_visible()
+    email.fill("bad-address")
+    email.press("Enter")
+    expect(email).to_have_attribute("aria-invalid", "true")
+    assert not posts
+    sample = "newsletter@example.invalid"
+    email.fill(sample)
+    submit.click()
+    expect(form.get_by_role("status")).to_contain_text("try again")
+    expect(email).to_have_value(sample)
+    email.press("Enter")
+    expect(form.get_by_role("status")).to_contain_text("received")
+    expect(email).to_have_value("")
+    assert posts == [{"email": sample}, {"email": sample}]
+    print("OK newsletter validation, failed submission, retry, clear and unsubscribe link")
+
+
 def run(args):
     root = args.url.rstrip("/")
     assert urlsplit(root).hostname in ("127.0.0.1", "localhost", "::1"), "Use a local Nuxt server"
@@ -370,7 +406,7 @@ def run(args):
         req = route.request
         target = urlsplit(req.url)
         headers = {"Access-Control-Allow-Origin": origin}
-        if req.method == "POST" and target.path.endswith("/travel/inquiry/create"):
+        if req.method == "POST" and target.path.endswith(("/travel/inquiry/create", "/crm/clue/create-email-subscription")):
             posts.append(req.post_data_json)
             payload = {"code": 1, "msg": "Test error"} if len(posts) == 1 else {"code": 0, "data": 123}
             route.fulfill(status=200, json=payload, headers=headers)
@@ -397,6 +433,7 @@ def run(args):
         routes = {"home": "", "list": "/case", "custom": "/custom", "detail": "/case/" + args.trip}
         routes.update({"companion": "/companion", "full": "/full", "staff": "/staff", "profile": "/staff/" + args.staff, "articles": "/articles"})
         routes.update({"first": "/articles/planning/first-trip-to-china", "quotes": "/articles/planning/compare-private-china-tour-quotes", "withHost": "/articles/planning/when-to-book-a-local-host"})
+        routes.update(privacy="/privacy", terms="/terms")
         if sample:
             routes.update({"guides": "/articles", "article": "/articles/9001"})
         for name in args.pages or list(routes):
@@ -437,13 +474,37 @@ def run(args):
                 if not args.trip and link.count():
                     routes["detail"] = link.get_attribute("href").removeprefix("/en")
             expect(page.locator("main")).not_to_contain_text(re.compile(r"(?:iw|travel\.companion|tour\.guideList)\.[a-zA-Z]+"))
+            if name in ("home", "full", "companion", "custom"):
+                expect(page.locator('main form .privacy-note a[href="/en/privacy"]')).to_be_visible()
+            if name in ("terms", "privacy"):
+                expect(page.locator("main .policy")).to_be_visible()
+                expect(page.locator("main .policy")).to_have_css("display", "grid")
+                expect(page.locator("main .policy nav a").first).to_have_css("display", "flex")
+                expect(page.locator("main")).not_to_contain_text(re.compile(r"policies\.|undefined"))
+                links = page.locator('main .policy nav a[href^="#"]')
+                assert links.count() >= 5
+                for anchor in links.all():
+                    expect(page.locator("main " + anchor.get_attribute("href"))).to_have_count(1)
+                expect(page.locator('main #contact a[href^="mailto:"]')).to_be_visible()
             for width in EDGES:
                 check_layout(page, name, width, 900)
             for width, height in VIEWS:
                 check_layout(page, name, width, height)
+                if name == "home":
+                    for path in ("terms", "privacy"):
+                        expect(page.locator(f'.site-footer a[href="/en/{path}"]')).to_be_visible()
+                    expect(page.locator("footer .policy-links")).to_have_css("display", "flex")
                 page.screenshot(path=out / f"{name}-{width}.jpg", quality=90, full_page=True, animations="disabled")
             if name == "home":
                 check_home(page, posts)
+                if args.fixture:
+                    expect(page.locator("footer form.site-footer__form")).to_have_count(0)
+                    expect(page.locator("footer .support-email")).to_be_visible()
+            if name in ("privacy", "terms"):
+                page.locator('main .policy nav a[href="#contact"]').click()
+                expect(page.locator("main #contact")).to_be_in_viewport()
+                expect(page.locator("main #contact a.iw-link")).to_have_attribute(
+                    "href", "/en/terms" if name == "privacy" else "/en/privacy")
             if name == "list":
                 page.locator(".filters .tabs button").nth(1).click()
                 expect(page.locator(".filters .tabs button").nth(1)).to_have_attribute("aria-pressed", "true")
@@ -480,6 +541,8 @@ def run(args):
                 target = {"first": "/packages/beijing", "quotes": "/custom", "withHost": "/companion"}
                 expect(page.locator(".reading aside a")).to_have_attribute("href", "/en" + target[name])
             if name == "guides":
+                if args.sample_fixture:
+                    check_subscription(page, posts)
                 check_sample_guides(page)
             if name == "article":
                 assert "Start at the water" in response.text() and "Article" in response.text()
@@ -498,7 +561,7 @@ if __name__ == "__main__":
     parser.add_argument("--out", type=Path, default=Path(".cache/iswink-review"))
     parser.add_argument("--media", type=Path, help="Use only local WebP copies of the project gallery.")
     parser.add_argument("--browser", choices=("chromium", "webkit"), default="chromium")
-    parser.add_argument("--pages", nargs="+", choices=("home", "list", "custom", "detail", "companion", "full", "staff", "profile", "articles", "first", "quotes", "withHost", "guides", "article"))
+    parser.add_argument("--pages", nargs="+", choices=("home", "list", "custom", "detail", "companion", "full", "staff", "profile", "articles", "first", "quotes", "withHost", "guides", "article", "terms", "privacy"))
     parser.add_argument("--staff", default="", help="Public staff ID. Defaults to first staff profile.")
     parser.add_argument("--sample-url", default="", help="Optional second local Nuxt server using read-only sample guides.")
     parser.add_argument("--fixture", type=int, help="Loopback port for the separate read-only travel API.")

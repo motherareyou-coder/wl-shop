@@ -377,6 +377,11 @@ export default defineNuxtConfig({
 		public: {
 			// 只控制旅行站的商城入口。发布时由 NUXT_PUBLIC_SHOP_ENTRY_ENABLED 开启。
 			shopEntryEnabled: false,
+			// 订阅独立于注册和询单。确认收件、退订处理后再开。
+			newsletterEnabled: false,
+			supportEmail: 'iswink@iswink.com',
+			serviceOperator: '',
+			dataRetention: '',
 			// API 请求基础路径 - 统一使用相对路径，走 Nitro Proxy
 			// SSR模式下走 /app-api (nitro.routeRules代理)，非SSR模式走 /api (vite.server.proxy代理)
 			apiBaseProxyPath: process.env.ENABLE_SSR === 'true' ? (process.env.NUXT_API_PROXY_PATH || '/app-api') : '/api',
@@ -408,6 +413,8 @@ export default defineNuxtConfig({
 		},
 	},
 	nitro: {
+		// 不把内部样稿复制到生产静态目录。静态托管可能绕过下方的路由重定向。
+		ignore: process.env.NODE_ENV === 'production' ? ['**/design-preview/**'] : [],
 		// 开启gzip压缩
 		compressPublicAssets: true,
 		// 配置缓存策略

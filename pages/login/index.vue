@@ -112,7 +112,21 @@ async function social() {
 				<small v-if="!errors.password">{{ t('password-required') }}</small>
 				<IwInput v-model="form.confirmPassword" name="confirmPassword" :label="t('iw.auth.repeat')" autocomplete="new-password" type="password" required :error="errors.confirm" />
 				<div>
-					<label class="consent"><input v-model="form.agreed" type="checkbox" required :aria-invalid="!!errors.terms" :aria-describedby="errors.terms ? 'terms-error' : undefined">{{ t('iw.auth.agree') }}</label>
+					<div class="consent">
+						<input id="accept-terms" v-model="form.agreed" type="checkbox" required :aria-invalid="!!errors.terms" :aria-describedby="errors.terms ? 'terms-error' : undefined">
+						<i18n-t keypath="iw.auth.agree" tag="label" for="accept-terms" scope="global">
+							<template #terms>
+								<NuxtLink :to="$path('/terms')" target="_blank" rel="noopener" class="policy-link">
+									{{ t('policies.terms.title') }}
+								</NuxtLink>
+							</template>
+							<template #privacy>
+								<NuxtLink :to="$path('/privacy')" target="_blank" rel="noopener" class="policy-link">
+									{{ t('policies.privacy.title') }}
+								</NuxtLink>
+							</template>
+						</i18n-t>
+					</div>
 					<span v-if="errors.terms" id="terms-error" class="iw-error" role="alert">{{ errors.terms }}</span>
 				</div>
 			</template>
@@ -154,6 +168,8 @@ small { margin-top: -10px; }
 .alternatives { justify-content: space-between; margin-block: -8px; }
 .consent { flex-wrap: nowrap; gap: 10px; min-height: var(--iw-target); cursor: pointer; }
 .consent input { width: 18px; height: 18px; flex: none; accent-color: var(--iw-brand); }
+.consent label { cursor: pointer; }
+.policy-link { color: var(--iw-brand); text-decoration: underline; text-underline-offset: 3px; }
 .divider { margin-block: 16px; }
 .divider::before, .divider::after { content: ''; height: 1px; background: var(--iw-border); flex: 1; }
 .google { width: 100%; }

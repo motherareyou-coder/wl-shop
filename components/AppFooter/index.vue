@@ -2,17 +2,12 @@
 defineOptions({ name: 'AppFooter' })
 
 const { t } = useI18n()
-const { shortDomain, socialLinks, shopEntryEnabled } = useRuntimeConfig().public
-const form = ref({ email: '' })
-const rules = {
-	email: [{ type: 'email' }, { required: true }],
-}
+const { shortDomain, socialLinks, shopEntryEnabled, newsletterEnabled, supportEmail } = useRuntimeConfig().public
 
 // 攻略分类：旅行页上和导航菜单（AppHeader）是同一个请求，不会多发一次
 const { data: categoryTree } = useGuideCategories()
 
 // 页脚导航只列站内真实存在的页面。旅行站与商城共用同一个商品列表。
-// 隐私政策、服务条款等法务页面还没有，也不挂空链接
 // 文案和固定链接在 setup 阶段算好：翻译函数、地址函数只能在 setup 上下文里调用，
 // 放进 computed 的话，分类数据晚到时会在渲染之外被重新求值而报错
 const localePath = useLocalePath()
@@ -64,26 +59,30 @@ const socials = computed(() =>
 		.filter(s => typeof s.url === 'string' && /^https?:\/\//.test(s.url)),
 )
 
-const formRef = ref({
-	email: '',
-})
-
-function submit() {
-	formRef.value?.validate((v) => {
-		if (!v)
-			return ElMessage.info('The email address is invalid.')
-		// 提交数据到后台
-		formRef.value.loading = true
-		$api('crm/clue/create-email-subscription', {
+const email = ref('')
+const field = ref()
+const state = ref('idle')
+const busy = computed(() => state.value === 'sending')
+async function submit() {
+	if (!newsletterEnabled || busy.value)
+		return
+	if (!/^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/.test(email.value.trim())) {
+		state.value = 'invalid'
+		field.value?.focus()
+		return
+	}
+	state.value = 'sending'
+	try {
+		await $api('crm/clue/create-email-subscription', {
 			method: 'post',
-			body: { email: form.value.email },
-		}).then(() => {
-			form.value.email = ''
-			ElMessage.info(t('订阅成功'))
-		}).finally(() => {
-			formRef.value.loading = false
+			body: { email: email.value.trim() },
 		})
-	})
+		email.value = ''
+		state.value = 'received'
+	}
+	catch {
+		state.value = 'failed'
+	}
 }
 
 // 版权年份：取当前年份，不再写死区间
@@ -146,41 +145,64 @@ const year = new Date().getFullYear()
 						<NuxtLink v-if="shopEntryEnabled" class="mobile-shop-link" :to="$path('/product-list')">
 							<IwIcon name="bag" />{{ t('iw.shop.shop') }}<IwIcon name="out" />
 						</NuxtLink>
-						<div class="site-footer__connect">
+						<div v-if="newsletterEnabled" class="site-footer__connect">
 							<h3 class="site-footer__title">
 								{{ $t('iw.newsletter') }}
 							</h3>
-							<el-form
-								ref="formRef"
-								:show-message="false"
-								:model="form"
-								:rules="rules"
-								class="site-footer__form"
-							>
-								<el-form-item
-									class="site-footer__input"
-									prop="email"
-								>
+							<form class="site-footer__form" novalidate :aria-busy="busy" @submit.prevent="submit">
+								<div class="site-footer__input">
 									<input
-										id="email"
-										v-model="form.email"
+										id="newsletter-email"
+										ref="field"
+										v-model="email"
 										type="email"
 										name="email"
+										required
+										autocomplete="email"
+										:readonly="busy"
+										:aria-invalid="state === 'invalid'"
+										aria-describedby="newsletter-note newsletter-result"
 										class="site-footer__email"
 										:placeholder="$t('Enter email address')"
 										:aria-label="$t('Enter email address')"
+										@input="state = 'idle'"
 									>
 									<button
+										type="submit"
 										class="site-footer__submit"
-										:aria-label="$t('Enter email address')"
-										@click.prevent="submit"
+										:disabled="busy"
+										:aria-label="t('policies.subscribe')"
 									>
-										<el-icon
-											class="micon micon-forward submit__icon"
-										/>
+										<IwIcon name="right" />
 									</button>
-								</el-form-item>
-							</el-form>
+								</div>
+								<p id="newsletter-result" role="status">
+									<template v-if="state === 'invalid'">
+										{{ t('iw.invalidEmail') }}
+									</template>
+									<template v-else-if="busy">
+										{{ t('policies.subscribing') }}
+									</template>
+									<template v-else-if="state === 'received'">
+										{{ t('policies.subscribed') }}
+									</template>
+									<template v-else-if="state === 'failed'">
+										{{ t('policies.subscriptionError') }}
+									</template>
+								</p>
+								<p id="newsletter-note">
+									{{ t('policies.subscriptionText') }}
+									<NuxtLink :to="localePath('/privacy#email')" target="_blank" rel="noopener">
+										{{ t('policies.unsubscribe') }}
+									</NuxtLink>
+								</p>
+							</form>
+						</div>
+						<div v-else class="site-footer__connect">
+							<h3 class="site-footer__title">
+								{{ t('policies.contact') }}
+							</h3>
+							<a class="support-email" :href="`mailto:${supportEmail}`">{{ supportEmail }}</a>
 						</div>
 					</div>
 				</section>
@@ -188,6 +210,14 @@ const year = new Date().getFullYear()
 					<NuxtLink class="footer-logo" :to="$path('/')" aria-label="iswink home">
 						<BrandLogo on-dark />
 					</NuxtLink>
+					<div class="policy-links">
+						<NuxtLink :to="localePath('/privacy')">
+							{{ t('policies.privacy.title') }}
+						</NuxtLink>
+						<NuxtLink :to="localePath('/terms')">
+							{{ t('policies.terms.title') }}
+						</NuxtLink>
+					</div>
 					<div class="site-footer__legal">
 						Copyright © {{ year }} {{ shortDomain }}. All rights reserved.
 					</div>
@@ -202,6 +232,14 @@ const year = new Date().getFullYear()
 </style>
 
 <style scoped>
+.site-footer__connect a { color: var(--iw-paper); text-decoration: underline; text-underline-offset: 4px; }
+.support-email { display: flex; min-height: var(--iw-target); align-items: center; font-size: var(--iw-small); overflow-wrap: anywhere; }
+.site-footer__form p:not(:empty) { font-size: var(--iw-caption); line-height: 1.65; margin-top: var(--iw-space-2); color: var(--iw-paper); }
+#newsletter-email { min-width: 0; min-height: var(--iw-target); }
+#newsletter-email + button { display: grid; position: static; place-items: center; flex: none; min-height: var(--iw-target); min-width: var(--iw-target); color: var(--iw-paper); }
+.policy-links { display: flex; flex-wrap: wrap; column-gap: var(--iw-space-4); font-size: var(--iw-small); }
+.policy-links a { display: inline-flex; align-items: center; min-height: var(--iw-target); color: var(--iw-paper); }
+.policy-links a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .mobile-shop-link { display: none; }
 @media (max-width: 720px) {
 	.mobile-shop-link { display: flex; width: 100%; align-items: center; gap: 10px; min-height: 52px; margin-bottom: 20px; color: var(--iw-paper); border-bottom: 1px solid #ffffff40; }

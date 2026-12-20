@@ -99,7 +99,7 @@ def run(args):
     assert len(set(urls)) == len(urls) and len(urls)>0
     assert all(url.startswith(domain + "/en") and not urlsplit(url).query for url in urls)
     paths = [urlsplit(url).path for url in urls]
-    for path in ["/en","/en/custom","/en/companion","/en/full","/en/packages"]:
+    for path in ["/en","/en/custom","/en/companion","/en/full","/en/packages","/en/privacy","/en/terms"]:
         assert path in paths, path
     assert len([p for p in paths if p.startswith("/en/packages/")]) == 6
     assert "/en/articles" in paths
@@ -139,7 +139,7 @@ def run(args):
                 failures.append(key)
         if any("alt" not in img or not img.get("width") or not img.get("height") for img in doc.images):
             failures.append("image attributes")
-        if re.search(r"\b(?:iw|journeys|tour|travel|seo|planning)\.\w+\.\w+", " ".join(doc.copy)):
+        if re.search(r"\b(?:iw|journeys|tour|travel|seo|planning|policies)\.\w+\.\w+", " ".join(doc.copy)):
             failures.append("untranslated text")
         if re.search(r"[\u4e00-\u9fff]", " ".join(doc.copy)):
             notices.append([path,"Chinese text"])
