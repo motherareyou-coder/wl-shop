@@ -8,6 +8,8 @@
 
 [路线与攻略、促销首屏](./launch-reference.jpg) · [全站验收、搜索检查与部署清单](./LAUNCH-QA.md)
 
+[本轮导航和控件样板](#controls) · [跨模型项目记忆](../../release/BRIEF.md) · [当前分工和实测记录](../../release/README.md)
+
 本版是 iswink 英文前台后续页面的设计基准。沿用 02A 的开阔景观和低饱和青绿，加入 02B 的暖白底色、少量斜体和新的 W 字标。旅行布局已接入主题。[Vue 组件、正式样板与截图验收](./IMPLEMENTATION.md) 用于团队协作。历史对比稿保留供追溯。
 
 ## 1. 新页面从这里开始
@@ -74,6 +76,18 @@ definePageMeta({ layout: 'travel' })
 - 表单使用 `.iw-panel`、`.iw-field`、`.iw-input`、`.iw-error`。标签常驻，错误用 `aria-invalid` 与 `aria-describedby` 关联。提交中禁用重复触发并注明 `aria-busy`，失败保留已填内容。
 - 目标尺寸至少 44 × 44 px。键盘焦点可见，弹层支持 Escape。横滑须有替代按钮。常规反馈 160 ms，图片切换 360 ms。减少动态效果时取消过渡，首屏轮播默认手动。
 - 目的地、路线页优先展示地点、天数、每日安排、真实价格条件和定制入口。陪同页说明城市、语言、服务边界与时段。一站式服务页交代规划和当地服务的衔接。攻略正文建议一栏、约 65 个拉丁字符宽。详情页首行放 IwBreadcrumb，手机显示首页和列表入口。人员使用接口头像，缺图时展示姓名缩写与可匹配的常驻城市风景。商城与订单复用相同按钮、卡片和表单状态。
+
+<a id="controls"></a>
+### 导航、分类与日期控件
+
+| 场景 | 公共规则 | 正式样板 |
+| --- | --- | --- |
+| 旅行导航 | 下拉沿用暖白背景。只给选中项使用浅青绿。超过 7 个子项分两栏，预览最多 3 条，所有分类保持可达。短视口允许面板内滚动 | [桌面展开](./nav-reference.jpg) · [手机子菜单](./drawer-reference.jpg) · [AppMenu](../../../components/AppMenu/index.vue) |
+| 攻略筛选 | 选项数含全部。超过 6 项用带标签的单选下拉，较短列表保留 IwChoices。分类 ID 写入 URL，刷新和后退可恢复 | [手机筛选](./filter-reference.jpg) · [正式列表](../../../pages/articles/index.vue) |
+| 语言 | 沿用 Nuxt i18n 启用清单。只有一种站点语言时不显示切换器。旅行服务语言筛选、意向选择独立保留 | [LanguageSelect](../../../components/LanguageSelect.vue) |
+| 日期 | 原生日期继续使用 IwInput。定制表单使用局部主题的 Element Plus 日历。锚点与可见框同高，错误提示允许换行，窄屏不能横向溢出 | [手机日历](./calendar-reference.png) · [控件复测](../../release/UI-CONTROLS.md) |
+
+路由决定当前选项时，服务端输出须在对应的 `option` 上体现 `selected`。可对照[商品分类与排序](../../../pages/product-list/index.vue)。同时验收直达、刷新、站内切换和从详情返回，检查筛选值与结果一致。
 
 ## 5. 验收与交付
 

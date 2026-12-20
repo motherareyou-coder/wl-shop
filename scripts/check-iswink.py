@@ -13,6 +13,23 @@ VIEWS = [(390, 844), (834, 1194), (1194, 834), (1440, 900)]
 EDGES = [320, 720, 721, 1024, 1025, 1441, 1920, 1921]
 
 
+def project_image(route, media):
+    """Optionally serve public gallery photos from a local cache without contacting the CDN."""
+    if not media:
+        route.continue_(headers={"accept": "image/*"})
+        return
+    path = urlsplit(route.request.url).path
+    match = re.fullmatch(r"/(?:trips|dest|guides)/([a-z0-9-]+)-\d+\.(?:jpg|webp)", path)
+    if match:
+        for name in (Path(path).name, match[1] + "-1600.webp", match[1] + ".webp"):
+            photo = media / name
+            if photo.is_file():
+                route.fulfill(path=photo)
+                return
+    print("No cached photo:", path, flush=True)
+    route.abort()
+
+
 def check_layout(page, name, width, height):
     page.set_viewport_size({"width": width, "height": height})
     page.evaluate("document.fonts.ready")
@@ -37,9 +54,9 @@ def check_layout(page, name, width, height):
 
 
 def check_home(page, posts):
-    category = page.locator(".navigation__menu a").first
-    if page.locator(".navigation__menu a").count() > 1:
-        category.hover()
+    categories = page.locator(".navigation__menu a[aria-expanded], .navigation__menu a:has(svg)")
+    if categories.count():
+        categories.first.hover()
         panel = page.locator(".navigation-submenu")
         expect(panel).to_have_class(re.compile("navigation-submenu--open"))
         page.keyboard.press("Escape")
@@ -96,6 +113,73 @@ def check_enquiry_position(page):
         const el = document.querySelector('.enquiry')
         return el && Math.abs(el.getBoundingClientRect().top - parseFloat(getComputedStyle(el).scrollMarginTop)) < 3
     }""", timeout=5000)
+
+
+def check_custom(page, posts):
+    page.locator(".intro .iw-action").first.click()
+    expect(page).to_have_url(re.compile(r"/custom#custom-form$"))
+    form = page.locator(".plan-form__card")
+    fields = form.locator("input:not([type=checkbox])")
+    city, date, people, email = [fields.nth(i) for i in range(4)]
+    submit = form.locator(".plan-form__submit")
+    date.click()
+    expect(page.locator(".mi-date-picker").first).to_be_visible()
+    page.keyboard.press("Escape")
+    submit.click()
+    expect(form.locator(".is-error").first).to_be_visible()
+    card = page.locator(".plan-strip__card").first
+    if card.count():
+        card.click()
+        expect(card).to_have_attribute("aria-pressed", "true")
+
+    page.set_viewport_size({"width": 390, "height": 844})
+    city.fill("Guilin")
+    date.click()
+    date.fill("2099-03-01")
+    date.press("Enter")
+    email.fill("check@example.invalid")
+    groups = form.locator(".plan-form__group")
+    for index in range(3):
+        groups.nth(index).locator("button").first.click()
+    form.locator("textarea").fill("Family trip")
+    form.locator("input[type=checkbox]").check()
+    for invalid in ("2 adults 1 child", "0", "-1", "1.5"):
+        people.fill(invalid)
+        submit.click()
+        expect(form.locator(".plan-form__row .is-error")).to_have_count(1)
+        assert not posts, (invalid, posts)
+    people.fill("3")
+    assert not posts
+    submit.click()
+    expect(page.get_by_text("Test error", exact=True)).to_be_visible()
+    expect(email).to_have_value("check@example.invalid")
+    expect(people).to_have_value("3")
+    expect(form.locator(".plan-form__pill--on")).to_have_count(3)
+    submit.click()
+    success = page.locator(".plan-form__success")
+    expect(success.locator("a")).to_have_attribute("href", "/en/user/my-travel?tab=travel")
+    assert len(posts) == 2 and posts[0] == posts[1], posts
+    body = posts[1]
+    assert body["travelerCount"] == 3 and body["destination"] == "Guilin"
+    assert body["startDate"] == "2099-03-01" and body["email"] == "check@example.invalid"
+    assert body["budget"] == "Under $1,500/person" and body["needEscort"] is True
+    assert json.loads(body["preferences"]) == ["Deep Exploration", "Private Car"]
+    assert body["specialRequirements"] == "Family trip\nCompanion service needed"
+    success.locator("button").click()
+    for field in (city, date, people, email, form.locator("textarea")):
+        expect(field).to_have_value("")
+    expect(form.locator(".plan-form__pill--on")).to_have_count(0)
+    expect(form.locator("input[type=checkbox]")).not_to_be_checked()
+    city.fill("Beijing")
+    date.click()
+    date.fill("2099-04-01")
+    date.press("Enter")
+    email.fill("another@example.invalid")
+    submit.click()
+    expect(success).to_be_visible()
+    assert len(posts) == 3 and "travelerCount" not in posts[-1] and "budget" not in posts[-1]
+    assert posts[-1]["destination"] == "Beijing" and posts[-1]["email"] == "another@example.invalid"
+    print("OK custom request headcount validation, retry, payload and reset", flush=True)
 
 
 def check_service(page, posts, full):
@@ -228,12 +312,54 @@ def check_sample_guides(page):
     expect(robots).to_have_attribute("content", re.compile("^index"))
 
 
+def check_topic_selects(page, origin, snapshot):
+    """Exercise the native select only when a real category group has enough children."""
+    data = json.loads(snapshot.read_text(encoding="utf-8-sig"))
+    groups = data["promotion/mall-article-category/list/top"]
+    select = page.locator(".directory .topics select")
+    checked = []
+
+    def link(topic):
+        return f"{origin}/en/articles?categoryId={int(topic['id'])}"
+
+    def selected(topic, response=None):
+        expected = str(topic["id"])
+        expect(page).to_have_url(link(topic))
+        expect(page).to_have_title(re.compile(re.escape(topic["name"])))
+        if response is not None:
+            assert response.ok, (response.url, response.status)
+            values = page.evaluate("""html => {
+                const doc = new DOMParser().parseFromString(html, 'text/html')
+                return Array.from(doc.querySelectorAll('.directory .topics option[selected]'), option => option.value)
+            }""", response.text())
+            assert values == [expected], ("SSR selected topic", link(topic), values)
+        expect(select).to_have_value(expected)
+        expect(select.locator("option:checked")).to_have_text(topic["name"])
+
+    for group in groups:
+        children = group.get("childCategory") or group.get("children") or []
+        if len(children) + 1 <= 6:  # The first option is All.
+            continue
+        first, last = children[0], children[-1]
+        selected(first, page.goto(link(first), wait_until="networkidle", timeout=60000))
+        expect(select.locator("option")).to_have_count(len(children) + 1)
+        selected(first, page.reload(wait_until="networkidle", timeout=60000))
+        select.select_option(str(last["id"]))
+        selected(last)
+        page.go_back()
+        selected(first)
+        checked.append(dict(group=group["id"], options=len(children) + 1, direct=first["id"], switched=last["id"]))
+    print("OK direct, refresh, select and back" if checked else "SKIP no long category groups", checked, flush=True)
+    return checked
+
+
 def run(args):
     root = args.url.rstrip("/")
     assert urlsplit(root).hostname in ("127.0.0.1", "localhost", "::1"), "Use a local Nuxt server"
     sample = args.sample_url.rstrip("/")
     if sample:
         assert urlsplit(sample).hostname in ("127.0.0.1", "localhost", "::1")
+    fixtures = {root: args.fixture, sample: args.sample_fixture}
     out = args.out / args.browser
     out.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(Path(__file__).with_name("iswink-review.html"), args.out / "index.html")
@@ -243,22 +369,25 @@ def run(args):
     def intercept(route):
         req = route.request
         target = urlsplit(req.url)
+        headers = {"Access-Control-Allow-Origin": origin}
         if req.method == "POST" and target.path.endswith("/travel/inquiry/create"):
             posts.append(req.post_data_json)
             payload = {"code": 1, "msg": "Test error"} if len(posts) == 1 else {"code": 0, "data": 123}
-            route.fulfill(status=200, json=payload)
+            route.fulfill(status=200, json=payload, headers=headers)
         elif req.method == "POST" and target.path.endswith("/travel/escort-inquiry/create"):
             posts.append(req.post_data_json)
-            route.fulfill(status=200, json={"code": 0, "data": 456})
+            route.fulfill(status=200, json={"code": 0, "data": 456}, headers=headers)
         elif req.method == "POST" and target.path.endswith("/member/auth/account-login"):
-            route.fulfill(status=200, json={"code": 0, "data": {"accessToken": "iswink-ui-check", "refreshToken": "test-only"}})
+            route.fulfill(status=200, json={"code": 0, "data": {"accessToken": "iswink-ui-check", "refreshToken": "test-only"}}, headers=headers)
         elif req.headers.get("authorization") == "iswink-ui-check":
             # An isolated browser test account must never reach a backend.
             data = {"id": 9999999, "nickname": "Local test"} if target.path.endswith("/member/user/get") else []
-            route.fulfill(status=200, json={"code": 0, "data": data})
+            route.fulfill(status=200, json={"code": 0, "data": data}, headers=headers)
         elif req.method not in ("GET", "HEAD", "OPTIONS"):
             route.abort()
-        elif target.netloc in (urlsplit(root).netloc, urlsplit(sample).netloc) or req.resource_type == "image":
+        elif req.resource_type == "image" and target.hostname == "img.iswink.com":
+            project_image(route, args.media)
+        elif req.url.startswith(origin + "/") or (api and req.url.startswith(api + "/")):
             route.continue_()
         else:
             route.abort()
@@ -280,11 +409,15 @@ def run(args):
                 raise ValueError("Use --trip with an existing ID or include home first")
             page = browser.new_page(viewport={"width": 390, "height": 844}, reduced_motion="reduce", service_workers="block")
             page.route("**/*", intercept)
+            page.route_web_socket("**/*", lambda socket: socket.on_message(lambda _: None))
             page.on("pageerror", lambda error, key=name: failures.append(f"{key}: {error}"))
             page.on("console", lambda m: failures.append(name + " " + m.text[:240]) if "hydration" in m.text.lower() else None)
-            target = sample if name in ("guides", "article") else root
-            response = page.goto(target + "/en" + routes[name], wait_until="domcontentloaded", timeout=120000)
+            origin = sample if name in ("guides", "article") else root
+            api = f"http://127.0.0.1:{fixtures[origin]}/app-api" if fixtures[origin] else None
+            response = page.goto(origin + "/en" + routes[name], wait_until="domcontentloaded", timeout=120000)
             assert response.ok and len(re.findall(r"<h1\b", response.text())) == 1, (name, response.status, "SSR")
+            if api:
+                assert api == page.evaluate("window.__NUXT__.config.public.apiBaseProxyPath"), "Wrong fixture preview"
             page.wait_for_selector("main h1")
             page.evaluate("document.fonts.ready")
             if name == "home":
@@ -295,6 +428,10 @@ def run(args):
                     assert "noindex" not in (robots.first.get_attribute("content") or "")
             page.evaluate("document.querySelectorAll('main img').forEach(i => i.loading='eager')")
             page.wait_for_function("Array.from(document.querySelectorAll('main img')).every(i => i.complete)", timeout=45000)
+            if args.media:
+                broken = page.locator("main img").evaluate_all("imgs => imgs.filter(i => !i.naturalWidth).map(i => i.currentSrc || i.src)")
+                if broken:
+                    failures.append(f"{name}: undecoded images {broken}")
             if name == "home":
                 link = page.locator("main a[href*='/case/']").first
                 if not args.trip and link.count():
@@ -313,17 +450,7 @@ def run(args):
                 page.locator(".filters select").select_option("daysAsc")
                 expect(page.locator(".filters select")).to_have_value("daysAsc")
             if name == "custom":
-                page.locator(".intro .iw-action").first.click()
-                expect(page).to_have_url(re.compile(r"/custom#custom-form$"))
-                page.locator(".plan-form__row input").first.click()
-                expect(page.locator(".mi-date-picker").first).to_be_visible()
-                page.keyboard.press("Escape")
-                page.locator(".plan-form__submit").click()
-                expect(page.locator(".plan-form__card .is-error").first).to_be_visible()
-                card = page.locator(".plan-strip__card").first
-                if card.count():
-                    card.click()
-                    expect(card).to_have_attribute("aria-pressed", "true")
+                check_custom(page, posts)
             if name in ("full", "companion"):
                 check_service(page, posts, name == "full")
             if name == "staff":
@@ -338,6 +465,9 @@ def run(args):
             if name == "articles":
                 expect(page.locator(".essentials .iw-card")).to_have_count(3)
                 expect(page.locator("meta[name=robots]").first).to_have_attribute("content", re.compile("^index"))
+                if args.snapshot:
+                    checked = check_topic_selects(page, origin, args.snapshot)
+                    (out / "topics.json").write_text(json.dumps(checked, indent=2), encoding="utf8")
             if name in ("first", "quotes", "withHost"):
                 checks = page.locator(".reading aside input")
                 expect(checks).to_have_count(4)
@@ -366,9 +496,13 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--url", default="http://127.0.0.1:3000")
     parser.add_argument("--out", type=Path, default=Path(".cache/iswink-review"))
+    parser.add_argument("--media", type=Path, help="Use only local WebP copies of the project gallery.")
     parser.add_argument("--browser", choices=("chromium", "webkit"), default="chromium")
     parser.add_argument("--pages", nargs="+", choices=("home", "list", "custom", "detail", "companion", "full", "staff", "profile", "articles", "first", "quotes", "withHost", "guides", "article"))
     parser.add_argument("--staff", default="", help="Public staff ID. Defaults to first staff profile.")
     parser.add_argument("--sample-url", default="", help="Optional second local Nuxt server using read-only sample guides.")
+    parser.add_argument("--fixture", type=int, help="Loopback port for the separate read-only travel API.")
+    parser.add_argument("--sample-fixture", type=int, help="Loopback port for the separate sample guides API.")
+    parser.add_argument("--snapshot", type=Path, help="Detect long guide category groups in the local travel snapshot.")
     parser.add_argument("--trip", default="", help="Public itinerary ID. Defaults to first homepage itinerary.")
     run(parser.parse_args())

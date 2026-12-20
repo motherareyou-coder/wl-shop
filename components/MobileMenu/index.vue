@@ -19,10 +19,21 @@ const { shopEntryEnabled } = useRuntimeConfig().public
 // 手机端缩略图只有 68 像素：同名的 -800 小图够用；不符合命名约定的地址原样返回
 const thumbUrl = (url: string) => smallPhotoUrl(url) || url
 
-const currentCat = ref()
+const currentCat = ref<Category | null>(null)
 const activeName = ref()
+const backButton = ref<HTMLButtonElement>()
+let categoryButton: HTMLButtonElement | null = null
+function openCategory(cat: Category, event: MouseEvent) {
+	categoryButton = event.currentTarget as HTMLButtonElement
+	currentCat.value = cat
+	nextTick(() => backButton.value?.focus())
+}
+function backToCategories() {
+	currentCat.value = null
+	nextTick(() => categoryButton?.focus())
+}
 watch(currentCat, (v) => {
-	activeName.value = v?.childCategory[0]?.id
+	activeName.value = v?.childCategory?.[0]?.id
 })
 
 const userStore = useUserStore()
@@ -67,12 +78,12 @@ watch(
 					}"
 				>
 					<div class="header__content text-2xl">
-						<div class="header__back" @click="currentCat = null">
+						<button ref="backButton" type="button" class="header__back" :disabled="!currentCat" @click="backToCategories">
 							<el-icon><ElIconArrowLeft /></el-icon>
 							<span class="back__content">
 								{{ currentCat?.name }}
 							</span>
-						</div>
+						</button>
 						<button
 							v-if="isTravel" ref="closeButton" class="iw-icon" type="button"
 							:aria-label="$t('iw.close')" @click="dismiss"
@@ -88,7 +99,7 @@ watch(
 						</el-icon>
 					</div>
 				</div>
-				<div class="site-slide-menu__content">
+				<div class="site-slide-menu__content" :inert="!!currentCat">
 					<nuxt-link
 						:to="$path('/user')"
 						class="content__user"
@@ -116,7 +127,6 @@ watch(
 								v-for="m in data"
 								:key="m.id"
 								class="nav__link"
-								@click="currentCat = m"
 							>
 								<nuxt-link
 									:to="
@@ -130,7 +140,12 @@ watch(
 								>
 									{{ m.name }}
 								</nuxt-link>
-								<el-icon><ElIconArrowRight /></el-icon>
+								<button
+									v-if="m.childCategory?.length" type="button" class="category-arrow"
+									:aria-label="m.name" @click="openCategory(m, $event)"
+								>
+									<el-icon><ElIconArrowRight /></el-icon>
+								</button>
 							</li>
 							<!-- 商城：Discover；旅行：行程参考 / 服务团队 / 全部攻略 -->
 							<li v-if="!isTravel" class="nav__link">
@@ -172,7 +187,8 @@ watch(
 					</div>
 				</div>
 				<div
-					class="submenu__wrapper site-container submenu-mobile__style "
+					class="submenu__wrapper site-container submenu-mobile__style"
+					:inert="!currentCat"
 					:class="{ 'submenu-mobile__show': !!currentCat }"
 				>
 					<el-collapse v-if="currentCat" v-model="activeName" accordion>
@@ -247,6 +263,24 @@ watch(
 </style>
 
 <style lang="scss" scoped>
+.header__back, .category-arrow {
+	background: transparent;
+	border: 0;
+	color: inherit;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--iw-space-2, 8px);
+	min-width: var(--iw-target, 44px);
+	min-height: var(--iw-target, 44px);
+	padding: 0;
+	cursor: pointer;
+}
+.site-slide-menu .site-slide-menu__content .content__navigation--main .nav__link {
+	align-items: center;
+	padding: 0;
+	a { display: flex; align-items: center; min-height: var(--iw-target, 44px); flex: 1; }
+}
 .mi-collapse{
 	--mi-collapse-border-color:transparent;
 	:deep(.mi-collapse-item__header){

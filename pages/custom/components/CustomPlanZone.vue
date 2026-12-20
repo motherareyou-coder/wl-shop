@@ -72,17 +72,24 @@ const { gtag } = useGtag()
 
 // 表单字段（邮箱 / 出发日期 / 目的地必填，其余选填；目的地可点上方卡片带入）
 const formRef = ref<FormInstance>()
-const form = reactive({
-	email: '',
-	startDate: '',
-	destination: '',
-	people: '',
-	budget: '',
-	preferences: [] as string[],
-	specialRequirements: '',
-	needEscort: false,
-})
+function emptyForm() {
+	return {
+		email: '',
+		startDate: '',
+		destination: '',
+		people: '',
+		budget: '',
+		preferences: [] as string[],
+		specialRequirements: '',
+		needEscort: false,
+	}
+}
+const form = reactive(emptyForm())
 const selectedAddons = ref<string[]>([])
+// 日期面板挂在 body 上。小屏上输入框两侧都放不下完整月份时，让浮层在两个方向避开视口边缘。
+const calendarOptions = {
+	modifiers: [{ name: 'preventOverflow', options: { altAxis: true, tether: false } }],
+}
 // 限定公开的行程和选项。只预填可编辑字段，不添加跟踪参数或个人信息。
 const initialQuery = useRoute().query
 const journey = getPackage(initialQuery.journey)
@@ -101,6 +108,7 @@ const rules = computed<FormRules>(() => ({
 	],
 	startDate: [{ required: true, message: $t('travel.custom.v.startDateRequired'), trigger: 'change' }],
 	destination: [{ required: true, message: $t('travel.custom.v.destinationRequired'), trigger: 'change' }],
+	people: [{ pattern: /^[1-9]\d{0,5}$/, message: $t('iw.invalidCount'), trigger: 'blur' }],
 }))
 
 const submitting = ref(false)
@@ -163,7 +171,7 @@ async function submit() {
 					email: form.email,
 					destination: form.destination,
 					startDate: form.startDate,
-					travelerCount: Number.parseInt(form.people) || undefined,
+					travelerCount: form.people ? Number(form.people) : undefined,
 					budget: form.budget || undefined,
 					preferences: JSON.stringify([...form.preferences, ...addonLabelList]),
 					specialRequirements: [
@@ -188,13 +196,11 @@ async function submit() {
 }
 
 function resetForm() {
-	submitted.value = false
-	formRef.value?.resetFields()
-	form.destination = ''
-	form.specialRequirements = ''
-	form.preferences = []
+	// 成功页已卸载表单，直接重置数据，也清掉上次的套餐预填和选项。
+	Object.assign(form, emptyForm())
 	selectedAddons.value = []
-	form.needEscort = false
+	submittedInquiryId.value = null
+	submitted.value = false
 }
 
 function tr(key: string, fallback: string) {
@@ -523,18 +529,23 @@ onBeforeUnmount(() => {
 									v-model="form.startDate"
 									type="date"
 									value-format="YYYY-MM-DD"
+									popper-class="iw plan-form__calendar"
+									:popper-options="calendarOptions"
+									:show-arrow="false"
 									:placeholder="$t('travel.custom.startDatePlaceholder')"
 									style="width:100%"
+									@keydown.enter.prevent
 								/>
 								<template #fallback>
 									<input class="iw-input" type="date" disabled :aria-label="$t('travel.custom.startDate')">
 								</template>
 							</ClientOnly>
 						</el-form-item>
-						<el-form-item :label="$t('travel.custom.travelerCount')">
+						<el-form-item :label="$t('travel.custom.travelerCount')" prop="people">
 							<el-input
-								v-model="form.people"
-								:placeholder="tr('tour.customPage.peoplePh', '如：2 大 1 小')"
+								v-model.trim="form.people"
+								inputmode="numeric"
+								:placeholder="tr('tour.customPage.peoplePh', '如：3')"
 							/>
 						</el-form-item>
 					</div>

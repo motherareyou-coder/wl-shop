@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import type { Product } from '~/types'
+import type { Category } from '~/types'
 
+defineOptions({ name: 'SubMenu' })
 const props = defineProps({
-	data: { type: Array as () => Product[], default: () => [] },
-	show: { tyoe: Boolean, default: false },
+	data: { type: Array as () => Category[], default: () => [] },
+	show: { type: Boolean, default: false },
 	detailPath: { type: String, default: '/product' },
 	categoryPath: { type: String, default: '/product-list' },
 	allLabel: { type: String, default: '' },
@@ -15,7 +16,7 @@ const props = defineProps({
 const emit = defineEmits(['mouseenter', 'mouseleave', 'link-click'])
 const data = toRef(props, 'data')
 
-const curCat = ref(data.value[0])
+const curCat = ref<Category | undefined>(data.value[0])
 watch(() => props.show, (v) => {
 	if (!v)
 		curCat.value = data.value[0]
@@ -32,21 +33,35 @@ watch(() => props.data, (v) => {
 
 const onmouseenter = () => emit('mouseenter')
 const onmouseleave = () => emit('mouseleave')
+function moveFocus(event: KeyboardEvent, step: number) {
+	const links = (event.currentTarget as HTMLElement).querySelectorAll<HTMLAnchorElement>('.submenu__item a')
+	const index = Array.from(links).findIndex(link => link === document.activeElement)
+	if (index >= 0)
+		links[(index + step + links.length) % links.length]?.focus()
+}
 </script>
 
 <template>
 	<div
-		class="submenu__wrapper site-container"
+		class="submenu__wrapper"
 		:class="{
-			[`submenu__wrapper--pc-show`]: props.show,
+			'submenu__wrapper--pc-show': props.show,
+			'iw-container': categoryPath === '/articles',
+			'site-container': categoryPath !== '/articles',
 		}"
 		:data-menu-id="props.menuId"
+		:inert="!props.show"
 		@mouseenter="onmouseenter"
 		@mouseleave="onmouseleave"
 	>
-		<div class="submenu__content">
+		<div
+			class="submenu__content"
+			:class="{ 'submenu__content--long': data.length > 7 }"
+			@keydown.down.prevent="moveFocus($event, 1)"
+			@keydown.up.prevent="moveFocus($event, -1)"
+		>
 			<div v-for="cat in props.data" :key="cat.id" class="submenu__item">
-				<div class="submenu__item-title" @mouseenter="curCat = cat">
+				<div class="submenu__item-title" @mouseenter="curCat = cat" @focusin="curCat = cat">
 					<span :class="{ 'submenu__item--open': curCat?.id === cat.id }">
 						<nuxt-link :to="$path(`${props.categoryPath}?categoryId=${cat.id}`)">
 							{{ cat.name }}
@@ -58,7 +73,7 @@ const onmouseleave = () => emit('mouseleave')
 			</div>
 		</div>
 		<div class="submenu__product">
-			<div v-for="cat in props.data" :key="cat.id" class="submenu__product-group" :class="{ 'submenu__product-group--show': cat.id === curCat?.id }">
+			<div v-for="cat in props.data" :key="cat.id" class="submenu__product-group" :class="{ 'submenu__product-group--show': cat.id === curCat?.id }" :inert="cat.id !== curCat?.id">
 				<template v-if="cat.childProduct && cat.childProduct.length">
 					<div class="submenu__product-group-list">
 						<nuxt-link
@@ -76,13 +91,13 @@ const onmouseleave = () => emit('mouseleave')
 								class="header-product-item__image"
 							/>
 							<!-- 旅行：攻略封面 / 行程照片。只给当前展开的分类放图片，
-									其它分类先用等高的占位框，鼠标移过去再加载，打开一次菜单不下载几十张图 -->
+									隐藏的分类不下载图片 -->
 							<trip-photo
-								v-else-if="cat.id === curCat?.id"
+								v-else-if="props.show && cat.id === curCat?.id"
 								:src="item.picUrl"
 								:alt="item.name"
 								class="header-product-item__image"
-								sizes="180px"
+								sizes="280px"
 							/>
 							<div v-else class="header-product-item__image"></div>
 							<div class="header-product-item__info">

@@ -111,7 +111,16 @@ useSEO({
 			</div>
 			<template v-else-if="categories.length">
 				<IwChoices :model-value="String(activeGroup?.id || 0)" :items="groups" :label="t('iw.journal.category')" tabs @update:model-value="selectCategory" />
-				<IwChoices v-if="topics.length" class="topics" :model-value="String(selectedId)" :items="topics" :label="t('iw.journal.topic')" @update:model-value="selectCategory" />
+				<label v-if="topics.length > 6" class="topics topic-select iw-field">
+					{{ t('iw.journal.topic') }}
+					<!-- 首次访问带分类的链接时，SSR 的选中状态必须在 option 上。 -->
+					<select class="iw-input" @change="selectCategory(($event.target as HTMLSelectElement).value)">
+						<option v-for="topic in topics" :key="topic.key" :value="topic.key" :selected="topic.key === String(selectedId)">
+							{{ topic.label }}
+						</option>
+					</select>
+				</label>
+				<IwChoices v-else-if="topics.length" class="topics" :model-value="String(selectedId)" :items="topics" :label="t('iw.journal.topic')" @update:model-value="selectCategory" />
 			</template>
 			<p v-if="pending" role="status">
 				{{ t('iw.journal.loading') }}
@@ -153,6 +162,7 @@ useSEO({
 
 <style scoped>
 .intro .iw-action, .topics { margin-top: var(--iw-space-6); }
+.topic-select { width: min(100%, 25rem); }
 .directory { padding-block: var(--iw-padding) var(--iw-section); }
 .directory header { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-block: var(--iw-padding); }
 .directory header span { font-size: var(--iw-small); color: var(--iw-muted); }

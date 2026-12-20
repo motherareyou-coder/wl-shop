@@ -67,14 +67,14 @@ useSEO({
 					</IwButton>
 				</div>
 				<label v-if="choices.length" class="iw-field">{{ t('iw.shop.category') }}
-					<select class="iw-input" name="category" :value="category" @change="show(1, { categoryId: ($event.target as HTMLSelectElement).value || undefined })">
-						<option value="">{{ t('iw.shop.all') }}</option>
-						<option v-for="item in choices" :key="item.id" :value="item.id">{{ item.name }}</option>
+					<select class="iw-input" name="category" @change="show(1, { categoryId: ($event.target as HTMLSelectElement).value || undefined })">
+						<option value="" :selected="!category">{{ t('iw.shop.all') }}</option>
+						<option v-for="item in choices" :key="item.id" :value="item.id" :selected="category === String(item.id)">{{ item.name }}</option>
 					</select>
 				</label>
 				<label class="iw-field">{{ t('iw.shop.sort') }}
-					<select name="sort" class="iw-input" :value="sort" @change="show(1, { sort: ($event.target as HTMLSelectElement).value })">
-						<option v-for="item in sorts" :key="item" :value="item">{{ t(`iw.shop.${item}`) }}</option>
+					<select name="sort" class="iw-input" @change="show(1, { sort: ($event.target as HTMLSelectElement).value })">
+						<option v-for="item in sorts" :key="item" :value="item" :selected="sort === item">{{ t(`iw.shop.${item}`) }}</option>
 					</select>
 				</label>
 			</form>

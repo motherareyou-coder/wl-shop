@@ -2,6 +2,7 @@
 import argparse
 import json
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 from urllib.request import Request, urlopen
 
@@ -64,6 +65,18 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         parsed = urlsplit(self.path)
+        key = parsed.path.removeprefix("/app-api/")
+        if args.snapshot:
+            if key in ("promotion/case-share/page", "member/service-provider/public-page"):
+                return self.reply(snapshot[key])
+            if key in ("promotion/case-share/get", "member/service-provider/public-get"):
+                selected = parse_qs(parsed.query).get("id", [""])[0]
+                rows = snapshot[key.removesuffix("get") + "page"]["list"]
+                return self.reply(next((row for row in rows if str(row["id"]) == selected), None))
+            if args.no_guides:
+                if key == "promotion/mall-article-category/list/top":
+                    return self.reply(snapshot[key])
+                return self.reply({"list": [], "total": 0} if key.endswith("/page") else None)
         if parsed.path == "/app-api/promotion/mall-article/page":
             return self.reply({"list": GUIDES, "total": len(GUIDES)})
         if parsed.path == "/app-api/promotion/mall-article/get":
@@ -85,5 +98,11 @@ if __name__ == "__main__":
     parser.add_argument("--source", type=int, default=3000)
     parser.add_argument("--port", type=int, default=3290)
     parser.add_argument("--preview", type=int, default=3291)
+    parser.add_argument("--snapshot", type=Path, help="Replay public trips and staff from a JSON snapshot instead of --source.")
+    parser.add_argument("--no-guides", action="store_true", help="Use categories from the snapshot and no sample articles.")
     args = parser.parse_args()
+    if args.no_guides and not args.snapshot:
+        parser.error("--no-guides requires --snapshot")
+    if args.snapshot:
+        snapshot = json.loads(args.snapshot.read_text(encoding="utf-8-sig"))
     ThreadingHTTPServer(("127.0.0.1", args.port), Handler).serve_forever()

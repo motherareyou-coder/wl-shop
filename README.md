@@ -1,4 +1,6 @@
-# Nuxt 3 Minimal Starter
+# iswink · 中国旅行英文站
+
+[项目记忆](docs/release/BRIEF.md) · [分工与验收](docs/release/README.md) · [前台协作](AGENTS.md) · [02A 视觉样板](docs/design/iswink/README.md)
 
 Look at the [Nuxt 3 documentation](https://nuxt.com/docs/getting-started/introduction) to learn more.
 

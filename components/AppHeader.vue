@@ -9,6 +9,7 @@ const props = defineProps({
 	mode: { type: String as () => 'mall' | 'travel', default: 'mall' },
 })
 const isTravel = computed(() => props.mode === 'travel')
+const { locales } = useI18n()
 const { shopEntryEnabled } = useRuntimeConfig().public
 
 const appStore = useAppStore()
@@ -36,13 +37,13 @@ const [categoryRes, tripList] = await Promise.all([
 const { data: rawCategories, pending } = categoryRes
 
 /** 导航右侧每个二级分类最多展示的内容数 */
-const MENU_ITEM_COUNT = 5
+const MENU_ITEM_COUNT = 3
 
 /** 递归映射：文章分类 childArticle → childProduct，title → name */
 function mapArticleToProduct(node: any): Category {
-	// 三级内容：这个分类下已发布的攻略在前；不满 5 条时用示例行程补齐
+	// 三级内容优先展示已发布的攻略，再用同类示例行程补齐。
 	// （目的地分类按行程标题里的地名归属，主题分类按出行场景归属），各带自己的详情链接
-	const guides = (node.childArticle || []).map((a: any) => ({
+	const guides = (node.childArticle || []).slice(0, MENU_ITEM_COUNT).map((a: any) => ({
 		id: a.id,
 		name: a.title,
 		introduction: a.introduction || '',
@@ -66,7 +67,7 @@ function mapArticleToProduct(node: any): Category {
 		kind: 'trip',
 		path: `/case/${t.id}`,
 	}))
-	const childCategory = (node.childCategory || []).map(mapArticleToProduct)
+	const childCategory = (node.childCategory || node.children || []).map(mapArticleToProduct)
 	const childProduct = [...guides, ...trips]
 	return {
 		id: node.id,
@@ -181,10 +182,10 @@ function handleDelete(p: CartItem) {
 						{{ $t('Discover') }}
 					</nuxt-link>
 				</li>
-				<li class="navigation__item shortcut__item">
+				<li v-if="locales.length > 1" class="navigation__item shortcut__item">
 					<div class="navigation__link">
 						<div class="shortcut__item--wrapper">
-							<LanguageSelect class="shortcut__icon" />
+							<LanguageSelect />
 						</div>
 					</div>
 				</li>

@@ -630,3 +630,61 @@
 	line-height: 1.6;
 	padding: 40px 0
 }
+
+/* 旅行导航由内容决定高度，短屏可在菜单内滚动。商城保留独立的商品网格。 */
+.travel-layout.iw .guide-menu {
+	--text-primary: var(--iw-brand);
+	max-height: calc(100vh - var(--iw-bar));
+	max-height: calc(100dvh - var(--iw-bar));
+	overscroll-behavior: contain;
+	transition: none;
+
+	&.navigation-submenu--open { height: auto; overflow-y: auto; }
+	.submenu__wrapper, .submenu__product-group { display: none; }
+	.submenu__wrapper--pc-show {
+		display: flex;
+		gap: var(--iw-gutter);
+		position: relative;
+		padding: var(--iw-padding) 0;
+		margin-block: 0;
+		transition: none;
+	}
+	.submenu__content {
+		display: grid;
+		flex: 0 0 22%;
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--iw-space-1) var(--iw-space-2);
+		padding-right: var(--iw-gutter);
+		border-right: 1px solid var(--iw-border);
+	}
+	.submenu__content--long { flex-basis: 38%; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	.submenu__item { width: auto; }
+	.submenu__item-title {
+		margin-top: 0;
+		font-weight: var(--iw-medium);
+		span { flex: 1; overflow: visible; white-space: normal; margin: 0; text-decoration: none; }
+		a {
+			display: flex;
+			align-items: center;
+			min-height: var(--iw-target);
+			padding: var(--iw-space-2) var(--iw-space-3);
+			border-radius: var(--iw-r-control);
+			line-height: 1.4;
+			overflow-wrap: anywhere;
+		}
+		.submenu__item--open a, a:hover { background: var(--iw-selected); color: var(--iw-brand); }
+	}
+	.submenu__product { margin: 0; min-width: 0; }
+	.submenu__product-group--show { display: block; position: relative; background: transparent; }
+	.submenu__product-group-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--iw-gutter); }
+	.header-product-item--photo {
+		background: transparent;
+		border-radius: var(--iw-r-card);
+		&:hover { color: var(--iw-brand); box-shadow: none; }
+		.header-product-item__image { flex: none; border-radius: var(--iw-r-card); }
+		.header-product-item__title { margin: var(--iw-space-3) 0 0; font-size: var(--iw-small); font-weight: var(--iw-medium); }
+		.header-product-item__kind { margin: var(--iw-space-1) 0 0; color: var(--iw-muted); }
+	}
+	.submenu-footer { padding: var(--iw-space-3) 0 0; }
+	.submenu-footer__item { min-height: var(--iw-target); color: var(--iw-brand); font-weight: var(--iw-medium); }
+}

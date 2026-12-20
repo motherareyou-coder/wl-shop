@@ -1835,7 +1835,7 @@ export default {
 			stripPrev: 'Scroll destinations back',
 			stripNext: 'Scroll destinations forward',
 			destPlaceholder: 'Click a card above, or type directly',
-			peoplePh: 'e.g. 2 adults 1 child',
+			peoplePh: 'e.g. 3 including children',
 			styleLabel: 'Travel Style',
 			budgetEach: 'Budget (per person)',
 			// destination photo cards (no hardcoded copy on the strip — follows active locale)

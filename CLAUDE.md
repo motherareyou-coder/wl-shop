@@ -2,6 +2,8 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+先读[项目记忆](docs/release/BRIEF.md)和[分工与验收](docs/release/README.md)。与 AGENTS.md 共用同一份产品和设计决策。
+
 ---
 
 ## ⚠️ 强制约束总纲（MUST READ FIRST）
@@ -55,7 +57,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-iswink (iswink.com) — a Nuxt 3 e-commerce storefront for selling surprise/romantic gifts. The app supports SSR, multi-locale i18n (English active), responsive PC/mobile layouts, and SEO with structured data (JSON-LD, sitemap, robots.txt).
+iswink.com helps English-speaking visitors plan private travel in China and arrange a local host. The existing shop is a secondary service. The Nuxt 3 frontend uses SSR, i18n and the 02A design system.
 
 ## Commands
 
@@ -100,7 +102,7 @@ Deployment: PM2 via `ecosystem.config.cjs` (cluster mode, port 3000, entry: `.ou
 
 ### Auth Flow
 
-1. `middleware/redirect-to-login.global.ts` — guards `/user/*` routes, redirects to `/login` if no token, fetches user info if token exists but user data missing.
+1. `middleware/redirect-to-login.global.ts` guards account routes. Pages marked `needLogin: false`, including the guest cart, are accessible before sign-in. Keep the redirect target and guest cart merge intact.
 2. Token refresh is transparent — `plugins/api.ts` queues concurrent requests during refresh and replays them.
 3. `accessToken` is persisted to both cookie (for SSR hydration) and localStorage (for client).
 
@@ -108,7 +110,7 @@ Deployment: PM2 via `ecosystem.config.cjs` (cluster mode, port 3000, entry: `.ou
 
 - **`composables/useSEO.ts`** — centralized SEO composable: generates meta tags, Open Graph, Twitter cards, canonical URLs, hreflang alternates, and JSON-LD structured data (Product, BreadcrumbList, Organization).
 - **`config/seo.config.ts`** — route-specific SEO templates with i18n keys. `noIndexRoutes` for cart/checkout/user pages.
-- Sitemap auto-generated in production from product/article IDs fetched from backend API.
+- See `server/api/travel-sitemap.get.ts` and `utils/travelIndex.ts` for travel sitemap sources and eligibility. Shop visibility and indexability have separate settings.
 
 ### i18n
 
@@ -119,19 +121,22 @@ Deployment: PM2 via `ecosystem.config.cjs` (cluster mode, port 3000, entry: `.ou
 ### Responsive Design
 
 - `useAppStore.listen()` (called in `plugins/ready.client.ts`) sets `isPC`/`isMobile` based on `body.clientWidth <= 720`.
-- Many pages have separate `Mobile.vue` and `PC.vue` components (e.g. product, product-list, user/orderlist).
+- Travel and shop pages share SSR markup and use responsive CSS. See `docs/design/iswink/README.md` for the grid, breakpoints and device checks.
 
 ### Layouts
 
+- `layouts/travel.vue` — shared travel, member and shopping layout with the iswink theme.
 - `layouts/default.vue` — AppHeader + UserBreadcrumb + slot + AppFooter + AppChat
 - `layouts/empty.vue` — bare layout (no header/footer)
 - `layouts/login.vue` — login-specific layout
 
 ### Key Page Routes
 
-- `/` — homepage, `/product/[id]` — product detail, `/product-list` — product listing
+- `/` — travel home, `/custom`, `/companion`, `/full` — trip planning and local host services
+- `/case`, `/packages`, `/staff` — example itineraries, routes and local team
+- `/product/[id]` — product detail, `/product-list` — product listing
 - `/articles`, `/articles/[id]` — blog/articles
-- `/user/*` — auth-protected: cart, checkout, orders, favorites, wallet, address, reviews, etc.
+- `/user/cart` — guest and member cart. Checkout, bookings and account records use their existing authentication requirements.
 - `/login`, `/forgetPassword` — auth pages
 - `/seckill`, `/combination`, `/bargin`, `/coupon` — promotional activities
 

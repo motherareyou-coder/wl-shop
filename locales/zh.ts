@@ -1138,7 +1138,7 @@ export default {
 			stripPrev: '向前浏览目的地',
 			stripNext: '向后浏览目的地',
 			destPlaceholder: '点击上方卡片或直接输入',
-			peoplePh: '如：2 大 1 小',
+			peoplePh: '如：3（含儿童）',
 			styleLabel: '旅行风格',
 			budgetEach: '预算范围（每人）',
 			// 目的地照片卡（照片带不走硬编码文案，跟随语言切换）

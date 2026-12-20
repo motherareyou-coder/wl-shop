@@ -1,4 +1,5 @@
 """Read-only, loopback-only examples for the shop and member previews."""
+import argparse
 import json
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -9,6 +10,13 @@ from iswink_account_fixture import fixture, TOKEN, MEMBER, CONTACT, SHOP, ITEM
 
 PORT = 3296
 PREVIEW = 3297
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--port", type=int, default=PORT)
+    parser.add_argument("--preview", type=int, default=PREVIEW)
+    args = parser.parse_args()
+    PORT, PREVIEW = args.port, args.preview
+
 ROOT = Path(__file__).resolve().parents[1]
 PHOTOS = {
     "river": "assets/images/iswink/jade-mist.webp",

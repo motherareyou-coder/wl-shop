@@ -42,6 +42,17 @@ const revealed = ref(false)
 
 <style scoped>
 .iw-field { min-width: 0; align-content: start; }
+input[type=date] { min-width: 0; }
+input[type=date]::-webkit-calendar-picker-indicator {
+	width: var(--iw-target);
+	height: var(--iw-target);
+	margin: calc(-1 * var(--iw-space-3));
+	margin-inline-start: 0;
+	padding: 0;
+	background-position: center;
+	background-size: 1.125rem;
+	cursor: pointer;
+}
 .wide { grid-column: 1/-1; }
 .password { position: relative; min-width: 0; }
 .password .iw-input { padding-right: 5rem; }

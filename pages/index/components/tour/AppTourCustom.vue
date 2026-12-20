@@ -42,6 +42,8 @@ async function submit(event: Event) {
 				travelerCount: Number.parseInt(form.people) || 1,
 				specialRequirements: [
 					`Name: ${form.name.trim()}`,
+					'Travel dates not collected on the homepage. Confirm before planning.',
+					!form.people ? 'Group size not provided. Confirm with the traveler.' : '',
 					selected.value ? `Trip type: ${t(`iw.${selected.value}`)}` : '',
 					form.requirement ? `Requests: ${form.requirement}` : '',
 				].filter(Boolean).join('\n'),

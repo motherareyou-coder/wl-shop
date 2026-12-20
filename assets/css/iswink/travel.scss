@@ -15,6 +15,7 @@
 	--text-secondary: var(--iw-muted);
 	--text-tertiary: var(--iw-muted);
 	--text-reverse: var(--iw-surface);
+	--text-primary: var(--iw-brand);
 	--border-input: var(--iw-control-border);
 	--border-light: var(--iw-border);
 	--border-primary: var(--iw-brand);
@@ -79,6 +80,15 @@
 		}
 	}
 	.navigation-submenu { background: var(--iw-paper); }
+	.site-slide-menu {
+		--background-white: var(--iw-paper);
+		--background-base: var(--iw-mist);
+		--menu-divider-color: var(--iw-border);
+		--mi-fill-color-blank: var(--iw-paper);
+		--mi-text-color-primary: var(--iw-ink);
+		--mi-border-color-lighter: var(--iw-border);
+		.submenu-mobile__style { overscroll-behavior: contain; }
+	}
 	.site-footer {
 		.site-footer__content > .site-container { width: min(var(--iw-width), 100% - var(--iw-inset) * 2); max-width: none; padding-inline: 0; }
 		.site-footer__main { padding-block: calc(var(--iw-section) * .65); }

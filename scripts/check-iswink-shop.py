@@ -94,7 +94,7 @@ def run(args):
         target = urlsplit(request.url)
         if request.method in ("GET", "HEAD", "OPTIONS"):
             if target.hostname=="img.iswink.com" and request.resource_type=="image":
-                route.continue_(headers={"accept":"image/*"})
+                SUPPORT["project_image"](route, args.media)
             elif target.hostname in {"api.iconify.design", "api.unisvg.com", "api.simplesvg.com"}:
                 # Keep the optional remote icon lookup offline, including on WebKit.
                 route.fulfill(status=200, json={"prefix": target.path[1:].split(".")[0], "icons": {}},
@@ -235,6 +235,34 @@ def check_entry(page, visit):
     print("OK home shop entry", flush=True)
 
 
+def check_product_filters(page, visit):
+    """Direct navigation must preserve both URL filters in HTML and after hydration."""
+    main = page.locator("main")
+    html = visit("/product-list?sort=high&categoryId=11")
+    for phase in ("direct", "reload"):
+        if phase == "reload":
+            response = page.reload(wait_until="networkidle", timeout=60000)
+            assert response.ok
+            html = response.text()
+        selected = page.evaluate("""html => {
+            const doc = new DOMParser().parseFromString(html, 'text/html')
+            return Object.fromEntries(Array.from(doc.querySelectorAll('main .filters select'), el => [
+                el.name, Array.from(el.querySelectorAll('option[selected]'), option => option.value)
+            ]))
+        }""", html)
+        controls = {key: main.locator(f"select[name={key}]") for key in ("category", "sort")}
+        actual = {key: field.input_value() for key, field in controls.items()}
+        assert selected == {"category": ["11"], "sort": ["high"]}, (phase, "SSR filters", selected, "browser", actual)
+        expect(controls["category"]).to_have_value("11")
+        expect(controls["sort"]).to_have_value("high")
+        expect(main.locator(".goods article").first).to_contain_text("Beijing")
+    main.get_by_role("link", name="Clear filters").click()
+    expect(main.locator("select[name=category]")).to_have_value("")
+    expect(main.locator("select[name=sort]")).to_have_value("relevance")
+    expect(main.locator(".goods article").first).to_contain_text("Morning on the Li River")
+    print("OK category 11 and high sort on SSR, direct visit, reload and reset", flush=True)
+
+
 def interactions(page, navigate, sign_in, writes, scenario):
     main = page.locator("main")
     modal = page.get_by_role("dialog")
@@ -266,6 +294,7 @@ def interactions(page, navigate, sign_in, writes, scenario):
         settle()
         return next(entry for entry in reversed(writes) if entry[1] == key)
 
+    check_product_filters(page, visit)
     visit("/product-list")
     fill(page,"query","no-such-print")
     click("Search the shop")
@@ -536,6 +565,7 @@ def journeys(page, visit, sign_in, writes):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", type=Path, default=Path(".cache/iswink-shop"))
+    parser.add_argument("--media", type=Path, help="Use only local WebP copies of the project gallery.")
     parser.add_argument("--preview", type=int, default=3297)
     parser.add_argument("--fixture", type=int, default=3296)
     parser.add_argument("--browser", default="chromium", choices=("chromium", "webkit"))

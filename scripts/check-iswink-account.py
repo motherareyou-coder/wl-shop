@@ -67,7 +67,7 @@ def run(args):
         target = urlsplit(request.url)
         if request.method in ("GET", "HEAD", "OPTIONS"):
             if request.resource_type == "image" and request.url.startswith("https://img.iswink.com/trips/"):
-                route.continue_(headers={"accept": "image/*"})
+                SUPPORT["project_image"](route, args.media)
             elif request.url.startswith((root + "/", api + "/")):
                 route.continue_()
             else:
@@ -96,6 +96,7 @@ def run(args):
         page = browser.new_page(viewport={"width": 390, "height": 844}, reduced_motion="reduce", service_workers="block")
         page.set_default_timeout(8000)
         page.route("**/*", intercept)
+        page.route_web_socket("**/*", lambda socket: socket.on_message(lambda _: None))
         page.on("pageerror", lambda e: failures.append(f"{current}: {page.url} {e}"))
         page.on("console", lambda m: failures.append(f"{current}: {page.url} {m.text[:240]}") if "hydration" in m.text.lower() else None)
 
@@ -387,6 +388,7 @@ def interactions(page, visit, sign_in, writes):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", type=Path, default=Path(".cache/iswink-account"))
+    parser.add_argument("--media", type=Path, help="Use only local WebP copies of the project gallery.")
     parser.add_argument("--preview", type=int, default=3295)
     parser.add_argument("--fixture", type=int, default=3294)
     parser.add_argument("--browser", default="chromium", choices=("chromium", "webkit"))
