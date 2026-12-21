@@ -60,7 +60,7 @@ function tr(key: string, fallback: string) {
 	<section class="custom-flowbar">
 		<div class="custom-flowbar__inner site-container">
 			<header class="custom-flowbar__header">
-				<div class="custom-flowbar__eyebrow">
+				<div class="iw-label">
 					HOW IT WORKS
 				</div>
 				<h2 class="custom-flowbar__title">
@@ -71,7 +71,7 @@ function tr(key: string, fallback: string) {
 				</p>
 			</header>
 
-			<div class="custom-flowbar__grid">
+			<div class="iw-grid-cards">
 				<article v-for="item in steps" :key="item.no" class="custom-flowbar__step">
 					<span class="custom-flowbar__no">{{ item.no }}</span>
 					<h3 class="custom-flowbar__step-title">

@@ -1,11 +1,10 @@
-/* ============ ④ 行程参考（浅灰底通栏，3 列；卡片用共用组件 TripCard）============ */
+/* 行程参考使用共用组件 TripCard。 */
 .custom-cases {
-	/* 背景通栏铺满视口，内容由内部 site-container 限宽居中 */
-	background: var(--background-light-grey);
-	padding: var(--margin-vertical) var(--site-horizontal-padding);
+	padding: 0 var(--site-horizontal-padding) var(--iw-section);
 
 	&__inner {
-		/* site-container 已限宽居中 */
+		border-top: 1px solid var(--iw-border);
+		padding-top: var(--iw-section);
 	}
 
 	&__header {
@@ -13,9 +12,8 @@
 		margin-bottom: var(--large-gap);
 	}
 
-	/* 金色 eyebrow 章节标签（与表单区统一语言） */
 	&__eyebrow {
-		color: var(--brand-orange);
+		color: var(--iw-brand);
 		font-size: var(--mini-font-size);
 		font-weight: 700;
 		letter-spacing: 2.5px;
@@ -100,8 +98,6 @@
 
 @media screen and (max-width: 720px) {
 	.custom-cases {
-		padding: var(--large-gap) var(--site-horizontal-padding);
-
 		&__grid {
 			grid-template-columns: 1fr;
 		}

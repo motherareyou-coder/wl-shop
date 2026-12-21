@@ -1,130 +1,67 @@
-/* ============ ⑤ 定制流程 4 步（深黑金全宽横条，方案 C 精简版）============ */
+/* 四步流程沿用页面底色。桌面单行时只连接相邻编号。 */
 .custom-flowbar {
-	/* 全宽深底（不用 site-grid：其 margin/padding 与 100vw 突破冲突）；
-	   渐变与 Hero/底部 CTA 同族（#1C1917→#292524），三块深色统一 */
-	background: linear-gradient(135deg, #1C1917 0%, #292524 55%, #1C1917 100%);
-	padding: 72px var(--site-horizontal-padding);
-	position: relative;
-	overflow: hidden;
-
-	/* 金色光晕（与 Hero / 底部 CTA 的深色块统一） */
-	&::before {
-		content: '';
-		position: absolute;
-		inset: 0;
-		background: radial-gradient(circle at 50% 30%, rgba(161, 98, 7, 0.18), transparent 55%);
-		pointer-events: none;
-	}
+	padding: 0 var(--site-horizontal-padding) var(--iw-section);
 
 	&__inner {
-		/* site-container 已限宽居中；置于光晕之上 */
-		position: relative;
-		z-index: 1;
+		border-top: 1px solid var(--iw-border);
+		padding-top: var(--iw-section);
 	}
 
 	&__header {
 		text-align: center;
-		margin-bottom: var(--large-gap);
-	}
-
-	/* 金色 eyebrow 章节标签（深底用亮金） */
-	&__eyebrow {
-		color: var(--brand-orange-80);
-		font-size: var(--mini-font-size);
-		font-weight: 700;
-		letter-spacing: 2.5px;
-		margin-bottom: var(--small-gap);
+		margin-bottom: var(--iw-padding);
 	}
 
 	&__title {
-		/* 全页区块 H2 统一档 */
 		font-size: clamp(22px, 3vw, 28px);
-		font-weight: 700;
-		color: var(--text-reverse);
-		margin: 0 0 var(--small-gap);
+		font-weight: var(--iw-bold);
+		color: var(--iw-ink);
+		margin: var(--iw-space-2) 0;
 	}
 
-	&__subtitle {
-		font-size: var(--default-font-size);
-		color: rgba(255, 255, 255, 0.55);
+	&__subtitle,
+	&__step-desc {
+		color: var(--iw-muted);
 		margin: 0;
-	}
-
-	&__grid {
-		display: grid;
-		grid-template-columns: repeat(4, 1fr);
-		gap: var(--large-gap);
-		position: relative;
-
-		/* 金色渐变连接线：贯穿四步，步进叙事（同首页 AppTourProcess 语言） */
-		&::before {
-			content: '';
-			position: absolute;
-			top: 22px; /* 圆圈垂直中心 */
-			left: 12.5%;
-			right: 12.5%;
-			height: 2px;
-			background: linear-gradient(90deg,
-				var(--brand-orange-30) 0%,
-				var(--brand-orange) 50%,
-				var(--brand-orange-30) 100%);
-			opacity: 0.6;
-		}
 	}
 
 	&__step {
 		text-align: center;
 		position: relative;
-		z-index: 1; /* 步骤浮于连接线之上 */
 	}
 
 	&__no {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		width: 44px;
-		height: 44px;
-		margin-bottom: var(--mid-gap);
+		display: inline-grid;
+		place-items: center;
+		width: var(--iw-target);
+		height: var(--iw-target);
+		margin-bottom: var(--iw-space-4);
 		border-radius: 50%;
-		border: 2px solid var(--brand-orange);
-		/* 实底遮住穿过的连接线（取渐变中间调） */
-		background: #292524;
-		color: var(--brand-orange-80);
-		font-size: var(--default-font-size);
-		font-weight: 700;
+		border: 1px solid var(--iw-control-border);
+		color: var(--iw-brand);
+		font-weight: var(--iw-bold);
 	}
 
 	&__step-title {
-		font-size: var(--default-font-size);
-		font-weight: 600;
-		color: var(--text-reverse);
-		margin: 0 0 var(--mini-gap);
+		font-size: var(--iw-body);
+		font-weight: var(--iw-bold);
+		color: var(--iw-ink);
+		margin: 0 0 var(--iw-space-2);
 	}
 
 	&__step-desc {
-		font-size: var(--small-font-size);
-		color: rgba(255, 255, 255, 0.5);
-		margin: 0;
+		font-size: var(--iw-small);
 		line-height: 1.6;
 	}
-}
 
-@media screen and (max-width: 900px) {
-	.custom-flowbar {
-		&__grid {
-			grid-template-columns: 1fr 1fr;
-			gap: var(--large-gap) var(--mid-gap);
-		}
-	}
-}
-
-@media screen and (max-width: 600px) {
-	.custom-flowbar {
-		padding: var(--large-gap) 0;
-
-		&__grid {
-			grid-template-columns: 1fr;
-			gap: var(--mid-gap);
+	@media screen and (min-width: 1025px) {
+		&__step:not(:last-child)::after {
+			content: '';
+			position: absolute;
+			top: calc(var(--iw-target) / 2);
+			left: calc(50% + var(--iw-space-8));
+			width: calc(100% + var(--iw-gutter) - 2 * var(--iw-space-8));
+			border-top: 1px dashed var(--iw-control-border);
 		}
 	}
 }

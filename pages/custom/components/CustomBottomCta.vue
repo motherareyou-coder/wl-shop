@@ -3,7 +3,7 @@ defineOptions({ name: 'CustomBottomCta' })
 </script>
 
 <template>
-	<IwSection :title="$t('iw.formTitle')" :intro="$t('tour.customPage.bottomCtaDesc')" tone="mist">
+	<IwSection :title="$t('iw.formTitle')" :intro="$t('tour.customPage.bottomCtaDesc')">
 		<div class="actions">
 			<IwButton to="#custom-form" arrow>
 				{{ $t('iw.tours.action') }}

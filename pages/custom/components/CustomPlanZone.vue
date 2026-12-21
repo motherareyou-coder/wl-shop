@@ -512,7 +512,7 @@ onBeforeUnmount(() => {
 			</template>
 		</div>
 
-		<!-- 灰底通栏区：左宽表单卡 + 右价值点（竞品规律版表单布局） -->
+		<!-- 表单卡和服务说明共用页面底色 -->
 		<div v-if="!submitted" class="plan-form__zone">
 			<div class="plan-form__grid site-container">
 				<!-- 左：表单卡（转化主路径，7/12 宽） -->
@@ -581,7 +581,7 @@ onBeforeUnmount(() => {
 								v-for="item in budgetItems"
 								:key="item.key"
 								type="button"
-								class="plan-form__pill"
+								class="iw-choice plan-form__pill"
 								:class="{ 'plan-form__pill--on': form.budget === item.value }"
 								:aria-pressed="form.budget === item.value"
 								@click="form.budget = form.budget === item.value ? '' : item.value"
@@ -598,7 +598,7 @@ onBeforeUnmount(() => {
 								v-for="item in styleItems"
 								:key="item.key"
 								type="button"
-								class="plan-form__pill"
+								class="iw-choice plan-form__pill"
 								:class="{ 'plan-form__pill--on': form.preferences.includes(item.label) }"
 								:aria-pressed="form.preferences.includes(item.label)"
 								@click="toggleStyle(item.label)"
@@ -615,7 +615,7 @@ onBeforeUnmount(() => {
 								v-for="item in addonItems"
 								:key="item.key"
 								type="button"
-								class="plan-form__pill"
+								class="iw-choice plan-form__pill"
 								:class="{ 'plan-form__pill--on': selectedAddons.includes(item.key) }"
 								:aria-pressed="selectedAddons.includes(item.key)"
 								@click="toggleAddon(item.key)"

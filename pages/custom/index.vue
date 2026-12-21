@@ -30,22 +30,22 @@ gtag('event', 'screen_view', { screen_name: 'custom-trip' })
 
 <template>
 	<div class="custom-page">
-		<!-- ① Hero 黑金大图（极简：主张 + 单 CTA + 一行数据背书） -->
+		<!-- ① 页头和定制入口 -->
 		<CustomHero />
 
-		<!-- ②③ 目的地横向卡片带 + 全宽表单（左核心 3 字段 / 右偏好面板，含 #custom-form 锚点） -->
+		<!-- ②③ 目的地横向卡片、定制表单和服务说明 -->
 		<CustomPlanZone />
 
-		<!-- ④ Before/After 真实案例 -->
+		<!-- ④ 示例行程 -->
 		<CustomCases />
 
-		<!-- ⑤ 定制流程 4 步（深黑金横条，HowTo schema） -->
+		<!-- ⑤ 定制流程 4 步（HowTo schema） -->
 		<CustomFlow />
 
 		<!-- ⑥ 常见问题（FAQPage schema） -->
 		<CustomFaq />
 
-		<!-- ⑦ 底部 CTA 黑金（回滚到表单） -->
+		<!-- ⑦ 回到表单 -->
 		<CustomBottomCta />
 	</div>
 </template>

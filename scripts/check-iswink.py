@@ -116,9 +116,19 @@ def check_enquiry_position(page):
 
 
 def check_custom(page, posts):
+    check_layout(page, "custom", 1158, 909)
+    form = page.locator(".plan-form__card")
+    expect(form).to_have_css("background-color", "rgb(255, 255, 255)")
+    expect(page.locator(".plan-form__zone")).to_have_css("background-color", "rgba(0, 0, 0, 0)")
+    expect(page.locator(".custom-flowbar")).to_have_css("background-image", "none")
+    controls = form.locator(".mi-input__wrapper, .mi-textarea__inner, .plan-form__pill[aria-pressed=false]")
+    expect(controls.first).to_be_visible()
+    tinted = controls.evaluate_all("""items => items
+        .filter(item => getComputedStyle(item).backgroundColor !== 'rgb(255, 255, 255)')
+        .map(item => item.className)""")
+    assert not tinted, ("Tinted custom form controls", tinted)
     page.locator(".intro .iw-action").first.click()
     expect(page).to_have_url(re.compile(r"/custom#custom-form$"))
-    form = page.locator(".plan-form__card")
     fields = form.locator("input:not([type=checkbox])")
     city, date, people, email = [fields.nth(i) for i in range(4)]
     submit = form.locator(".plan-form__submit")
@@ -170,6 +180,10 @@ def check_custom(page, posts):
     expect(email).to_have_value("check@example.invalid")
     expect(people).to_have_value("3")
     expect(form.locator(".plan-form__pill--on")).to_have_count(3)
+    selected = form.locator(".plan-form__pill[aria-pressed=true]")
+    expect(selected).to_have_count(3)
+    expect(selected.first).to_have_css("background-color", "rgb(20, 100, 85)")
+    expect(selected.first).to_have_css("color", "rgb(255, 255, 255)")
     submit.click()
     success = page.locator(".plan-form__success")
     expect(success.locator("a")).to_have_attribute("href", "/en/user/my-travel?tab=travel")

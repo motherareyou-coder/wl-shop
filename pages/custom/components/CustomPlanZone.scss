@@ -1,7 +1,7 @@
 .plan-form {
 	/* 锚点滚动定位时留出吸顶 header 的高度 */
 	scroll-margin-top: calc(var(--header-height) + 16px);
-	/* 白底通栏：横向 padding 交给 __inner/__zone 各自处理（zone 要通栏铺灰，不能在 section 上加横向 padding） */
+	/* 目的地和表单共用暖白底，左右留白由各自容器控制。 */
 	background: var(--iw-paper);
 	padding: var(--margin-vertical) 0 0;
 
@@ -37,9 +37,8 @@
 		margin: 0;
 	}
 
-	/* ===== 灰底通栏表单区（子级直接铺满 section 全宽） ===== */
+	/* 表单与右侧说明 */
 	&__zone {
-		background: var(--iw-mist);
 		margin-top: var(--large-gap);
 		padding: var(--large-gap) var(--site-horizontal-padding) var(--margin-vertical);
 	}
@@ -51,9 +50,13 @@
 		align-items: start;
 	}
 
-	/* ===== 左：表单卡（白卡 + 浅灰输入，KimKim 式） ===== */
+	/* Element Plus 输入与 IwInput 共用表面、边线和状态色。 */
 	&__card {
-		background: var(--background-white);
+		--mi-color-danger: var(--iw-danger);
+		--mi-color-primary: var(--iw-brand);
+		--mi-text-color-placeholder: var(--iw-muted);
+		--mi-text-color-regular: var(--iw-ink);
+		background: var(--iw-surface);
 		border: 1px solid var(--iw-border);
 		border-radius: var(--iw-r-card);
 		padding: var(--iw-padding);
@@ -78,16 +81,26 @@
 		.mi-textarea__inner {
 			min-height: 48px;
 			font: var(--iw-regular) var(--iw-body)/1.5 var(--iw-sans);
-			background: var(--iw-mist);
+			background: var(--iw-surface);
 			box-shadow: 0 0 0 1px var(--iw-control-border) inset;
-			border-radius: 10px;
-			transition: box-shadow 0.2s, background 0.2s;
+			border-radius: var(--iw-r-control);
+			transition: box-shadow var(--iw-fast);
 
-			&.is-focus,
-			&:focus {
-				background: var(--background-white);
-				box-shadow: 0 0 0 1px var(--iw-brand) inset, 0 0 0 3px var(--iw-selected);
+			&:focus-within {
+				outline: 2px solid var(--iw-focus);
+				outline-offset: 1px;
 			}
+		}
+
+		/* 聚焦轮廓围住整个输入框，日期图标和文字共用一条边线。 */
+		.mi-input__inner:focus-visible {
+			outline: none;
+			box-shadow: none;
+		}
+
+		.mi-form-item.is-error :is(.mi-input__wrapper, .mi-textarea__inner) {
+			box-shadow: 0 0 0 1px var(--iw-danger) inset;
+			outline-color: var(--iw-danger);
 		}
 
 		.mi-textarea__inner {
@@ -95,20 +108,9 @@
 		}
 
 		.mi-date-editor {
-			--mi-text-color-placeholder: var(--iw-muted);
-			--mi-text-color-regular: var(--iw-ink);
 			--mi-input-icon-color: var(--iw-brand);
 			/* 浮层定位和表单校验使用外层高度，需与可见输入框一致。 */
 			min-height: 48px;
-
-			.mi-input__wrapper:focus-within {
-				outline: 2px solid var(--iw-focus);
-				outline-offset: 1px;
-			}
-			.mi-input__inner:focus-visible {
-				outline: none;
-				box-shadow: none;
-			}
 		}
 	}
 
@@ -187,7 +189,7 @@
 		gap: 0 var(--mid-gap);
 	}
 
-	/* 目的地输入框的金框闪烁（点选卡片带入后的反馈） */
+	/* 点选目的地卡片后的预填反馈 */
 	&__item--flash {
 		animation: plan-dest-flash 1.2s ease;
 		border-radius: 10px;
@@ -209,30 +211,16 @@
 	&__pills {
 		display: flex;
 		flex-wrap: wrap;
-		gap: var(--mini-gap);
-	}
+		gap: var(--iw-space-2);
 
-	&__pill {
-		min-height: var(--iw-target);
-		border: 1px solid var(--iw-border);
-		background: var(--iw-mist);
-		border-radius: 999px;
-		padding: 7px 14px;
-		font-size: var(--small-font-size);
-		color: var(--text-base);
-		cursor: pointer;
-		transition: border-color 0.15s, background 0.15s, color 0.15s;
-
-		&:hover {
-			border-color: var(--iw-brand);
+		.iw-choice.plan-form__pill {
+			padding: var(--iw-space-2) var(--iw-space-3);
+			border-radius: var(--iw-r-pill);
 		}
 
-		/* 选中态：金色实底（金 = CTA/选中态专用） */
-		&--on {
+		.iw-choice.plan-form__pill[aria-pressed=true] {
 			background: var(--iw-brand);
-			border-color: var(--iw-brand);
-			color: var(--text-reverse);
-			font-weight: 600;
+			color: var(--iw-surface);
 		}
 	}
 
@@ -263,7 +251,7 @@
 		margin: var(--small-gap) 0 0;
 	}
 
-	/* ===== 右：价值点 + 规划师承诺（浅灰区直排，PC 吸附跟随） ===== */
+	/* 右侧说明直接排在页面上，桌面随滚动吸附。 */
 	&__aside {
 		display: flex;
 		flex-direction: column;
@@ -300,14 +288,13 @@
 		width: 30px;
 		height: 30px;
 		border-radius: 50%;
-		background: var(--background-white);
-		border: 1px solid var(--iw-border);
+		border: 1px solid var(--iw-control-border);
 		display: flex;
 		align-items: center;
 		justify-content: center;
 		font-size: 13px;
 		font-weight: 700;
-		color: var(--text-base);
+		color: var(--iw-brand);
 	}
 
 	&__value-title {
@@ -324,16 +311,14 @@
 		line-height: 1.6;
 	}
 
-	/* 规划师承诺条（右列底部，白卡描边） */
+	/* 规划师说明沿用同一底色，用细线与上方分隔。 */
 	&__promise {
 		display: flex;
 		align-items: center;
-		gap: var(--small-gap);
+		gap: var(--iw-space-4);
 		margin-top: var(--large-gap);
-		padding: var(--mid-gap);
-		background: var(--background-white);
-		border: 1px solid var(--iw-border);
-		border-radius: 12px;
+		padding-top: var(--iw-space-5);
+		border-top: 1px solid var(--iw-border);
 	}
 
 	&__promise-icon {
@@ -630,7 +615,7 @@
 	height: 18px;
 }
 
-/* 目的地输入框的金框闪烁 */
+/* 目的地预填反馈 */
 @keyframes plan-dest-flash {
 	0% { box-shadow: none; }
 	30% { box-shadow: 0 0 0 3px var(--iw-border); }
