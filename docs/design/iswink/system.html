@@ -18,7 +18,7 @@
 		<div class="meter"><small>当前画布</small><b id="size"></b><span id="layout"></span></div>
 	</header>
 	<nav aria-label="规范目录">
-		<a href="#brand">标志</a><a href="#colors">颜色</a><a href="#type">字体</a><a href="#spacing">空间</a><a href="#grid">栅格</a><a href="#controls">交互</a><a href="#photos">图像</a><a href="#uses">页面应用</a><a href="#recovery">错误与恢复</a>
+		<a href="#brand">标志</a><a href="#colors">颜色</a><a href="#type">字体</a><a href="#spacing">空间</a><a href="#grid">栅格</a><a href="#controls">交互</a><a href="#photos">图像</a><a href="#uses">页面应用</a><a href="#recovery">错误与恢复</a><a href="#header-menus">页头菜单</a>
 	</nav>
 	<section id="brand">
 		<h2><span>01</span>品牌标志</h2>
@@ -104,6 +104,33 @@
 			<img src="error-retry.jpg" alt="手机 503 页面，主操作为重试" loading="lazy" width="390" height="844">
 		</div>
 		<p class="rule">局部加载失败时，在原处提供重试。筛选没有结果时允许清空筛选。保留已填内容，临时通知放在顶部。删除操作使用确认框，取消后回到原控件。</p>
+	</section>
+	<section id="header-menus">
+		<h2><span>10</span>页头菜单</h2>
+		<p>分类、个人中心和语言共用一条导航，同时只展开一个菜单。按钮和菜单行至少 44px 高。按 Esc 收起后，焦点回到打开菜单的按钮。点击样图查看原图。</p>
+		<div class="duo header-spec">
+			<div>
+				<h3>游客 · 个人中心</h3>
+				<p>登录和注册都保留来时的页面地址。</p>
+				<a href="header-guest.png"><img src="header-guest.png" alt="游客菜单中的登录与创建账户入口" width="874" height="446" loading="lazy"></a>
+			</div>
+			<div>
+				<h3>桌面 · 语言</h3>
+				<p>地球常驻，当前语言带对勾。再选一次保留浏览位置。</p>
+				<a href="header-globe.png"><img src="header-globe.png" alt="桌面地球按钮展开，English 右侧显示对勾" width="874" height="408" loading="lazy"></a>
+			</div>
+			<div>
+				<h3>已登录 · 个人中心</h3>
+				<p>悬停行用浅青底，退出与常用入口用细线分隔。</p>
+				<a href="header-member.png"><img src="header-member.png" alt="个人中心高亮显示我的旅行，退出操作位于分隔线下方" width="874" height="620" loading="lazy"></a>
+			</div>
+			<div>
+				<h3>手机与平板 · 语言</h3>
+				<p>1024px 及以下，点头像直达账户，点地球打开菜单。</p>
+				<a href="header-language.png"><img src="header-language.png" alt="手机页头显示菜单按钮、字标、地球及个人中心入口" width="780" height="492" loading="lazy"></a>
+			</div>
+		</div>
+		<p class="rule">尺寸、组件分工和测试步骤见 <a href="HEADER.md">页头菜单规范</a>。实测时先点击个人中心，再把鼠标移到地球，确认只剩语言菜单。</p>
 	</section>
 	<footer>iswink　/　Visual system v1.0　·　组件共用项目中的 tokens.css 与 components.css</footer>
 </main>

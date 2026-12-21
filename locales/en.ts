@@ -47,6 +47,7 @@ export default {
 		unavailable: 'The selected option is unavailable.',
 	},
 	'iw': {
+		language: 'Language',
 		shop: {
 			claim: 'Claim coupon',
 			claimed: 'Coupon claimed',

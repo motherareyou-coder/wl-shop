@@ -69,6 +69,34 @@ def check_layout(page, name, width, height):
         assert layout[2] < 2300 and layout[3] <= 1, (name, width, layout)
 
 
+def check_header(page):
+    header = page.locator("header.site-header")
+    account = header.get_by_role("button", name="My account", exact=True)
+    language = header.get_by_role("button", name="Language", exact=True)
+    panels = header.locator(".iw-header-menu__panel:visible")
+    account.hover()
+    expect(panels.get_by_role("link", name="Sign in")).to_be_visible()
+    page.keyboard.press("Escape")
+    expect(panels).to_have_count(0)
+    expect(account).to_be_focused()
+    account.press("Enter")
+    expect(account).to_have_attribute("aria-expanded", "true")
+    page.keyboard.press("Escape")
+    expect(panels).to_have_count(0)
+    account.click()
+    language.hover()
+    expect(language).to_have_attribute("aria-expanded", "true")
+    expect(account).to_have_attribute("aria-expanded", "false")
+    expect(panels).to_have_count(1)
+    current = panels.locator('[aria-current="true"]')
+    expect(current).to_have_text("English")
+    before = page.url
+    current.click()
+    expect(panels).to_have_count(0)
+    expect(language).to_be_focused()
+    expect(page).to_have_url(before)
+
+
 def check_home(page, posts):
     categories = page.locator(".navigation__menu a[aria-expanded], .navigation__menu a:has(svg)")
     if categories.count():
@@ -83,6 +111,7 @@ def check_home(page, posts):
         })"""), "Travel menu cuts off the lower left of a photo caption"
         page.keyboard.press("Escape")
         expect(panel).not_to_have_class(re.compile("navigation-submenu--open"))
+    check_header(page)
     hero = page.locator(".hero")
     hero.get_by_role("button", name="Play slideshow").click()
     hero.get_by_role("button", name="Pause slideshow").click()

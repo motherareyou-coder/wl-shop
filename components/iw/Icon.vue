@@ -1,6 +1,6 @@
 <script setup lang="ts">
 defineOptions({ name: 'IwIcon' })
-defineProps<{ name: 'bag' | 'map' | 'right' | 'up' | 'out' | 'down' | 'pause' | 'play' | 'globe' | 'person' | 'menu' | 'close' | 'check' | 'pin' | 'plus' | 'spark' | 'family' | 'case' | 'temple' | 'culture' | 'camera' | 'shield' | 'calendar' | 'headset' | 'wallet' | 'heart' | 'route' | 'chat' | 'clock' | 'sun' | 'compass' }>()
+defineProps<{ name: 'bag' | 'map' | 'right' | 'up' | 'out' | 'down' | 'pause' | 'play' | 'globe' | 'person' | 'person-add' | 'sign-in' | 'sign-out' | 'menu' | 'close' | 'check' | 'pin' | 'plus' | 'spark' | 'family' | 'case' | 'temple' | 'culture' | 'camera' | 'shield' | 'calendar' | 'headset' | 'wallet' | 'heart' | 'route' | 'chat' | 'clock' | 'sun' | 'compass' }>()
 </script>
 
 <template>
@@ -38,6 +38,16 @@ defineProps<{ name: 'bag' | 'map' | 'right' | 'up' | 'out' | 'down' | 'pause' | 
 		<g v-else-if="name === 'person'">
 			<circle cx="12" cy="7" r="4.2" />
 			<path d="M3.8 21v-1a7 7 0 0 1 7-6h2.4a7 7 0 0 1 7 6v1" />
+		</g>
+		<g v-else-if="name === 'person-add'">
+			<circle cx="9" cy="7" r="4" />
+			<path d="M2 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1m3-14v6m-3-3h6" />
+		</g>
+		<g v-else-if="name === 'sign-in'">
+			<path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6M3 12h11m-4-4 4 4-4 4" />
+		</g>
+		<g v-else-if="name === 'sign-out'">
+			<path d="M12 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h6m-2-9h11m-4-4 4 4-4 4" />
 		</g>
 		<g v-else-if="name === 'menu'">
 			<path d="M2 6h20M2 12h20M2 18h16" />

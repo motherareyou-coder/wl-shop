@@ -9,7 +9,6 @@ const props = defineProps({
 	mode: { type: String as () => 'mall' | 'travel', default: 'mall' },
 })
 const isTravel = computed(() => props.mode === 'travel')
-const { locales } = useI18n()
 const { shopEntryEnabled } = useRuntimeConfig().public
 
 const appStore = useAppStore()
@@ -17,6 +16,18 @@ const userStore = useUserStore()
 const sideShow = ref(false)
 const menuButton = ref<HTMLButtonElement>()
 const searchShow = ref(false)
+// 鼠标、触屏和键盘共用一组互斥的页头面板。
+const categoryMenu = ref<{ closeMenu: () => void }>()
+const accountMenu = ref<{ close: (restoreFocus?: boolean) => void }>()
+const languageMenu = ref<{ close: () => void }>()
+function closeMenus(keep?: 'categories' | 'account' | 'language') {
+	if (keep !== 'categories')
+		categoryMenu.value?.closeMenu()
+	if (keep !== 'account')
+		accountMenu.value?.close()
+	if (keep !== 'language')
+		languageMenu.value?.close()
+}
 
 userStore.getInfo()
 
@@ -92,10 +103,16 @@ const validList = computed(() => cartStore.validList)
 const showMobileMenu = computed(
 	() => appStore.isMobile || (!!appStore.bodyWidth && appStore.bodyWidth <= 1024),
 )
+watch(showMobileMenu, () => closeMenus())
+watch(sideShow, (visible) => {
+	if (visible)
+		closeMenus()
+})
 const route = useRoute()
 const router = useRouter()
 const homePath = $path('/')
 function logout() {
+	accountMenu.value?.close(true)
 	userStore.logout().then(() => {
 		if (route.path.includes('user') && !route.path.includes('user/cart')) {
 			router.push(homePath)
@@ -150,12 +167,15 @@ function handleDelete(p: CartItem) {
 			</div>
 			<AppMenu
 				v-else
+				ref="categoryMenu"
 				class="navigation__group-wrapper"
 				:data="categories"
 				:detail-path="isTravel ? '/articles' : undefined"
 				:category-path="isTravel ? '/articles' : undefined"
 				:all-label="isTravel ? $t('tour.guide.viewAll') : undefined"
 				:empty-label="isTravel ? $t('tour.guide.menuEmpty') : undefined"
+				@mouseenter="closeMenus('categories')"
+				@focusin="closeMenus('categories')"
 			/>
 			<div class="navigation__separator"></div>
 			<ul class="navigation__group navigation__shortcut">
@@ -182,12 +202,8 @@ function handleDelete(p: CartItem) {
 						{{ $t('Discover') }}
 					</nuxt-link>
 				</li>
-				<li v-if="locales.length > 1" class="navigation__item shortcut__item">
-					<div class="navigation__link">
-						<div class="shortcut__item--wrapper">
-							<LanguageSelect />
-						</div>
-					</div>
+				<li class="navigation__item shortcut__item">
+					<LanguageSelect ref="languageMenu" @open="closeMenus('language')" />
 				</li>
 				<!-- 商城暂停期间旅行版不显示商品搜索（搜的是商品，对旅行客户是死路） -->
 				<li v-if="!isTravel" class="navigation__item shortcut__item">
@@ -288,76 +304,45 @@ function handleDelete(p: CartItem) {
 						</template>
 					</ClientOnly>
 				</li>
-				<!-- el-popover 内部 <Teleport> 在 SSR 下无目标容器，触发 hydration mismatch。
-						整体包 ClientOnly，SSR 用 fallback 渲染账号图标，客户端接管后升级为 popover -->
-				<ClientOnly>
-					<el-popover
-						v-if="appStore.isPC"
-						class="navigation__item shortcut__item"
-						popper-class="shortcut__view shortcut__view-account view-account"
-						:show-arrow="false"
-						:offset="0"
-						popper-style="padding:0;width: -webkit-max-content;width: -moz-max-content;width: max-content;min-width:0;"
-						width="max-content"
-					>
-						<template #reference>
-							<li class="navigation__item shortcut__item">
-								<nuxt-link class="navigation__link outline-none" :to="$path('/user')" :aria-label="$t('My account')">
-									<i class="micon micon-account shortcut__icon"></i>
-								</nuxt-link>
-							</li>
+				<!-- 个人中心：桌面端悬停或点击展开菜单；窄屏直接进入账户页，账户入口在抽屉里也有 -->
+				<li v-if="!showMobileMenu" class="navigation__item shortcut__item">
+					<IwHeaderMenu ref="accountMenu" :label="$t('iw.member.account')" icon="person" @open="closeMenus('account')">
+						<template v-if="userStore.id">
+							<NuxtLink :to="$path('/user')">
+								<IwIcon name="person" />
+								{{ $t('iw.member.account') }}
+							</NuxtLink>
+							<NuxtLink v-if="isTravel" :to="$path('/user/my-travel')">
+								<IwIcon name="case" />
+								{{ $t('iw.member.title') }}
+							</NuxtLink>
+							<NuxtLink :to="$path('/user/orderlist')">
+								<IwIcon name="bag" />
+								{{ $t('iw.member.shop') }}
+							</NuxtLink>
+							<hr>
+							<button type="button" @click="logout">
+								<IwIcon name="sign-out" />
+								{{ $t('iw.auth.signOut') }}
+							</button>
 						</template>
-						<ul class="view-account__list">
-							<template v-if="userStore.id">
-								<li class="view-account__item">
-									<a :href="$path('/user')" :aria-label="$t('My account')" class="view-account__link">
-										{{ $t('My account') }}
-									</a>
-								</li>
-								<li v-if="isTravel" class="view-account__item">
-									<NuxtLink class="view-account__link" :to="$path('/user/my-travel')">
-										{{ $t('iw.member.title') }}
-									</NuxtLink>
-								</li>
-								<li class="view-account__item">
-									<a :href="$path('/user/orderlist')" :aria-label="$t('My orders')" class="view-account__link">
-										{{ $t('My orders') }}
-									</a>
-								</li>
-								<li class="view-account__item">
-									<a class="view-account__link cursor-pointer" :aria-label="$t('Sign out')" @click="logout">
-										{{ $t('Sign out') }}
-									</a>
-								</li>
-							</template>
-							<template v-else>
-								<li class="view-account__item">
-									<a class="view-account__link" :href="`${$path(`/login`)}?redirect=${encodeURIComponent(route.fullPath)}`" :aria-label="$t('Sign in')">
-										{{ $t('Sign in') }}
-									</a>
-								</li>
-								<li class="view-account__item">
-									<a class="view-account__link" :href="`${$path(`/login?type=1`)}&redirect=${encodeURIComponent(route.fullPath)}`" :aria-label="$t('Sign up')">
-										{{ $t('Sign up') }}
-									</a>
-								</li>
-							</template>
-						</ul>
-					</el-popover>
-					<li v-else-if="isTravel" class="navigation__item shortcut__item">
-						<NuxtLink class="navigation__link" :to="$path('/user')" :aria-label="$t('My account')">
-							<IwIcon class="travel-account" name="person" />
-						</NuxtLink>
-					</li>
-					<!-- SSR 直接渲染账号入口，客户端接管后升级为 popover -->
-					<template #fallback>
-						<li class="navigation__item shortcut__item">
-							<nuxt-link class="navigation__link outline-none" :to="$path('/user')" :aria-label="$t('My account')">
-								<i class="micon micon-account shortcut__icon"></i>
-							</nuxt-link>
-						</li>
-					</template>
-				</ClientOnly>
+						<template v-else>
+							<NuxtLink :to="{ path: $path('/login'), query: { redirect: route.fullPath } }">
+								<IwIcon name="sign-in" />
+								{{ $t('iw.auth.signIn') }}
+							</NuxtLink>
+							<NuxtLink :to="{ path: $path('/login'), query: { type: '1', redirect: route.fullPath } }">
+								<IwIcon name="person-add" />
+								{{ $t('iw.auth.signUp') }}
+							</NuxtLink>
+						</template>
+					</IwHeaderMenu>
+				</li>
+				<li v-else class="navigation__item shortcut__item mobile-account" :class="{ iw: !isTravel }">
+					<NuxtLink class="iw-icon" :to="$path('/user')" :aria-label="$t('iw.member.account')">
+						<IwIcon name="person" />
+					</NuxtLink>
+				</li>
 			</ul>
 		</nav>
 	</header>
@@ -369,6 +354,16 @@ function handleDelete(p: CartItem) {
 </style>
 
 <style lang="scss" scoped>
+.mobile-account {
+	display: flex;
+	align-items: center;
+
+	.ic {
+		width: 20px;
+		height: 20px;
+	}
+}
+
 .navigation__menu-btn {
 	display: flex;
 	align-items: center;

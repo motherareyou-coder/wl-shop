@@ -47,6 +47,11 @@ figcaption{position:absolute;left:20px;bottom:14px;font-size:.8125rem;opacity:.8
 .photo-spec{grid-template-columns:2.4fr 1.5fr 1fr}
 .recovery-spec{display:grid;grid-template-columns:minmax(0,3.4fr) repeat(2,minmax(0,1fr));gap:var(--iw-gutter);margin-top:var(--iw-space-6)}
 .recovery-spec img{width:100%;height:auto;border-radius:var(--iw-r-control);border:1px solid var(--iw-border)}
+.header-spec h3{font-size:var(--iw-body);font-weight:var(--iw-medium)}
+.header-spec p{font-size:var(--iw-small);margin-block:var(--iw-space-1) var(--iw-space-3)}
+.header-spec img{display:block;width:100%;height:auto;border:1px solid var(--iw-border);border-radius:var(--iw-r-card)}
+.header-spec a{display:block;border-radius:var(--iw-r-card)}
+.header-spec + .rule a{color:var(--iw-brand)}
 .photo-spec>*{width:100%;height:100%;border-radius:var(--iw-r-card);object-fit:cover}
 .face{background:url('../homepage-concepts/refine/media/people.webp') left bottom / 201% 201%;aspect-ratio:1}
 article{border-top:1px solid var(--iw-border);padding:22px 0 0}

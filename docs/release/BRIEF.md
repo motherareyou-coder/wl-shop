@@ -11,6 +11,7 @@
 
 - [视觉样板](../design/iswink/README.md)和[正式 Vue 页面](../design/iswink/IMPLEMENTATION.md)是对照基准。使用现有 W 字标、自然风景、暖白页面、青绿主按钮。章节才用雾绿或浅砂，表单可用白色面板。正文 Manrope，Newsreader 斜体只作少量强调。
 - 从 `layouts/travel.vue`、[组件库](../../components/iw/)和[主题变量](../../assets/css/iswink/tokens.css)起步。先查同类组件。跨页面颜色、字号、间距、断点和状态应在公共层维护。沿用登录专用布局。主操作突出，窄屏可触摸，键盘能退出浮层并回到触发处。
+- 页头与登录页始终保留地球图标，只列实际启用的语言。语言和个人中心共用 [IwHeaderMenu](../../components/iw/HeaderMenu.vue)，与分类菜单互斥。1024px 及以下个人中心直接进入账户页。见[页头菜单规范与验收](../design/iswink/HEADER.md)。
 - [首页](../../pages/index/index.vue)保留既定结构。精选商品在行前指南之后、FAQ 之前。导航 Shop、页脚和区块按钮到原商品列表，商品卡直达详情。保留分类、搜索、排序、规格、游客购物车、登录合并、结算、订单和售后。入口由 `NUXT_PUBLIC_SHOP_ENTRY_ENABLED` 控制，默认关闭，与交易权限和搜索收录分开。
 
 ## 页面失效与异常

@@ -42,6 +42,7 @@
 | IwRail | 宽屏沿用公共卡片网格，≤720px 横滑和首末按钮。提供 label，避免整页横滑 |
 | IwChoices、IwOptions | 字符串 v-model。前者为文字筛选，后者为双列服务选项。勾选 optional 后允许清空 |
 | IwButton、IwIcon | 主操作默认实心。次操作用 outline 或 link。传 to 渲染链接。提交传 type、loading。独立图标按钮补上可读名称 |
+| [IwHeaderMenu](../../../components/iw/HeaderMenu.vue) | 个人中心与语言共用。面板打开时发出 `open`，由 AppHeader 关闭其余菜单，含分类。使用 `iw-icon`、`IwIcon` 及链接或按钮。按[页头菜单规范](./HEADER.md)核对断点、焦点、触屏与登录状态 |
 | IwInput、IwDialog | 字段使用字符串 v-model、label、error，跨列加 wide。弹窗使用布尔 v-model 与 title，支持 Escape 和焦点返回 |
 | IwAccount、IwFacts | 根组件提供唯一 H1 和返回链接。列表页可选 photo。详情页通过 actions 放状态和操作。字段按 label、value 传入，保留零值，缺失时隐藏 |
 | IwLoadState、IwEmptyList、IwPager | 先区分加载、失败、无访问权或记录不存在，再处理列表为空。用 change 事件更新页码，重试按钮触发 refresh |
@@ -57,6 +58,7 @@
 ```text
 负责 [路由编号、路径、允许改动的文件]。用户在这页要完成 [主任务]。
 先读 AGENTS.md、docs/design/iswink/README.md、docs/design/iswink/IMPLEMENTATION.md。
+涉及页头、分类导航、个人中心入口或语言选择时，再读 docs/design/iswink/HEADER.md 并按其中的清单验收。
 对照 [正式样板路径、同一版本的四端截图]。从 components/iw/ 和现有业务组件开始。
 保留数据接口、翻译、SSR、SEO、权限、分析事件和订单流程。避免全局覆盖。
 验收正常、空数据、长文案、失败、键盘和移动交互。只在本地模拟写请求。

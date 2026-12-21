@@ -98,6 +98,8 @@ onKeyStroke('Escape', () => {
 		trigger?.focus()
 	closeMenu()
 })
+
+defineExpose({ closeMenu })
 </script>
 
 <template>

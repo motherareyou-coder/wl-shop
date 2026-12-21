@@ -54,6 +54,8 @@
 			}
 			.navigation__item--hover .navigation__link .ic { transform: rotate(180deg); }
 			.shortcut__item:not(.travel-shortcut) .navigation__link { padding: 0; justify-content: center; min-width: 44px; }
+			/* 地球与账户相邻，键盘焦点圈保持在各自的点击区域内。 */
+			.navigation__shortcut .iw-icon:focus-visible { outline-offset: -3px; box-shadow: none; }
 			.navigation__menu-btn { display: none; }
 			@media (min-width: 1025px) and (max-width: 1199px) {
 				width: calc(100% - 48px);
@@ -75,7 +77,6 @@
 				.navigation__group-wrapper, .travel-shortcut { display: none; }
 				.navigation__logo { margin-right: auto; }
 				.navigation__shortcut { margin-right: -10px; }
-				.navigation__item .navigation__link .travel-account { width: 20px; height: 20px; }
 			}
 		}
 	}
