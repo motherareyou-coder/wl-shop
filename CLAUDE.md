@@ -34,9 +34,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ### 约束 3：响应式与多端兼容（PC / 手机 H5 / 平板）
 - **触发**：写任何页面/组件、改布局、加交互元素。
-- **动作**：开工前读 `docs/RESPONSIVE.md` 选择适配模式（A 双组件 / B v-if 分支 / C CSS 媒体查询）；提交前跑响应式自检清单。
+- **动作**：开工前读 `docs/RESPONSIVE.md`（页面只写一份 SSR 结构，用 CSS 切换布局：先取 `--iw-*` token，再用公共类，最后才写媒体查询）；提交前跑响应式自检清单。
 - **兼容范围**：iOS Safari、Android Chrome、iPad、PC Chrome（含窗口缩窄至 720px 以下）。
-- **原则**：SEO 与响应式冲突时优先 SEO（SSR 关键内容用模式 C）。
+- **原则**：SEO 与响应式冲突时优先 SEO（可收录内容必须在那一份 SSR 结构里）。
 
 ### 约束 4：i18n 文案国际化
 - **触发**：写任何展示给用户的文字（按钮、标题、提示、占位符、错误信息）。
@@ -68,6 +68,7 @@ iswink.com helps English-speaking visitors plan private travel in China and arra
 | `pnpm dev:local` | Dev server (.env.local, local backend) |
 | `pnpm dev:prod` | Dev server (.env.production, SSR enabled) |
 | `pnpm dev:fast` | Dev server (no-fork, faster startup) |
+| `pnpm brand` | Regenerate favicons, logo and share image from `assets/brand/iswink/` (every build command runs it first) |
 | `pnpm build:prod` | Production build |
 | `pnpm build:dev` | Development build |
 | `pnpm preview` | Preview production build |
@@ -147,8 +148,8 @@ All TypeScript interfaces are in `types.ts` (UserInfo, AuthToken, Product, CartI
 ## Code Conventions
 
 - **Style**: Tabs for indent, single quotes, no semicolons (enforced by `@antfu/eslint-config`)
-- **Components**: PascalCase files and names. Naming by responsibility — container/layout components prefixed with `App` (e.g. `AppHeader`, `AppFooter`, `AppModal`); small business components use semantic names without `App` prefix (e.g. `ProductPrice`, `CartNav`). See `docs/CODE_STYLE.md` §2.1 for the decision rule.
-- **CSS**: SCSS with scoped styles. BEM-like class naming with `-` separator. Global styles in `assets/css/index.scss`. Element Plus SCSS variables injected via `additionalData`.
+- **Components**: PascalCase files and names. Naming by responsibility — container/layout components prefixed with `App` (e.g. `AppHeader`, `AppFooter`, `AppModal`); small business components use semantic names without `App` prefix (e.g. `ProductPrice`, `CartNav`). See `docs/CODE_STYLE.md` §2.1 for the decision rule. Shared front-end UI lives in `components/iw/` and is auto-imported with the `Iw` prefix (`IwButton`, `IwLoadState`).
+- **CSS**: SCSS with scoped styles. BEM-like class naming with `-` separator. Global styles in `assets/css/index.scss`. Element Plus SCSS variables injected via `additionalData`. iswink pages take colours, type and spacing from the `--iw-*` tokens in `assets/css/iswink/tokens.css` and use the public `.iw-*` classes (see `docs/CODE_STYLE.md` §4).
 - **API calls**: Always use `useAPI` composable or `$api` shorthand. Never call `$fetch` directly in components.
 - **State**: Global state in Pinia stores. Business logic in `composables/` or `stores/`, not in Vue components.
 - **Types**: No `any` types. Import types with `import type`. All interfaces defined in `types.ts`.

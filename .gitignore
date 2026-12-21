@@ -4,6 +4,7 @@
 .nuxt
 .nitro
 .cache
+.zcode
 dist
 
 # Node dependencies

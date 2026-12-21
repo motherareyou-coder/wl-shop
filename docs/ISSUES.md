@@ -79,20 +79,23 @@
 
 ## 二、代码规范类问题（中等优先级，影响可维护性）
 
-### C-01 AppExclusive 不用 `useAPI`（违反 API 规范）⬜
+### C-01 AppExclusive 不用 `useAPI`（违反 API 规范）⏭️
+- **2026-12-21 复核**：首页改版后 `AppExclusive.vue` 已没有任何页面引用，问题随之下线；文件仍在 `pages/index/components/`，待清理（见七-12）
 - **位置**：`pages/index/components/AppExclusive.vue:21`
 - **现状**：裸 `useAsyncData` + `useNuxtApp().$api`，4 个区块里唯一不规范
 - **影响**：API 调用方式不统一，SSR 一致性无保障
 - **规范引用**：`CLAUDE.md` 风格基线（API 调用统一用 useAPI）
 - **修复方向**：改用 `useAPI`
 
-### C-02 AppExclusive `goDetail` 路径拼写错误 `/produtct/` ⬜
+### C-02 AppExclusive `goDetail` 路径拼写错误 `/produtct/` ⏭️
+- **2026-12-21 复核**：随 `AppExclusive` 下线，见 C-01
 - **位置**：`pages/index/components/AppExclusive.vue:134`
 - **现状**：`router.push($path('/produtct/...'))` 多了一个 `t`
 - **影响**：秒杀类商品的点击跳转永远是 404 → 软重定向首页（叠加 S-02 问题）
 - **修复方向**：改为 `/product/`
 
-### C-03 AppExclusive `next()`/`prev()` 硬编码 3 次翻页 ⬜
+### C-03 AppExclusive `next()`/`prev()` 硬编码 3 次翻页 ⏭️
+- **2026-12-21 复核**：随 `AppExclusive` 下线，见 C-01
 - **位置**：`pages/index/components/AppExclusive.vue:112-128`
 - **现状**：连调 3 次 `slideNext()` 实现"一次翻 3 格"，若数据不是 3 的倍数会越界
 - **影响**：边界 bug，数据量变化时翻页错乱
@@ -104,23 +107,27 @@
 - **影响**：布局改动成本极高，维护困难
 - **修复方向**：迁移到全局 `site-grid.scss` 的通用 modifier 体系，或抽 mixin 复用
 
-### C-05 区块标题样式三套不统一 ⬜
+### C-05 区块标题样式三套不统一 ⏭️
+- **2026-12-21 复核**：首页改版后区块标题统一由 `IwPageIntro` / `IwSection` 提供，这三套旧标题所在组件已无页面引用
 - **位置**：AppSpecial 用 `store-title`、AppExclusive 用 `exclusive-offers__header`、AppFeature 用 `feature-tab-title`
 - **影响**：视觉不一致，后续统一改样式要改 3 处
 - **修复方向**：抽公共 `<AppSectionTitle>` 组件 + 统一 BEM 类名
 
-### C-06 骨架屏样式 4 处重复 ⬜
+### C-06 骨架屏样式 4 处重复 ⏭️
+- **2026-12-21 复核**：加载骨架统一由 `IwLoadState` 提供，旧首页组件里的几份已无页面引用
 - **位置**：AppSwiper/AppFeature/AppSpecial/AppExclusive + index.vue 各写一遍 `@keyframes loading`
 - **影响**：代码重复，样式不一致
 - **修复方向**：抽公共 `<AppSkeleton>` 组件 + 全局 `.skeleton` 类
 
 ### C-07 `var.scss` 变量定义重复且冲突 ⬜
+- **2026-12-21 复核**：重复定义仍在，但改版后 `var.scss` 只作旧外壳组件和 Element Plus 的桥接层——`assets/css/iswink/travel.scss` 在 `.travel-layout.iw` 下把这些变量指到 `--iw-*`，新页面不再读它们，影响范围缩小
 - **位置**：`assets/css/var.scss`
 - **现状**：`--brand-orange: #ff6900` 与 `--primary-base: #ff6700`、`--background-primary` 同时存在，且部分变量重复定义（如 `--shadow-black-a30` 出现两次）
 - **影响**：色彩体系不统一，改主题要改多处
 - **修复方向**：统一为一套命名空间（如统一用 `--brand-*` 或 `--primary-*`），删除重复定义
 
-### C-08 AppExclusive `goDetail` 入参无类型 ⬜
+### C-08 AppExclusive `goDetail` 入参无类型 ⏭️
+- **2026-12-21 复核**：随 `AppExclusive` 下线，见 C-01
 - **位置**：`pages/index/components/AppExclusive.vue:132` `function goDetail(item)`
 - **现状**：`item` 无类型注解（违反 TypeScript 规范）
 - **修复方向**：定义返回类型接口，`item: ExclusiveItem`
@@ -135,7 +142,8 @@
 - **影响**：增加 DOM 节点，微小影响渲染
 - **修复方向**：评估是否可用 CSS `clip-path` 替代，或抽成外部 SVG symbol 文件
 
-### P-02 首屏图片未声明 fetchpriority ⬜
+### P-02 首屏图片未声明 fetchpriority ✅
+- **2026-12-21 复核**：首页首屏改为 `AppTourBanner`，首张图已带 `fetchpriority="high"`；`AppSwiper` 已无页面引用
 - **位置**：AppSwiper 首屏轮播图
 - **现状**：用 `loading="lazy"`，无 `fetchpriority="high"`
 - **影响**：LCP 元素加载优先级不够，影响 LCP 指标
@@ -177,21 +185,24 @@
 - **处理**：已在 `CLAUDE.md` 约束 3 + 响应式开发规范中完整记录三种模式及选择决策
 - **状态**：✅ 规范已建立，后续开发遵守
 
-### R-02 SSR 阶段 deviceType 为空，动态组件首屏不渲染 ⬜
+### R-02 SSR 阶段 deviceType 为空，动态组件首屏不渲染 ⏭️
+- **2026-12-21 复核**：PC / Mobile 双组件已全部移除，页面内容不再依赖 `deviceType` 渲染；SSR 阶段的设备状态改由 `plugins/device.server.ts` 按 user-agent 设定（见 `docs/RESPONSIVE.md` §5）
 - **位置**：`pages/product/[id].vue:388` 等用 `<component :is>` 的页面
 - **现状**：`useAppStore().deviceType` 在 SSR 阶段为空字符串（服务端无 window），动态组件不渲染 → 商品详情等页面的 SSR HTML 可能缺少关键内容
 - **影响**：SEO 隐患 —— 若 SEO 关键内容（商品标题/价格/描述）只在 PC.vue/Mobile.vue 里，SSR HTML 会缺失，爬虫抓不到
 - **规范引用**：`CLAUDE.md` 响应式开发规范（SSR 注意事项）
 - **修复方向**：核查商品详情 SSR HTML 是否含关键内容；若有缺失，把 SEO 关键内容提到 SSR 可见层，或用模式 C
 
-### R-03 双组件模式数据请求重复风险 ⬜
+### R-03 双组件模式数据请求重复风险 ⏭️
+- **2026-12-21 复核**：双组件已不存在，见 R-02
 - **位置**：各 PC.vue / Mobile.vue 组件
 - **现状**：规范要求 PC/Mobile 共享状态用 v-model 传递，但需核查现有双组件是否存在各自重复请求接口的情况
 - **影响**：重复请求浪费性能，数据不一致风险
 - **规范引用**：`CLAUDE.md` 响应式开发规范 模式 A（禁止子组件各自重复请求）
 - **修复方向**：排查双组件，数据请求统一提到父组件，子组件只接收 props
 
-### R-04 CSS 变量断点与 JS 断点阈值需对齐确认 ⬜
+### R-04 CSS 变量断点与 JS 断点阈值需对齐确认 ✅
+- **2026-12-21 复核**：JS 断点只剩导航、客服等外壳组件和请求头 `terminal` 在用，页面内容不依赖它；已写进 `docs/RESPONSIVE.md` §2.2
 - **位置**：`useAppStore()` (720px) vs `var.scss` (720/1024/1440/1920)
 - **现状**：JS 断点只有 720 一档（PC/Mobile 二分），CSS 有 5 档。平板（721-1024）在 JS 层被归为 PC，但 CSS 层有独立样式
 - **影响**：平板设备的 JS 逻辑（如 isPC=true）与 CSS 表现（平板样式）可能不完全匹配
@@ -568,6 +579,34 @@
 **验证**：生产构建通过（`pnpm build:prod`）。`logo_check.mjs` 85 项全过；`verify_pages.mjs` 462 项全过、0 失败；`menu_ssr_check.mjs` 全过。在内置浏览器里重新加载页面后量了实际显示（不带任何临时样式）：导航栏 1280 宽和手机端 390 宽时 34.64 × 23.1px，1600 宽时 39.58 × 26.4px，登录页 60 × 40px；导航栏图形旁边没有小号名字。主屏图标：180 × 180，没有一个透明像素（最低 alpha 255），角上是纯白；按 iOS 的圆角蒙版合成后在深色、浅色壁纸上都是白底 + 墨线变金 + 亮金圆点。对比图 `docs/design/logo/nav-size.png` 已更新成五档（补上 −17.5%，宽屏和手机端的"现在"是新尺寸）。改动的文件 eslint 全过。
 
 **待确认：** 无。
+
+---
+
+## 七-12、2026-12-21 处理记录（iswink 前台改版后的规范复核）
+
+**背景**：2026-12-16 ~ 12-21 前台由 GPT（Codex）整体改版为 iswink 视觉系统 v1.0，视觉规范、`docs/design/iswink/IMPLEMENTATION.md` 和 `docs/release/` 由它写好。本次只复核旧规范和本清单与现状的出入，没有改业务代码。
+
+**已处理（规范文档）**：
+
+- `docs/RESPONSIVE.md`：双组件、`v-if` 分支两种写法已随改版移除，改为“单一 SSR 结构 + CSS”；设备判断的来源按 `plugins/device.server.ts` 更新；检查宽度和脚本对齐验收文档
+- `docs/CODE_STYLE.md`：补 `components/iw/` 的 `Iw` 前缀组件、`.iw-*` 公共类、`--iw-*` 主题变量、字体和栅格的现状；删掉 `#ff6900`、MiSans、`.site-container` 等旧说法
+- `docs/I18N_GUIDELINES.md`：语言包结构（`en.ts` 加 `en-errors` / `en-journeys` / `en-planning` / `en-policies`）、单语现状、`$t` 不能进回调和晚到 computed 等调用限制
+- `docs/A11Y_GUIDELINES.md`、`docs/API_GUIDELINES.md`：换成 `IwDialog`、`IwLoadState`、`IwRecords`、`IwNotice`、`useSiteFeedback`、`inlineErrors` 的现状，去掉旧首页组件的示例
+- `docs/SEO_GEO_GUIDELINES.md`：noindex 与 sitemap 的同步点、礼物站时期的示例、附录参数表和页面速查表
+- `docs/design/iswink/IMPLEMENTATION.md`：任务单里两处被误改的字（“验收正”“写常请求”）改回
+
+**旧条目的状态**：C-01、C-02、C-03、C-08、C-05、C-06、R-02、R-03 随改版失效，P-02 首页已处理，R-04 已在规范里写明，见各条目。C-07、P-01、P-03、S-05、S-07 仍在。
+
+**新增待处理**：
+
+- ⬜ 旧首页组件 `pages/index/components/` 下的 `AppExclusive`、`AppSwiper`、`AppFeature`、`AppSpecial`，以及 `components/AppImage`、`components/AppCountDown`、`pages/index/index.scss`：改版后已没有页面引用（grep 结果），文件还在仓库里，待确认后删除
+- ⬜ `layouts/default.vue`、`layouts/empty.vue` 没有页面使用；`default.vue` 里仍是商城版 `<AppHeader />`
+- ⬜ `nuxt.config.ts` 里站点图标的注释还写着「线路 w」和 `components/BrandLogo/`，实际成品由 `scripts/build-brand-assets.mjs` 按 `assets/brand/iswink/` 生成
+- ⬜ `CLAUDE.md` 的提交格式写的是 `wl-<number> <description>`，2026-12-16 以来的提交都是英文一句话，规则和实际不一致，待负责人定一个
+
+**验证**：只做了静态核对（读文件、grep、按 `tokens.css` 计算对比度），没有跑构建和浏览器回归；页面本身的验收记录见 `docs/release/FLOW-QA.md` 等专项记录。
+
+**待确认：** 上面“新增待处理”的四项要不要处理、由谁处理。
 
 ---
 

@@ -4,118 +4,78 @@
 > **触发场景**：写任何页面/组件、改布局、加交互元素。
 > **总纲入口**：本规范是 `CLAUDE.md` 约束 3 的详细展开。
 > **兼容范围**：iOS Safari、Android Chrome、iPad、PC Chrome（含窗口缩窄至 720px 以下）。
+> **视觉数值的来源**：各档的栅格、间距、内容上限和导航表现以[视觉规范](./design/iswink/README.md#4-布局与交互)和 [tokens.css](../assets/css/iswink/tokens.css)为准，本规范只讲写法和检查项。
 
 ---
 
 ## 1. 核心原则
 
 - **MUST**：所有前端代码必须响应式，禁止写死尺寸导致某端布局崩坏。
-- **核心关系**：**SEO 与响应式冲突时优先 SEO**（见 `CLAUDE.md` 约束 1）。需要被搜索引擎抓取的首屏内容，用 SSR 可见的模式 C；纯交互性内容可用模式 A/B。
+- **MUST**：一个页面只写一份 SSR 可见的结构，用 CSS 切换布局。旅行、商城、促销、会员和账户页自 2026-12 起都走 `layout: 'travel'`，不再按设备拆成两套组件。
+- **核心关系**：SEO 与响应式冲突时优先 SEO（见 `CLAUDE.md` 约束 1）。首屏和可收录内容必须出现在 SSR 输出的 HTML 里。
 
 ---
 
 ## 2. 断点体系（统一标准，勿混用）
 
-### 2.1 JS 断点
-`useAppStore()` → `isPC` / `isMobile` / `deviceType`（返回 `'pc'`/`'mobile'`）。
-- 阈值：**≤720px = mobile**，>720px = PC
-- 初始化：`plugins/ready.client.ts` 的 `onNuxtReady` 里监听 resize
+### 2.1 CSS 断点（`assets/css/iswink/tokens.css`，5 档）
 
-### 2.2 CSS 断点（assets/css/var.scss，5 档）
+| 断点 | 范围 | 栅格 | 导航 | 典型设备 |
+|---|---|---|---|---|
+| `≤720` | 手机 | 6 栏，间隔 16px | 折叠 | iPhone/Android |
+| `721-1024` | 平板竖屏 | 12 栏，间隔 20px | 折叠 | iPad 竖屏 |
+| `1025-1440` | 平板横屏/小 PC | 12 栏，间隔 24px | 展开 | iPad 横屏、小屏笔记本 |
+| `1441-1920` | 标准 PC | 12 栏，间隔 24px | 展开 | 桌面显示器 |
+| `≥1921` | 大屏 PC | 12 栏，间隔 32px | 展开 | 4K/超宽屏 |
 
-| 断点 | 范围 | 列数 | 典型设备 |
-|---|---|---|---|
-| `≤720` | 手机 | 6 栏 | iPhone/Android |
-| `721-1024` | 平板竖屏 | 12 栏 | iPad 竖屏 |
-| `1025-1440` | 平板横屏/小 PC | 12 栏 | iPad 横屏、小屏笔记本 |
-| `1441-1920` | 标准 PC | 12 栏 | 桌面显示器 |
-| `≥1921` | 大屏 PC | 12 栏 | 4K/超宽屏 |
+- 卡片列数、表单排列和内容上限随这几档变化，与视觉规范 §4 相同；具体数值是 `tokens.css` 里对应的 `--iw-*` 变量，不要在页面里另写一份。
+- **MUST**：新页面的媒体查询只用 720、1024、1440、1920 这四个边界，写法与 `tokens.css` 一致（`@media screen and (max-width: 720px)`、`(min-width: 721px) and (max-width: 1024px)`）。导航栏为中等宽度桌面单独收紧过间距，那属于外壳，不是给页面用的断点。
 
-- **MUST**：媒体查询写法统一 `@media screen and (max-width: 720px)` 或 `(min-width: 721px) and (max-width: 1024px)`，与 var.scss 一致。
-- **已知问题**：JS 断点只有 720 一档（PC/Mobile 二分），CSS 有 5 档。平板（721-1024）在 JS 层被归为 PC，CSS 层有独立样式（见 ISSUES R-04）。
+### 2.2 JS 断点
+
+`useAppStore()` → `isPC` / `isMobile` / `deviceType`（`'pc'` / `'mobile'`），阈值为 ≤720px。
+
+- **MUST**：页面内容不用它决定渲染什么。它只给 CSS 做不到的行为用，目前是导航和客服等外壳组件（`AppHeader`、`AppMenu`、`MobileMenu`、`AppChat`、`AppModal`、`AppList`、`AppSelect`）以及接口请求头 `terminal`（`plugins/api.ts`）。
 
 ---
 
-## 3. 三种适配模式（按场景选择，勿混用）
+## 3. 写法：单一结构 + CSS
 
-项目现有 3 种响应式写法，按 **PC/Mobile 差异程度** 选择：
+项目原先的“PC.vue + Mobile.vue 双组件”和 `v-if="isPC"` 分支已随 2026-12 改版全部移除，**MUST** 不要再引入。
 
-```
-PC/Mobile 是否结构完全不同？
-├─ 是 → 模式 A（双组件动态切换）
-└─ 否 → 是否部分元素不同？
-        ├─ 是 → 模式 B（v-if 分支）
-        └─ 否 → 模式 C（CSS 媒体查询）
-```
+1. **先取 token**。章节留白、面板内距、卡片列数、页面左右留白用 `--iw-section`、`--iw-padding`、`--iw-cols-cards`、`--iw-inset`、`--iw-gutter`，它们已经按 5 档断点取值。
+2. **再用公共类和组件**。正文宽度交给 `.iw-container`，栅格用 `.site-grid.iw-grid`，卡片列表用 `.iw-grid-cards`。需要横滑的列表用 `IwRail`：宽屏沿用卡片网格，≤720px 横滑并给出首末按钮。
+3. **最后才写媒体查询**。只在 token 表达不了时写，例如排列方向、双栏并排改成上下、窄屏隐藏次要信息。
+4. 两端差异大的区块也渲染在同一份结构里，用 CSS 决定显示哪一组，不要用 JS 判断设备后切换组件。
 
-### 模式 A：双组件动态切换（PC/Mobile 差异巨大时）
-- **适用**：整页或整块结构、交互、布局完全不同
-- **项目实例**：商品详情、订单列表、售后、钱包、收藏（`pages/xxx/components/PC.vue` + `Mobile.vue`）
-- **写法**：
-  ```vue
-  <script setup lang="ts">
-  import PC from './components/PC.vue'
-  import Mobile from './components/Mobile.vue'
-  const appStore = useAppStore()
-  </script>
-  <template>
-    <component
-      :is="{ pc: PC, mobile: Mobile }[appStore.deviceType]"
-      v-model:count="count"
-      :info="info"
-      @command="handleCommand"
-    />
-  </template>
-  ```
-- **MUST**：PC/Mobile 共享的状态用 `v-model` + props/emits 传递，**禁止**子组件各自重复请求接口。
-- **⚠️ SSR 警告**：SSR 阶段 `deviceType` 为空，动态组件不渲染（见 §5）。
-
-### 模式 B：模板内 v-if 分支（同一块但局部元素差异）
-- **适用**：主体结构相同，只有部分元素/筛选/交互在两端不同
-- **项目实例**：product-list 筛选区
-- **写法**：
-  ```vue
-  <div v-if="appStore.isPC" class="filter filter--pc">...</div>
-  <div v-if="appStore.isMobile" class="filter filter--mobile">...</div>
-  ```
-- **MUST**：共享逻辑（数据请求、计算属性）在父级声明一次，PC/Mobile 分支只复用，不重复。
-
-### 模式 C：单组件 + CSS 媒体查询（结构相同，仅尺寸/布局变）
-- **适用**：结构不变，只是间距、字号、栏宽、排列方向变化
-- **项目实例**：首页 4 个区块、site-grid 栅格
-- **写法**：单组件，样式用 `@media` + CSS 变量
-  ```scss
-  .block {
-    padding: var(--large-gap); // 变量自带断点响应
-    @media screen and (max-width: 720px) {
-      flex-direction: column;
-    }
-  }
-  ```
-- **MUST**：优先用 var.scss 的响应式 CSS 变量（`--large-gap`/`--default-font-size`/`--app-horizontal-padding` 等已自带 5 档断点值），少写裸 `@media`。
+平板（721–1024）在 JS 层算 PC、在 CSS 层有独立样式。页面内容不依赖 JS 判断后，这个差异只影响上面的外壳组件。
 
 ---
 
 ## 4. 图片/资源响应式
-- **MUST**：图片用 `<NuxtImg>` + preset，声明 width/height（防 CLS，见 SEO 规范 §6.2）。
-- **SHOULD**：PC/Mobile 用不同尺寸图时，用 `<picture>` + `<source media>` 或 `useAppStore().isPC` 选择不同 preset/图源（如 AppSwiper 的 PC/H5 双图）。
+
+- **MUST**：图片用 NuxtImg 或 picture，带替代文字、`width`/`height` 和响应式图源（见 SEO 规范 §2.5）。
+- **MUST**：首张横幅优先加载，其余按可视位置加载。
+- **MUST**：开启“减少动态效果”时取消过渡；首屏轮播默认手动。
 
 ---
 
 ## 5. SSR 注意事项（关键，易踩坑）
 
-- **MUST**：`useAppStore()` 的 `isPC/isMobile/deviceType` 在 **SSR 阶段为初始值**（`isPC:false, isMobile:false, deviceType:''`），因为服务端无 `window`。真实值在客户端 `onNuxtReady` 后才设置。
-- **MUST**：因此模式 A 的动态组件在 SSR 阶段不渲染（deviceType 为空）。**若该组件承载 SEO 关键内容**（如商品标题/价格/描述），**不能**用模式 A，必须改用模式 C（SSR 可见）或确保内容在 SSR HTML 中（见 ISSUES R-02）。
-- **MUST**：涉及 `window`/`document`/`localStorage` 的代码必须 `import.meta.client` 守卫。
+- **`isPC` / `isMobile` 的来源**：SSR 阶段由 `plugins/device.server.ts` 按 user-agent 设定（移动 UA 记为手机，其余记为 PC，`bodyWidth` 取 375 或 1440）；客户端 `plugins/ready.client.ts` 调 `useAppStore().listen()` 后改按 `body.clientWidth <= 720` 判定。两者口径不同，所以可收录内容不能依赖它。
+- **MUST**：涉及 `window` / `document` / `localStorage` 的代码必须 `import.meta.client` 守卫。
+- dev 默认关闭 SSR（`ENABLE_SSR` 不为 `true` 时）。验证 SSR 结果要跑 `pnpm build:prod` 再起预览，步骤见 [IMPLEMENTATION.md「本地复测」](./design/iswink/IMPLEMENTATION.md#本地复测)。
 
 ---
 
 ## 6. 响应式自检清单（提交前打勾）
-- [ ] 在 720px 以下（手机）布局不崩坏，文字不溢出
-- [ ] 在 721-1024px（平板）布局合理
-- [ ] 在 1025px 以上（PC）布局合理
-- [ ] PC 窗口缩窄到 720px 以下时正常降级（非模式 A 场景）
-- [ ] 没有写死的 `width`/`font-size` 导致某端溢出（用 var.scss 变量或 @media）
-- [ ] 触摸目标（按钮/链接）在手机上 ≥44×44px，可点击
-- [ ] 横向无溢出滚动条（除非刻意设计）
-- [ ] SSR 阶段 SEO 关键内容可见（未被动态组件吞掉）
+
+- [ ] 主视口 390×844、834×1194、1194×834、1440×900 各看一遍
+- [ ] 补查 320、720、721、1024、1025、1441、1920、1921 和宽屏
+- [ ] 没有写死的 `width` / `font-size` 导致某端溢出（用 `--iw-*` 变量或媒体查询）
+- [ ] 触控目标不小于 44 × 44px（`--iw-target`）
+- [ ] 整页没有横向滚动条，横滑只出现在带首末按钮的 `IwRail` 里
+- [ ] 长英文标题、长分类名在窄屏下正常换行
+- [ ] SSR 阶段首屏和可收录内容可见，没有被 JS 设备判断藏掉
+- [ ] 开启“减少动态效果”后过渡取消，内容仍完整
+- [ ] 跑过 `python scripts/check-iswink.py --url http://127.0.0.1:3000`（需要时加 `--browser webkit`、`--pages`、`--trip`、`--staff`）

@@ -59,7 +59,7 @@
   router.push(`/product/${id}`)
   ```
 - **MUST**：canonical 由 `useSEO` 自动生成（`${domain}${route.path}`），页面无需手写。
-- **MUST**：404 必须**返回真实 404 状态码**，禁止软重定向到首页（当前 `redirect-404-to-home.global.ts` 违反，见 ISSUES S-02）。
+- **MUST**：404 必须**返回真实 404 状态码**，禁止软重定向到首页（`redirect-404-to-home.global.ts` 已移除，见 ISSUES S-02）。
 - **MUST**：301（永久）/302（临时）重定向只在 `nuxt.config.ts` 的 nitro.routeRules 或服务端配置，不在前端硬编码。
 
 ### 2.2 Meta 标签规范
@@ -67,12 +67,13 @@
 - **MUST**：title 长度 50-60 字符（中文 30 字以内），含核心关键词，品牌名放末尾。
 - **MUST**：description 长度 150-160 字符，自然语言通顺句，含核心关键词，禁止关键词堆砌。
 - **MUST**：keywords 现代搜索引擎已基本忽略，仅作为冗余信号，3-5 个即可，勿堆砌。
-- **MUST**：`app.vue` 顶层必须有兜底 meta（当前 description/ogImage 被注释，见 ISSUES S-04）。
+- **MUST**：`app.vue` 顶层必须有兜底 meta（已恢复，见 ISSUES S-04）。
 
 ### 2.3 robots.txt / sitemap.xml 规范
 - **MUST**：`noindex` 页面（用户中心、登录、购物车、结算）通过 `seoConfig.noIndexRoutes` 统一管理，自动加 `noindex, nofollow`。
-- **MUST**：新增"不收录"路由时，同步更新 `config/seo.config.ts` 的 `noIndexRoutes` 和 `nuxt.config.ts` 的 `robots.disallow` + `sitemap.exclude`（三处必须一致）。
-- **MUST**：sitemap 动态接口（商品/文章 ID）必须返回有效数据，接口异常时 catch 返回空数组（当前已实现）。
+- **MUST**：新增"不收录"路由时，同步更新 `config/seo.config.ts` 的 `noIndexRoutes` 和 `nuxt.config.ts` 的 `robots.disallow`。
+- **MUST**：sitemap 只收录公开路由。它由 `server/api/travel-sitemap.get.ts` 在请求阶段生成（`nuxt.config.ts` 里 `excludeAppSources: true`、`sources: ['/api/travel-sitemap']`），不使用构建时的页面清单；哪些行程、攻略可收录由 `utils/travelIndex.ts` 判断。商城的展示入口（`NUXT_PUBLIC_SHOP_ENTRY_ENABLED`）、交易权限和搜索收录是三个独立开关，不要用其中一个推断另一个。
+- **MUST**：sitemap 动态接口（行程/攻略 ID）必须返回有效数据，接口异常时 catch 返回空数组。
 - **SHOULD**：sitemap 的 `changefreq`/`priority` 按 `seoConfig.customRoutes` 配置，首页 1.0/daily，详情页 0.8/weekly。
 
 ### 2.4 `<h1>` 规范（重申）
@@ -80,9 +81,9 @@
 - **MUST**：`<h1>` 内容 = 页面主题，含核心关键词，与 `useSEO` 的 title 文案呼应（不必完全相同）。
 - **MUST**：当 `<h1>` 文案不适合视觉展示时，用 `sr-only` 类隐藏（视觉隐藏但 SEO 可读），**禁止用 `display:none`**（搜索引擎可能忽略）。
   ```html
-  <h1 class="sr-only">Surprise Gifts for Love | iswink</h1>
+  <h1 class="sr-only">Private China tours and local hosts</h1>
   ```
-- **MUST**：区块标题用 `<h2>`，区块内子标题用 `<h3>`，不跳级。
+- **MUST**：区块标题用 `<h2>`，区块内子标题用 `<h3>`，不跳级。iswink 前台的页面标题用可见的 `.iw-display`（`IwPageIntro` / `IwAccount` 提供），只有文案不适合展示时才用 `sr-only`。
 
 ### 2.5 图片 SEO
 - **MUST**：所有 `<NuxtImg>`/`<AppImage>` **必须有 `alt` 属性**，描述图片内容（不是文件名）。
@@ -92,9 +93,9 @@
   <!-- ❌ 错误（alt 空） -->
   <NuxtImg :src="p.picUrl" alt="" />
   <!-- ❌ 错误（alt 是文件名） -->
-  <NuxtImg :src="p.picUrl" alt="gift3-3.webp" />
+  <NuxtImg :src="p.picUrl" alt="img123.webp" />
   ```
-- **MUST**：商品图 alt 用商品名（`p.name`），分类图 alt 用分类名，Banner 图 alt 用 Banner 标题。
+- **MUST**：商品图 alt 用商品名，行程、攻略和人员照片用对应的标题或姓名，Banner 图 alt 用 Banner 标题。
 - **MUST**：必须声明 `width`/`height`（或通过 preset 隐式声明），防止 CLS（见 §6.2）。
 - **MUST**：使用 `preset` 指定尺寸档位（avatar/thumbnail/product/banner），统一 webp 格式。
 - **MUST**：非首屏图用 `loading="lazy"`；首屏 LCP 图用 `loading="eager"` + `fetchpriority="high"`（见 §6.1）。
@@ -147,15 +148,15 @@ AI 引擎引用你的内容取决于三个条件：
 - **MUST**：关键事实/数据用**明确的陈述句**，避免纯营销话术。
   ```html
   <!-- ✅ AI 易引用（事实+数据） -->
-  <p>iswink offers free worldwide shipping on orders over $50, with delivery in 7-15 business days.</p>
+  <p>Each trip is planned for one group only, with a private driver and a dedicated host. The route can be changed before and during the trip.</p>
   <!-- ❌ AI 不引用（空话） -->
-  <p>The best gifts for your loved ones, shop now!</p>
+  <p>The best travel experience of your life, book now!</p>
   ```
 - **MUST**：关键信息放在 `<p>`/`<article>`/`<section>` 里，**不藏在图片、Canvas、JS 渲染**中。
 - **MUST**：FAQ 类内容要同时满足两点：页面上有真实的问答文字（可见内容），并输出对应的 **FAQPage 结构化数据**（与可见文字一致）。
 - **说明**：Google 自 2023 年起只在少数权威站点展示 FAQ 富结果，FAQ 结构化数据的作用是帮助搜索引擎理解内容，**不要把它当作 AI 引用的保证**。本项目首页与 /custom 的 FAQ 由组件 `AppTourFaq` / `CustomFaq` 输出。
 - **MUST**：商品评分/评价数据喂给 **aggregateRating**（见 §3.2）。
-- **SHOULD**：在内容中明确"定义"概念（如 "Surprise gifts are ..."），AI 倾向引用定义性表述。
+- **SHOULD**：在内容中明确"定义"概念（如 "A private custom tour is a trip planned for one group only…"），AI 倾向引用定义性表述。
 
 ### 4.3 llms.txt 规范
 - **SHOULD**：`public/llms.txt` 保持存在（2026-12-10 已添加），内容只写站点定位、主要页面入口和 sitemap 地址，不写未经核实的内容。
@@ -242,7 +243,7 @@ AI 引擎引用你的内容取决于三个条件：
 - **MUST**：所有 `<NuxtImg>`/`<AppImage>`/`<img>` **必须声明 width/height**（或通过 preset）。
 - **MUST**：广告位、嵌入式内容（iframe/embed）预留占位空间。
 - **MUST**：动态注入的内容（如懒加载列表）用 `min-height` 占位，防跳动。
-- **MUST**：字体加载用 `font-display: swap`（当前 `common.scss` 已注释，建议启用）。
+- **MUST**：字体加载用 `font-display: swap`（iswink 字体已在 `assets/css/iswink/tokens.css` 的 `@font-face` 里声明）。
 
 ### 6.3 INP < 200ms
 - **SHOULD**：长任务（>50ms）拆分，用 `requestIdleCallback` 延迟非关键计算。
@@ -354,7 +355,7 @@ const title = product.name || `${product.categoryName} - ${product.brandName}`
 - [ ] **LCP 图** `eager` + `fetchpriority="high"`
 - [ ] **schema 类型**正确（商品用 product、文章用 article）
 - [ ] **内部跳转**用 `$path()`
-- [ ] **noindex 路由**（如适用）已加入 `seoConfig.noIndexRoutes` + robots + sitemap 三处
+- [ ] **noindex 路由**（如适用）已加入 `seoConfig.noIndexRoutes` + robots，并确认不在 sitemap 来源里
 
 ### 8.2 useSEO 调用模板（按页面类型）
 
@@ -410,7 +411,7 @@ Review 涉及页面/SEO/数据的 PR 时，检查：
 - [ ] 是否破坏 SSR（`server: false`、`onMounted` 取数）
 - [ ] schema 是否完整（商品有 aggregateRating 吗）
 - [ ] 内部链接是否用 `$path()`
-- [ ] noindex 路由三处是否同步
+- [ ] noindex 路由（`noIndexRoutes` + robots）是否同步
 
 ### 8.4 上线前 SEO 验收清单 + 工具
 - [ ] [Google Rich Results Test](https://search.google.com/test/rich-results) — 验证结构化数据
@@ -445,26 +446,32 @@ Review 涉及页面/SEO/数据的 PR 时，检查：
 | `product` | `Product` | 商品对象（含 name/introduction/picUrl 等） |
 | `categoryData` | `Category` | 分类对象 |
 | `searchQuery` | `string` | 搜索关键词（列表页用） |
-| `reviewCount` ⏳ | `number` | **待扩展**：aggregateRating 用 |
-| `reviewRating` ⏳ | `number` | **待扩展**：aggregateRating 用 |
-| `faqs` ⏳ | `Array<{q,a}>` | **待扩展**：FAQPage schema |
+| `service` | `boolean` | 旅行服务页输出 Service schema |
+| `aggregateRating` | `{ ratingValue, reviewCount }` | 只有真实评分才输出；`reviewCount` 为 0 时不输出 |
 
-> ⏳ 标记的字段需在 `useSEO.ts` 扩展后启用（对应 ISSUES S-05、S-09）。
+> FAQ / HowTo 结构化数据由首页和 /custom 的对应组件随可见内容一起输出（`AppTourFaq`、`AppTourProcess`、`CustomFaq`、`CustomFlow`），不走 `useSEO` 入参。商品页目前没有真实评分可传，所以不输出 aggregateRating（ISSUES S-05）。
 
 ### B. 各页面 SEO 配置速查表
 
 | 页面 | routeKey | schema | 必传字段 | 备注 |
 |---|---|---|---|---|
-| 首页 `/` | home | Organization | breadcrumbs | 需补 `<h1>` |
-| 商品列表 `/product-list` | productList | - | categoryData/searchQuery | 修 TDZ（S-06） |
-| 商品详情 `/product/[id]` | productDetail | Product | product/price/currency/availability/brand/breadcrumbs | 需补 aggregateRating |
-| 文章列表 `/articles` | articleList | - | breadcrumbs | - |
-| 文章详情 `/articles/[id]` | articleDetail | Article | title/description/keywords/image/breadcrumbs | 需补 FAQ |
-| 秒杀 `/seckill` | seckill | - | breadcrumbs | - |
-| 拼团 `/combination` | combination | - | breadcrumbs | - |
-| 优惠券 `/coupon` | coupon | - | breadcrumbs | - |
+| 首页 `/` | home | Organization | breadcrumbs | FAQ / HowTo 由页面组件输出 |
+| 定制 `/custom` | custom | - | - | FAQ / HowTo 由页面组件输出 |
+| 当地陪同 `/companion` | companion | - | - | - |
+| 全套服务 `/full` | full | - | - | - |
+| 行程列表 `/case` | caseList | - | - | 示例行程与已核实行程在页面上有标记 |
+| 行程详情 `/case/[id]` | caseDetail | - | - | - |
+| 服务团队 `/staff`、`/staff/[id]` | staffList / staffDetail | - | - | - |
+| 攻略列表 `/articles`、攻略详情 `/articles/[id]` | articleList / articleDetail | Article（详情） | title/description/keywords/image/breadcrumbs | 无结果时 noindex |
+| 套餐 `/packages`、`/packages/[id]` | packages / packageDetail | - | - | - |
+| 商品列表 `/product-list` | productList | - | categoryData/searchQuery | 商城入口默认关闭 |
+| 商品详情 `/product/[id]` | productDetail | Product | product/price/currency/availability/brand/breadcrumbs | 没有真实评分时不输出 aggregateRating |
+| 秒杀 `/seckill`、拼团 `/combination`、砍价 `/bargin`、优惠券 `/coupon` | seckill / combination / bargain / coupon | - | - | - |
+| 隐私 `/privacy`、条款 `/terms` | privacy / terms | - | - | - |
 | 用户中心 `/user/*` | - | - | noIndex（自动） | - |
 | 登录 `/login` | - | - | noIndex（自动） | - |
+
+routeKey 的清单以 `config/seo.config.ts` 为准；各页实际传入的字段看页面里的 `useSEO` 调用。
 
 ### C. 反模式清单（从 ISSUES 提炼）
 
