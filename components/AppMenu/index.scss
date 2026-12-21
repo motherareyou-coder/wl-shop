@@ -679,7 +679,9 @@
 	.submenu__product-group-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--iw-gutter); }
 	.header-product-item--photo {
 		background: transparent;
-		border-radius: var(--iw-r-card);
+		/* 文字与图片齐边，圆角只用于图片，避免裁掉末行首字母。 */
+		border-radius: 0;
+		overflow: visible;
 		&:hover { color: var(--iw-brand); box-shadow: none; }
 		.header-product-item__image { flex: none; border-radius: var(--iw-r-card); }
 		.header-product-item__title { margin: var(--iw-space-3) 0 0; font-size: var(--iw-small); font-weight: var(--iw-medium); }

@@ -75,6 +75,12 @@ def check_home(page, posts):
         categories.first.hover()
         panel = page.locator(".navigation-submenu")
         expect(panel).to_have_class(re.compile("navigation-submenu--open"))
+        # A rounded card can clip the first letter without causing horizontal overflow.
+        cards = panel.locator(".header-product-item--photo:visible")
+        assert cards.evaluate_all("""cards => cards.every(card => {
+            const style = getComputedStyle(card)
+            return style.overflow === 'visible' || style.borderBottomLeftRadius === '0px'
+        })"""), "Travel menu cuts off the lower left of a photo caption"
         page.keyboard.press("Escape")
         expect(panel).not_to_have_class(re.compile("navigation-submenu--open"))
     hero = page.locator(".hero")
