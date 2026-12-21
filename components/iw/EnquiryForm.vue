@@ -24,6 +24,7 @@ const submitted = ref(false)
 const failed = ref(false)
 const attempted = ref(false)
 const today = ref('')
+const invalidDates = reactive({ start: false, end: false })
 const budgetOptions = ['Under $1,500', '$1,500-3,000', '$3,000-6,000', '$6,000+']
 const languages = computed(() => Array.from({ length: 6 }, (_, i) => t(`travel.companion.langOpts[${i}]`)))
 const help = computed(() => props.full
@@ -110,7 +111,7 @@ async function submit() {
 	updateToday()
 	attempted.value = true
 	failed.value = false
-	if (Object.values(errors.value).some(Boolean)) {
+	if (invalidDates.start || invalidDates.end || Object.values(errors.value).some(Boolean)) {
 		await nextTick()
 		formEl.value?.querySelector<HTMLElement>('[aria-invalid=true]')?.focus()
 		return
@@ -202,8 +203,14 @@ async function submit() {
 				</div>
 				<IwInput v-if="full" v-model="form.email" :label="$t('iw.email')" type="email" autocomplete="email" :placeholder="$t('iw.emailHint')" :error="errors.email" required />
 				<IwInput v-model="destination" :wide="!full" :label="$t('iw.destination')" :placeholder="$t('iw.where')" :error="errors.city" required />
-				<IwInput v-model="form.startDate" type="date" :min="today" :label="$t('iw.enquiry.start')" :error="errors.start" required />
-				<IwInput v-model="form.endDate" type="date" :min="form.startDate || today" :label="$t('iw.enquiry.end')" :error="errors.end" :required="!full" />
+				<IwDatePicker
+					v-model="form.startDate" v-model:invalid-entry="invalidDates.start" :min="today" :label="$t('iw.enquiry.start')"
+					:placeholder="$t('travel.custom.startDatePlaceholder')" :error="errors.start" required
+				/>
+				<IwDatePicker
+					v-model="form.endDate" v-model:invalid-entry="invalidDates.end" :min="form.startDate || today" :label="$t('iw.enquiry.end')"
+					:placeholder="$t('travel.custom.endDatePlaceholder')" :error="errors.end" :required="!full"
+				/>
 				<IwInput v-model="form.travelerCount" type="number" min="1" max="50" inputmode="numeric" :label="$t('iw.enquiry.group')" :error="errors.count" required />
 				<label v-if="full" class="iw-field">
 					{{ $t('iw.enquiry.budget') }}

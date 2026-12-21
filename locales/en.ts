@@ -565,6 +565,8 @@ export default {
 			availability: 'We’ll check availability before you book.',
 			cityError: 'Enter a city or region in China.',
 			dateError: 'Select a date.',
+			dateFormat: 'Enter a valid date as YYYY-MM-DD.',
+			leaveBlank: 'Leave blank',
 			past: 'Choose today or a later date.',
 			order: 'Choose an end date on or after your start date.',
 			sizeError: 'Enter a whole number from 1 to 50.',

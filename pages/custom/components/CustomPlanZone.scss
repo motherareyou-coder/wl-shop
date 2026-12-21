@@ -106,68 +106,6 @@
 		.mi-textarea__inner {
 			min-height: 74px;
 		}
-
-		.mi-date-editor {
-			--mi-input-icon-color: var(--iw-brand);
-			/* 浮层定位和表单校验使用外层高度，需与可见输入框一致。 */
-			min-height: 48px;
-		}
-	}
-
-	/* Element Plus 将日历挂到 body。仅在本表单的浮层内使用旅行主题。 */
-	&__calendar.iw {
-		--mi-color-primary: var(--iw-brand);
-		--mi-text-color-primary: var(--iw-brand);
-		--mi-text-color-regular: var(--iw-ink);
-		--mi-text-color-placeholder: var(--iw-muted);
-		--mi-border-color-light: var(--iw-border);
-		--mi-border-color-lighter: var(--iw-border);
-		--mi-border-radius-base: var(--iw-r-card);
-		border-radius: var(--iw-r-card);
-		box-shadow: var(--iw-overlay);
-		font-family: var(--iw-sans);
-
-		.mi-date-picker {
-			/* 为 Popper 两侧各留 5px 及 1px 边框，320px 屏幕仍能排下七列 44px。 */
-			width: min(100vw - 12px, 7 * var(--iw-target) + 2 * var(--iw-space-3));
-			max-height: min(var(--iw-calendar-room, 100dvh), 100dvh - var(--iw-space-4));
-			overflow: auto;
-			overscroll-behavior: contain;
-		}
-		.mi-picker-panel__content {
-			width: min(100%, 7 * var(--iw-target));
-			margin: var(--iw-space-1) auto var(--iw-space-2);
-		}
-		.mi-date-picker__header {
-			display: flex;
-			align-items: center;
-			justify-content: center;
-			padding: var(--iw-space-1) 0 0;
-		}
-		.mi-date-picker__prev-btn { display: flex; margin-right: auto; }
-		.mi-date-picker__next-btn { display: flex; margin-left: auto; }
-		.mi-date-picker__header-label, .mi-picker-panel__icon-btn {
-			display: inline-grid;
-			place-items: center;
-			min-width: var(--iw-target);
-			min-height: var(--iw-target);
-			padding: 0;
-			margin: 0;
-			font: var(--iw-medium) var(--iw-small)/1.4 var(--iw-sans);
-		}
-		table { font-size: var(--iw-small); }
-		.mi-date-table td { height: var(--iw-target); padding: 0; }
-		.mi-date-table td .mi-date-table-cell { height: var(--iw-target); padding: var(--iw-space-1) 0; }
-		.mi-date-table td .mi-date-table-cell__text {
-			width: calc(var(--iw-target) - var(--iw-space-2));
-			height: calc(var(--iw-target) - var(--iw-space-2));
-			line-height: calc(var(--iw-target) - var(--iw-space-2));
-		}
-		:is(button, [role=button], td):focus-visible {
-			outline: 2px solid var(--iw-focus);
-			outline-offset: -2px;
-			box-shadow: none;
-		}
 	}
 
 	&__card-title {

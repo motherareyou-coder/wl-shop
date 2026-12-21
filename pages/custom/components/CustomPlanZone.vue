@@ -87,29 +87,6 @@ function emptyForm() {
 }
 const form = reactive(emptyForm())
 const selectedAddons = ref<string[]>([])
-// Popper 选择上下方向前先用实际可用空间限高。短屏滚动月份面板，保持输入框可见。
-interface CalendarState {
-	elements: { reference: Pick<Element, 'getBoundingClientRect'>, popper: HTMLElement }
-	rects: { popper: { height: number } }
-}
-function sizeCalendar({ state }: { state: CalendarState }) {
-	const { reference, popper } = state.elements
-	const anchor = reference.getBoundingClientRect()
-	const viewport = window.visualViewport
-	const top = viewport?.offsetTop || 0
-	const bottom = top + (viewport?.height || window.innerHeight)
-	const above = anchor.top - top
-	const below = bottom - anchor.bottom
-	const height = Math.max(1, Math.floor(Math.max(above, below)) - 20)
-	popper.style.setProperty('--iw-calendar-room', `${height}px`)
-	state.rects.popper.height = popper.offsetHeight
-}
-const calendarOptions = {
-	modifiers: [
-		{ name: 'calendarRoom', enabled: true, phase: 'beforeRead' as const, fn: sizeCalendar },
-		{ name: 'preventOverflow', options: { altAxis: true, tether: false } },
-	],
-}
 // 限定公开的行程和选项。只预填可编辑字段，不添加跟踪参数或个人信息。
 const initialQuery = useRoute().query
 const journey = getPackage(initialQuery.journey)
@@ -544,22 +521,7 @@ onBeforeUnmount(() => {
 
 					<div class="plan-form__row">
 						<el-form-item :label="$t('travel.custom.startDate')" prop="startDate">
-							<ClientOnly>
-								<el-date-picker
-									v-model="form.startDate"
-									type="date"
-									value-format="YYYY-MM-DD"
-									popper-class="iw plan-form__calendar"
-									:popper-options="calendarOptions"
-									:show-arrow="false"
-									:placeholder="$t('travel.custom.startDatePlaceholder')"
-									style="width:100%"
-									@keydown.enter.prevent
-								/>
-								<template #fallback>
-									<input class="iw-input" type="date" disabled :aria-label="$t('travel.custom.startDate')">
-								</template>
-							</ClientOnly>
+							<IwDatePicker v-model="form.startDate" :placeholder="$t('travel.custom.startDatePlaceholder')" />
 						</el-form-item>
 						<el-form-item :label="$t('travel.custom.travelerCount')" prop="people">
 							<el-input

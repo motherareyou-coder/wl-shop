@@ -35,7 +35,8 @@
 | IwPageIntro、IwSection | 页面 H1 与内容 H2。前者可选插图和斜体，后者可选 paper、mist、sand 分区及更多链接 |
 | IwCard、IwStaffCard | 整卡链接。media 插槽放图片，默认槽放说明。人员无头像时使用 IwPortrait 的城市风景与姓名缩写。指定人员按钮与资料链接同级。行程和攻略复用 TripCard 与 GuideCard |
 | IwBreadcrumb | 公开详情由页面传入 items，与 route.meta.breadcrumb 共用数据。小屏保留首页与列表入口，长标题在正文完整展示 |
-| IwService、IwEnquiryForm | 场景、城市和人员偏好在表单可见。两种询价保留各自的接口、日期必填规则和成功跳转。日期、数字、搜索框复用 IwInput |
+| IwService、IwEnquiryForm | 场景、城市和人员偏好在表单可见。两种询价保留各自的接口、日期必填规则和成功跳转。数字和搜索框复用 IwInput |
+| [IwDatePicker](../../../components/iw/DatePicker.vue) | 三种旅行询单共用。日期值为 `YYYY-MM-DD`，清空为空串。起止日用 `min` 约束本地日期，独立字段传入 label、placeholder、error 和必填状态，用 `v-model:invalid-entry` 拦截格式错误。定制页沿用 el-form-item 的标签和校验 |
 | IwTeamCta、IwGuideCta | 团队的两种服务入口与攻略的定制入口。避免将业务跳转放进通用 IwSection |
 | IwMoments、IwFaq | 动态由成员编号和关联用户编号驱动。问答使用原生 details 和 summary，首页的结构化数据和展示内容同源 |
 | IwRail | 宽屏沿用公共卡片网格，≤720px 横滑和首末按钮。提供 label，避免整页横滑 |

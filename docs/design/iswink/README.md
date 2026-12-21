@@ -86,7 +86,7 @@ definePageMeta({ layout: 'travel' })
 | 攻略筛选 | 选项数含全部。超过 6 项用带标签的单选下拉，较短列表保留 IwChoices。分类 ID 写入 URL，刷新和后退可恢复 | [手机筛选](./filter-reference.jpg) · [正式列表](../../../pages/articles/index.vue) |
 | 语言 | 沿用 Nuxt i18n 启用清单。只有一种站点语言时不显示切换器。旅行服务语言筛选、意向选择独立保留 | [LanguageSelect](../../../components/LanguageSelect.vue) |
 | 旅行定制 | 用暖白底和细线分隔表单、示例行程与四步流程。输入框与未选项用白底，选中项用品牌绿底白字。雾色留给常见问题区 | [定制表单](./custom-form-reference.png) · [CustomPlanZone](../../../pages/custom/components/CustomPlanZone.vue) |
-| 日期 | 原生日期继续使用 IwInput。定制表单使用局部主题的 Element Plus 日历。锚点与可见框同高，错误提示允许换行，窄屏不能横向溢出 | [手机日历](./calendar-reference.png) · [短屏日历](./calendar-short.jpg) · [控件复测](../../release/UI-CONTROLS.md) |
+| 日期 | 三种旅行询单复用 IwDatePicker。使用站点语言提示和青绿图标，日期框高 48px，日期格至少 44px。生日和账单筛选保留 IwInput 原生日期 | [起止日期](./enquiry-dates.png) · [手机日历](./calendar-reference.png) · [短屏日历](./calendar-short.jpg) · [控件复测](../../release/UI-CONTROLS.md) |
 
 用户协议与隐私说明复用 [IwPolicy](../../../components/iw/Policy.vue) 的目录、正文和联系区。询单使用 [IwPrivacyNote](../../../components/iw/PrivacyNote.vue)，点击隐私入口在新标签页阅读，保留原表单。小屏日历优先保留输入框，月份放不下时允许面板内部滚动。
 

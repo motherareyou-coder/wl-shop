@@ -115,6 +115,35 @@ def check_enquiry_position(page):
     }""", timeout=5000)
 
 
+def check_calendar(page, date):
+    original = page.viewport_size
+    date.click()
+    expect(page.locator(".iw-calendar .mi-date-picker:visible")).to_be_visible()
+    page.keyboard.press("Escape")
+    for width, height in [(320, 610), (640, 320)]:
+        page.set_viewport_size(dict(width=width, height=height))
+        date.evaluate("el => el.scrollIntoView({block: 'center', behavior: 'instant'})")
+        date.click()
+        panel = page.locator(".iw-calendar .mi-date-picker:visible")
+        expect(panel).to_be_visible()
+        page.wait_for_function("""field => {
+            const a = field.closest('.mi-date-editor').getBoundingClientRect()
+            const b = document.getElementById(field.getAttribute('aria-controls')).querySelector('.mi-date-picker').getBoundingClientRect()
+            return b.height > 80 && b.top >= -1 && b.bottom <= innerHeight + 1 &&
+                b.left >= -1 && b.right <= innerWidth + 1 && (a.bottom < b.top || b.bottom < a.top)
+        }""", arg=date.element_handle(), timeout=5000)
+        page.keyboard.press("Escape")
+        expect(date).to_be_focused()
+    page.set_viewport_size(original)
+
+
+def enter_date(field, value):
+    field.click()
+    field.fill(value)
+    field.press("Enter")
+    expect(field).to_have_value(value)
+
+
 def check_custom(page, posts):
     check_layout(page, "custom", 1158, 909)
     form = page.locator(".plan-form__card")
@@ -132,23 +161,7 @@ def check_custom(page, posts):
     fields = form.locator("input:not([type=checkbox])")
     city, date, people, email = [fields.nth(i) for i in range(4)]
     submit = form.locator(".plan-form__submit")
-    date.click()
-    expect(page.locator(".mi-date-picker").first).to_be_visible()
-    page.keyboard.press("Escape")
-    for width, height in [(320, 610), (640, 320)]:
-        page.set_viewport_size(dict(width=width, height=height))
-        date.evaluate("el => el.scrollIntoView({block: 'center', behavior: 'instant'})")
-        date.click()
-        panel = page.locator(".plan-form__calendar .mi-date-picker:visible")
-        expect(panel).to_be_visible()
-        page.wait_for_function("""() => {
-            const a = document.querySelector('.plan-form__card .mi-date-editor').getBoundingClientRect()
-            const b = document.querySelector('.plan-form__calendar .mi-date-picker').getBoundingClientRect()
-            return b.height > 80 && b.top >= -1 && b.bottom <= innerHeight + 1 &&
-                b.left >= -1 && b.right <= innerWidth + 1 && (a.bottom < b.top || b.bottom < a.top)
-        }""", timeout=5000)
-        page.keyboard.press("Escape")
-        expect(date).to_be_focused()
+    check_calendar(page, date)
     page.set_viewport_size({"width": 1440, "height": 900})
     submit.click()
     expect(form.locator(".is-error").first).to_be_visible()
@@ -159,9 +172,7 @@ def check_custom(page, posts):
 
     page.set_viewport_size({"width": 390, "height": 844})
     city.fill("Guilin")
-    date.click()
-    date.fill("2099-03-01")
-    date.press("Enter")
+    enter_date(date, "2099-03-01")
     email.fill("check@example.invalid")
     groups = form.locator(".plan-form__group")
     for index in range(3):
@@ -200,9 +211,7 @@ def check_custom(page, posts):
     expect(form.locator(".plan-form__pill--on")).to_have_count(0)
     expect(form.locator("input[type=checkbox]")).not_to_be_checked()
     city.fill("Beijing")
-    date.click()
-    date.fill("2099-04-01")
-    date.press("Enter")
+    enter_date(date, "2099-04-01")
     email.fill("another@example.invalid")
     submit.click()
     expect(success).to_be_visible()
@@ -232,7 +241,16 @@ def check_service(page, posts, full):
         expect(form.locator(".activity")).to_have_count(0)
         page.locator(".scene").first.click()
     city = form.locator("input[type=text]").first
-    dates = form.locator("input[type=date]")
+    dates = form.locator(".iw-date input")
+    expect(dates).to_have_count(2)
+    start, end = dates.nth(0), dates.nth(1)
+    for field, hint, required in [(start, "Select start date", True), (end, "Select end date", not full)]:
+        expect(field).to_have_attribute("type", "text")
+        expect(field).to_have_attribute("placeholder", hint)
+        expect(field).to_have_js_property("required", required)
+        expect(field).to_have_accessible_name(hint.removeprefix("Select ").capitalize())
+        check_calendar(page, field)
+    assert not posts
     submit = form.locator("button[type=submit]")
     if not full:
         form.locator(".check").last.click()
@@ -241,7 +259,7 @@ def check_service(page, posts, full):
         form.get_by_label("English", exact=True).check()
         form.get_by_label("Local guiding", exact=True).check()
         form.locator("textarea").first.fill("Old town in the morning")
-        dates.nth(0).fill("2099-03-01")
+        enter_date(start, "2099-03-01")
         page.set_viewport_size({"width": 390, "height": 844})
         submit.click()
         expect(page).to_have_url(re.compile(r"/login\?redirect=.*companion"), timeout=20000)
@@ -255,9 +273,10 @@ def check_service(page, posts, full):
         expect(form.locator(".activity")).to_contain_text("Cultural walks")
         expect(form.locator("textarea").first).to_have_value("Old town in the morning")
         submit.click()
-        expect(dates.nth(1)).to_have_attribute("aria-invalid", "true")
+        expect(start).to_have_value("2099-03-01")
+        expect(end).to_have_attribute("aria-invalid", "true")
         assert not posts
-        dates.nth(1).fill("2099-03-01")
+        enter_date(end, "2099-03-01")
         submit.click()
         expect(page.locator(".success a")).to_have_attribute("href", "/en/user/my-travel?tab=escort")
         assert posts == [{
@@ -275,13 +294,29 @@ def check_service(page, posts, full):
     expect(city).to_have_value("Beijing")
     expect(page.locator("#destinations button.iw-card").first).to_have_attribute("aria-pressed", "true")
     form.locator("input[type=email]").fill("ui-check@example.invalid")
-    dates.nth(0).fill("2099-02-02")
-    dates.nth(1).fill("2099-02-01")
+    end.click()
+    end.fill("2099-09-31")
+    end.press("Enter")
+    expect(end).to_have_value("")
+    expect(end).to_have_accessible_description("Enter a valid date as YYYY-MM-DD.")
+    form.get_by_role("button", name="Leave blank").click()
+    expect(end).to_have_attribute("aria-invalid", "false")
+    # The calendar blocks earlier days. Changing the start after picking the end can still invert the range.
+    enter_date(end, "2099-02-01")
+    enter_date(start, "2099-02-02")
     form.locator("input[type=number]").fill("51")
     submit.click()
     expect(form.locator("[aria-invalid=true]")).to_have_count(2)
     assert not posts
-    dates.nth(1).fill("2099-02-05")
+    expect(end).to_have_attribute("aria-invalid", "true")
+    expect(end).to_have_accessible_description("Choose an end date on or after your start date.")
+    end.click()
+    days = page.locator(".iw-calendar .mi-date-picker:visible td.available")
+    expect(days.get_by_text("1", exact=True)).to_have_count(0)
+    expect(days.get_by_text("2", exact=True)).to_be_visible()
+    days.get_by_text("5", exact=True).click()
+    expect(end).to_have_value("2099-02-05")
+    expect(end).to_have_attribute("aria-invalid", "false")
     form.locator("input[type=number]").fill("2")
     form.locator("select").select_option(index=1)
     form.get_by_label("English", exact=True).check()
