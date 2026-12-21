@@ -88,7 +88,7 @@ definePageMeta({ layout: 'travel' })
 | 旅行定制 | 用暖白底和细线分隔表单、示例行程与四步流程。输入框与未选项用白底，选中项用品牌绿底白字。雾色留给常见问题区 | [定制表单](./custom-form-reference.png) · [CustomPlanZone](../../../pages/custom/components/CustomPlanZone.vue) |
 | 日期 | 三种旅行询单复用 IwDatePicker。使用站点语言提示和青绿图标，日期框高 48px，日期格至少 44px。生日和账单筛选保留 IwInput 原生日期 | [起止日期](./enquiry-dates.png) · [手机日历](./calendar-reference.png) · [短屏日历](./calendar-short.jpg) · [控件复测](../../release/UI-CONTROLS.md) |
 
-用户协议与隐私说明复用 [IwPolicy](../../../components/iw/Policy.vue) 的目录、正文和联系区。询单使用 [IwPrivacyNote](../../../components/iw/PrivacyNote.vue)，点击隐私入口在新标签页阅读，保留原表单。小屏日历优先保留输入框，月份放不下时允许面板内部滚动。
+用户协议与隐私说明复用 [IwPolicy](../../../components/iw/Policy.vue)。[面包屑、标题和目录](./policy-reference.png) 共享左边线，标题下用细线分隔正文。仅在宽度超过 1024px 且高度超过 640px 时让章节目录吸顶。目录样式限定到 `.policy-toc`，避免影响同为 nav 的面包屑。询单使用 [IwPrivacyNote](../../../components/iw/PrivacyNote.vue)，点击隐私入口在新标签页阅读，保留原表单。小屏日历优先保留输入框，月份放不下时允许面板内部滚动。
 
 路由决定当前选项时，服务端输出须在对应的 `option` 上体现 `selected`。可对照[商品分类与排序](../../../pages/product-list/index.vue)。同时验收直达、刷新、站内切换和从详情返回，检查筛选值与结果一致。
 

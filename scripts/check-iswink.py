@@ -42,6 +42,22 @@ def check_layout(page, name, width, height):
         return [document.documentElement.scrollWidth - w, bad.map(el => el.className)]
     }""")
     assert overflow[0] <= 1 and not overflow[1], (name, width, overflow)
+    if name in ("privacy", "terms"):
+        layout = page.locator("main article").evaluate("""article => {
+            const trail = article.querySelector('.trail')
+            const intro = article.querySelector('.intro')
+            const toc = article.querySelector('.policy nav')
+            const lefts = [trail, intro.querySelector('h1'), toc].map(el => el.getBoundingClientRect().left)
+            return {
+                overlap: trail.getBoundingClientRect().bottom - intro.getBoundingClientRect().top,
+                offset: Math.max(...lefts) - Math.min(...lefts),
+                trail: getComputedStyle(trail).position,
+                toc: getComputedStyle(toc).position
+            }
+        }""")
+        assert layout["overlap"] <= 1 and layout["offset"] <= 1, (name, width, layout)
+        assert layout["trail"] == "static", (name, width, layout)
+        assert layout["toc"] == ("sticky" if width > 1024 and height > 640 else "static"), (name, width, layout)
     if name in ("companion", "full"):
         # An accidentally unstyled grid child can be only one column wide without overflowing the page.
         layout = page.locator(".enquiry form").evaluate("""form => {
@@ -526,6 +542,10 @@ def run(args):
             if name in ("home", "full", "companion", "custom"):
                 expect(page.locator('main form .privacy-note a[href="/en/privacy"]')).to_be_visible()
             if name in ("terms", "privacy"):
+                check_layout(page, name, 1158, 909)
+                page.evaluate("window.scrollTo({ top: 420, behavior: 'instant' })")
+                expect(page.locator("main .trail")).not_to_be_in_viewport()
+                page.evaluate("window.scrollTo({ top: 0, behavior: 'instant' })")
                 expect(page.locator("main .policy")).to_be_visible()
                 expect(page.locator("main .policy")).to_have_css("display", "grid")
                 expect(page.locator("main .policy nav a").first).to_have_css("display", "flex")

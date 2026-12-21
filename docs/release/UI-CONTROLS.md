@@ -1,5 +1,11 @@
 # A · 导航、分类、日期和语言复测
 
+## 12 月 21 日 · 隐私政策与用户协议
+
+在 1158×909 复现面包屑误用章节目录的吸顶样式。面包屑底边在 156px，标题区从 140px 开始，滚动后面包屑覆盖正文。新版本将两者交界对齐在 140px，面包屑随页面滚出，仅保留桌面章节目录吸顶。[修复后首屏](../design/iswink/policy-reference.png)。
+
+本机生产构建 `.cache/iswink-policy-ready` 在 Chromium、WebKit 复测两页各 15 种视口，覆盖 320 至 1921px、平板横竖屏及 1025×640 和 1025×641 的吸顶切换。390 和 1158px 下逐项点击隐私政策 7 个、用户协议 6 个目录链接，确认章节标题均可见。已将对齐、重叠和滚动检查加入 [回归脚本](../../scripts/check-iswink.py)。浏览器拦截写请求，未测试真机或公开站点。
+
 ## 12 月 21 日 · 旅行询单日期
 
 英文页在中文浏览器中曾显示系统的“年/月/日”。一站式服务、当地陪同和定制页现共用 [IwDatePicker](../../components/iw/DatePicker.vue)。[原批注位置](../design/iswink/enquiry-dates.png)、[结束日展开](../design/iswink/enquiry-calendar.png)和[手机选日](../design/iswink/enquiry-mobile.png)可用于视觉复查。生日和账单筛选仍使用原生日期。

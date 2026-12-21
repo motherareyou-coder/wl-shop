@@ -23,11 +23,11 @@ useSEO({
 </script>
 
 <template>
-	<article>
+	<article class="iw-container policy-page">
 		<IwBreadcrumb :items="[{ label: title }]" />
 		<IwPageIntro :label="t('policies.label')" :title="title" :lead="t(`${base}.lead`)" />
-		<div class="iw-container policy">
-			<nav :aria-label="t('policies.contents')">
+		<div class="policy">
+			<nav class="policy-toc" :aria-label="t('policies.contents')">
 				<p class="iw-label">
 					{{ t('policies.contents') }}
 				</p>
@@ -66,17 +66,46 @@ useSEO({
 </template>
 
 <style scoped>
-.policy { display: grid; grid-template-columns: minmax(210px, 23rem) minmax(0, 66ch); justify-content: center; align-items: start; gap: clamp(32px, 6vw, 108px); padding-block: calc(var(--iw-section) * .65) var(--iw-section); }
-nav, .contact { background: var(--iw-mist); border-radius: var(--iw-r-card); padding: var(--iw-padding); }
-nav { position: sticky; top: calc(var(--header-height, 80px) + var(--iw-space-4)); }
-.iw-label { margin-bottom: var(--iw-space-3); }
+.policy-page {
+	--contents-width: min(31vw, 23rem);
+	--policy-gap: clamp(32px, 6vw, 108px);
+	max-width: calc(var(--contents-width) + var(--policy-gap) + 66ch);
+}
+.policy-page .trail, .policy-page :deep(.intro .iw-container) { width: 100%; }
+.policy-page .intro {
+	--iw-display: clamp(2rem, 4.3vw, 3.25rem);
+	width: 100%;
+	background: transparent;
+	border-radius: 0;
+	border-bottom: 1px solid var(--iw-border);
+}
+.policy-page :deep(.intro .copy) { padding-block: var(--iw-gutter) var(--iw-padding); }
+.policy {
+	display: grid;
+	grid-template-columns: var(--contents-width) minmax(0, 1fr);
+	align-items: start;
+	gap: var(--policy-gap);
+	padding-block: var(--iw-padding) var(--iw-section);
+}
+/* 面包屑同样是 nav，只有章节目录随正文吸顶。 */
+.policy-toc, .contact { background: var(--iw-mist); border-radius: var(--iw-r-card); padding: var(--iw-padding); }
+.policy-toc { position: sticky; top: calc(var(--header-height, 80px) + var(--iw-space-4)); }
+.policy-toc .iw-label { margin-bottom: var(--iw-space-3); }
 a { display: flex; align-items: center; min-height: var(--iw-target); color: var(--iw-brand); overflow-wrap: anywhere; }
-nav a { padding-block: var(--iw-space-2); border-top: 1px solid var(--iw-border); font-size: var(--iw-small); }
+.policy-toc a { padding-block: var(--iw-space-2); border-top: 1px solid var(--iw-border); font-size: var(--iw-small); }
 a:hover, .contact a { text-decoration: underline; text-underline-offset: 4px; }
 section { scroll-margin-top: calc(var(--header-height, 80px) + var(--iw-space-6)); }
 section + section { margin-top: var(--iw-space-10); }
 section p { margin-top: var(--iw-space-4); line-height: 1.8; overflow-wrap: anywhere; }
 .iw-heading { font-size: clamp(1.5rem, 2.4vw, 2.25rem); }
-@media (max-width: 1024px) { .policy { grid-template-columns: minmax(0, 66ch); } nav { position: static; } }
-@media (max-height: 640px) { nav { position: static; } }
+@media (max-width: 1024px) {
+	.policy-page { max-width: 66ch; }
+	.policy { grid-template-columns: minmax(0, 1fr); gap: var(--iw-space-8); }
+}
+@media (max-width: 720px) {
+	.policy-page .intro { --iw-display: clamp(1.875rem, 9vw, 2.5rem); }
+}
+@media (max-width: 1024px), (max-height: 640px) {
+	.policy-toc { position: static; }
+}
 </style>
