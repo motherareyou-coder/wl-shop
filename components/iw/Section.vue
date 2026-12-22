@@ -2,6 +2,7 @@
 defineOptions({ name: 'IwSection' })
 withDefaults(defineProps<{
 	title: string
+	accent?: string
 	intro?: string
 	to?: string
 	action?: string
@@ -15,7 +16,7 @@ withDefaults(defineProps<{
 			<header class="section-title">
 				<div>
 					<h2 class="iw-heading">
-						{{ title }}
+						{{ title }} <span v-if="accent" class="iw-heading__accent">{{ accent }}</span>
 					</h2>
 					<p v-if="intro">
 						{{ intro }}

@@ -1,13 +1,13 @@
 <script setup lang="ts">
 defineOptions({ name: 'IwFaq' })
-defineProps<{ questions: { q: string, a: string }[] }>()
+defineProps<{ questions: { q: string, a: string }[], accented?: boolean }>()
 </script>
 
 <template>
-	<section class="iw-section">
+	<section class="iw-section" :class="{ 'faq--accented': accented }">
 		<div class="iw-grid iw-container">
 			<h2 class="iw-heading">
-				{{ $t('iw.faq') }}
+				{{ $t('iw.faqTitle') }} <span :class="{ 'iw-heading__accent': accented }">{{ $t('iw.faqAccent') }}</span>
 			</h2>
 			<div class="questions">
 				<details v-for="(item, i) in questions" :key="item.q" name="questions" :open="i === 0">
@@ -28,6 +28,8 @@ summary { display: flex; justify-content: space-between; align-items: center; cu
 summary::-webkit-details-marker { display: none; }
 details[open] svg { transform: rotate(180deg); }
 p { font-size: var(--iw-small); margin: 0 0 20px; }
+.faq--accented details[open] summary, .faq--accented summary svg { color: var(--iw-brand); }
+.faq--accented p { font-size: .9375rem; }
 @media (max-width: 1024px) {
 	h2, .questions { grid-column: 1/-1; }
 }

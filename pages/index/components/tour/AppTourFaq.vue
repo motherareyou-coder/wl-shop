@@ -22,5 +22,5 @@ useHead({
 </script>
 
 <template>
-	<IwFaq id="faq" :questions="questions" />
+	<IwFaq id="faq" :questions="questions" accented />
 </template>

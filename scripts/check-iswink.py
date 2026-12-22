@@ -42,6 +42,25 @@ def check_layout(page, name, width, height):
         return [document.documentElement.scrollWidth - w, bad.map(el => el.className)]
     }""")
     assert overflow[0] <= 1 and not overflow[1], (name, width, overflow)
+    if name == "home":
+        # Global list resets and the default SVG size can hide content without overflowing the page.
+        hierarchy = page.evaluate("""() => {
+            const css = selector => getComputedStyle(document.querySelector(selector))
+            const size = selector => parseFloat(css(selector).fontSize)
+            const chat = css('.example header svg')
+            const numbers = [...document.querySelectorAll('.steps li > span')]
+            const accents = [...document.querySelectorAll('main h2 .iw-heading__accent')]
+            const brand = chat.backgroundColor
+            return {
+                chatVisible: parseFloat(chat.width) - parseFloat(chat.paddingInlineStart) - parseFloat(chat.paddingInlineEnd) >= 20,
+                numbered: numbers.map(el => el.innerText).join(' ') === '01 02 03 04'
+                    && numbers.every(el => el.offsetWidth > 0 && getComputedStyle(el).color === brand),
+                service: size('.plans strong') > size('.plans small'),
+                steps: size('.steps strong') > size('.steps small'),
+                accents: accents.length === 3 && accents.every(el => getComputedStyle(el).color === brand)
+            }
+        }""")
+        assert all(hierarchy.values()), (name, width, hierarchy)
     if name in ("privacy", "terms"):
         layout = page.locator("main article").evaluate("""article => {
             const trail = article.querySelector('.trail')
@@ -125,6 +144,8 @@ def check_home(page, posts):
         expect(page.locator(".steps a")).to_have_attribute("href", "/en/" + route)
     page.locator("#faq summary").nth(1).click()
     expect(page.locator("#faq details").nth(1).locator("p")).to_be_visible()
+    expect(page.locator("#faq details[open] summary")).to_have_css(
+        "color", page.locator("#faq .iw-heading__accent").evaluate("el => getComputedStyle(el).color"))
     form = page.locator("main form")
     submit = form.locator("button[type=submit]")
     submit.click()

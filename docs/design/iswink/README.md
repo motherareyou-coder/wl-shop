@@ -51,7 +51,7 @@ definePageMeta({ layout: 'travel' })
 | 角色 | 类名 | 规则 |
 | --- | --- | --- |
 | 首屏标题 | `.iw-display` | Manrope 575，英文短语由 `em` 切换为 Newsreader Italic 400。每页一处 |
-| 章节标题 | `.iw-heading` | Manrope 620，通常为 h2 |
+| 章节标题 | `.iw-heading` | Manrope 620，通常为 h2。可用 `.iw-heading__accent` 给关键词加品牌绿，字重和字号不变 |
 | 卡片标题 | `.iw-title` | Manrope 620，允许自然换行 |
 | 引导文案 | `.iw-lead` | 16–20 px。正文基准 16 px / 1.65 |
 | 辅助信息 | `--iw-small`、`.iw-label` | 14 px 用于说明，12 px 标注短类别。长文与重要操作不缩成角标 |

@@ -25,7 +25,7 @@ const plan = computed(() => packages[active.value])
 			<div class="iw-container iw-grid split">
 				<div class="iw-panel example">
 					<header>
-						<IwIcon name="chat" />
+						<IwIcon class="example__icon" name="chat" />
 						<div>
 							<strong>{{ $t('iw.match') }}</strong>
 							<small>{{ $t('iw.example') }}</small>
@@ -81,8 +81,9 @@ const plan = computed(() => packages[active.value])
 					</button>
 				</div>
 				<div class="iw-panel steps" aria-live="polite">
-					<ol>
+					<ol role="list">
 						<li v-for="i in 4" :key="i">
+							<span aria-hidden="true">0{{ i }}</span>
 							<strong>{{ $t(`tour.companion.packages.steps.${plan.key}.step${i}Title`) }}</strong>
 							<small>{{ $t(`tour.companion.packages.steps.${plan.key}.step${i}Desc`) }}</small>
 						</li>
@@ -106,7 +107,7 @@ const plan = computed(() => packages[active.value])
 .iw-action { margin-top: 24px; }
 .example { padding: var(--iw-space-6); }
 header { display: flex; align-items: center; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--iw-border); }
-header svg { width: 44px; height: 44px; padding: 10px; background: var(--iw-brand); color: var(--iw-paper); border-radius: 50%; }
+.example .example__icon { width: var(--iw-target); height: var(--iw-target); padding: 10px; background: var(--iw-brand); color: var(--iw-paper); border-radius: 50%; }
 small { display: block; font: var(--iw-regular) var(--iw-small)/1.55 var(--iw-sans); margin-top: 4px; color: var(--iw-muted); }
 .bubbles, .plans { display: grid; gap: 14px; }
 .bubbles { padding: 20px 0; }
@@ -117,11 +118,13 @@ small { display: block; font: var(--iw-regular) var(--iw-small)/1.55 var(--iw-sa
 .plans { padding-right: 7%; }
 .plans button { width: 100%; justify-content: start; padding: var(--iw-space-6); text-align: left; gap: 18px; }
 .plans svg { color: var(--iw-brand); width: 24px; height: 24px; }
+.plans strong { display: block; font-size: 1.0625rem; font-weight: var(--iw-bold); }
 .radio { width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--iw-control-border); flex: none; margin-left: auto; }
 [aria-pressed=true] .radio { background: var(--iw-brand); border: 4px solid var(--iw-surface); outline: 1px solid var(--iw-brand); }
-.steps ol { display: grid; gap: 16px; list-style: decimal-leading-zero; padding-left: 26px; font-size: var(--iw-small); }
-li { padding-left: 8px; }
-li::marker { color: var(--iw-brand); }
+.steps ol { display: grid; gap: 19px; }
+.steps li { display: grid; grid-template-columns: 2rem minmax(0, 1fr); }
+.steps li > span { grid-row: span 2; font: var(--iw-bold) var(--iw-small)/1.55 var(--iw-sans); color: var(--iw-brand); font-variant-numeric: tabular-nums; }
+.steps strong { font-size: var(--iw-body); line-height: 1.35; font-weight: var(--iw-bold); }
 .steps .iw-action { width: 100%; }
 @media (max-width: 1024px) {
 	.intro, .plans { padding: 0; }
@@ -132,5 +135,6 @@ li::marker { color: var(--iw-brand); }
 	.split { row-gap: 24px; }
 	.split > * { grid-column: 1/-1; }
 	.intro { grid-row: 1; }
+	.plans small { font-size: .8125rem; }
 }
 </style>

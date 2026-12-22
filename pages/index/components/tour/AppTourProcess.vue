@@ -68,17 +68,17 @@ useHead({
 
 <style scoped>
 li { position: relative; }
-li:not(:last-child)::after { content: ''; position: absolute; left: 56px; right: -8px; top: 22px; border-top: 1px dashed var(--iw-control-border); }
-span { display: grid; place-items: center; color: var(--iw-brand); width: 44px; height: 44px; border: 1px solid var(--iw-control-border); border-radius: 50%; }
+li:not(:last-child)::after { content: ''; position: absolute; left: 58px; right: 0; top: 23px; border-top: 1px solid var(--iw-border); }
+span { display: grid; place-items: center; color: var(--iw-brand); font-weight: var(--iw-medium); width: 46px; height: 46px; border: 1px solid currentColor; border-radius: 50%; }
 h3 { margin: 16px 0 8px; }
 p { font-size: var(--iw-small); }
-@media (max-width: 1024px) {
+@media (min-width: 721px) and (max-width: 1024px) {
 	li:nth-child(2)::after { display: none; }
 }
 @media (max-width: 720px) {
 	li { padding-left: 60px; }
 	h3 { margin-top: 0; }
 	span { position: absolute; left: 0; }
-	li::after { display: none; }
+	li:not(:last-child)::after { left: 23px; top: 51px; bottom: -10px; border-top: 0; border-left: 1px solid var(--iw-border); }
 }
 </style>

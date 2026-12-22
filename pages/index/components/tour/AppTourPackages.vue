@@ -3,6 +3,7 @@ import { destinationPhotos } from '~/config/destinations'
 import { tourPackages } from '~/config/tour-packages'
 
 defineOptions({ name: 'AppTourPackages' })
+const { t } = useI18n()
 
 // 特色路线：从行程库里按关键词挑 4 条旗舰路线，卡片直接链到对应的行程详情。
 // 用关键词匹配而不是写死编号：后台删改行程后不会留下死链，匹配不到时指向可定制的路线参考。
@@ -39,27 +40,33 @@ const routes = flagshipRoutes.map((route) => {
 	const trip = trips.find(t => route.keywords.some(k => String(t?.title || '').includes(k)))
 	const key = route.key === 'jiangnan' ? 'hangzhou' : route.key
 	const outline = tourPackages.find(item => item.key === key)
+	const photo = destinationPhotos.find(item => item.key === key)
+	// 行程标题通常为「目的地 · 途经地 · 天数」。长介绍留在详情页，首页展示同一条行程的途经地。
+	const title = String(trip?.title || '')
+	const parts = title.split('·').map(part => part.trim())
+	const stops = parts.slice(1, -1).join(' · ')
+	const summary = stops || String(trip?.introduction || '').trim()
 	return {
 		...route,
 		slug: outline?.slug,
-		photo: destinationPhotos.find(photo => photo.key === key),
+		photo,
 		id: trip?.id || 0,
-		picUrl: trip?.picUrl || destinationPhotos.find(photo => photo.key === key)?.photo || '',
-		// 匹配到行程就用行程库里的标题和概览；没有就用语言包里的兜底文案
-		title: trip?.title || '',
-		introduction: trip?.introduction || '',
+		picUrl: trip?.picUrl || photo?.photo || '',
+		title,
+		destination: parts[0],
+		summary: trip?.id ? summary : t(`journeys.places.${key}.stops`),
 		days: trip?.days || route.fallbackDays,
 	}
 })
 </script>
 
 <template>
-	<IwSection :title="$t('iw.signature')" :intro="$t('iw.signatureIntro')" :to="$path('/packages')" :action="$t('journeys.nav')">
-		<IwRail :label="$t('iw.signature')">
+	<IwSection :title="$t('iw.signatureTitle')" :accent="$t('iw.signatureAccent')" :intro="$t('iw.signatureIntro')" :to="$path('/packages')" :action="$t('journeys.nav')">
+		<IwRail :label="[$t('iw.signatureTitle'), $t('iw.signatureAccent')].join(' ')">
 			<IwCard
 				v-for="route in routes" :key="route.key"
 				:to="route.id ? $path(`/case/${route.id}`) : $path(`/packages/${route.slug}`)"
-				:title="route.title.split('·')[0].trim() || $t(`tour.packages.${route.key}.title`)"
+				:title="route.destination || $t(`tour.packages.${route.key}.title`)"
 				:action="route.id ? $t('iw.view') : $t('journeys.cta')"
 			>
 				<template #media>
@@ -67,7 +74,9 @@ const routes = flagshipRoutes.map((route) => {
 					<TripPhoto v-if="route.picUrl" :src="route.picUrl" :alt="route.title || route.photo?.alt || ''" sizes="(max-width: 720px) 90vw, (max-width: 1024px) 50vw, 25vw" />
 					<span class="iw-badge">{{ $t('tour.caseList.daysLabel', { n: route.days }) }}</span>
 				</template>
-				<p>{{ route.introduction || $t(`tour.packages.${route.key}.desc`) }}</p>
+				<p v-if="route.summary">
+					{{ route.summary }}
+				</p>
 			</IwCard>
 		</IwRail>
 	</IwSection>

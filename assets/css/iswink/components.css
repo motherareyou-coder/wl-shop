@@ -9,6 +9,7 @@
 .iw .iw-display { font: 575 var(--iw-display)/1.08 var(--iw-sans); letter-spacing: -.05em; word-spacing: .04em; }
 .iw .iw-display em { font: italic 400 1.13em/1 var(--iw-serif); letter-spacing: -.035em; color: var(--iw-brand); }
 .iw .iw-heading { font: var(--iw-medium) var(--iw-heading)/1.18 var(--iw-sans); letter-spacing: -.037em; word-spacing: .03em; }
+.iw .iw-heading__accent { color: var(--iw-brand); }
 .iw .iw-title { font: var(--iw-medium) var(--iw-title)/1.27 var(--iw-sans); letter-spacing: -.025em; }
 .iw .iw-lead { font: var(--iw-regular) var(--iw-lead)/1.6 var(--iw-sans); text-wrap: pretty; }
 .iw .iw-label { color: var(--iw-brand); font: var(--iw-bold) var(--iw-caption)/1.5 var(--iw-sans); letter-spacing: .14em; text-transform: uppercase; }
