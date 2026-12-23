@@ -1,4 +1,5 @@
 import process from 'node:process'
+import { LEGACY_GUIDE_BY_SLUG, LEGACY_TRIP_BY_SLUG } from './config/legacy-content'
 
 // pages/ 目录下的 components/*.vue 是页面私有组件，*.ts 是工具模块，都不是页面。
 // Nuxt 默认会把 pages 下的 .vue / .ts 全部注册成路由（实测多出 60 多个空页面并进了 sitemap），这里统一剔除
@@ -431,6 +432,20 @@ export default defineNuxtConfig({
 				redirect: { to: '/en', statusCode: 301 },
 			},
 			'/': { redirect: { to: '/en', statusCode: 301 } },
+			// 写死在前端的静态路线页、静态指南页已迁入后台：旧地址 301 到对应的行程 / 攻略详情（对照表在 config/legacy-content.ts），
+			// 保留已有外链和搜索权重；表里没有的旧地址回到列表页
+			...Object.fromEntries(Object.entries(LEGACY_TRIP_BY_SLUG).map(([slug, id]) => [
+				`/en/packages/${slug}`,
+				{ redirect: { to: `/en/case/${id}`, statusCode: 301 } },
+			])),
+			'/en/packages/**': { redirect: { to: '/en/case', statusCode: 301 } },
+			'/packages/**': { redirect: { to: '/en/packages/**', statusCode: 301 } },
+			...Object.fromEntries(Object.entries(LEGACY_GUIDE_BY_SLUG).map(([slug, id]) => [
+				`/en/articles/planning/${slug}`,
+				{ redirect: { to: `/en/articles/${id}`, statusCode: 301 } },
+			])),
+			'/en/articles/planning/**': { redirect: { to: '/en/articles', statusCode: 301 } },
+			'/articles/planning/**': { redirect: { to: '/en/articles/planning/**', statusCode: 301 } },
 			// 设计稿预览页（public/design-preview/*.html）只在本地开发时用来对比方案，
 			// 不该跟着生产构建对外发布：生产环境一律跳回首页
 			...(process.env.NODE_ENV === 'production' ? { '/design-preview/**': { redirect: { to: '/en', statusCode: 301 } } } : {}),

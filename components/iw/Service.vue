@@ -1,7 +1,4 @@
 <script setup lang="ts">
-import tea from '~/assets/images/iswink/chengdu-tea.webp'
-import { destinationPhotos } from '~/config/destinations'
-
 defineOptions({ name: 'IwService' })
 const props = defineProps<{ full?: boolean }>()
 const destination = defineModel<string>('destination', { default: '' })
@@ -28,7 +25,9 @@ onMounted(() => {
 })
 const anchor = props.full ? 'full-form' : 'cp-form'
 const kind = props.full ? 'full' : 'host'
-const hero = props.full ? destinationPhotos.find(p => p.key === 'beijing')?.photo : tea
+// 头图来自后台轮播图（陪同页、全套服务页各一个位置），说明文字来自后台文件表；没有配置时不显示图片
+const hero = await usePageHero(props.full ? BANNER_POSITION.FULL_HERO : BANNER_POSITION.COMPANION_HERO)
+const heroMeta = await useFileMetaMap([hero])
 const ideas = [
 	{ key: 'culture', label: 'guides', icon: 'temple' },
 	{ key: 'business', label: 'work', icon: 'case' },
@@ -58,7 +57,7 @@ function choose(idea: typeof ideas[number]) {
 	<div class="service">
 		<IwPageIntro
 			:label="$t(`iw.service.${kind}Label`)" :title="$t(`iw.service.${kind}Title`)"
-			:accent="$t(`iw.service.${kind}Accent`)" :lead="$t(`iw.service.${kind}Lead`)" :photo="hero"
+			:accent="$t(`iw.service.${kind}Accent`)" :lead="$t(`iw.service.${kind}Lead`)" :photo="hero" :alt="heroMeta[hero]?.alt || ''"
 		>
 			<div ref="primary" class="actions">
 				<IwButton :to="`#${anchor}`" arrow>

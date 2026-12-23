@@ -28,11 +28,15 @@ export interface Guide extends GuideSummary {
 	content: string
 }
 
-/** 分类树节点（一级分类 → 子分类，共两级） */
+/** 分类树节点（一级分类 → 子分类，共两级）。名称、描述、封面图都来自后台 */
 export interface GuideCategory {
 	id: number
 	parentId: number
 	name: string
+	/** 一句话介绍：目的地卡的副标题 */
+	description: string
+	/** 封面图：导航缩略图、页面头图、目的地卡的照片 */
+	picUrl: string
 	children: GuideCategory[]
 }
 
@@ -104,11 +108,15 @@ export function mapGuide(raw: any): Guide {
 }
 
 /**
- * 分类树：与导航菜单（AppHeader 旅行模式）同一接口、同一参数，请求缓存可复用，不会多发一次请求。
- * 接口字段是 childCategory / childArticle
+ * 分类树：与导航菜单（AppHeader 旅行模式）同一接口、同一参数，请求缓存可复用，不会多发一次。
+ * 接口字段是 childCategory / childArticle。
+ * key 固定为 guide-categories：页头、定制页、攻略页、行程列表都会调用它，没有固定键时各处会共用一个按调用位置
+ * 自动生成的键，后发起的调用会把页头那次的状态重置成「加载中」，服务端就把导航渲染成骨架屏（水合不一致）。
+ * 只想读取已有缓存、不发起请求的组件用 useNuxtData('guide-categories')
  */
 export function useGuideCategories() {
 	return useAPI<any[]>('promotion/mall-article-category/list/top', {
+		key: 'guide-categories',
 		params: { num: 6 },
 		lazy: false,
 		dedupe: 'defer',
@@ -122,6 +130,8 @@ export function flattenCategories(tree: any[]): GuideCategory[] {
 		id: node.id,
 		parentId: node.parentId || 0,
 		name: node.name || '',
+		description: node.description || '',
+		picUrl: node.picUrl || '',
 		children: flattenCategories(node.childCategory || node.children || []),
 	}))
 }

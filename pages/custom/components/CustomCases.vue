@@ -5,6 +5,8 @@ defineOptions({ name: 'CustomCases' })
 // 展示的是规划团队整理的示例行程（卡片上标 Sample Itinerary），不写成客户故事。
 // 服务端渲染（SEO 规范 §1.2），接口异常时为空数组，整块隐藏
 const cases = ref<any[]>(await useFeaturedCases(3))
+// 数据带：后台「站点数字」里已开启的数字；没有配置时不显示这一行，不写占位数字
+const stats = await useSiteStats()
 
 function tr(key: string, fallback: string) {
 	return $t(key) !== key ? $t(key) : fallback
@@ -25,11 +27,9 @@ function tr(key: string, fallback: string) {
 				<p class="custom-cases__subtitle">
 					{{ tr('tour.customPage.casesSub', 'Day-by-day routes written by our planners') }}
 				</p>
-				<!-- 数据带只展示核实过的数字；评价数、满意度这类未经核实的占位数字不上线 -->
-				<div class="custom-cases__stats">
-					<span><b>{{ $t('tour.customPage.statYears') }}</b></span>
-					<span><b>{{ $t('tour.customPage.statAgencies') }}</b></span>
-					<span><b>{{ $t('tour.customPage.statCities') }}</b></span>
+				<!-- 数据带只展示后台登记的数字；评价数、满意度这类未经核实的占位数字不上线 -->
+				<div v-if="stats.length" class="custom-cases__stats">
+					<span v-for="item in stats" :key="item.label"><b>{{ item.value }}</b> {{ item.label }}</span>
 				</div>
 			</header>
 

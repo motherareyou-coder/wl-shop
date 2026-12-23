@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { destinationOfTitle, destinationPhotos } from '~/config/destinations'
+import { flattenCategories } from '~/composables/useGuideApi'
+import { categoryPhotoForText, destinationCategories } from '~/config/destinations'
 import type { BookingRow, BookingTab } from '~/types/travel'
 import { fmtYuan } from '~/types/travel'
 
@@ -27,9 +28,12 @@ const mounted = ref(false)
 onMounted(() => {
 	mounted.value = true
 })
+// 记录的目的地底图：文字里出现了哪个目的地分类的名称，就用后台里该分类的封面图。
+// 分类树页头已经取好（缓存键 guide-categories），这里只读缓存、不再发起请求
+const { data: categoryTree } = useNuxtData<any[]>('guide-categories')
+const destinations = computed(() => destinationCategories(flattenCategories(categoryTree.value)))
 function photo(name?: string) {
-	const key = name && destinationOfTitle(name)?.key
-	return destinationPhotos.find(item => item.key === key)?.photo
+	return categoryPhotoForText(destinations.value, name)
 }
 </script>
 

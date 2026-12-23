@@ -1,25 +1,31 @@
 <script setup lang="ts">
 import type { FormInstance, FormRules } from 'element-plus'
-import { buildDestinationCards } from '~/config/destinations'
-import { getPackage, journeyExtras } from '~/config/tour-packages'
+import { flattenCategories, useGuideCategories } from '~/composables/useGuideApi'
+import { useFileMetaMap } from '~/composables/useSiteContent'
+import { buildDestinationCards, destinationCategories } from '~/config/destinations'
+import { LEGACY_TRIP_BY_SLUG } from '~/config/legacy-content'
+import { photoCredits } from '~/config/trip-photos'
 
 defineOptions({ name: 'CustomPlanZone' })
 const notify = useSiteFeedback()
 
 // ===== 目的地横向卡片带（照片卡，点选带入表单）=====
-// 照片是存放在自家对象存储、逐张核实过的实景图；天数和预算取自行程库里对应的示例行程
-// （预算是明确标注的估算），没有示例行程的目的地不显示天数和价格，不写占位数字。
-// 行程库全站共用一份请求（见 useTripApi），和顶部导航菜单、/case 列表页同源；
-// 卡片是页面主体内容，服务端渲染（SEO 规范 §1.2）
-const trips = await useAllTrips()
-// 卡片文案在渲染期随语言重算（$t 不进事件回调的约束不破坏；name 也跟随语言进表单值）
+// 目的地的名称、一句话介绍、封面图都是后台的分类数据（导航里排在第一个的一级分类下的子分类）；
+// 天数和预算取自归属到该分类、排在最前的示例行程（预算是明确标注的估算），没有示例行程的目的地不显示天数和价格。
+// 分类树和行程库全站各共用一份请求（和导航菜单、/case 列表页同源）；卡片是页面主体内容，服务端渲染（SEO 规范 §1.2）
+const [{ data: categoryTree }, trips] = await Promise.all([useGuideCategories(), useAllTrips()])
+// 卡片照片的说明和署名存后台文件表：按地址批量取（复用缓存，不额外发请求）
+const cardPhotoMeta = await useFileMetaMap(
+	buildDestinationCards(destinationCategories(flattenCategories(categoryTree.value)), []).map(d => d.photo),
+)
 const destCards = computed(() =>
-	buildDestinationCards(trips).map(d => ({
+	buildDestinationCards(destinationCategories(flattenCategories(categoryTree.value)), trips).map(d => ({
 		...d,
-		name: tr(`tour.customPage.dest.${d.key}.name`, d.key),
-		desc: tr(`tour.customPage.dest.${d.key}.desc`, ''),
+		alt: cardPhotoMeta[d.photo]?.alt || d.name,
 		daysLabel: d.days ? $t('tour.caseList.daysLabel', { n: d.days }) : '',
 	})))
+// 卡片照片的署名（有署名的才显示）
+const cardCredits = computed(() => photoCredits(destCards.value.map(d => cardPhotoMeta[d.photo])))
 
 // ===== 表单（左宽表单卡 + 右价值点），对接 travel/inquiry/create =====
 // 旅行风格（8 项，含原"行程类型" Tab 的口径，收编进偏好）
@@ -89,12 +95,18 @@ const form = reactive(emptyForm())
 const selectedAddons = ref<string[]>([])
 // 限定公开的行程和选项。只预填可编辑字段，不添加跟踪参数或个人信息。
 const initialQuery = useRoute().query
-const journey = getPackage(initialQuery.journey)
+// ?journey=<行程编号>：从行程页、分享链接进来时带入目的地和一条说明；旧的 ?journey=<英文短地址> 仍然认
+const journeyValue = String(initialQuery.journey || '')
+const journey = trips.find(t => String(t.id) === journeyValue)
+	|| trips.find(t => t.id === LEGACY_TRIP_BY_SLUG[journeyValue])
 if (journey) {
-	const name = $t(`journeys.places.${journey.key}.name`)
+	// 标题形如「Yunnan · Kunming, Dali and Lijiang · 8 Days」，第一段是目的地
+	const name = String(journey.title || '').split('·')[0].trim()
 	form.destination = name
-	form.specialRequirements = $t('journeys.brief', { name, n: journey.days })
+	form.specialRequirements = $t('tour.customPage.journeyBrief', { name, n: journey.days })
 }
+// ?extras=car,meal：预选附加服务（旧链接兼容）
+const journeyExtras = ['car', 'translation', 'photography', 'meal']
 const requested = String(initialQuery.extras || '').split(',')
 selectedAddons.value = journeyExtras.filter(key => requested.includes(key))
 
@@ -429,7 +441,7 @@ onBeforeUnmount(() => {
 					>
 						<article
 							v-for="dest in destCards"
-							:key="dest.key"
+							:key="dest.id"
 							class="plan-strip__card"
 							:class="{ 'plan-strip__card--on': form.destination === dest.name }"
 							:aria-pressed="form.destination === dest.name"
@@ -451,8 +463,8 @@ onBeforeUnmount(() => {
 								<div class="plan-strip__name">
 									{{ dest.name }}
 								</div>
-								<p class="plan-strip__desc">
-									{{ dest.desc }}
+								<p v-if="dest.description" class="plan-strip__desc">
+									{{ dest.description }}
 								</p>
 								<!-- 预算是示例行程的估算起价（原文带 Est.）；没有示例行程的目的地不显示价格 -->
 								<div v-if="dest.budget" class="plan-strip__price">
@@ -485,6 +497,9 @@ onBeforeUnmount(() => {
 				</div>
 				<p class="plan-strip__hint">
 					{{ tr('tour.customPage.stripHint', '自动轮播 · 悬停暂停 · 点选卡片填入表单') }}
+				</p>
+				<p v-if="cardCredits.length" class="plan-strip__credits">
+					{{ $t('tour.caseDetail.photoCredits') }}: {{ cardCredits.map(c => c.name).join(', ') }}
 				</p>
 			</template>
 		</div>

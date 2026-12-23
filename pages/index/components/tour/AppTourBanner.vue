@@ -1,12 +1,29 @@
 <script setup lang="ts">
-import tea from '~/assets/images/iswink/chengdu-tea.webp'
-import river from '~/assets/images/iswink/jade-mist.webp'
-
 defineOptions({ name: 'AppTourBanner' })
+// 轮播图片来自后台「首页」位置的轮播图（按排序值从大到小，第一张对应「私人定制」，第二张对应「当地陪同」），
+// 说明文字来自后台文件表；后台没有配置时不显示图片，只保留底色。文案仍是这两项服务的界面文案
+const banners = await useBanners(BANNER_POSITION.HOME)
+const bannerMeta = await useFileMetaMap(banners.map(banner => banner.picUrl))
 const slides = [
 	{ key: 'tours', icon: 'map', url: $path('/custom') },
 	{ key: 'hosts', icon: 'family', url: $path('/companion') },
-] as const
+].map((slide, i) => ({
+	...slide,
+	pic: banners[i]?.picUrl || '',
+	alt: bannerMeta[banners[i]?.picUrl || '']?.alt || '',
+	// 轮播图上配置了站内跳转地址时用它，否则用这两项服务的默认入口
+	url: banners[i]?.url?.startsWith('/') ? $path(banners[i].url) : slide.url,
+}))
+// 头图是全宽大图：各档宽度由浏览器按屏幕自选，手机不用下整张原图。第一张铺满，第二张按样式只占右侧 65%
+const { srcset: srcset0, onError: onError0, recover: recover0 } = usePhotoSource(() => slides[0].pic)
+const { srcset: srcset1, onError: onError1, recover: recover1 } = usePhotoSource(() => slides[1].pic)
+const shot0 = ref<HTMLImageElement>()
+const shot1 = ref<HTMLImageElement>()
+// 头图在首屏：服务端渲染时它可能在脚本接管前就已加载失败，那时没有 error 事件；挂载后补查一次
+onMounted(() => {
+	recover0(shot0.value)
+	recover1(shot1.value)
+})
 const index = ref(0)
 const active = computed(() => slides[index.value])
 const playing = ref(false)
@@ -44,8 +61,8 @@ function swipe(event: TouchEvent) {
 		@focusin="!($event.target as HTMLElement).closest('.autoplay') && (playing = false)"
 	>
 		<div class="shots">
-			<img class="shot" :src="river" :alt="$t('iw.tours.alt')" :aria-hidden="index !== 0" fetchpriority="high" width="1962" height="801">
-			<img class="shot" :src="tea" :alt="$t('iw.hosts.alt')" :aria-hidden="index !== 1" fetchpriority="low" width="1536" height="1024">
+			<img v-if="slides[0].pic" ref="shot0" class="shot" :src="slides[0].pic" :srcset="srcset0 || undefined" sizes="min(95vw, 1810px)" :alt="slides[0].alt" :aria-hidden="index !== 0" fetchpriority="high" width="1962" height="801" referrerpolicy="no-referrer" @error="onError0">
+			<img v-if="slides[1].pic" ref="shot1" class="shot" :src="slides[1].pic" :srcset="srcset1 || undefined" sizes="min(62vw, 1177px)" :alt="slides[1].alt" :aria-hidden="index !== 1" fetchpriority="low" width="1536" height="1024" referrerpolicy="no-referrer" @error="onError1">
 		</div>
 		<div class="hero-shade"></div>
 		<div class="banner-box">

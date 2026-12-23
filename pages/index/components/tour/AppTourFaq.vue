@@ -1,7 +1,8 @@
 <script setup lang="ts">
 defineOptions({ name: 'AppTourFaq' })
-const { t } = useI18n()
-const questions = [1, 6, 7, 2, 3, 4, 5, 8].map(n => ({ q: t(`tour.faq.q${n}`), a: t(`tour.faq.a${n}`) }))
+// 首页的常见问题来自后台（场景 home），按后台排序显示；页面上的结构化数据用同一份数据生成。
+// 后台还没有配置时不显示这一块
+const questions = (await useFaqList('home')).map(item => ({ q: item.question, a: item.answer }))
 
 const faqJson = {
 	'@context': 'https://schema.org',
@@ -17,10 +18,10 @@ const faqJson = {
 }
 
 useHead({
-	script: [{ type: 'application/ld+json', innerHTML: JSON.stringify(faqJson) }],
+	script: questions.length ? [{ type: 'application/ld+json', innerHTML: JSON.stringify(faqJson) }] : [],
 })
 </script>
 
 <template>
-	<IwFaq id="faq" :questions="questions" accented />
+	<IwFaq v-if="questions.length" id="faq" :questions="questions" accented />
 </template>

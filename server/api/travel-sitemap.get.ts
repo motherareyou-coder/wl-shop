@@ -1,5 +1,3 @@
-import { planningGuides } from '../../config/planning-guides'
-import { tourPackages } from '../../config/tour-packages'
 import { canIndexTravel } from '../../utils/travelIndex'
 
 type PublicRow = Record<string, unknown>
@@ -63,10 +61,9 @@ export default defineCachedEventHandler(async (event) => {
 		return entries
 	}
 	const publishes = await Promise.all([directory('articles'), directory('case'), directory('staff')])
+	// 旧的静态路线页（/packages）和静态指南页（/articles/planning/*）已迁入后台，地址在 nuxt.config.ts 里 301，不再进站点地图
 	return [
-		...['', '/custom', '/companion', '/full', '/packages', '/articles', '/privacy', '/terms'].map(path => entry(path)),
-		...tourPackages.map(route => entry(`/packages/${route.slug}`)),
-		...planningGuides.map(guide => entry(`/articles/planning/${guide.slug}`)),
+		...['', '/custom', '/companion', '/full', '/articles', '/privacy', '/terms'].map(path => entry(path)),
 		...publishes.flat(),
 	]
 }, { maxAge: 300, swr: true })

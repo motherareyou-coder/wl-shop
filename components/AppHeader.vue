@@ -33,7 +33,7 @@ userStore.getInfo()
 
 // 使用异步数据加载，避免阻塞渲染
 // 商城：商品分类；旅游：文章分类（childArticle/title 结构，需映射为 AppMenu 兼容格式）
-// 旅行版还要行程库：分类下已发布的攻略不满 5 条时，用同分类的示例行程补作三级缩略图
+// 旅行版还要行程库：分类下已发布的攻略不满 3 条时，用归属到该分类的示例行程补作三级缩略图
 const [categoryRes, tripList] = await Promise.all([
 	isTravel.value
 		? useGuideCategories()
@@ -52,8 +52,7 @@ const MENU_ITEM_COUNT = 3
 
 /** 递归映射：文章分类 childArticle → childProduct，title → name */
 function mapArticleToProduct(node: any): Category {
-	// 三级内容优先展示已发布的攻略，再用同类示例行程补齐。
-	// （目的地分类按行程标题里的地名归属，主题分类按出行场景归属），各带自己的详情链接
+	// 三级内容优先展示已发布的攻略，再用归属到这个分类的示例行程补齐（归属关系在后台勾选），各带自己的详情链接
 	const guides = (node.childArticle || []).slice(0, MENU_ITEM_COUNT).map((a: any) => ({
 		id: a.id,
 		name: a.title,
@@ -66,7 +65,7 @@ function mapArticleToProduct(node: any): Category {
 		kind: 'guide',
 		path: `/articles/${a.id}`,
 	}))
-	const trips = tripsForCategory(node.name, tripList, MENU_ITEM_COUNT - guides.length).map((t: any) => ({
+	const trips = tripsForCategory(node.id, tripList, MENU_ITEM_COUNT - guides.length).map((t: any) => ({
 		id: t.id,
 		name: t.title,
 		introduction: t.introduction || '',

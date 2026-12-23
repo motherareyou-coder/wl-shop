@@ -26,6 +26,20 @@ export interface CaseShareVO {
 	topHome: boolean
 	hasLiked: boolean
 	orderId: number // ← 关联订单号；0 表示未关联，页面不展示「已验证订单」
+	/** 置顶首页的行程之间比较排序值，大的在前 */
+	sort: number
+	/** 后台勾选的归属分类编号：导航缩略图、目的地卡、相关内容按它归类 */
+	categoryIds: number[]
+	/** 封面和图集里每张图的说明与署名（封面在前），来自后台文件表；没有登记说明的只有地址 */
+	imageMeta: CaseImageMeta[]
+}
+
+/** 行程图片的说明与署名 */
+export interface CaseImageMeta {
+	url: string
+	alt: string
+	credit: string
+	creditUrl: string
 }
 
 /** 案例评论（一级评论带 replies；回复带 replyTo） */
@@ -91,6 +105,14 @@ export function mapCase(raw: any): CaseShareVO {
 		orderId: Number(raw.orderId) || 0,
 		topHome: Boolean(raw.topHome),
 		hasLiked: Boolean(raw.hasLiked),
+		sort: Number(raw.sort) || 0,
+		categoryIds: Array.isArray(raw.categoryIds) ? raw.categoryIds.map(Number) : [],
+		imageMeta: (Array.isArray(raw.imageList) ? raw.imageList : []).map((item: any) => ({
+			url: item?.url || '',
+			alt: item?.alt || '',
+			credit: item?.credit || '',
+			creditUrl: item?.creditUrl || '',
+		})).filter((item: CaseImageMeta) => item.url),
 	}
 }
 

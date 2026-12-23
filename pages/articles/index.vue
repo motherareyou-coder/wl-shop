@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import type { GuideCategory } from '~/composables/useGuideApi'
 import { categoryWithDescendants, findCategoryPath, flattenCategories, useGuideCategories, useGuidePage } from '~/composables/useGuideApi'
-
-import { destinationPhotos } from '~/config/destinations'
+import { BANNER_POSITION, usePageHero } from '~/composables/useSiteContent'
+import { tripsForCategory } from '~/config/destinations'
 
 defineOptions({ name: 'GuideList' })
 definePageMeta({ layout: 'travel', title: 'Travel Guides' })
@@ -65,10 +65,14 @@ function selectCategory(key: string) {
 }
 
 // SEO：按分类筛选的页面带上分类名；分类下还没有已发布攻略时不收录（不给搜索引擎一个空页面）
-const hero = destinationPhotos.find(p => p.key === 'zhangjiajie')
+const hero = await usePageHero(BANNER_POSITION.ARTICLES_HERO)
 const isFiltered = computed(() => selectedId.value > 0 && Boolean(selectedName.value))
 const groups = computed(() => groupTabs.value.map(tab => ({ key: String(tab.id), label: tab.name })))
 const topics = computed(() => childTabs.value.map(tab => ({ key: String(tab.id), label: tab.name })))
+
+// 行程栏：选了分类时只放归属到该分类的行程（导航点进来的分类可以只有行程、没有攻略，这里不再是死胡同）；
+// trips 是 useAllTrips 返回的普通数组
+const relatedTrips = computed(() => isFiltered.value ? tripsForCategory(selectedId.value, trips, 4) : trips.slice(0, 4))
 
 useSEO({
 	routeKey: 'articleList',
@@ -93,15 +97,11 @@ useSEO({
 
 <template>
 	<div>
-		<IwPageIntro :label="t('iw.journal.label')" :title="t('iw.journal.title')" :accent="t('iw.journal.accent')" :lead="t('iw.journal.lead')" :photo="hero?.photo">
+		<IwPageIntro :label="t('iw.journal.label')" :title="t('iw.journal.title')" :accent="t('iw.journal.accent')" :lead="t('iw.journal.lead')" :photo="hero">
 			<IwButton v-if="!guides.length" :to="$path('/case')" arrow>
 				{{ t('iw.allTrips') }}
 			</IwButton>
 		</IwPageIntro>
-
-		<IwSection v-if="!selectedId" :title="t('planning.title')" :intro="t('planning.intro')">
-			<IwPlanningCards />
-		</IwSection>
 
 		<section v-if="guides.length || pending || error || selectedId || categoryError" class="iw-container directory" :aria-label="t('iw.journal.all')">
 			<IwNotice v-if="categoryError" kind="error" :message="t('iw.categoriesUnavailable')" @retry="reloadCategories()" />
@@ -140,9 +140,9 @@ useSEO({
 			</IwNotice>
 		</section>
 
-		<IwSection v-if="trips.length" tone="mist" :title="t('iw.ideas')" :intro="t('iw.ideasIntro')" :action="t('iw.allTrips')" :to="$path('/case')">
+		<IwSection v-if="relatedTrips.length" tone="mist" :title="t('iw.ideas')" :intro="t('iw.ideasIntro')" :action="t('iw.allTrips')" :to="isFiltered ? $path({ path: '/case', query: { categoryId: String(selectedId) } }) : $path('/case')">
 			<IwRail :label="t('iw.ideas')">
-				<TripCard v-for="trip in trips.slice(0, 4)" :key="trip.id" :item="trip" />
+				<TripCard v-for="trip in relatedTrips" :key="trip.id" :item="trip" />
 			</IwRail>
 		</IwSection>
 		<IwGuideCta />

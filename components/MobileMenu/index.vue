@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { smallPhotoUrl } from '~/config/trip-photos'
+import { originalPhotoUrl, sizedPhotoUrl } from '~/config/trip-photos'
 import type { Category } from '~/types'
 
 defineOptions({ name: 'MobileMenu' })
@@ -16,8 +16,8 @@ const data = toRef(props, 'data')
 const isTravel = computed(() => props.mode === 'travel')
 const { shopEntryEnabled } = useRuntimeConfig().public
 
-// 手机端缩略图只有 68 像素：同名的 -800 小图够用；不符合命名约定的地址原样返回
-const thumbUrl = (url: string) => smallPhotoUrl(url) || url
+// 手机端缩略图只有 68 像素：向图床要最小的一档（320 宽，3 倍屏也够用）。数据里记的是小图地址时换成原图再取
+const thumbUrl = (url: string) => sizedPhotoUrl(originalPhotoUrl(url), 320)
 
 const currentCat = ref<Category | null>(null)
 const activeName = ref()
@@ -202,7 +202,9 @@ watch(
 										:to="$path(item.path || `/articles/${item.id}`)"
 										class="header-product-item header-product-item-mobile"
 									>
-										<app-image class="mi-image header-product-item__image" :src="thumbUrl(item.picUrl)" :alt="item.name" />
+										<!-- 缩略图只给展开的那一项放：折叠项的内容也在页面里，全放图片的话每页都会白下二十多张 -->
+										<app-image v-if="cat.id === activeName" class="mi-image header-product-item__image" :src="thumbUrl(item.picUrl)" :alt="item.name" />
+										<div v-else class="header-product-item__image"></div>
 										<div class="header-product-item__info">
 											<div class="header-product-item__title">
 												{{ item.name }}

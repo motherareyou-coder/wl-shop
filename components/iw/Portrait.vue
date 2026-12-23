@@ -1,17 +1,24 @@
 <script setup lang="ts">
+import { flattenCategories } from '~/composables/useGuideApi'
 import type { StaffVO } from '~/composables/useStaffApi'
-import { destinationOfTitle, destinationPhotos } from '~/config/destinations'
+import { categoryPhotoForText, destinationCategories } from '~/config/destinations'
 
 defineOptions({ name: 'IwPortrait' })
 const props = defineProps<{ item: StaffVO, eager?: boolean }>()
 const initials = computed(() => props.item.name.trim().split(/\s+/).map(part => part[0]).join('').slice(0, 2))
-const city = computed(() => destinationPhotos.find(photo => photo.key === destinationOfTitle(props.item.baseLocation)?.key))
-const sizes = '(max-width: 720px) 88vw, (max-width: 1024px) 50vw, 30vw'
+// 没有头像时用常驻城市（后台的目的地分类）的封面图垫底：城市名和照片都来自后台分类树。
+// 分类树页头已经取好（缓存键 guide-categories），这里只读缓存、不再发起请求：
+// 每张卡片各自去请求，会把页头那次的状态重置成「加载中」，服务端就把导航渲染成骨架屏（水合不一致）
+const { data: categoryTree } = useNuxtData<any[]>('guide-categories')
+const city = computed(() => categoryPhotoForText(destinationCategories(flattenCategories(categoryTree.value)), props.item.baseLocation))
+// 告诉浏览器这张图在卡片里的显示宽度（配合 srcset 选档）：手机约 88vw、平板两栏约 45vw、桌面 302–342px。
+// 写错一个字符浏览器就会按「占满视口」处理，让小卡片去下最大的图
+const sizes = '(max-width: 720px) 88vw, (max-width: 1024px) 45vw, 360px'
 </script>
 
 <template>
 	<div class="portrait">
-		<TripPhoto v-if="!item.avatar && city" :src="city.photo" alt="" :eager="eager" :sizes="sizes" />
+		<TripPhoto v-if="!item.avatar && city" :src="city" alt="" :eager="eager" :sizes="sizes" />
 		<span class="initials" aria-hidden="true">{{ initials }}</span>
 		<TripPhoto v-if="item.avatar" class="avatar" :src="item.avatar" :alt="item.name" :eager="eager" :sizes="sizes" />
 		<span v-if="item.baseLocation" class="iw-badge"><IwIcon name="pin" />{{ item.baseLocation }}</span>

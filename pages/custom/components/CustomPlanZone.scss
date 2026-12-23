@@ -508,6 +508,14 @@
 	margin: 0;
 }
 
+/* 目的地卡照片的署名（合作方、摄影师），和提示行同一套小字 */
+.plan-strip__credits {
+	text-align: center;
+	color: var(--text-secondary);
+	font-size: var(--small-font-size);
+	margin: 4px 0 0;
+}
+
 /* PC 端箭头导航（≤1024px 隐藏）；悬在容器左右留白区，不遮卡片 */
 .plan-strip__nav {
 	position: absolute;

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { Guide, GuideCategory } from '~/composables/useGuideApi'
 import { findCategoryPath, flattenCategories, mapGuide, useGuideCategories, useGuides } from '~/composables/useGuideApi'
-import { relatedByDestination } from '~/config/destinations'
+import { relatedByCategory } from '~/config/destinations'
 
 defineOptions({ name: 'GuideDetail' })
 definePageMeta({ layout: 'travel', title: 'Travel Guide' })
@@ -45,8 +45,8 @@ const relatedGuides = computed(() => {
 		.slice(0, 3)
 })
 
-// 同目的地的示例行程（按标题判断）：目的地类攻略才有，最多 3 条；都是明确标注的示例行程
-const relatedTrips = computed(() => relatedByDestination(guide.value.title, allTrips))
+// 归属到本攻略分类的示例行程（归属关系在后台勾选），最多 3 条；都是明确标注的示例行程
+const relatedTrips = computed(() => relatedByCategory([guide.value.categoryId], allTrips, undefined, 3))
 
 // 回调内 $t 不可用（intlify 上下文限制），setup 期预计算
 const guidesLabel = $t('tour.guideList.heroTitle')

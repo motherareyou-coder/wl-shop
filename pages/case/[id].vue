@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { CaseCommentVO } from '~/composables/useCaseShareApi'
-import { destinationOfTitle, relatedByDestination } from '~/config/destinations'
-import { photoCredits, photoMeta } from '~/config/trip-photos'
+import { relatedByCategory } from '~/config/destinations'
+import { photoCredits } from '~/config/trip-photos'
 
 defineOptions({ name: 'CaseDetail' })
 definePageMeta({ layout: 'travel', title: 'Trip Ideas' })
@@ -40,33 +40,39 @@ const destination = computed(() => String(detail.value.title || '').split('·')[
 // 正文可由会员提交、后台审核后输出，渲染前必须净化（v-html 只吃白名单标签）
 const itineraryHtml = computed(() => toSafeRichText(detail.value.content))
 
-// 沿途照片：与封面重复的不再展示
+// 图片的说明和署名来自后台文件表（接口按封面 + 图集的顺序带出），按地址查
+const photoMetaByUrl = computed(() => new Map<string, any>((detail.value.imageMeta || []).map((meta: any) => [meta.url, meta])))
+const photoMeta = (url: string) => photoMetaByUrl.value.get(url)
+
+// 沿途照片：与封面重复的不再展示；没有登记说明的图片用「目的地 · 序号」兜底
 const photos = computed<any[]>(() => {
 	const cover = detail.value.picUrl
 	return (detail.value.images || [])
 		.filter((url: string) => url && url !== cover)
 		.map((url: string, index: number) => ({
 			url,
-			alt: photoMeta(url).alt || `${destination.value} · ${index + 1}`,
+			alt: photoMeta(url)?.alt || `${destination.value} · ${index + 1}`,
 		}))
 })
-const credits = computed(() => photoCredits([detail.value.picUrl, ...(detail.value.images || [])].filter(Boolean)))
+// 署名：封面和图集里有署名的照片（去重）
+const credits = computed(() => photoCredits([detail.value.picUrl, ...(detail.value.images || [])].filter(Boolean).map(photoMeta)))
 
-// ===== 相关行程：同目的地的优先，其次同定制类型，最多 3 个 =====
+// ===== 相关行程：和本行程有共同分类的优先，没有时退回同定制类型、最新的，最多 3 个 =====
 const relatedCases = computed<any[]>(() => {
+	const shared = relatedByCategory(detail.value?.categoryIds, allTrips, id, 3)
+	if (shared.length)
+		return shared
 	const service = detail.value?.serviceType
-	const destination = destinationOfTitle(detail.value?.title)?.key
 	return allTrips
 		.filter(c => c.id !== id)
 		.sort((a, b) =>
-			Number(destinationOfTitle(b.title)?.key === destination) - Number(destinationOfTitle(a.title)?.key === destination)
-			|| Number(b.serviceType === service) - Number(a.serviceType === service)
+			Number(b.serviceType === service) - Number(a.serviceType === service)
 			|| b.id - a.id)
 		.slice(0, 3)
 })
 
-// ===== 相关攻略：只取已发布的，和本行程同目的地（按标题判断），最多 3 篇 =====
-const relatedGuides = computed<any[]>(() => relatedByDestination(detail.value?.title, allGuides))
+// ===== 相关攻略：只取已发布的，和本行程有共同分类的，最多 3 篇 =====
+const relatedGuides = computed<any[]>(() => relatedByCategory(detail.value?.categoryIds, allGuides, undefined, 3))
 
 // 回调内 $t 不可用（intlify 上下文限制），setup 期预计算
 const caseListLabel = $t('tour.caseList.heroTitle') !== 'tour.caseList.heroTitle' ? $t('tour.caseList.heroTitle') : 'Trip Ideas'

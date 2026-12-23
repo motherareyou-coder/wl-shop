@@ -1,6 +1,7 @@
 <script setup lang="ts">
 defineOptions({ name: 'IwPageIntro' })
-defineProps<{ label: string, title: string, lead: string, accent?: string, photo?: string }>()
+// alt：头图的说明文字（后台文件表里的图片说明）；没传时图片按装饰图处理（空 alt）
+defineProps<{ label: string, title: string, lead: string, accent?: string, photo?: string, alt?: string }>()
 </script>
 
 <template>
@@ -19,7 +20,7 @@ defineProps<{ label: string, title: string, lead: string, accent?: string, photo
 				<slot></slot>
 			</div>
 			<div v-if="photo" class="frame">
-				<TripPhoto :src="photo" alt="" eager />
+				<TripPhoto :src="photo" :alt="alt || ''" eager />
 			</div>
 		</div>
 	</header>

@@ -18,7 +18,7 @@ const trips = { path: '/case', label: 'trips' } as const
 function missing() {
 	switch (section.value) {
 		case 'case': return { copy: 'trip', action: trips } as const
-		case 'packages': return { copy: 'route', action: { path: '/packages', label: 'routes' } } as const
+		// 旧的 /packages 地址在 nuxt.config.ts 里 301 到行程详情，这里不会再收到
 		case 'articles': return { copy: 'guide', action: { path: '/articles', label: 'guides' } } as const
 		case 'staff': return { copy: 'host', action: { path: '/staff', label: 'hosts' } } as const
 		case 'product':

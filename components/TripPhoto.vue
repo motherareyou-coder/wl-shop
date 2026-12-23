@@ -1,8 +1,6 @@
 <script setup lang="ts">
-// 行程照片：同一张图存了大（-1600）小（-800）两档，这里输出 srcset，浏览器按屏幕宽度自选，卡片不白下大图。
-// 图片地址不符合命名约定时只有原图一档
-import { smallPhotoUrl } from '~/config/trip-photos'
-
+// 行程照片：图床按请求的宽度现出各档（320 / 480 / 800 / 1200 / 1580），这里输出 srcset，
+// 浏览器按屏幕宽度和像素密度自选，卡片不白下大图。图床地址以外的图片只有原地址一档
 defineOptions({ name: 'TripPhoto' })
 
 const props = withDefaults(defineProps<{
@@ -21,23 +19,21 @@ const props = withDefaults(defineProps<{
 	sizes: '(max-width: 720px) 100vw, 50vw',
 })
 
-const small = computed(() => smallPhotoUrl(props.src))
-const srcset = computed(() => (small.value ? `${small.value} 800w, ${props.src} 1600w` : undefined))
-
 // 图片主机开了防盗链（只认 iswink.com 的来源页）。不带来源页请求，本地、验收服务器、正式域名都能正常显示。
 // 这里的站点图片不依赖来源页信息，防盗链对其他网站照常生效
-const failed = ref(false)
-watch(() => props.src, () => {
-	failed.value = false
-})
+const { srcset, failed, onError, recover } = usePhotoSource(() => props.src)
+const el = ref<HTMLImageElement>()
+// 服务端渲染时，图片可能在脚本接管前就已加载失败，那时没有 error 事件；挂载后补查一次
+onMounted(() => recover(el.value))
 </script>
 
 <template>
 	<img
 		v-if="!failed"
+		ref="el"
 		:src="src"
 		:alt="alt"
-		:srcset="srcset"
+		:srcset="srcset || undefined"
 		:sizes="srcset ? sizes : undefined"
 		:width="width"
 		:height="height"
@@ -45,7 +41,7 @@ watch(() => props.src, () => {
 		:fetchpriority="eager ? 'high' : undefined"
 		referrerpolicy="no-referrer"
 		decoding="async"
-		@error="failed = true"
+		@error="onError"
 	>
 	<slot v-else></slot>
 </template>
