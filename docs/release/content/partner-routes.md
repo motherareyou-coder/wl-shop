@@ -29,35 +29,72 @@
 
 | 组 | 线路 | 文章编号 | 处理 | 拟用标题 |
 | --- | --- | --- | --- | --- |
-| A | 冬季 · 双湖 9 天（S21 沙漠高速进，布尔津 — 喀纳斯三湾 — 禾木 2 晚 — 魔鬼城 — 赛里木湖） | 2 | **做（样板，已入库 #22）** | Xinjiang in Winter · Kanas, Hemu and Sayram Lake · 9 Days |
-| B | 冬季 · 双湖 8 天（阿勒泰进，禾木 2 晚，喀纳斯三湾，克拉玛依，赛里木湖） | 0、1、3、4、5、6、24 | 做，源取 #6（10-27） | Xinjiang in Winter · Kanas, Hemu and Sayram Lake · 8 Days |
-| C | 冬季 · 双湖白哈巴版 8 天（禾木 — 喀纳斯 — 白哈巴 — 中哈大峡谷 — 赛里木湖） | 8、10 | 做，源取 #8（10-26） | Xinjiang in Winter · Hemu, Baihaba and Sayram Lake · 8 Days |
-| D | 冬季 · 阿勒泰 6 天（阿进阿出：白哈巴 — 喀纳斯/禾木 — 将军山夜滑） | 9、22 | 做，源取 #9（10-26） | Altay in Winter · Kanas, Hemu and Baihaba · 6 Days |
-| E | 冬季 · 伊犁 8 天（赛里木湖 — 伊宁六星街 — 库尔德宁 — 那拉提温泉/滑雪 — 独山子大峡谷） | 7 | 做 | Ili Valley in Winter · Sayram Lake and Nalati Grassland · 8 Days |
-| F | 秋季 · 阿勒泰 6 天（阿进阿出：禾木 — 喀纳斯三湾 — 白哈巴 — 五彩滩） | 39、40 | 做，源取 #40（A 线，08-31） | Altay in Autumn · Hemu, Kanas and Baihaba · 6 Days |
-| G | 喀禾 7 天（阿勒泰 — 禾木 — 喀纳斯 — 乌尔禾白杨河大峡谷） | 51、52 | 做，源取 #52（08-19） | Xinjiang · Kanas and Hemu · 7 Days |
-| H | 伊犁 8 天（夏季：赛里木湖 — 伊昭公路 — 特克斯/昭苏 — 库尔德宁 — 那拉提 — 独库公路） | 42–47、55、56 | 做，源取 #47（08-20）；43/45/46 同路线，42/44 多昭苏一站 | Sayram Lake and the Ili Valley · 8 Days |
-| I | 喀伊 10 天（双湖 + 库尔德宁 + 那拉提 + 独库公路） | 53、54 | 做，源取 #54（08-18） | Kanas, Sayram Lake and the Ili Valley · 10 Days |
-| J | 指点疆山 10 天（天山天池 — 可可托海 — 阿勒泰 — 禾木/喀纳斯 — 赛里木湖 — 伊宁 — 那拉提） | 27、28、29 | 做，源取 #29（09-18） | Koktokay, Kanas, Sayram Lake and the Ili Valley · 10 Days |
-| K | 南疆 9 天（库尔勒 — 轮台胡杨林 — 库车 — 温宿大峡谷 — 和田 — 喀什 — 塔县/白沙湖/盘龙古道） | 33、34、49、50 | 做，源取 #50（A 线乌进喀出，08-19）；B 线为反向 | Southern Xinjiang · Kuqa, Hotan, Kashgar and the Pamir · 9 Days |
-| L | 吐鲁番全景一日（坎儿井 — 交河故城 — 火焰山 — 葡萄沟） | 38 | 待定：原文是「地接联盟大团」，要改成私人一日游口径需负责人点头（清单 H-10） | Turpan Day Trip from Urumqi |
-| M | 天山天池一日 | 37 | 同上 | Heavenly Lake Day Trip from Urumqi |
+| A | 冬季 · 双湖 9 天（S21 沙漠高速进，布尔津 — 喀纳斯三湾 — 禾木 2 晚 — 魔鬼城 — 赛里木湖） | 2 | **✅ 样板，已入库 #22，你已审核通过** | Xinjiang in Winter · Kanas, Hemu and Sayram Lake · 9 Days |
+| B | 冬季 · 双湖 8 天（阿勒泰进，禾木 2 晚，喀纳斯三湾，克拉玛依，赛里木湖） | 0、1、3、4、5、6、24 | ✅ **已入库 #9003**（2026-12-24）。做，源取 #6（10-27） | Xinjiang in Winter · Kanas, Hemu and Sayram Lake · 8 Days |
+| C | 冬季 · 双湖白哈巴版 8 天（禾木 — 喀纳斯 — 白哈巴 — 中哈大峡谷 — 赛里木湖） | 8、10 | ✅ **已入库 #9004**（2026-12-24）。做，源取 #8（10-26） | Xinjiang in Winter · Hemu, Baihaba and Sayram Lake · 8 Days |
+| D | 冬季 · 阿勒泰 6 天（阿进阿出：白哈巴 — 喀纳斯/禾木 — 将军山夜滑） | 9、22 | ✅ **已入库 #9005**（2026-12-24）。做，源取 #9（10-26） | Altay in Winter · Kanas, Hemu and Baihaba · 6 Days |
+| E | 冬季 · 伊犁 8 天（赛里木湖 — 伊宁六星街 — 库尔德宁 — 那拉提温泉/滑雪 — 独山子大峡谷） | 7 | ✅ **已入库 #9006**（2026-12-24）。做 | Ili Valley in Winter · Sayram Lake and Nalati Grassland · 8 Days |
+| F | 秋季 · 阿勒泰 6 天（阿进阿出：禾木 — 喀纳斯三湾 — 白哈巴 — 五彩滩） | 39、40 | ✅ **已入库 #9007**（2026-12-24）。做，源取 #40（A 线，08-31） | Altay in Autumn · Hemu, Kanas and Baihaba · 6 Days |
+| G | 喀禾 7 天（阿勒泰 — 禾木 — 喀纳斯 — 乌尔禾白杨河大峡谷） | 51、52 | ✅ **已入库 #9008**（2026-12-24）。做，源取 #52（08-19） | Xinjiang · Kanas and Hemu · 7 Days |
+| H | 伊犁 8 天（夏季：赛里木湖 — 伊昭公路 — 特克斯/昭苏 — 库尔德宁 — 那拉提 — 独库公路） | 42–47、55、56 | ✅ **已入库 #9009**（2026-12-24）。做，源取 #47（08-20）；43/45/46 同路线，42/44 多昭苏一站 | Sayram Lake and the Ili Valley · 8 Days |
+| I | 喀伊 10 天（双湖 + 库尔德宁 + 那拉提 + 独库公路） | 53、54 | ✅ **已入库 #9013**（2026-12-24）。做，源取 #54（08-18） | Kanas, Sayram Lake and the Ili Valley · 10 Days |
+| J | 指点疆山 10 天（天山天池 — 可可托海 — 阿勒泰 — 禾木/喀纳斯 — 赛里木湖 — 伊宁 — 那拉提） | 27、28、29 | ✅ **已入库 #9014**（2026-12-24）。做，源取 #29（09-18） | Koktokay, Kanas, Sayram Lake and the Ili Valley · 10 Days |
+| K | 南疆 9 天（库尔勒 — 轮台胡杨林 — 库车 — 温宿大峡谷 — 和田 — 喀什 — 塔县/白沙湖/盘龙古道） | 33、34、49、50 | ✅ **已入库 #9010**（2026-12-24）。做，源取 #50（A 线乌进喀出，08-19）；B 线为反向 | Southern Xinjiang · Kuqa, Hotan, Kashgar and the Pamir · 9 Days |
+| L | 吐鲁番全景一日（坎儿井 — 交河故城 — 火焰山 — 葡萄沟） | 38 | ✅ **已入库 #9011**（2026-12-24，按私人一日游口径改写） | Turpan Day Trip from Urumqi |
+| M | 天山天池一日 | 37 | ✅ **已入库 #9012**（2026-12-24，按私人一日游口径改写） | Heavenly Lake Day Trip from Urumqi |
 | — | 童话双湖 蓝调版 / 喀纳斯版 / 白哈巴版、遇见双湖 7/8 天、遇见白哈巴、童话阿勒泰冬季 7 天 | 12、13、14、15、16、17、18、19、20、21、23、25、35、36、48、58、59 | 并入 A/B/C/D 同走廊的线路，不单独成篇（其中 15–19、36、48 是秋季版，差别只在酒店、车型或多住一晚喀纳斯；以后要出秋季版再从这些文章取） | — |
 | — | 一揽疆山 9 天 | 26、30、31、32 | 并入 J（J 多天池和可可托海两站） | — |
 | — | 遇见伊犁 7/8 天、遇见赛湖、童话哈茵、童话伊犁趣游版 | 43、44、55、56、57 | 并入 H（同一条伊犁环线，站点顺序略有出入） | — |
 
-合计：**拟做 11 条多日线路 + 2 条一日游待定**。
+合计：**12 条多日线路 + 2 条一日游，2026-12-24 已全部入库**（样板 #22 + 其余 12 条 #9003–#9014）。
 
 ## 样板篇入库记录
 
 | 项目 | 值 |
 | --- | --- |
-| 示例行程 | `promotion_case_share` id **22**，标题 `Xinjiang in Winter · Kanas, Hemu and Sayram Lake · 9 Days`，`type=special`、`service_type=trip`、`days=9`、`people=2–6 travellers`、`budget=Est. from CNY 28,000 for two`，`user_id=0`、`order_id=0`（页面显示为 Sample Itinerary） |
+| 示例行程 | `promotion_case_share` id **22**，标题 `Xinjiang in Winter · Kanas, Hemu and Sayram Lake · 9 Days`，`type=special`、`service_type=trip`、`days=9`、`people=2–6 travellers`、`budget=Est. from $3,900 for two`（2026-12-24 起统一成美元估算），`user_id=0`、`order_id=0`（页面显示为 Sample Itinerary） |
 | 目的地分类 | `promotion_mall_article_category` id **51** `Xinjiang`，挂在 Popular Destinations（20）下，sort 14，缩略图用喀纳斯月亮湾 800 图 |
-| 照片 | `trips/xinjiang-kanas-moon-bay-winter`、`xinjiang-hemu-village-winter-dusk`、`xinjiang-urho-ghost-city-winter-sunset`、`xinjiang-sayram-lake-winter-road`、`xinjiang-sayram-lake-ice-shore`、`xinjiang-sayram-lake-winter-swan`（各 `-1600` / `-800` 两档，原图 1080 宽） |
-| 代码改动 | `config/destinations.ts`（目的地数组加 `xinjiang` 及照片行，等于撤回清单 G-3）、`config/trip-photos.ts`（12 行照片说明与署名）。未提交 git |
-| 源文件 | `%TEMP%\wl-content\trips_batch4a.mjs`、`image-manifest-partner.mjs`；脚本 `%TEMP%\wl-scripts\content_publish4.mjs`、`partner_images.mjs`、`partner_upload.mjs`、`content-insert-4.sql`（已执行的一份）。临时目录，可能被清理 |
-| 撤回 | 删除行程：`UPDATE promotion_case_share SET deleted=b'1' WHERE id=22;`；删除分类：后台分类管理删除 #51；配置：`git checkout config/destinations.ts config/trip-photos.ts`；图片 12 个文件在对象存储 `trips/xinjiang-*` 下 |
+| 照片 | 6 张：`trips/xinjiang-kanas-moon-bay-winter`（第 3 天）、`xinjiang-hemu-village-winter-dusk`（第 4 天）、`xinjiang-urho-ghost-city-winter-sunset`（第 6 天）、`xinjiang-sayram-lake-winter-road` 和 `xinjiang-sayram-lake-ice-shore`（第 7 天）、`xinjiang-sayram-lake-winter-swan`（第 8 天）。**2026-12-24 起照片直接插在对应那一天的正文里**（前台显示在段落下方并带图注）；图集字段里仍是原来那 5 张，前台不重复显示。图床里只存一张 `-1600` 原图（`-800` 小图 2026-12-23 已清理；微信把原图压到 1080 宽，所以这批原图实际是 1080 宽） |
+| 代码改动 | 目的地、照片说明和行程归属原来写在前端配置里，2026-12-22 起全部迁到后台，前台改读后台（`config/destinations.ts`、`config/trip-photos.ts` 里已没有数据） |
+| 源文件 | 2026-12-23 更新：原来放在 `%TEMP%` 下的批次草稿和出图、入库脚本已在 C 盘清理中丢失。抓到的合集列表、60 篇正文和海报图还在 `D:\tools\ideaWorkspace\wl-shop\.cache\partner-source\wx-nx\`；做剩余线路时要重写出图和入库脚本 |
+| 撤回 | 删除行程：后台删除，或 `UPDATE promotion_case_share SET deleted=b'1' WHERE id=22;`；删除分类：后台分类管理删除 #51（现在删除会联动清掉没人用的图片）；6 个照片文件在对象存储 `trips/xinjiang-*` 下 |
+
+## 其余线路入库记录（2026-12-24）
+
+你审过样板 #22 后答复「全做」。12 条按 #22 的模板写：首段定义线路，逐日一个小标题（`Day N · …`，一日游是 `The day · …`），照片放在对应那一天的段落后面，`Good to know`。合作方的拼团产品统一改写成私人定制口径（一辆车、一个司机只属于客人一行人，无购物点，路线可调），赠送项目和拼团话术不写。照片只用纯风景或场景图，署名 `Nianxiang Travel`。
+
+| 组 | 编号 | 标题 | 天数 | 照片 | 预算（两人，美元估算） | 看点分类 |
+|---|---|---|---|---|---|---|
+| B | #9003 | Xinjiang in Winter · Kanas, Hemu and Sayram Lake · 8 Days | 8 | 8 | Est. from $3,300 for two | 雪景冰雪、公路、湖泊、沙漠、摄影 |
+| C | #9004 | Xinjiang in Winter · Hemu, Baihaba and Sayram Lake · 8 Days | 8 | 8 | Est. from $3,300 for two | 雪景冰雪、湖泊、摄影 |
+| D | #9005 | Altay in Winter · Kanas, Hemu and Baihaba · 6 Days | 6 | 8 | Est. from $2,500 for two | 雪景冰雪、湖泊、摄影 |
+| E | #9006 | Ili Valley in Winter · Sayram Lake and Nalati · 8 Days | 8 | 8 | Est. from $3,300 for two | 雪景冰雪、湖泊、草原雪山 |
+| F | #9007 | Altay in Autumn · Hemu, Kanas and Baihaba · 6 Days | 6 | 7 | Est. from $2,600 for two | 湖泊、摄影 |
+| G | #9008 | Xinjiang · Kanas and Hemu · 7 Days | 7 | 8 | Est. from $3,100 for two | 湖泊、沙漠、摄影 |
+| H | #9009 | Sayram Lake and the Ili Valley · 8 Days | 8 | 8 | Est. from $3,500 for two | 湖泊、草原雪山、公路、摄影 |
+| K | #9010 | Southern Xinjiang · Kuqa, Kashgar and the Pamir · 9 Days | 9 | 8 | Est. from $4,100 for two | 古城人文、沙漠、摄影 |
+| L | #9011 | Turpan Day Trip from Urumqi | 1 | 2 | Est. from $280 for two | 古城人文、沙漠 |
+| M | #9012 | Heavenly Lake Day Trip from Urumqi | 1 | 3 | Est. from $280 for two | 湖泊、摄影 |
+| I | #9013 | Kanas, Sayram Lake and the Ili Valley · 10 Days | 10 | 8 | Est. from $4,400 for two | 湖泊、草原雪山、公路 |
+| J | #9014 | Koktokay, Kanas, Sayram Lake and the Ili Valley · 10 Days | 10 | 8 | Est. from $4,400 for two | 湖泊、草原雪山、公路 |
+
+- 每条行程同时属于「新疆」（分类 51）、「私人定制」（32）和上表的看点分类。预算是我按每天 CNY 3,000（冬季）/ 3,200（夏秋）/ 3,300（南疆）估的，一日游按 CNY 2,000，再按 1 美元 = 7.2 元换算取两位有效数字；合作方没有公布价格，都是估算，页面上带 `Est.`。
+- 照片共 84 张，存在图床 `trips/xinjiang-*.jpg`。原文的图多被微信压到 1080 宽，所以这批原图实际是 1080 宽。图床只存一张，各档尺寸由 Cloudflare 按需生成。
+- 草稿在 `D:\tools\toolDataCache\zcode-work\downloads\content-20261224\xinjiang\out\<组>.json`，每个文件的 `notes` 里记着原文里说不清或前后矛盾的地方；入库脚本在 `D:\tools\toolDataCache\zcode-work\scripts\xinjiang_publish.py`。
+- 录入时草稿有过返工：B、C、D、F、G、H 这 6 条在第一次录入后草稿又改过（H 改了两次），都已更新成最终稿并逐条回读比对；I、J 是草稿定稿后才录入的。改稿时换下来的照片里有 4 张已从图床删除；H 最后一次更新后是否还有没人用的照片，暂停测试后没有再查。
+
+**写稿时替你做的判断（不同意就告诉我）**
+
+- I、J 两条 10 天线全程 2,700–2,900 公里，没有按「南疆 3,300」的长途费率加价。
+- K 南疆线：最后一天的机场送机按原文的票价表写成「不含」（原文正文和票价表说法不一致）。
+- L 吐鲁番一日游：原文只有 2 张干净的实景照片（其余是海报或拼图），所以只有 2 张配图。
+- 一日游 L、M 的标题没套「目的地 · 亮点 · N 天」的格式；备选标题在各自文件的 `notes` 里。
+- 年龄限制：原文有的写「3 岁以下不收」「73 / 75 岁以上不收」，页面统一用了 #22 的缓和写法（两岁以下、65 岁以上预订前告知）。
+- 公里数和车程取自原文的行程速览海报；有几张海报的分段标注有歧义，只用了每日合计。
+- 白哈巴、中哈大峡谷、塔县这些边境地区统一写「带好护照，预订前我们确认现行规定」，没有写要不要办证。
+- 攻略审核时发现**行程 #16（天门山索道）和 #18（哈尔滨开园时间、亚布力车程）里有和最新事实不一致的旧说法**，攻略已经改，这两条行程的正文没有动，要不要同步改请你定。
+
+**验证（2026-12-24，本机，只读）**：`/en/case?categoryId=51` 列出 13 条新疆行程；抽查 #9003、#9011、#9012 的详情页（手机 390）：正文照片全部加载、全部有图注，署名显示 `Photos: Nianxiang Travel`，无横向溢出、无脚本报错。I、J 和更新后的 H 没有单独抽查（你让我暂停测试后只做了文档记录）。
 
 ## 验证记录（2026-12-22，本地 dev server，只读）
 

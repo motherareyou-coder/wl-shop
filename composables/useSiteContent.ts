@@ -42,7 +42,6 @@ export interface FileMetaVO {
 	url: string
 	alt: string
 	credit: string
-	creditUrl: string
 }
 
 /** 服务端取过的数据在客户端后续导航里直接复用，不重复请求 */
@@ -104,6 +103,75 @@ export async function useFaqList(scene: 'home' | 'custom'): Promise<FaqVO[]> {
 	return error.value ? [] : ((data.value || []) as FaqVO[])
 }
 
+export interface SiteTextVO {
+	scene: string
+	code: string
+	content: string
+}
+
+/** 把文字标识拆成路径：'iw.service.hostFaq[0].q' → ['iw', 'service', 'hostFaq', 0, 'q'] */
+function toSiteTextPath(code: string): (string | number)[] {
+	return code.split('.').flatMap((part) => {
+		const [name, ...indexes] = part.split(/[[\]]/).filter(Boolean)
+		return [name, ...indexes.map(Number)]
+	})
+}
+
+/** 沿路径找到位置后写入一条覆盖；语言包里没有这一层时先建一个空的，数组后面接的序号会留空 */
+function applySiteText(messages: Record<string, any>, code: string, content: string) {
+	const path = toSiteTextPath(code)
+	if (!path[0])
+		return
+	let node = messages
+	for (let i = 0; i < path.length - 1; i++) {
+		const key = path[i]
+		if (!node[key] || typeof node[key] !== 'object')
+			node[key] = typeof path[i + 1] === 'number' ? [] : {}
+		node = node[key]
+	}
+	node[path[path.length - 1]] = content
+}
+
+/**
+ * 后台填的文字按纯文本显示。花括号、竖线、@ 在翻译函数里有特殊含义（变量、复数、引用别的文案），
+ * 在这里写成字面量，避免后台一句普通的话被当成语法解析
+ */
+function escapeSiteText(content: string): string {
+	return content.replace(/[{}|@]/g, char => `{'${char}'}`)
+}
+
+/**
+ * 页面文案：首页、定制页、陪侍页、全套页上的宣传口径和服务起价，在后台「内容管理 → 页面文案」里改。
+ * 启动时取一次，按标识覆盖语言包里的同名文字，页面上不用逐处改；停用或没有记录的文字继续用语言包里的默认值。
+ * 只在 app.vue 里调用一次。接口异常时不覆盖，页面照常用默认文字
+ */
+export async function useSiteTexts(): Promise<Ref<SiteTextVO[]>> {
+	const i18n = useI18n()
+	const { apiBaseProxyPath, tenantId } = useRuntimeConfig().public
+	// 不走 useAPI：那个封装遇到「未登录」会去刷新令牌，刷新不了还会退出登录。这个接口是公开的，
+	// 但后端还没发布它时会被当成未登录，而这条请求每次打开站点都会发，已登录的客人会被登出。
+	// 这里用原生请求：拿不到就当作没有配置，页面用语言包里的默认值
+	const { data, error } = await useFetch<any>('promotion/site-text/list', {
+		key: 'site-texts',
+		baseURL: apiBaseProxyPath,
+		headers: { 'tenant-id': tenantId },
+		transform: res => (res?.code === 0 && Array.isArray(res.data) ? res.data : []).filter(item => item && item.code && item.content).map(item => ({
+			scene: item.scene || '',
+			code: item.code,
+			content: item.content,
+		})),
+		getCachedData: reuseCachedData,
+	})
+	if (!error.value && data.value?.length) {
+		const locale = i18n.locale.value
+		const messages = i18n.getLocaleMessage(locale)
+		for (const item of data.value)
+			applySiteText(messages, item.code, escapeSiteText(item.content))
+		i18n.setLocaleMessage(locale, messages)
+	}
+	return computed<SiteTextVO[]>(() => (error.value ? [] : (data.value || []) as SiteTextVO[]))
+}
+
 /**
  * 按地址批量取图片的说明与署名（导航缩略图、页面头图等不在行程图集里的图片用）。
  * 返回 key 为地址的映射；没有登记说明的地址不在结果里。接口一次最多 50 个地址
@@ -124,7 +192,6 @@ export async function useFileMetaMap(urls: string[]): Promise<Record<string, Fil
 			url: item.url,
 			alt: item.alt || '',
 			credit: item.credit || '',
-			creditUrl: item.creditUrl || '',
 		}])),
 		getCachedData: reuseCachedData,
 	})

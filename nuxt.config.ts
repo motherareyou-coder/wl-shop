@@ -1,5 +1,5 @@
 import process from 'node:process'
-import { LEGACY_GUIDE_BY_SLUG, LEGACY_TRIP_BY_SLUG } from './config/legacy-content'
+import { LEGACY_GUIDE_BY_SLUG } from './config/legacy-content'
 
 // pages/ 目录下的 components/*.vue 是页面私有组件，*.ts 是工具模块，都不是页面。
 // Nuxt 默认会把 pages 下的 .vue / .ts 全部注册成路由（实测多出 60 多个空页面并进了 sitemap），这里统一剔除
@@ -432,12 +432,8 @@ export default defineNuxtConfig({
 				redirect: { to: '/en', statusCode: 301 },
 			},
 			'/': { redirect: { to: '/en', statusCode: 301 } },
-			// 写死在前端的静态路线页、静态指南页已迁入后台：旧地址 301 到对应的行程 / 攻略详情（对照表在 config/legacy-content.ts），
-			// 保留已有外链和搜索权重；表里没有的旧地址回到列表页
-			...Object.fromEntries(Object.entries(LEGACY_TRIP_BY_SLUG).map(([slug, id]) => [
-				`/en/packages/${slug}`,
-				{ redirect: { to: `/en/case/${id}`, statusCode: 301 } },
-			])),
+			// 旧的静态路线页（/packages/*）已下线，原来的 6 条隐藏行程也按负责人意见删除了：统一 301 到行程库。
+			// 静态指南页已迁入后台：旧地址 301 到对应的攻略详情（对照表在 config/legacy-content.ts），表里没有的回到列表页
 			'/en/packages/**': { redirect: { to: '/en/case', statusCode: 301 } },
 			'/packages/**': { redirect: { to: '/en/packages/**', statusCode: 301 } },
 			...Object.fromEntries(Object.entries(LEGACY_GUIDE_BY_SLUG).map(([slug, id]) => [

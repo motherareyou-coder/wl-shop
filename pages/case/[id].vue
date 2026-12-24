@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import type { CaseCommentVO } from '~/composables/useCaseShareApi'
+import { contentImageUrls, useRichTextPhotos, withRichPhotos } from '~/composables/useRichTextPhotos'
 import { relatedByCategory } from '~/config/destinations'
-import { photoCredits } from '~/config/trip-photos'
+import { originalPhotoUrl, photoCredits } from '~/config/trip-photos'
 
 defineOptions({ name: 'CaseDetail' })
 definePageMeta({ layout: 'travel', title: 'Trip Ideas' })
@@ -37,25 +38,41 @@ const verified = computed(() => detail.value.orderId > 0)
 // 标题形如「Yunnan · Kunming, Dali and Lijiang · 8 Days」，第一段是目的地
 const destination = computed(() => String(detail.value.title || '').split('·')[0].trim())
 
-// 正文可由会员提交、后台审核后输出，渲染前必须净化（v-html 只吃白名单标签）
-const itineraryHtml = computed(() => toSafeRichText(detail.value.content))
+// 正文里直接插入的照片（后台把图放在对应那一天的段落后面）：说明和署名同样存在后台文件表，按地址批量取
+const contentPhotos = contentImageUrls(detail.value.content)
+const contentPhotoMeta = await useFileMetaMap(contentPhotos.map(url => originalPhotoUrl(url)))
+
+// 正文可由会员提交、后台审核后输出，渲染前必须净化（v-html 只吃白名单标签）；图片只放行图床上的，
+// 净化后再补上分档地址、懒加载和图注。正文栏宽 728px，窄屏占满一屏
+// 正文栏的实际宽度（2026-12-23 实测）：1024 及以下单栏约 89vw，以上双栏约 59vw，最宽 994px
+const itineraryHtml = computed(() =>
+	withRichPhotos(toSafeRichText(detail.value.content, { images: true }), contentPhotoMeta, '(max-width: 1024px) 89vw, (max-width: 1560px) 59vw, 994px'))
+// 图床转换地址加载失败时，正文里的图片退回原图
+const { onImgError, recover } = useRichTextPhotos()
+const richTextEl = ref<HTMLElement>()
 
 // 图片的说明和署名来自后台文件表（接口按封面 + 图集的顺序带出），按地址查
 const photoMetaByUrl = computed(() => new Map<string, any>((detail.value.imageMeta || []).map((meta: any) => [meta.url, meta])))
 const photoMeta = (url: string) => photoMetaByUrl.value.get(url)
 
-// 沿途照片：与封面重复的不再展示；没有登记说明的图片用「目的地 · 序号」兜底
+// 已经放进正文的照片（连同它的大小两档地址），不再出现在末尾的图集里
+const inlinePhotoUrls = new Set(contentPhotos.flatMap(url => [url, originalPhotoUrl(url)]))
+
+// 沿途照片：没有放进正文的那部分；与封面重复的不再展示；没有登记说明的图片用「目的地 · 序号」兜底
 const photos = computed<any[]>(() => {
 	const cover = detail.value.picUrl
 	return (detail.value.images || [])
-		.filter((url: string) => url && url !== cover)
+		.filter((url: string) => url && url !== cover && !inlinePhotoUrls.has(url))
 		.map((url: string, index: number) => ({
 			url,
 			alt: photoMeta(url)?.alt || `${destination.value} · ${index + 1}`,
 		}))
 })
-// 署名：封面和图集里有署名的照片（去重）
-const credits = computed(() => photoCredits([detail.value.picUrl, ...(detail.value.images || [])].filter(Boolean).map(photoMeta)))
+// 署名：封面、图集和正文照片里有署名的（去重）
+const credits = computed(() => photoCredits([
+	...[detail.value.picUrl, ...(detail.value.images || [])].filter(Boolean).map(photoMeta),
+	...contentPhotos.map(url => contentPhotoMeta[originalPhotoUrl(url)] || contentPhotoMeta[url]),
+]))
 
 // ===== 相关行程：和本行程有共同分类的优先，没有时退回同定制类型、最新的，最多 3 个 =====
 const relatedCases = computed<any[]>(() => {
@@ -81,6 +98,8 @@ const { gtag } = useGtag()
 const commentsReady = ref(false)
 onMounted(() => {
 	commentsReady.value = true
+	// 正文是服务端渲染的，图片可能在脚本接管前就已加载失败，那时没有 error 事件；挂载后补查一次
+	recover(richTextEl.value)
 	// 浏览量和评论是客户端行为，不参与服务端渲染
 	addBrowseCount(id).catch(() => {})
 	loadComments()
@@ -342,7 +361,11 @@ function avatarText(c: CaseCommentVO) {
 						<h2 class="case-detail__section-title iw-title">
 							{{ $t('tour.caseDetail.itineraryTitle') }}
 						</h2>
-						<div class="case-detail__rich rich-text" v-html="itineraryHtml"></div>
+						<div ref="richTextEl" class="case-detail__rich rich-text" @error.capture="onImgError" v-html="itineraryHtml"></div>
+						<!-- 摄影师署名：正文里放了照片时跟在正文后面；有署名才显示 -->
+						<p v-if="inlinePhotoUrls.size && credits.length" class="case-detail__credits">
+							{{ $t('tour.caseDetail.photoCredits') }}: {{ credits.map(c => c.name).join(', ') }}
+						</p>
 					</section>
 
 					<!-- ⑤ 沿途照片 -->
@@ -362,8 +385,8 @@ function avatarText(c: CaseCommentVO) {
 								/>
 							</figure>
 						</div>
-						<!-- 摄影师署名：有登记才显示 -->
-						<p v-if="credits.length" class="case-detail__credits">
+						<!-- 摄影师署名：有登记才显示。正文里放过照片时署名已经跟在正文后面，这里不再重复 -->
+						<p v-if="!inlinePhotoUrls.size && credits.length" class="case-detail__credits">
 							{{ $t('tour.caseDetail.photoCredits') }}: {{ credits.map(c => c.name).join(', ') }}
 						</p>
 					</section>

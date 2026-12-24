@@ -5,6 +5,7 @@
  *
  * 实现上全部用 indexOf 顺序扫描、不用带回溯的正则：正文来自用户，不能给“超长恶意文本卡住渲染”留口子
  */
+import { isHostedImage } from '~/config/trip-photos'
 
 /** 允许输出的标签（一律不带属性，a 标签的 href 除外） */
 const ALLOWED_TAGS = new Set([
@@ -128,7 +129,53 @@ function buildAnchor(attrs: string): string {
 	return `<a href="${escapeAttr(href)}"${isExternal ? ' target="_blank" rel="noopener noreferrer"' : ''}>`
 }
 
-export function sanitizeRichText(html: unknown): string {
+function readAttr(attrs: string, name: string): string {
+	const match = attrs.match(new RegExp(`${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s"'>]+))`, 'i'))
+	if (!match)
+		return ''
+	return decodeEntities(match[1] ?? match[2] ?? match[3] ?? '').trim()
+}
+
+export interface SanitizeRichTextOptions {
+	/**
+	 * 是否保留图片。只保留图床（img.iswink.com）上的图片，其它来源（外站图、data: 地址）整个标签丢掉，
+	 * 避免正文被用来加载追踪图片。图片只带 src 和 alt；分档地址、懒加载等由页面在净化之后补上
+	 */
+	images?: boolean
+}
+
+/**
+ * 标签的结束位置：第一个不在引号里的「>」。
+ * 属性值里可以有「>」（如 alt="a > b"），按它截断会把标签的后半截当成文字显示出来
+ */
+function findTagEnd(source: string, from: number): number {
+	let quote = ''
+	for (let i = from; i < source.length; i++) {
+		const ch = source[i]
+		if (quote) {
+			if (ch === quote)
+				quote = ''
+		}
+		else if (ch === '"' || ch === '\'') {
+			quote = ch
+		}
+		else if (ch === '>') {
+			return i
+		}
+	}
+	return -1
+}
+
+/** img 标签：只放行图床地址；不是图床的图片不输出 */
+function buildImage(attrs: string): string {
+	const src = readAttr(attrs, 'src')
+	if (!isHostedImage(src))
+		return ''
+	const alt = readAttr(attrs, 'alt')
+	return `<img src="${escapeAttr(src)}"${alt ? ` alt="${escapeAttr(alt)}"` : ''}>`
+}
+
+export function sanitizeRichText(html: unknown, options: SanitizeRichTextOptions = {}): string {
 	// 1. 危险标签连同内容整段删除（每删一种，位置都会变，下标表要重新生成）
 	let rest = typeof html === 'string' ? html : ''
 	if (!rest)
@@ -156,7 +203,7 @@ export function sanitizeRichText(html: unknown): string {
 		let nameEnd = start + 1 + slash
 		while (nameEnd < rest.length && isNameChar(rest[nameEnd]))
 			nameEnd++
-		const end = rest.indexOf('>', nameEnd)
+		const end = findTagEnd(rest, nameEnd)
 		// 没有结束符的「<」：按文本输出
 		if (end === -1) {
 			out += '&lt;'
@@ -164,7 +211,9 @@ export function sanitizeRichText(html: unknown): string {
 			continue
 		}
 		const name = rest.slice(start + 1 + slash, nameEnd).toLowerCase()
-		if (ALLOWED_TAGS.has(name))
+		if (options.images && name === 'img')
+			out += slash ? '' : buildImage(rest.slice(nameEnd, end))
+		else if (ALLOWED_TAGS.has(name))
 			out += slash ? `</${name}>` : name === 'a' ? buildAnchor(rest.slice(nameEnd, end)) : `<${name}>`
 		cursor = end + 1
 	}
@@ -175,7 +224,7 @@ export function sanitizeRichText(html: unknown): string {
  * 后台富文本 → 可直接 v-html 的内容（已净化）。
  * 纯文本内容（没有标签）按空行分段、保留换行，避免整段挤成一团
  */
-export function toSafeRichText(html: unknown): string {
+export function toSafeRichText(html: unknown, options: SanitizeRichTextOptions = {}): string {
 	const raw = typeof html === 'string' ? html.trim() : ''
 	if (!raw)
 		return ''
@@ -184,7 +233,7 @@ export function toSafeRichText(html: unknown): string {
 			.split(/\n{2,}/)
 			.map(paragraph => `<p>${paragraph.replace(/\n/g, '<br>')}</p>`)
 			.join('')
-		return sanitizeRichText(paragraphs)
+		return sanitizeRichText(paragraphs, options)
 	}
-	return sanitizeRichText(raw)
+	return sanitizeRichText(raw, options)
 }

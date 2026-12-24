@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width,initial-scale=1">
+	<meta name="robots" content="noindex,nofollow">
+	<title>iswink · 响应式评审</title>
+	<style>
+	* {box-sizing:border-box}
+	body {margin:0;background:#e6ede9;color:#152f2d;font:14px/1.4 "Microsoft YaHei",sans-serif;height:100dvh;display:flex;flex-direction:column}
+	header {display:flex;align-items:center;gap:20px;padding:10px 24px;flex-wrap:wrap;background:#fdfcf8;border-bottom:1px solid #d1dfda}
+	nav {display:flex;gap:2px;background:#eef5f2;padding:3px;border-radius:9px}
+	button,select,a {font:inherit;color:inherit;background:none;cursor:pointer;border:none;border-radius:7px;padding:10px 15px}
+	button[aria-pressed=true] {background:#146455;color:white}
+	select {border:1px solid #b8cdc4;background:#fff;max-width:100%}
+	a {color:#146455;margin-left:auto;text-decoration:none}
+	main {flex:1;min-height:0;display:grid;place-items:center;position:relative;overflow:hidden}
+	iframe {display:block;border:0;width:100%;height:100%;background:#fdfcf8;box-shadow:0 10px 36px #152f2d1c}
+	#frame {position:absolute;overflow:hidden;box-shadow:0 10px 36px #152f2d1c}
+	#size {font-size:12px;color:#516661;font-family:Consolas,monospace}
+	@media(max-width:910px){header{gap:6px;padding:8px}header strong{display:none}button,a,select{padding:9px;font-size:13px}nav{order:2}#size{order:3;margin-left:auto}}
+	</style>
+</head>
+<body>
+<header><strong>响应式评审</strong>
+	<select aria-label="快速选页">
+		<option value="home">首页</option>
+		<optgroup label="规划旅行">
+			<option value="destinations">全部目的地</option>
+			<option value="city/chengdu">城市 · 成都</option>
+			<option value="trips">线路列表</option>
+			<option value="trip/family">成都亲子游 · 线路详情</option>
+			<option value="story/family">家庭旅行案例</option>
+			<option value="custom?trip=family">私人定制</option>
+			<option value="full?trip=family">行程与地陪</option>
+			<option value="guides">旅行攻略</option>
+		</optgroup>
+		<optgroup label="地陪服务">
+			<option value="hosts">地陪列表</option>
+			<option value="host/mei">Mei 的主页</option>
+			<option value="stories">当地分享</option>
+			<option value="post/mei">动态与评论</option>
+			<option value="enquiry?host=mei">单独询问地陪档期</option>
+			<option value="join">申请成为地陪</option>
+		</optgroup>
+		<optgroup label="询盘、预订单与出行">
+			<option value="travel">我的旅行</option>
+			<option value="request/r101">询盘回执</option>
+			<option value="proposal/p102">旅行预订单 · 可加地陪</option>
+			<option value="add/p102">加选地陪</option>
+			<option value="proposal/p103">独立地陪报价</option>
+			<option value="proposal/p104">联合报价</option>
+			<option value="order/o105">正式订单与售后</option>
+		</optgroup>
+		<optgroup label="支持">
+			<option value="about">责任与保障</option>
+			<option value="help">帮助中心</option>
+			<option value="account">个人中心</option>
+		</optgroup>
+		<option value="" disabled>当前交互页</option>
+	</select>
+	<nav aria-label="选择显示尺寸"><button aria-pressed="true" data-width="0">自适应</button><button data-width="1440">桌面</button><button data-width="1024">平板横屏</button><button data-width="768">平板竖屏</button><button data-width="390">手机</button></nav>
+	<span id="size"></span><a href="index.html" target="_blank" rel="noopener">原型首页 ↗</a>
+</header>
+<main><div id="frame"><iframe src="index.html" title="iswink 英文旅行站原型"></iframe></div></main>
+<script>
+	const $=s=>document.querySelector(s)
+	const box=$('#frame'),preview=$('iframe'),menu=$('select')
+	const devices={1440:900,1024:768,768:1024,390:844}
+	let width=0
+	function fit(){
+		const zone=$('main')
+		const w=width||zone.clientWidth,h=devices[width]||zone.clientHeight
+		const ratio=width?Math.min(1,(zone.clientWidth-20)/w,(zone.clientHeight-20)/h):1
+		box.style.width=w+'px'
+		box.style.height=h+'px'
+		box.style.transform='scale('+ratio+')'
+		$('#size').textContent=w+' × '+h
+	}
+	for(const button of document.querySelectorAll('nav button')){
+		button.onclick=()=>{
+			$('nav [aria-pressed=true]').setAttribute('aria-pressed','false')
+			button.setAttribute('aria-pressed','true')
+			width=Number(button.dataset.width)
+			fit()
+		}
+	}
+	menu.onchange=()=>{preview.src='index.html#'+menu.value}
+	window.addEventListener('message',event=>{
+		if(event.source!==preview.contentWindow||typeof event.data?.previewRoute!=='string')return
+		const route=event.data.previewRoute
+		if(!/^[a-z0-9/-]+$/i.test(route))return
+		menu.value=[...menu.options].find(o=>o.value.split('?')[0]===route)?.value||''
+	})
+	new ResizeObserver(fit).observe($('main'))
+	fit()
+</script>
+</body>
+</html>

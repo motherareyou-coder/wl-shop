@@ -70,4 +70,29 @@
 		text-decoration: underline;
 		text-underline-offset: 3px;
 	}
+
+	/* 正文里的照片：后台把图床图片直接插在正文里（放在对应那一天的段落后面），
+	   输出前由 withRichPhotos 换成这个结构：按屏幕宽度选档、懒加载、图注取后台登记的图片说明 */
+	.rich-photo {
+		margin: 20px 0 24px;
+		border-radius: 12px;
+		overflow: hidden;
+		background: #f3f1ec;
+
+		img {
+			display: block;
+			width: 100%;
+			height: auto;
+			/* 加载前先按 3:2 留出位置，读到这里时图片不会把下面的内容顶走；加载后按真实比例显示 */
+			aspect-ratio: 3 / 2;
+			object-fit: cover;
+		}
+
+		figcaption {
+			padding: 8px 14px 10px;
+			font-size: 13px;
+			line-height: 1.5;
+			color: #6b6b6b;
+		}
+	}
 }

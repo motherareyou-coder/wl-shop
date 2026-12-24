@@ -39,7 +39,6 @@ export interface CaseImageMeta {
 	url: string
 	alt: string
 	credit: string
-	creditUrl: string
 }
 
 /** 案例评论（一级评论带 replies；回复带 replyTo） */
@@ -111,7 +110,6 @@ export function mapCase(raw: any): CaseShareVO {
 			url: item?.url || '',
 			alt: item?.alt || '',
 			credit: item?.credit || '',
-			creditUrl: item?.creditUrl || '',
 		})).filter((item: CaseImageMeta) => item.url),
 	}
 }

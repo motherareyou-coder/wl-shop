@@ -1,17 +1,21 @@
 <script setup lang="ts">
 defineOptions({ name: 'AppTourCompanion' })
 
-const staff = (await useStaffList({ pageNo: 1, pageSize: 8 }, 'home')).slice(0, 4)
+// 人员卡片没有头像时用常驻城市的分类封面垫底，所以要和页头的分类树一起等：
+// 不等的话服务端渲染首页时那次请求可能还没回来，卡片先只渲染姓名缩写，浏览器接管后再补出照片，水合就不一致
+const [, staffList] = await Promise.all([useGuideCategories(), useStaffList({ pageNo: 1, pageSize: 8 }, 'home')])
+const staff = staffList.slice(0, 4)
 const services = [
 	{ key: 'anniversary', icon: 'heart' },
 	{ key: 'work', icon: 'case' },
 	{ key: 'guides', icon: 'temple' },
 	{ key: 'experience', icon: 'spark' },
 ] as const
+// 服务起价：美元估算，数值在后台「页面文案 → 服务起价」里改
 const packages = [
-	{ key: 'trip', url: $path('/custom'), icon: 'map', action: 'iw.tours.action' },
-	{ key: 'assistant', url: $path('/companion'), icon: 'family', action: 'iw.hosts.action' },
-	{ key: 'full', url: $path('/full'), icon: 'spark', action: 'iw.fullAction' },
+	{ key: 'trip', url: $path('/custom'), icon: 'map', action: 'iw.tours.action', price: 'iw.price.trip' },
+	{ key: 'assistant', url: $path('/companion'), icon: 'family', action: 'iw.hosts.action', price: 'iw.price.homeHost' },
+	{ key: 'full', url: $path('/full'), icon: 'spark', action: 'iw.fullAction', price: 'iw.price.homeFull' },
 ] as const
 const selected = ref<string>(services[0].key)
 const scenario = computed(() => Math.max(0, services.findIndex(item => item.key === selected.value)) + 1)
@@ -76,6 +80,7 @@ const plan = computed(() => packages[active.value])
 						<span>
 							<strong>{{ $t(`iw.${item.key}`) }}</strong>
 							<small>{{ $t(`iw.${item.key}Text`) }}</small>
+							<small class="price">{{ $t(item.price) }}</small>
 						</span>
 						<span class="radio"></span>
 					</button>
@@ -119,6 +124,7 @@ small { display: block; font: var(--iw-regular) var(--iw-small)/1.55 var(--iw-sa
 .plans button { width: 100%; justify-content: start; padding: var(--iw-space-6); text-align: left; gap: 18px; }
 .plans svg { color: var(--iw-brand); width: 24px; height: 24px; }
 .plans strong { display: block; font-size: 1.0625rem; font-weight: var(--iw-bold); }
+.plans .price { color: var(--iw-ink); font-weight: var(--iw-bold); }
 .radio { width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--iw-control-border); flex: none; margin-left: auto; }
 [aria-pressed=true] .radio { background: var(--iw-brand); border: 4px solid var(--iw-surface); outline: 1px solid var(--iw-brand); }
 .steps ol { display: grid; gap: 19px; }

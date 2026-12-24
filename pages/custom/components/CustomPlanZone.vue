@@ -3,7 +3,6 @@ import type { FormInstance, FormRules } from 'element-plus'
 import { flattenCategories, useGuideCategories } from '~/composables/useGuideApi'
 import { useFileMetaMap } from '~/composables/useSiteContent'
 import { buildDestinationCards, destinationCategories } from '~/config/destinations'
-import { LEGACY_TRIP_BY_SLUG } from '~/config/legacy-content'
 import { photoCredits } from '~/config/trip-photos'
 
 defineOptions({ name: 'CustomPlanZone' })
@@ -95,10 +94,9 @@ const form = reactive(emptyForm())
 const selectedAddons = ref<string[]>([])
 // 限定公开的行程和选项。只预填可编辑字段，不添加跟踪参数或个人信息。
 const initialQuery = useRoute().query
-// ?journey=<行程编号>：从行程页、分享链接进来时带入目的地和一条说明；旧的 ?journey=<英文短地址> 仍然认
+// ?journey=<行程编号>：从行程页、分享链接进来时带入目的地和一条说明
 const journeyValue = String(initialQuery.journey || '')
 const journey = trips.find(t => String(t.id) === journeyValue)
-	|| trips.find(t => t.id === LEGACY_TRIP_BY_SLUG[journeyValue])
 if (journey) {
 	// 标题形如「Yunnan · Kunming, Dali and Lijiang · 8 Days」，第一段是目的地
 	const name = String(journey.title || '').split('·')[0].trim()

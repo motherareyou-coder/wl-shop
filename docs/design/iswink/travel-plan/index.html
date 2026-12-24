@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=1440">
+	<meta name="robots" content="noindex,nofollow">
+	<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; style-src 'self'; font-src 'self'; script-src 'self'; form-action 'none'">
+	<title>中国旅行 · PC 页面规划 | iswink</title>
+	<link rel="stylesheet" href="../../../../assets/css/iswink/tokens.css">
+	<link rel="stylesheet" href="plan.css">
+	<script src="plan.js" defer></script>
+</head>
+<body class="iw">
+	<svg hidden xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+		<symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+		<symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></symbol>
+		<symbol id="map" viewBox="0 0 24 24"><path d="m2 5 6-2.5 8 3L22 3v16l-6 2.5-8-3L2 21Zm6-2.5v16m8-13v16"/></symbol>
+		<symbol id="people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M1.5 21v-1a7.5 7.5 0 0 1 15 0v1M16 4a4 4 0 0 1 0 8m2 2q5 2 4 7"/></symbol>
+		<symbol id="order" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="18" rx="2"/><path d="M8 2v4m8-4v4M4 10h16M8.5 15l2.5 2.5 4.5-4.5"/></symbol>
+		<symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/></symbol>
+	</svg>
+	<header>
+		<div class="wrap bar">
+			<img src="../../../../assets/brand/iswink/iswink.svg" width="132" height="32" alt="iswink">
+			<span>中国旅行 · PC 页面规划</span>
+			<a href="#sequence">设计顺序</a>
+			<a href="../home-pc/index.html">首页样稿 <svg aria-hidden="true"><use href="#out"/></svg></a>
+		</div>
+	</header>
+	<main class="wrap">
+		<div class="intro">
+			<h1>从旅行意向到确认订单</h1>
+			<p>点选页面查看首屏和去向。人物、故事和订单为示例，操作不提交或付款。</p>
+		</div>
+		<nav id="directory" aria-label="按需求选看页面"></nav>
+		<noscript>请启用 JavaScript 查看各页示意，或阅读<a href="README.md">规划文档</a>。</noscript>
+		<section class="stage" id="stage" aria-label="选中页面的规划" tabindex="-1">
+			<div id="screen" lang="en" aria-label="英文首屏示意"></div>
+			<aside id="notes" aria-live="polite" aria-atomic="true"></aside>
+		</section>
+		<section class="sequence" id="sequence">
+			<h2>建议先定三页</h2>
+			<p>先看用户做决定时缺什么信息，再决定上游列表和首页卡片需要透露多少。</p>
+			<ol>
+				<li><a href="#itinerary"><span>01</span>线路详情<svg aria-hidden="true"><use href="#arrow"/></svg></a>
+					<p>先看这趟旅行适不适合自己。想改行程可以直接提需求，想看效果可以读相似家庭的经历。</p></li>
+				<li><a href="#host"><span>02</span>地陪主页<svg aria-hidden="true"><use href="#arrow"/></svg></a>
+					<p>从一条分享认识这个人，再通过语言、服务方式和平台审核信息判断是否合适。</p></li>
+				<li><a href="#preorder"><span>03</span>预订单<svg aria-hidden="true"><use href="#arrow"/></svg></a>
+					<p>先核对原方案和费用。只想在成都加半天陪同，也能看明白由谁安排、还需要谁确认。</p></li>
+			</ol>
+		</section>
+		<section class="support">
+			<h2>配套页面放在哪里</h2>
+			<dl>
+				<div><dt>旅行攻略</dt><dd>在城市和线路里回答交通、季节、亲子出行等具体问题。读完可回到同城线路，保留已选城市。</dd></div>
+				<div><dt>信任与售后</dt><dd>询盘前可看资质与保障，确认前拆清合同、保险和收款方，订单内按服务项联系平台或投诉。</dd></div>
+				<div><dt>地陪入驻</dt><dd>在地陪列表末尾、分享区和页脚提供申请入口。申请人单独了解要求、提交资料、查看审核进度。</dd></div>
+				<div><dt>账户与分享</dt><dd>询盘或互动需要登录时回到原位置。行程结束后可评价、投稿，私人行程链接只分享必要日程。</dd></div>
+			</dl>
+		</section>
+	</main>
+	<footer class="wrap">
+		<span>PC 静态评审 · 英文示意内的链接仅切换场景，不会提交或付款</span>
+		<a href="README.md">查看路由、依赖与验收清单 <svg aria-hidden="true"><use href="#out"/></svg></a>
+	</footer>
+</body>
+</html>

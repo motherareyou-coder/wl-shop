@@ -485,6 +485,21 @@ export default {
 			photo: 'Photo {n} from {name}',
 			updates: 'Updates from {name}',
 		},
+		// 服务起价：美元估算。数值在后台「内容管理 → 页面文案 → 服务起价」里改，这里是接口没有返回时的默认值
+		price: {
+			guides: 'From $110',
+			work: 'From $210',
+			anniversary: 'From $280',
+			experience: 'From $170',
+			host: 'A hosted day from $110',
+			hostShort: 'From $110',
+			full: 'Full service from $870 for two',
+			fullShort: 'From $870 for two',
+			trip: 'Trips from $760 for two',
+			homeHost: 'From $110',
+			homeFull: 'From $870 for two',
+			note: 'Starting estimates in US dollars. Your quote depends on your dates, group size and what you include.',
+		},
 		service: {
 			hostLabel: 'Local hosts in China',
 			hostTitle: 'Spend a day',

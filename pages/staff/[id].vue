@@ -12,10 +12,11 @@ if (id === null)
 // ===== 详情数据：member/service-provider 接口 =====
 // 陪侍师资料是页面主体内容，必须服务端渲染（SEO 规范 §1.2），否则搜索引擎读到的是空页面
 const { addViewCount, mapStaff } = useStaffApi()
-const { data: staffRaw, error: staffError } = await useAPI<Record<string, unknown>>(
-	'member/service-provider/public-get',
-	{ params: { id } },
-)
+// 头像缺失时用常驻城市的分类封面垫底：和页头的分类树一起等，否则服务端渲染时照片还没出来（水合不一致）
+const [{ data: staffRaw, error: staffError }] = await Promise.all([
+	useAPI<Record<string, unknown>>('member/service-provider/public-get', { params: { id } }),
+	useGuideCategories(),
+])
 
 // 接口业务错误（成员不存在）或数据为空 → 真实 404；服务端故障 → 5xx，让搜索引擎稍后重试
 if (staffError.value || !staffRaw.value)

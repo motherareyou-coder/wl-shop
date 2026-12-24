@@ -1,4 +1,5 @@
 <script setup>
+import { recoverFailedImages } from '~/composables/usePhotoSource'
 import { isTransformedUrl, plainPhotoUrl } from '~/config/trip-photos'
 
 defineOptions({ name: 'AppImage' })
@@ -16,13 +17,9 @@ function onError() {
 	if (isTransformedUrl(src.value) && !fellBack.value)
 		fellBack.value = true
 }
-// 服务端渲染时，图片可能在脚本接管前就已加载失败，那时没有 error 事件；挂载后补查一次
+// 服务端渲染时，图片可能在脚本接管前就已加载失败，那时没有 error 事件；挂载后补查一次（规则见 recoverFailedImages）
 const imageRef = ref()
-onMounted(() => {
-	const img = imageRef.value?.$el?.querySelector('img')
-	if (img && img.complete && img.naturalWidth === 0)
-		onError()
-})
+onMounted(() => recoverFailedImages(imageRef.value?.$el))
 </script>
 
 <template>

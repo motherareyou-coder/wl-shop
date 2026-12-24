@@ -7,6 +7,9 @@ const route = useRoute()
 const { t, locale } = useI18n()
 const { defaultDescription, defaultOgImage } = useRuntimeConfig().public
 
+// 页面文案（宣传口径、服务起价）来自后台：先取回并覆盖语言包，后面所有页面和标题用的就是后台的值
+await useSiteTexts()
+
 const head = useLocaleHead({
 	addDirAttribute: true,
 	identifierAttribute: 'id',

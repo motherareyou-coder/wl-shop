@@ -5,7 +5,8 @@ definePageMeta({ layout: 'travel', title: 'Service Team' })
 // SEO
 const route = useRoute()
 const { domain } = useRuntimeConfig().public
-const { team, pending, error, refresh } = await useTravelTeam()
+// 人员卡片没有头像时用常驻城市的分类封面垫底：和页头的分类树一起等，否则服务端渲染时照片还没出来（水合不一致）
+const [, { team, pending, error, refresh }] = await Promise.all([useGuideCategories(), useTravelTeam()])
 useSEO({
 	get noIndex() { return !team.value.some(person => person.name.trim() && person.bio.trim()) },
 	routeKey: 'staffList',

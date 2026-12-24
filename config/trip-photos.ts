@@ -7,7 +7,6 @@
 export interface PhotoMeta {
 	alt: string
 	credit: string
-	creditUrl: string
 }
 
 /** 从图片地址取文件名（去掉路径和查询串） */
@@ -34,8 +33,8 @@ export function isHostedImage(url: string): boolean {
 }
 
 /**
- * 数据里有些地址记的是 -800 小图（如分类封面，命名约定是同一张照片的 silk-road-1-1600.jpg / silk-road-1-800.jpg）。
- * 转换以原图为准，按命名约定换成 -1600 的原图；不符合约定的地址原样返回
+ * 历史数据里有过 -800 小图的地址（如分类封面，命名约定是同一张照片的 silk-road-1-1600.jpg / silk-road-1-800.jpg）。
+ * 2026-12-23 存量已清理，图床里只剩原图；这里仍按命名约定换成 -1600，遇到旧地址时照样能取到各档
  */
 export function originalPhotoUrl(url: string): string {
 	const name = photoFileName(url)
@@ -76,15 +75,15 @@ export function photoSrcset(url: string): string {
  * 一组照片的署名（去重、保持出现顺序），用于区块底部的「图片署名」。
  * 只收有署名的照片；大小两档署名相同时只算一次
  */
-export function photoCredits(items: Array<{ credit?: string, creditUrl?: string }>): Array<{ name: string, source?: string }> {
+export function photoCredits(items: Array<{ credit?: string }>): Array<{ name: string }> {
 	const seen = new Set<string>()
-	const credits: Array<{ name: string, source?: string }> = []
+	const credits: Array<{ name: string }> = []
 	for (const item of items || []) {
 		const name = String(item?.credit || '').trim()
 		if (!name || seen.has(name))
 			continue
 		seen.add(name)
-		credits.push({ name, source: item?.creditUrl || undefined })
+		credits.push({ name })
 	}
 	return credits
 }
