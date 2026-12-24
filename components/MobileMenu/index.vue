@@ -132,7 +132,7 @@ watch(
 									:to="
 										$path(
 											isTravel
-												? `/articles?categoryId=${m.id}`
+												? m.travelPath || `/articles?categoryId=${m.id}`
 												: `/product-list?categoryId=${m.id}`,
 										)
 									"
@@ -215,7 +215,7 @@ watch(
 										</div>
 									</nuxt-link>
 									<div class="submenu-footer submenu-footer-mobile">
-										<nuxt-link class="submenu-footer__item" :to="$path(`/articles?categoryId=${cat.id}`)">
+										<nuxt-link class="submenu-footer__item" :to="$path(cat.travelPath || `/articles?categoryId=${cat.id}`)">
 											{{ $t('tour.guide.viewAll') }}
 											<el-icon>
 												<ElIconArrowRight />

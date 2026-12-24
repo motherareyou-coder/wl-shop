@@ -1,13 +1,15 @@
 <script setup lang="ts">
 defineOptions({ name: 'AppTourCustom' })
 const { t } = useI18n()
-const cases = await useFeaturedCases(4)
-const tripTypes = [
+const consult = useTripConsultation()
+const { gtag } = useGtag()
+const tripTypes = computed(() => ([
 	{ key: 'business', icon: 'case' },
 	{ key: 'family', icon: 'family' },
 	{ key: 'culture', icon: 'culture' },
 	{ key: 'themed', icon: 'camera' },
-] as const
+] as const).filter(item => t(`iw.${item.key}`)))
+const benefits = computed(() => [1, 2, 3].map(i => t(`iw.planPoint${i}`)).filter(Boolean))
 const selected = ref('')
 const initial = { name: '', contact: '', destination: '', people: '', requirement: '' }
 const form = reactive({ ...initial })
@@ -33,22 +35,15 @@ async function submit(event: Event) {
 	}
 	submitting.value = true
 	try {
-		await $api('travel/inquiry/create', {
-			method: 'post',
-			body: {
-				email: form.contact.trim(),
-				destination: form.destination.trim() || 'Not specified',
-				startDate: new Date().toISOString().split('T')[0],
-				travelerCount: Number.parseInt(form.people) || 1,
-				specialRequirements: [
-					`Name: ${form.name.trim()}`,
-					'Travel dates not collected on the homepage. Confirm before planning.',
-					!form.people ? 'Group size not provided. Confirm with the traveler.' : '',
-					selected.value ? `Trip type: ${t(`iw.${selected.value}`)}` : '',
-					form.requirement ? `Requests: ${form.requirement}` : '',
-				].filter(Boolean).join('\n'),
-			},
+		await consult({
+			name: form.name.trim(),
+			email: form.contact.trim(),
+			destination: form.destination.trim() || undefined,
+			travelerCount: form.people ? Number(form.people) : undefined,
+			tripType: selected.value ? t(`iw.${selected.value}`) : undefined,
+			message: form.requirement.trim() || undefined,
 		})
+		gtag('event', 'generate_lead', { source: 'home-consultation' })
 		tried.value = false
 		Object.assign(form, initial)
 		selected.value = ''
@@ -65,7 +60,7 @@ async function submit(event: Event) {
 
 <template>
 	<div>
-		<section class="iw-section planning">
+		<section id="consult" class="iw-section planning">
 			<div class="iw-container iw-grid split">
 				<div class="intro">
 					<p class="iw-label">
@@ -75,12 +70,12 @@ async function submit(event: Event) {
 						{{ $t('iw.plan') }}
 					</h2>
 					<p>{{ $t('iw.planIntro') }}</p>
-					<ul>
-						<li v-for="i in 3" :key="i">
-							<IwIcon name="check" /> {{ $t(`iw.planPoint${i}`) }}
+					<ul v-if="benefits.length">
+						<li v-for="(benefit, index) in benefits" :key="index">
+							<IwIcon name="check" /> {{ benefit }}
 						</li>
 					</ul>
-					<IwOptions v-model="selected" optional :items="tripTypes" :label="$t('iw.plan')" />
+					<IwOptions v-if="tripTypes.length" v-model="selected" optional :items="tripTypes" :label="$t('iw.plan')" />
 				</div>
 				<form class="iw-panel" novalidate @submit.prevent="submit">
 					<h3 class="iw-title">
@@ -110,16 +105,12 @@ async function submit(event: Event) {
 				</IwDialog>
 			</div>
 		</section>
-		<IwSection v-if="cases.length" :title="$t('iw.ideas')" :intro="$t('iw.ideasIntro')" :to="$path('/case')" :action="$t('iw.allTrips')">
-			<IwRail :label="$t('iw.ideas')">
-				<TripCard v-for="item in cases" :key="item.id" :item="item" compact />
-			</IwRail>
-		</IwSection>
+
 	</div>
 </template>
 
 <style scoped>
-.planning { background: var(--iw-mist); }
+.planning { scroll-margin-top: var(--iw-bar); background: var(--iw-mist); }
 .split { align-items: center; }
 .split > * { grid-column: span 6; }
 .intro { padding-right: 7%; }

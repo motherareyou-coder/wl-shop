@@ -23,18 +23,15 @@ gtag('event', 'screen_view', { screen_name: 'staff-list' })
 const { t } = useI18n()
 const activeCategory = ref('all')
 const activeLanguage = ref('all')
-const searchQuery = ref('')
+const searchQuery = ref(typeof route.query.city === 'string' ? route.query.city : '')
 
-// 类别选项：value 与后台 serviceTypes / specialties 的英文标签保持一致
-const categoryOptions = [
-	{ labelKey: 'tour.staffList.filterAll', value: 'all' },
-	{ labelKey: 'tour.staffList.filterBusiness', value: 'Business Escort' },
-	{ labelKey: 'tour.staffList.filterCulture', value: 'Cultural Guiding' },
-	{ labelKey: 'tour.staffList.filterSpecial', value: 'Surprise Planning' },
-	{ labelKey: 'tour.staffList.filterEtiquette', value: 'Business Etiquette' },
-	{ labelKey: 'tour.staffList.filterMultilingual', value: 'multilingual' },
-]
-const categories = computed(() => categoryOptions.map(o => ({ key: o.value, label: t(o.labelKey) })))
+const categories = computed(() => {
+	const tags = new Set(team.value.flatMap(person => [...person.serviceTypes, ...person.specialties]).filter(Boolean))
+	const items = [{ key: 'all', label: t('tour.staffList.filterAll') }, ...[...tags].sort().map(key => ({ key, label: key }))]
+	if (team.value.some(person => person.languages.length > 1))
+		items.push({ key: 'multilingual', label: t('tour.staffList.filterMultilingual') })
+	return items
+})
 const languages = computed(() => Array.from(new Set(team.value.flatMap(person => person.languages))).sort())
 
 function includesTag(tags: string[] | undefined, tag: string) {
@@ -67,7 +64,9 @@ function reset() {
 
 <template>
 	<div>
-		<IwPageIntro :label="$t('iw.hosts.tab')" :title="$t('iw.people.title')" :accent="$t('iw.people.accent')" :lead="$t('iw.people.lead')" />
+		<IwPageIntro :label="$t('iw.hosts.tab')" :title="$t('iw.people.title')" :accent="$t('iw.people.accent')" :lead="$t('iw.people.lead')">
+			<IwButton variant="link" :to="$path('/staff/apply')" arrow>{{ $t('wink.apply') }}</IwButton>
+		</IwPageIntro>
 		<section class="iw-container directory" :aria-label="$t('iw.teamLink')">
 			<p v-if="pending" role="status">
 				{{ $t('iw.loadingTeam') }}

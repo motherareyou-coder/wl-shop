@@ -7,9 +7,7 @@ import AppTourFaq from './components/tour/AppTourFaq.vue'
 import AppTourFloatCta from './components/tour/AppTourFloatCta.vue'
 import AppTourGuide from './components/tour/AppTourGuide.vue'
 import AppTourPackages from './components/tour/AppTourPackages.vue'
-import AppTourProcess from './components/tour/AppTourProcess.vue'
 import AppTourShopEntry from './components/tour/AppTourShopEntry.vue'
-import AppTourTrust from './components/tour/AppTourTrust.vue'
 
 defineOptions({ name: 'TourHome' })
 
@@ -18,6 +16,8 @@ definePageMeta({
 })
 
 const { domain, shopEntryEnabled } = useRuntimeConfig().public
+
+const picks = await useDiscovery({ limit: 6 })
 
 // SEO：首页核心关键词围绕「中国私人定制旅行」
 useSEO({
@@ -31,12 +31,15 @@ useSEO({
 	<div class="tour-home">
 		<AppTourBanner />
 		<AppTourAdvantage />
+		<IwSection v-if="picks.destinations.length" :title="$t('wink.destinations')" :action="$t('wink.allPlaces')" :to="$path('/destinations')">
+			<IwDestinationCards :items="picks.destinations" />
+		</IwSection>
+		<AppTourPackages :trips="picks.trips" />
+		<IwTravelStories :items="picks.stories.slice(0, 2)" />
+		<IwLocalHighlights :moment-ids="picks.momentIds" :provider-ids="picks.providerIds" />
 		<AppTourCustom />
 		<AppTourCompanion />
-		<AppTourPackages />
-		<AppTourProcess />
-		<AppTourTrust />
-		<AppTourGuide />
+		<AppTourGuide :guides="picks.guides" />
 		<AppTourShopEntry v-if="shopEntryEnabled" />
 		<AppTourFaq />
 

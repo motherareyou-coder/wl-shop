@@ -53,7 +53,7 @@ const viewBox = computed(() => {
 	<img
 		v-if="!isPalette(runtime.logoVariant) && !isShape(runtime.logoShape) && !isPalette(variant)"
 		class="brand-word" :class="{ large: size === 'lg' }" :src="onDark ? inverse : wordmark"
-		alt="iswink" width="164" height="40"
+		alt="wink" width="104" height="40"
 	>
 	<svg
 		v-else
@@ -111,8 +111,8 @@ const viewBox = computed(() => {
 // 线路 w：导航栏 23.1px，屏幕宽 1441px 起 26.4px；lg（登录页）固定 40px。
 // （2026-12-16 用户说"导航栏里的太大，缩小 10~15% 看看效果"，看过对比图后定在缩小 17.5%，即 28 / 32 × 0.825。）
 // 手写的 w 笔画轻，按同样的高度会比几何图形看着小一点，所以各给大一号（同比例：36 / 40 × 0.825）。
-.brand-word { display: block; width: var(--iw-logo, 120px); height: auto; }
-.brand-word.large { width: 164px; }
+.brand-word { display: block; width: calc(var(--iw-logo, 120px) * .72); height: auto; }
+.brand-word.large { width: 112px; }
 
 .brand-logo {
 	display: block;

@@ -2,7 +2,8 @@
 defineOptions({ name: 'AppFooter' })
 
 const { t } = useI18n()
-const { shortDomain, socialLinks, shopEntryEnabled, newsletterEnabled, supportEmail } = useRuntimeConfig().public
+const { shortDomain, socialLinks, shopEntryEnabled, newsletterEnabled } = useRuntimeConfig().public
+const supportEmail = useSupportEmail()
 
 // 攻略分类：旅行页上和导航菜单（AppHeader）是同一个请求，不会多发一次
 const { data: categoryTree } = useGuideCategories()
@@ -12,6 +13,7 @@ const { data: categoryTree } = useGuideCategories()
 // 放进 computed 的话，分类数据晚到时会在渲染之外被重新求值而报错
 const localePath = useLocalePath()
 const servicesLinks = [
+	{ label: $t('wink.destinations'), src: localePath('/destinations') },
 	{ label: $t('tour.ctaNav.trip'), src: localePath('/custom') },
 	{ label: $t('tour.nav.tripIdeas'), src: localePath('/case') },
 	{ label: $t('tour.ctaNav.assistant'), src: localePath('/companion') },
@@ -40,7 +42,7 @@ const columns = computed(() => [
 			// 一级攻略分类：与导航菜单共用同一个请求，接口异常时只剩「全部攻略」
 			...flattenCategories(categoryTree.value).map(c => ({
 				label: c.name,
-				src: localePath(`/articles?categoryId=${c.id}`),
+				src: localePath(c.travelPath || `/articles?categoryId=${c.id}`),
 			})),
 		],
 	},
@@ -201,12 +203,12 @@ const year = new Date().getFullYear()
 							<h3 class="site-footer__title">
 								{{ t('policies.contact') }}
 							</h3>
-							<a class="support-email" :href="`mailto:${supportEmail}`">{{ supportEmail }}</a>
+							<a class="support-email" v-if="supportEmail" :href="`mailto:${supportEmail}`">{{ supportEmail }}</a>
 						</div>
 					</div>
 				</section>
 				<section class="site-footer__footer">
-					<NuxtLink class="footer-logo" :to="$path('/')" aria-label="iswink home">
+					<NuxtLink class="footer-logo" :to="$path('/')" aria-label="wink home">
 						<BrandLogo on-dark />
 					</NuxtLink>
 					<div class="policy-links">

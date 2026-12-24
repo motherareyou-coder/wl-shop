@@ -11,7 +11,12 @@ function focusForm() {
 defineExpose({ focusForm })
 // 人员卡片没有头像时用常驻城市的分类封面垫底：和页头的分类树一起等，否则服务端渲染时照片可能还没出来（水合不一致）
 const [, { team, error, pending, refresh }] = await Promise.all([useGuideCategories(), useTravelTeam()])
-const host = computed(() => props.full ? undefined : team.value.find(person => String(person.id) === route.query.host))
+const host = computed(() => team.value.find(person => String(person.id) === (route.query.preferredProviderId || route.query.host)))
+const source = useTripSource()
+if (source.value.destinationId && !source.value.preOrderId && !destination.value) {
+	const places = await useDestinations()
+	destination.value = places.find(place => place.id === source.value.destinationId)?.name || ''
+}
 const services = ref<string[]>([])
 const activity = ref('')
 const primary = ref<HTMLElement>()
@@ -39,12 +44,12 @@ const steps = props.full ? 'full' : 'step'
 const questions = computed(() => Array.from({ length: props.full ? 4 : 5 }, (_, i) => ({
 	q: t(`iw.service.${kind}Faq[${i}].q`),
 	a: t(`iw.service.${kind}Faq[${i}].a`),
-})))
+})).filter(row => row.q && row.a))
 
 function choose(idea: typeof ideas[number]) {
 	if (props.full) {
 		const value = t(`travel.companion.services.${idea.key}.name`)
-		if (!services.value.includes(value))
+		if (value && !services.value.includes(value))
 			services.value.push(value)
 	}
 	else {
@@ -69,7 +74,7 @@ function choose(idea: typeof ideas[number]) {
 				</IwButton>
 			</div>
 			<!-- 服务起价：美元估算，数值在后台「页面文案 → 服务起价」里改 -->
-			<p class="start">
+			<p v-if="$t(full ? 'iw.price.full' : 'iw.price.host')" class="start">
 				<strong>{{ $t(full ? 'iw.price.full' : 'iw.price.host') }}</strong>
 				<span>{{ $t('iw.price.note') }}</span>
 			</p>
@@ -110,13 +115,13 @@ function choose(idea: typeof ideas[number]) {
 			</IwSection>
 			<slot name="routes"></slot>
 			<div class="shortcut" :class="{ visible: showShortcut }">
-				<span>{{ $t(full ? 'iw.price.fullShort' : 'iw.price.hostShort') }}</span>
+				<span>{{ $t(full ? 'iw.price.full' : 'iw.price.host') }}</span>
 				<IwButton :to="`#${anchor}`" arrow>
 					{{ $t(full ? 'iw.enquiry.both' : 'iw.enquiry.host') }}
 				</IwButton>
 			</div>
 		</div>
-		<IwEnquiryForm ref="enquiry" v-model:activity="activity" v-model:destination="destination" v-model:services="services" :full="full" :host="host?.name">
+		<IwEnquiryForm ref="enquiry" v-model:activity="activity" v-model:destination="destination" v-model:services="services" :full="full" :host="host?.name" :providers="team">
 			<div class="cross">
 				<h3 class="iw-title">
 					{{ $t(`iw.service.${kind}Cross`) }}
@@ -129,7 +134,7 @@ function choose(idea: typeof ideas[number]) {
 				</IwButton>
 			</div>
 		</IwEnquiryForm>
-		<IwFaq id="cp-faq" :questions="questions" />
+		<IwFaq v-if="questions.length" id="cp-faq" :questions="questions" />
 		<div class="iw-container foot">
 			<IwButton :to="`#${anchor}`" arrow>
 				{{ $t(full ? 'iw.enquiry.both' : 'iw.enquiry.host') }}

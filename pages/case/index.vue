@@ -35,7 +35,7 @@ useSEO({
 	},
 	get description() {
 		return selectedCategory.value
-			? `Sample itineraries for ${selectedCategory.value.name}, planned as private trips by the iswink planning team.`
+			? `Sample itineraries for ${selectedCategory.value.name}, planned as private trips by the wink planning team.`
 			: undefined
 	},
 	get breadcrumbs() {

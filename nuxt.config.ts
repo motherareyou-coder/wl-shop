@@ -35,7 +35,7 @@ export default defineNuxtConfig({
 	// },
 	app: {
 		head: {
-			// 兜底标题不带品牌名：SEO 模块会自动追加「| iswink」
+			// 兜底标题不带品牌名：SEO 模块会自动追加「| wink」
 			title: process.env.NUXT_APP_TITLE || 'Private China Tours & Travel Companion Service',
 			charset: 'utf-8',
 			viewport:
@@ -47,9 +47,9 @@ export default defineNuxtConfig({
 				},
 				{
 					name: 'description',
-					content: process.env.NUXT_DEFAULT_DESCRIPTION || 'Plan a private China trip with iswink. Explore sample itineraries, tailor your route with a planner or spend a day with a local host.',
+					content: process.env.NUXT_DEFAULT_DESCRIPTION || 'Plan a private China trip with wink. Explore sample itineraries, tailor your route with a planner or spend a day with a local host.',
 				},
-				{ name: 'author', content: process.env.NUXT_SITE_NAME || 'iswink' },
+				{ name: 'author', content: process.env.NUXT_SITE_NAME || 'wink' },
 				// robots 不在这里全局声明：全局 index,follow 会让 404 页、测试页也被判定为可收录，由各页面 + nuxt-robots 按需输出
 			],
 			// 站点图标：品牌图形「线路 w」（文件在 public/，由 scripts/build-brand-assets.mjs
@@ -376,8 +376,8 @@ export default defineNuxtConfig({
 		apiTargetUrl: process.env.NUXT_API_TARGET_URL || '',
 		// public中的键也可以在客户端使用
 		public: {
-			// 只控制旅行站的商城入口。发布时由 NUXT_PUBLIC_SHOP_ENTRY_ENABLED 开启。
-			shopEntryEnabled: false,
+			// 只控制旅行站的商城入口。可由 NUXT_PUBLIC_SHOP_ENTRY_ENABLED 关闭。
+			shopEntryEnabled: true,
 			// 订阅独立于注册和询单。确认收件、退订处理后再开。
 			newsletterEnabled: false,
 			supportEmail: 'iswink@iswink.com',

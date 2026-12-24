@@ -37,6 +37,9 @@ export interface TravelInquiryCreateReq {
 
 /* ===== 随行服务诉求 ===== */
 export interface EscortInquiry {
+	quotePreOrderId?: number
+	timeSlot?: number
+	preferredProviderId?: number
 	id: number
 	travelInquiryId?: number
 	preOrderId?: number
@@ -169,6 +172,9 @@ export interface PaymentCreateReq {
 }
 
 export interface PaymentCreateResp {
+	expireTime?: number
+	appId: number
+	status: 0 | 10 | 20 | 30
 	payOrderId: number
 	payPrice: number // 分
 	appKey: string
@@ -352,7 +358,28 @@ export interface BookingLine {
 	remainingAuditRemark?: string
 }
 
+export interface BookingLinks {
+	independentHost?: boolean
+	sourcePreOrderId?: number
+	availableSegments: { destination: string, startDate: string, endDate: string }[]
+	escorts: {
+		inquiryId: number
+		destination: string
+		startDate: string
+		endDate: string
+		timeSlot?: number
+		status: number
+		quotePreOrderId?: number
+		quoteStatus?: number
+		orderId?: number
+		orderStatus?: number
+		amount?: number
+	}[]
+}
+
 export interface Booking {
+	preOrderId?: number
+	bookingLinks?: BookingLinks
 	id: number
 	no?: string
 	orderNo?: string

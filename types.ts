@@ -154,6 +154,7 @@ export interface Recommend {
 }
 
 export interface Category {
+	travelPath?: string
 	id: number
 	parentId: number
 	name: string

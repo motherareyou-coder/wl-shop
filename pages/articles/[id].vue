@@ -86,7 +86,7 @@ useSEO({
 	type: 'article',
 	article: {
 		headline: guide.value.title,
-		author: guide.value.author || 'iswink Planning Team',
+		author: guide.value.author || 'wink Planning Team',
 		authorIsOrganization: true,
 		datePublished: guide.value.dateIso,
 		image: guide.value.picUrl || undefined,

@@ -17,6 +17,7 @@ const outlines = json('assets/brand/text-outlines.json')
 const light = read('assets/brand/iswink/mark.svg').toString().trim()
 const dark = read('assets/brand/iswink/mark-inverse.svg').toString().trim()
 const wordmark = read('assets/brand/iswink/iswink.svg').toString().trim()
+const inverse = read('assets/brand/iswink/iswink-inverse.svg').toString().trim()
 const IVORY = '#FDFCF8'
 const GOLD = '#D59437'
 
@@ -47,7 +48,7 @@ function shareOverlay() {
 	<g transform="translate(88 258)">${wordSvg(outlines.headline1, IVORY)}</g>
 	<g transform="translate(88 334)">${wordSvg(outlines.headline2, IVORY)}</g>
 	<rect x="88" y="438" width="56" height="3" fill="${GOLD}"/>
-	<g transform="translate(88 462)">${wordSvg(outlines.brandSmall, '#D6D3D1')}</g>
+	${inverse.replace('<svg ', '<svg x="86" y="458" width="120" height="46" ')}
 </svg>`
 }
 
@@ -103,4 +104,4 @@ for (const [file, data] of files) {
 	fs.writeFileSync(target, data)
 	changed++
 }
-console.log(`[brand] iswink v1：${changed ? `重写了 ${changed} 个文件` : `${files.size} 个成品都是最新的`}`)
+console.log(`[brand] wink v2：${changed ? `重写了 ${changed} 个文件` : `${files.size} 个成品都是最新的`}`)

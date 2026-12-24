@@ -27,7 +27,7 @@ export default defineCachedEventHandler(async (event) => {
 	})
 	const paths = {
 		articles: 'promotion/mall-article/page',
-		case: 'promotion/case-share/page',
+		case: 'promotion/travel-catalog/trip-page',
 		staff: 'member/service-provider/public-page',
 	}
 	async function directory(kind: keyof typeof paths) {
@@ -46,7 +46,7 @@ export default defineCachedEventHandler(async (event) => {
 						continue
 					ids.add(id)
 					if (canIndexTravel(kind, row))
-						entries.push(entry(`/${kind}/${id}`, row.updateTime || row.createTime))
+						entries.push(entry(`/${kind === 'case' ? 'trips' : kind}/${id}`, row.updateTime || row.createTime))
 				}
 				if (ids.size === previous || result.data.list.length < pageSize || pageNo * pageSize >= Number(result.data.total))
 					break
@@ -60,7 +60,24 @@ export default defineCachedEventHandler(async (event) => {
 			entries.unshift(entry(`/${kind}`))
 		return entries
 	}
-	const publishes = await Promise.all([directory('articles'), directory('case'), directory('staff')])
+	async function catalog(kind: 'destinations' | 'story-list') {
+		try {
+			const res = await publicApi<{ code: number, data: PublicRow[] }>(`promotion/travel-catalog/${kind}`)
+			if (res.code || !Array.isArray(res.data))
+				return []
+			if (kind === 'story-list')
+				return res.data.filter(row => Number(row.id) > 0).map(row => entry(`/case/${row.id}`, row.createTime))
+			return [
+				...(res.data.length ? [entry('/destinations')] : []),
+				...res.data.filter(row => row.slug && row.description)
+					.map(row => entry(`/destinations/${encodeURIComponent(String(row.slug))}`)),
+			]
+		}
+		catch {
+			return []
+		}
+	}
+	const publishes = await Promise.all([directory('articles'), directory('case'), directory('staff'), catalog('destinations'), catalog('story-list')])
 	// 旧的静态路线页（/packages）和静态指南页（/articles/planning/*）已迁入后台，地址在 nuxt.config.ts 里 301，不再进站点地图
 	return [
 		...['', '/custom', '/companion', '/full', '/articles', '/privacy', '/terms'].map(path => entry(path)),

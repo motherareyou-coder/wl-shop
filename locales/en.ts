@@ -1,7 +1,45 @@
 import pageError from './en-errors'
+import hostApplication from './en-host'
 import policies from './en-policies'
 
 export default {
+	hostApplication,
+	wink: {
+		afterSales: 'Contact us about a change or refund',
+		goPay: 'Open secure payment',
+		checkPayment: 'Check payment status',
+		paymentClosed: 'The payment session closed. You can start again.',
+		paymentClosing: 'This payment session has expired. Check the final status before starting another payment.',
+		paymentRefunded: 'This payment was refunded.',
+		submitStory: 'Share a memory from this trip',
+		review: 'Write in your own words. Leave out contact details, booking numbers and other people’s personal information.',
+		storyTitle: 'Story title',
+		experience: 'What did you enjoy or change along the way?',
+		permission: 'Send my story to the team for review. Please contact me before publishing it.',
+		send: 'Send for review',
+		submitted: 'We’ve received your story. Public sharing requires separate permission.',
+		findHost: 'Find a local host',
+		match: 'Ask us to find a host',
+		apply: 'Become a local host',
+		destinations: 'Destinations in China',
+		placesLead: 'Explore places in China, compare itineraries and meet the people who live there.',
+		allPlaces: 'All destinations',
+		empty: 'There’s nothing to show here yet.',
+		stories: 'Journeys our travellers shared',
+		readStory: 'Read their story',
+		localNotes: 'Around China with our hosts',
+		sharedHosts: 'Hosts on this trip',
+		planHere: 'Plan a trip here',
+		exploreTrips: 'Explore itineraries',
+		startHere: 'Customise this itinerary',
+		ask: 'Ask a question',
+		postPlace: 'Where was this?',
+		noPlace: 'No destination selected',
+		seeAll: 'All posts',
+		estimate: 'Estimated trip cost',
+		travelService: 'Trip arrangements',
+		contact: 'Contact the team',
+	},
 	'pageError': pageError,
 	'policies': policies,
 	'offers': {
@@ -428,7 +466,7 @@ export default {
 			wait: 'Signing you in…',
 			waitFailed: 'We couldn’t complete sign-in. Please try again.',
 			signOut: 'Sign out',
-			notice: '© {year} iswink',
+			notice: '© {year} wink',
 			codeButton: 'Send code',
 		},
 		breadcrumb: 'Breadcrumb',
@@ -453,7 +491,7 @@ export default {
 			next: 'More from the team',
 			relevant: 'Itineraries for this destination',
 			all: 'All travel guides',
-			defaultAuthor: 'iswink Planning Team',
+			defaultAuthor: 'wink Planning Team',
 		},
 		loadingTeam: 'Loading profiles…',
 		people: {
@@ -485,21 +523,8 @@ export default {
 			photo: 'Photo {n} from {name}',
 			updates: 'Updates from {name}',
 		},
-		// 服务起价：美元估算。数值在后台「内容管理 → 页面文案 → 服务起价」里改，这里是接口没有返回时的默认值
-		price: {
-			guides: 'From $110',
-			work: 'From $210',
-			anniversary: 'From $280',
-			experience: 'From $170',
-			host: 'A hosted day from $110',
-			hostShort: 'From $110',
-			full: 'Full service from $870 for two',
-			fullShort: 'From $870 for two',
-			trip: 'Trips from $760 for two',
-			homeHost: 'From $110',
-			homeFull: 'From $870 for two',
-			note: 'Starting estimates in US dollars. Your quote depends on your dates, group size and what you include.',
-		},
+		// 运营起价只从页面文案接口读取。
+		price: {},
 		service: {
 			hostLabel: 'Local hosts in China',
 			hostTitle: 'Spend a day',
@@ -625,7 +650,7 @@ export default {
 			place: 'Teahouse · Chengdu',
 			alt: 'Tea at a traditional teahouse in Chengdu',
 		},
-		why: 'Why travel with iswink?',
+		why: 'Why travel with wink?',
 		whyIntro: 'Local expertise and personal care, from the first idea to the last stop.',
 		reason1: 'Local knowledge',
 		reason1Text: 'Discover the quiet lanes, family kitchens and tea houses our local hosts know best.',
@@ -712,7 +737,7 @@ export default {
 		next: 'Next',
 	},
 	'language': 'English',
-	'appTitle': 'iswink',
+	'appTitle': 'wink',
 
 	'login': 'Sign in',
 	'register': 'Sign up',
@@ -829,18 +854,19 @@ export default {
 			line_6: 'Fully Paid',
 			line_7: 'In Service',
 			line_8: 'Completed',
+			line_9: 'Cancelled',
 			// line 类型
 			lt_1: 'Trip planning',
 			lt_2: 'Local host',
-			lt_3: 'Trip planning and local host',
+			lt_3: 'Local host for your own itinerary',
 			// 支付方式
 			pt_1: 'Third-party',
 			pt_2: 'Online deposit',
 			pt_3: 'Full payment online',
 			// 时段
-			ts_1: 'Morning',
-			ts_2: 'Afternoon',
-			ts_3: 'Evening',
+			ts_1: 'Full day',
+			ts_2: 'Morning',
+			ts_3: 'Afternoon',
 			ts_4: 'Full Day',
 			// 尾款审核 0-2
 			audit_0: 'Pending Review',
@@ -1380,24 +1406,24 @@ export default {
 	'在线客服': 'Online customer service',
 	'连接客服失败': 'Failed to connect to the online customer service',
 
-	// SEO 文案：站点定位是「中国私人定制旅行 + 随行陪行」，标题里不写品牌名，SEO 模块会自动追加「| iswink」
+	// SEO 文案：站点定位是「中国私人定制旅行 + 随行陪行」，标题里不写品牌名，SEO 模块会自动追加「| wink」
 	// 订单分享页（/share/travel-order/[id]）
 	'share': {
 		metaTitle: 'Shared Trip Itinerary',
-		metaDescription: 'View this trip itinerary and plan your own private China trip with iswink.',
+		metaDescription: 'View this trip itinerary and plan your own private China trip with wink.',
 		loading: 'Loading...',
 		fallbackTitle: 'Itinerary unavailable',
 		fallbackDesc: 'We can’t open this itinerary. Ask the person who shared it to check the link and your access.',
 		cta: 'Plan My Trip for Free',
 		itinerary: 'Itinerary',
 		ctaTitle: 'Want a trip like this?',
-		ctaDesc: 'iswink plans private China trips, tailored to you',
+		ctaDesc: 'wink plans private China trips, tailored to you',
 		defaultType: 'Travel Service',
 		defaultTitle: 'Trip Itinerary',
 	},
 
 	'seo': {
-		siteName: 'iswink',
+		siteName: 'wink',
 		siteSlogan: 'Private China Tours & Travel Companion Service',
 		defaultDescription: 'Plan a private China trip around your interests, travel dates and pace. Request a custom itinerary, a local host, or both.',
 		defaultKeywords: 'private China tours, custom China trip, China travel companion, private guide China',
@@ -1413,13 +1439,13 @@ export default {
 			title: '{category} - Travel Shop',
 			titleAll: 'Travel Shop',
 			description: 'Travel add-ons and gifts hand-picked for your trip to China.',
-			descriptionCategory: 'Browse our {category} collection in the iswink travel shop.',
+			descriptionCategory: 'Browse our {category} collection in the wink travel shop.',
 			keyword1: 'China travel essentials',
 			keyword2: 'travel gifts',
 		},
 		productDetail: {
 			title: '{name} - {category}',
-			description: '{name} at the iswink travel shop. {description}',
+			description: '{name} at the wink travel shop. {description}',
 			keyword1: '{name}',
 			keyword2: '{category}',
 		},
@@ -1431,7 +1457,7 @@ export default {
 		},
 		articleDetail: {
 			title: '{title}',
-			description: '{description} Read more China travel guides and tips from the iswink planning team.',
+			description: '{description} Read more China travel guides and tips from the wink planning team.',
 			keyword1: '{title}',
 			keyword2: 'China travel guide',
 		},
@@ -1449,19 +1475,19 @@ export default {
 		},
 		seckill: {
 			title: 'Daily Picks - Flash Deals',
-			description: 'Check out our daily picks and flash deals at iswink.',
+			description: 'Check out our daily picks and flash deals at wink.',
 			keyword1: 'daily picks',
 			keyword2: 'flash deals',
 		},
 		combination: {
 			title: 'Group Buying - Save More',
-			description: 'Join group buying events at iswink.',
+			description: 'Join group buying events at wink.',
 			keyword1: 'group buying',
 			keyword2: 'save more',
 		},
 		coupon: {
 			title: 'Coupons & Discounts',
-			description: 'Find coupons and discounts at iswink.',
+			description: 'Find coupons and discounts at wink.',
 			keyword1: 'coupons',
 			keyword2: 'discounts',
 		},
@@ -1525,7 +1551,7 @@ export default {
 			// 首页陪侍区（AppTourCompanion）聊天卡。
 			// 这段对话是「提需求 → 平台如何匹配」的示意，不是真实客户对话，所以不出现客户姓名，状态文案也不写成在线客服
 			chat: {
-				name: 'iswink Advisor',
+				name: 'wink Advisor',
 				status: 'Example: how matching works',
 				me: 'Me',
 				scenario1: 'Romantic Moments',
@@ -1622,7 +1648,7 @@ export default {
 		process: {
 			heading: 'Customize in 4 Easy Steps',
 			subheading: 'From submitting your needs to on-the-ground service, worry-free throughout',
-			schemaName: 'How to customize a private China journey with iswink',
+			schemaName: 'How to customize a private China journey with wink',
 			step1: {
 				title: 'Share your ideas',
 				desc: 'Tell us your dates, group size and places you’d love to see.',
@@ -1654,7 +1680,7 @@ export default {
 		guideList: {
 			eyebrow: 'Travel Guides',
 			heroTitle: 'China Travel Guides',
-			heroSub: 'Practical, up-to-date guides from the iswink planning team: what to prepare, how to get around, how to pay, and what to do day by day',
+			heroSub: 'Practical, up-to-date guides from the wink planning team: what to prepare, how to get around, how to pay, and what to do day by day',
 			filterAll: 'All Guides',
 			// 一级分类下的「全部」：如「All in Popular Destinations」
 			allInGroup: 'All in {name}',
@@ -1723,7 +1749,7 @@ export default {
 			cardTitle: 'Tell us about your trip',
 			cardSub: 'Share your dates and ideas for a first route by email.',
 			asideLead: 'Private by design, discreet by default, and yours to change.',
-			planTitle: 'Why travel private with iswink',
+			planTitle: 'Why travel private with wink',
 			coreLead: 'Click a destination card to prefill — just 3 fields to submit',
 			briefLabel: 'Your Story',
 			briefPh: 'Describe your ideal journey in a sentence: who you travel with, what you want to experience…',
@@ -1765,7 +1791,7 @@ export default {
 			photoCredits: 'Photos',
 			goodToKnowTitle: 'Good to Know',
 			// 示例行程说明：没有关联真实订单的行程都标注这句，不冒充客户真实出行记录
-			sampleNote: 'This is a sample itinerary written by the iswink planning team to show what a trip can look like. It is not the record of a specific customer\'s booking. Tell us your dates, group size and interests, and we will adjust the route and send you a firm quote.',
+			sampleNote: 'This is a sample itinerary written by the wink planning team to show what a trip can look like. It is not the record of a specific customer\'s booking. Tell us your dates, group size and interests, and we will adjust the route and send you a firm quote.',
 			// 预算是估算：对外必须说明是起价估算、不含国际航班
 			budgetNote: 'Estimated starting price for the private group stated above, excluding international flights. Your exact quote depends on travel dates, hotel level and group size.',
 			ctaTitle: 'Start From This Itinerary',
@@ -1869,7 +1895,7 @@ export default {
 			allHeading: 'All Itineraries',
 			sampleBadge: 'Sample Itinerary',
 			// 行程没有关联真实订单时一律标注为示例行程，不冒充客户真实出行记录
-			sampleNote: 'The itineraries on this page are sample routes written by the iswink planning team. Prices are starting estimates and are confirmed with a personal quote.',
+			sampleNote: 'The itineraries on this page are sample routes written by the wink planning team. Prices are starting estimates and are confirmed with a personal quote.',
 			overviewLabel: 'Overview',
 			viewStory: 'View Itinerary',
 			filterAll: 'All',
@@ -1892,10 +1918,10 @@ export default {
 			daysLabel: '{n}-Day Trip',
 			// 「定制师说」区块：说明这些行程是怎么来的、怎么用，不编造客户个案
 			plannerNotes: 'How These Sample Itineraries Work',
-			plannerName: 'iswink Planning Team',
+			plannerName: 'wink Planning Team',
 			plannerMeta: 'Senior itinerary planners',
 			plannerQuote: 'These routes are starting points written by our planners, not fixed packages to sell as they are. Tell us your dates, group size and interests, and we rebuild the route around you: slower or faster, simpler or more comfortable, with the popular sights timed to avoid the crowds. You only pay after you confirm the plan.',
-			plannerSignature: 'iswink Planning Team',
+			plannerSignature: 'wink Planning Team',
 			bottomCtaTitle: 'Start From One of These Routes',
 			bottomCtaDesc: 'Tell us what you have in mind and our planners will adapt it for you',
 			emptyHint: 'No itineraries match this filter yet',
@@ -1906,5 +1932,26 @@ export default {
 			contactRequired: 'Please enter an email address we can reach you at',
 		},
 
+	},
+	bookingFlow: {
+		match: 'Match me with an available host',
+		prefer: 'Preferred local host',
+		within: 'Choose dates within the selected part of your trip.',
+		toQuick: 'Dates undecided? Ask a planner first',
+		toFull: 'Return to the detailed trip request',
+		consult: 'Send a question',
+		add: 'Request a local host',
+		trip: 'View original trip',
+		independent: 'Your host has a separate quote and payment. You can confirm your trip while you wait.',
+		unavailable: 'This trip is unavailable for an extra host. Check your trip details.',
+		retry: 'Try again',
+		time: 'Time of day',
+		quote: 'View host quote',
+		request: 'View host request',
+		order: 'View host order',
+		hosts: 'Host requests',
+		confirmTrip: 'Confirm trip',
+		withdraw: 'Withdraw request',
+		withdrawConfirm: 'Withdraw this host request? Your trip will stay unchanged.',
 	},
 }

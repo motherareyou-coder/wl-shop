@@ -121,7 +121,7 @@ defineExpose({ closeMenu })
 			>
 				<nuxt-link
 					:to="
-						$path(`${props.categoryPath}?categoryId=${item.id}`)
+						$path(item.travelPath || `${props.categoryPath}?categoryId=${item.id}`)
 					"
 					class="navigation__link navigation__link--border"
 					:aria-expanded="item.childCategory?.length ? hoverd?.id === item.id : undefined"

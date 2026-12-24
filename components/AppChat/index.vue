@@ -10,7 +10,8 @@ defineOptions({
 	name: 'AppChat',
 })
 
-const { shortDomain, kefuWsUrl, supportEmail } = useRuntimeConfig().public
+const { shortDomain, kefuWsUrl } = useRuntimeConfig().public
+const supportEmail = useSupportEmail()
 const userStore = useUserStore()
 const appStore = useAppStore()
 const chatStore = useChatStore()
@@ -215,7 +216,7 @@ useResizeObserver(computed(() => scrollbar.value?.wrapRef?.children[0]), scrollT
 	>
 		<div v-if="unavailable" class="chat-fallback" role="status">
 			<p>{{ t('policies.offline') }}</p>
-			<a :href="`mailto:${supportEmail}`">{{ supportEmail }}</a>
+			<a v-if="supportEmail" :href="`mailto:${supportEmail}`">{{ supportEmail }}</a>
 		</div>
 		<div v-else class="message-list">
 			<el-scrollbar ref="scrollbar">

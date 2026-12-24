@@ -63,7 +63,7 @@ function moveFocus(event: KeyboardEvent, step: number) {
 			<div v-for="cat in props.data" :key="cat.id" class="submenu__item">
 				<div class="submenu__item-title" @mouseenter="curCat = cat" @focusin="curCat = cat">
 					<span :class="{ 'submenu__item--open': curCat?.id === cat.id }">
-						<nuxt-link :to="$path(`${props.categoryPath}?categoryId=${cat.id}`)">
+						<nuxt-link :to="$path(cat.travelPath || `${props.categoryPath}?categoryId=${cat.id}`)">
 							{{ cat.name }}
 						</nuxt-link>
 					</span>
@@ -113,7 +113,7 @@ function moveFocus(event: KeyboardEvent, step: number) {
 					<div class="submenu-footer">
 						<nuxt-link
 							class="submenu-footer__item"
-							:to="$path(`${props.categoryPath}?categoryId=${cat.id}`)"
+							:to="$path(cat.travelPath || `${props.categoryPath}?categoryId=${cat.id}`)"
 						>
 							{{ props.allLabel || $t('All Products') }}
 							<el-icon>

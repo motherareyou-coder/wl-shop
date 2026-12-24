@@ -15,5 +15,6 @@ export function useTravelOrderApi() {
 
 export function useTravelPaymentApi() {
 	const create = (preOrderLineId: number) => $api<PaymentCreateResp>('travel/payment/create', { method: 'post', body: { preOrderLineId } })
-	return { create }
+	const paymentStatus = (preOrderLineId: number) => $api<PaymentCreateResp | null>('travel/payment/status', { params: { preOrderLineId } })
+	return { create, paymentStatus }
 }

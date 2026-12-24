@@ -6,15 +6,42 @@ defineOptions({ name: 'IwBookingDetail' })
 const props = defineProps<{ order?: boolean }>()
 const { t } = useI18n()
 const path = useLocalePath()
-const { date, status, category } = useBookingLabels()
+const { date, status, category, period, field } = useBookingLabels()
 const tab = props.order ? 'order' : 'preorder'
 const id = Number(useRoute().params.id)
 const preorder = usePreOrderApi()
 const travel = useTravelOrderApi()
 const { data: result, pending, error, refresh } = await useMemberRecord<Booking>(props.order ? 'travel/order/get' : 'travel/pre-order/get', id)
 const detail = computed(() => result.value?.record)
+const links = computed(() => detail.value?.bookingLinks)
+const tripId = computed(() => props.order ? detail.value?.preOrderId : id)
 const canConfirm = computed(() => !props.order && Number(detail.value?.status) === 1)
-const canCancel = computed(() => (props.order ? [0, 1] : [0, 1, 2]).includes(Number(detail.value?.status)))
+const supportEmail = useSupportEmail()
+const closed = ref<number[]>([])
+const protectedService = computed(() => detail.value?.lines?.some(
+	item => [2, 3].includes(Number(item.lineType)) && [4, 5, 6, 7, 8].includes(Number(item.lineStatus)),
+))
+const canCancel = computed(() => {
+	const order = detail.value
+	if (!order || protectedService.value)
+		return false
+	if (props.order)
+		return [0, 1].includes(Number(order.status)) && !order.lines?.some(item => Number(item.lineStatus) === 3)
+	return (order.status === 1 || (order.status === 2 && order.bookingLinks?.independentHost === true))
+		&& !order.lines?.some(item => Number(item.lineStatus) === 3 && !closed.value.includes(item.id))
+})
+const { paymentStatus } = useTravelPaymentApi()
+onMounted(async () => {
+	if (props.order)
+		return
+	for (const item of detail.value?.lines || []) {
+		if (Number(item.lineStatus) === 3) {
+			const state = await paymentStatus(item.id).catch(() => null)
+			if (state?.status === 30)
+				closed.value.push(item.id)
+		}
+	}
+})
 const linked = computed(() => !props.order && Number(detail.value?.status) === 4 && detail.value?.orderId)
 const title = computed(() => detail.value ? `${t(`travel.${tab}.titlePrefix`)} ${detail.value.no || detail.value.orderNo || `#${id}`}` : t(`iw.member.${tab}`))
 const cancelLabel = computed(() => t(props.order ? 'travel.order.cancelOrder' : 'travel.preorder.cancel'))
@@ -116,6 +143,7 @@ async function share() {
 						</p>
 					</section>
 					<IwServiceLine v-for="item in detail.lines" :key="item.id" :line="item" :order="order" :pre-order-id="id" :status="detail.status" @report="ask('report', $event)" />
+						<IwStorySubmission v-if="order && detail.status === 2" :key="detail.id" :order-id="detail.id" />
 					<p v-if="!detail.lines?.length && !detail.itinerarySummary" class="iw-panel">
 						{{ t('iw.member.unavailable') }}
 					</p>
@@ -141,15 +169,52 @@ async function share() {
 							]"
 						/>
 						<IwButton v-if="canConfirm" :loading="busy" @click="ask('confirm')">
-							{{ t('travel.preorder.confirm') }}
+							{{ t(detail.orderType === 1 ? 'bookingFlow.confirmTrip' : 'travel.preorder.confirm') }}
 						</IwButton>
 						<IwButton v-if="canCancel" class="booking-danger" variant="link" :disabled="busy" @click="ask('cancel')">
 							{{ cancelLabel }}
 						</IwButton>
+						<a v-if="protectedService && supportEmail" class="iw-link" :href="`mailto:${supportEmail}`">{{ t('wink.afterSales') }}</a>
 						<template v-if="linked">
 							<p>{{ t('travel.preorder.convertedNotice') }}</p>
 							<IwButton :to="$path(`/user/travel-order/${detail.orderId}`)" arrow>
 								{{ t('travel.preorder.viewOrder') }}
+							</IwButton>
+						</template>
+					</section>
+					<section v-if="links?.sourcePreOrderId" class="iw-panel booking-stack">
+						<IwButton variant="link" :to="$path(`/user/preorder/${links.sourcePreOrderId}`)" arrow>
+							{{ t('bookingFlow.trip') }}
+						</IwButton>
+					</section>
+					<section v-if="links && (links.escorts.length || (tripId && links.availableSegments.length))" class="iw-panel booking-stack">
+						<h2 class="iw-title">{{ t('bookingFlow.hosts') }}</h2>
+						<p class="booking-meta">{{ t('bookingFlow.independent') }}</p>
+						<article v-for="item in links.escorts" :key="item.inquiryId" class="booking-stack linked-quote">
+							<div class="booking-row">
+								<strong>{{ item.destination }}</strong>
+								<span class="booking-status">
+									{{ item.orderId ? status('order', item.orderStatus) : item.quotePreOrderId ? status('preorder', item.quoteStatus) : status('escort', item.status) }}
+								</span>
+							</div>
+							<p>{{ period(item.startDate, item.endDate) }}<span v-if="item.timeSlot"> · {{ field('ts', item.timeSlot) }}</span></p>
+							<strong v-if="item.amount != null">{{ fmtYuan(item.amount) }}</strong>
+							<IwButton v-if="item.orderId" variant="outline" :to="$path(`/user/travel-order/${item.orderId}`)" arrow>
+								{{ t('bookingFlow.order') }}
+							</IwButton>
+							<IwButton v-else-if="item.quotePreOrderId" variant="outline" :to="$path(`/user/preorder/${item.quotePreOrderId}`)" arrow>
+								{{ t('bookingFlow.quote') }}
+							</IwButton>
+							<IwButton variant="link" :to="$path(`/user/escort/${item.inquiryId}`)" arrow>
+								{{ t('bookingFlow.request') }}
+							</IwButton>
+						</article>
+						<template v-if="tripId">
+							<IwButton
+								v-for="(segment, index) in links.availableSegments" :key="index"
+								variant="outline" :to="`${$path('/companion')}?preOrderId=${tripId}&segment=${index}#cp-form`" arrow
+							>
+								{{ t('bookingFlow.add') }} · {{ segment.destination }}
 							</IwButton>
 						</template>
 					</section>
@@ -187,5 +252,6 @@ async function share() {
 </template>
 
 <style scoped>
+.linked-quote { border-top: 1px solid var(--iw-border); padding-top: var(--iw-space-4); }
 .plan { background: var(--iw-mist); }
 </style>

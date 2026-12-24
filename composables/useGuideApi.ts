@@ -1,3 +1,6 @@
+import type { WinkDestination } from './useTravelCatalog'
+import { destinationPath } from './useTravelCatalog'
+
 /**
  * 旅行攻略（promotion/mall-article）—— /articles 列表、详情和首页攻略区使用。
  * 注意与旧的 promotion/article（商城积分 / 会员说明）不是同一套数据，两边的 id 相互独立。
@@ -37,6 +40,8 @@ export interface GuideCategory {
 	description: string
 	/** 封面图：导航缩略图、页面头图、目的地卡的照片 */
 	picUrl: string
+	destinationSlug?: string
+	travelPath?: string
 	children: GuideCategory[]
 }
 
@@ -115,14 +120,27 @@ export function mapGuide(raw: any): Guide {
  * 只想读取已有缓存、不发起请求的组件用 useNuxtData('guide-categories')
  */
 export function useGuideCategories() {
-	return useAPI<any[]>('promotion/mall-article-category/list/top', {
-		key: 'guide-categories',
-		params: { num: 6 },
-		lazy: false,
-		dedupe: 'defer',
-		// 顶层 null 会在浏览器接管时触发重取，导致导航从服务端菜单退回骨架屏。
-		transform: rows => Array.isArray(rows) ? rows : [],
-	})
+	const nuxt = useNuxtApp()
+	// 分类树显示顺序可调整。只给业务标识明确的节点附加目的地入口。
+	return useAsyncData<any[]>('guide-categories', async () => {
+		const [tree, places] = await Promise.all([
+			nuxt.$api<any[]>('promotion/mall-article-category/list/top', { params: { num: 6 } }),
+			nuxt.$api<WinkDestination[]>('promotion/travel-catalog/destinations').catch(() => []),
+		])
+		const byId = new Map((places || []).map(item => [item.id, item]))
+		function withRoutes(node: any): any {
+			const place = byId.get(node.id)
+			const childCategory = (node.childCategory || node.children || []).map(withRoutes)
+			const group = childCategory.length && childCategory.every((child: any) => child.destinationSlug)
+			return {
+				...node,
+				childCategory,
+				destinationSlug: place?.slug,
+				travelPath: place?.slug ? destinationPath(place) : group ? '/destinations' : undefined,
+			}
+		}
+		return Array.isArray(tree) ? tree.map(withRoutes) : []
+	}, { dedupe: 'defer' })
 }
 
 export function flattenCategories(tree: any[]): GuideCategory[] {
@@ -132,6 +150,8 @@ export function flattenCategories(tree: any[]): GuideCategory[] {
 		name: node.name || '',
 		description: node.description || '',
 		picUrl: node.picUrl || '',
+		destinationSlug: node.destinationSlug,
+		travelPath: node.travelPath,
 		children: flattenCategories(node.childCategory || node.children || []),
 	}))
 }

@@ -1,3 +1,5 @@
+import { managedTextKeys } from '~/config/managed-content'
+
 /**
  * 站点内容（后台可编辑的运营内容）的共享请求：页面头图与轮播、站点数字、常见问题、图片说明与署名。
  * 这些内容以前写死在前端（本地图片、语言包、配置文件），现在统一从后台接口取。
@@ -24,6 +26,9 @@ export interface BannerVO {
 	url: string
 	picUrl: string
 	h5PicUrl: string
+	videoUrl: string
+	destinationId?: number
+	altText: string
 	position: number
 	sort: number
 }
@@ -46,7 +51,7 @@ export interface FileMetaVO {
 
 /** 服务端取过的数据在客户端后续导航里直接复用，不重复请求 */
 function reuseCachedData(key: string, nuxtApp: any) {
-	return nuxtApp.payload.data[key] ?? nuxtApp.static.data[key]
+	return import.meta.server || nuxtApp.isHydrating ? nuxtApp.payload.data[key] : undefined
 }
 
 /**
@@ -62,6 +67,9 @@ export async function useBanners(position: number): Promise<BannerVO[]> {
 			title: item.title || '',
 			url: item.url || '',
 			picUrl: item.picUrl || '',
+			videoUrl: /^(?:https:\/\/|\/[^/])/.test(item.videoUrl || '') ? item.videoUrl : '',
+			destinationId: Number(item.destinationId) || undefined,
+			altText: item.altText || '',
 			h5PicUrl: item.h5PicUrl || item.picUrl || '',
 			position: Number(item.position) || 0,
 			sort: Number(item.sort) || 0,
@@ -125,7 +133,11 @@ function applySiteText(messages: Record<string, any>, code: string, content: str
 	let node = messages
 	for (let i = 0; i < path.length - 1; i++) {
 		const key = path[i]
-		if (!node[key] || typeof node[key] !== 'object')
+		if (Array.isArray(node[key]))
+			node[key] = [...node[key]]
+		else if (node[key] && typeof node[key] === 'object')
+			node[key] = { ...node[key] }
+		else
 			node[key] = typeof path[i + 1] === 'number' ? [] : {}
 		node = node[key]
 	}
@@ -140,36 +152,54 @@ function escapeSiteText(content: string): string {
 	return content.replace(/[{}|@]/g, char => `{'${char}'}`)
 }
 
-/**
- * 页面文案：首页、定制页、陪侍页、全套页上的宣传口径和服务起价，在后台「内容管理 → 页面文案」里改。
- * 启动时取一次，按标识覆盖语言包里的同名文字，页面上不用逐处改；停用或没有记录的文字继续用语言包里的默认值。
- * 只在 app.vue 里调用一次。接口异常时不覆盖，页面照常用默认文字
- */
-export async function useSiteTexts(): Promise<Ref<SiteTextVO[]>> {
-	const i18n = useI18n()
-	const { apiBaseProxyPath, tenantId } = useRuntimeConfig().public
-	// 不走 useAPI：那个封装遇到「未登录」会去刷新令牌，刷新不了还会退出登录。这个接口是公开的，
-	// 但后端还没发布它时会被当成未登录，而这条请求每次打开站点都会发，已登录的客人会被登出。
-	// 这里用原生请求：拿不到就当作没有配置，页面用语言包里的默认值
-	const { data, error } = await useFetch<any>('promotion/site-text/list', {
-		key: 'site-texts',
-		baseURL: apiBaseProxyPath,
-		headers: { 'tenant-id': tenantId },
-		transform: res => (res?.code === 0 && Array.isArray(res.data) ? res.data : []).filter(item => item && item.code && item.content).map(item => ({
-			scene: item.scene || '',
-			code: item.code,
-			content: item.content,
-		})),
-		getCachedData: reuseCachedData,
+/** 运营内容按租户与语言隔离，关闭、删除和失败都不能重新出现本地业务值。 */
+export function useWinkContent() {
+	return useState<Record<string, string>>('wink-content', () => ({}))
+}
+
+export function useSupportEmail() {
+	const content = useWinkContent()
+	return computed(() => {
+		const address = content.value['iw.supportEmail'] || ''
+		return /^[^\s@?&#]+@[^\s@?&#]+\.[^\s@?&#]+$/.test(address) ? address : ''
 	})
-	if (!error.value && data.value?.length) {
-		const locale = i18n.locale.value
-		const messages = i18n.getLocaleMessage(locale)
-		for (const item of data.value)
-			applySiteText(messages, item.code, escapeSiteText(item.content))
-		i18n.setLocaleMessage(locale, messages)
+}
+
+export function useWinkBudgets() {
+	const content = useWinkContent()
+	return computed(() => Object.entries(content.value)
+		.filter(([key]) => /^iw\.budget\.\d+$/.test(key))
+		.map(([, value]) => value))
+}
+
+export async function useSiteTexts() {
+	const i18n = useI18n()
+	const locale = i18n.locale.value
+	const content = useWinkContent()
+	const { apiBaseProxyPath, tenantId } = useRuntimeConfig().public
+	// 公开接口异常时不能触发会员令牌刷新或注销。仅在同一次 SSR 和水合中复用。
+	const { data, error } = await useFetch('promotion/site-text/list', {
+		key: `site-texts-${tenantId}-${locale}`,
+		baseURL: apiBaseProxyPath,
+		headers: { 'tenant-id': tenantId, 'Accept-Language': locale },
+		transform: (res: any): SiteTextVO[] => res?.code === 0 && Array.isArray(res.data)
+			? res.data.filter((row: SiteTextVO) => row && typeof row.content === 'string' && row.content.trim())
+			: [],
+	})
+	const keys = new Set<string>(managedTextKeys)
+	const records: Record<string, string> = {}
+	if (!error.value) {
+		for (const row of data.value || []) {
+			if (keys.has(row.code) || /^iw\.(?:budget\.\d+|assurance\.[123]\.(?:title|text))$/.test(row.code))
+				records[row.code] = row.content.trim()
+		}
 	}
-	return computed<SiteTextVO[]>(() => (error.value ? [] : (data.value || []) as SiteTextVO[]))
+	content.value = records
+	const messages = { ...i18n.getLocaleMessage(locale) }
+	for (const code of managedTextKeys)
+		applySiteText(messages, code, escapeSiteText(records[code] || ''))
+	i18n.setLocaleMessage(locale, messages)
+	return content
 }
 
 /**
@@ -177,7 +207,11 @@ export async function useSiteTexts(): Promise<Ref<SiteTextVO[]>> {
  * 返回 key 为地址的映射；没有登记说明的地址不在结果里。接口一次最多 50 个地址
  */
 export async function useFileMetaMap(urls: string[]): Promise<Record<string, FileMetaVO>> {
-	const list = [...new Set((urls || []).filter(Boolean))].slice(0, 50)
+	const list = [...new Set((urls || []).filter(Boolean))]
+	if (list.length > 50) {
+		const batches = Array.from({ length: Math.ceil(list.length / 50) }, (_, i) => useFileMetaMap(list.slice(i * 50, (i + 1) * 50)))
+		return Object.assign({}, ...await Promise.all(batches))
+	}
 	const empty: Record<string, FileMetaVO> = {}
 	if (!list.length)
 		return empty

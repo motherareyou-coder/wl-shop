@@ -38,7 +38,7 @@ const stepName = (k: string, fb: string) => ($t(k) !== k ? $t(k) : fb)
 const howToJson = {
 	'@context': 'https://schema.org',
 	'@type': 'HowTo',
-	'name': stepName('tour.process.schemaName', '如何定制 iswink 私人中国旅行'),
+	'name': stepName('tour.process.schemaName', '如何定制 wink 私人中国旅行'),
 	'step': steps.map(s => ({
 		'@type': 'HowToStep',
 		'position': Number(s.no),
@@ -48,7 +48,7 @@ const howToJson = {
 }
 
 useHead({
-	script: [{ type: 'application/ld+json', innerHTML: JSON.stringify(howToJson) }],
+	script: [{ type: 'application/ld+json', innerHTML: JSON.stringify(howToJson).replace(/</g, '\\u003C') }],
 })
 </script>
 

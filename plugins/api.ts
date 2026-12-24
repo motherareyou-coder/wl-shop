@@ -2,6 +2,8 @@ import { TerminalEnum } from '~/types'
 
 // 页面已提供错误文案、返回入口或局部重试的读取接口。
 const inlineErrors = [
+	'promotion/travel-catalog/',
+	'member/moment/discover',
 	'promotion/case-share/get',
 	'promotion/case-share/page',
 	'promotion/case-share/comment-page',

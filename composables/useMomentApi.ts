@@ -86,7 +86,7 @@ export function useMomentApi() {
 	const unlike = (momentId: number) => $api('member/moment/unlike', { method: 'delete', params: { momentId } })
 
 	/** 发布动态（需登录，服务人员本人；content + images 最多 4 张） */
-	const create = (data: { content: string, images?: string }) =>
+	const create = (data: { content: string, images?: string, destinationId?: number }) =>
 		$api<number>('member/moment/create', { method: 'post', body: data })
 
 	/** 删除自己的动态（后端校验仅本人可删） */

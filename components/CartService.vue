@@ -1,6 +1,7 @@
 <script setup>
 defineOptions({ name: 'CartService' })
 const { shortDomain } = useRuntimeConfig().public
+const supportEmail = useSupportEmail()
 const tab = ref('1')
 </script>
 
@@ -80,7 +81,7 @@ const tab = ref('1')
 					<!-- <a href="https://wa.me/1234567890">WhatsApp</a> -->
 					<a href="https://t.me/iswink_support" target="_blank" aria-label="chatNowTelegram">Telegram</a>
 					or <!-- 邮件 -->
-					<a href="mailto:iswink@iswink.com" target="_blank" aria-label="chatNowEmail">Email</a>
+					<a v-if="supportEmail" :href="`mailto:${supportEmail}`" target="_blank" aria-label="chatNowEmail">Email</a>
 				</div>
 			</el-collapse-item>
 		</el-collapse>

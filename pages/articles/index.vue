@@ -80,7 +80,7 @@ useSEO({
 		return isFiltered.value ? `${selectedName.value} - China Travel Guides` : undefined
 	},
 	get description() {
-		return isFiltered.value ? `China travel guides about ${selectedName.value}, written by the iswink planning team.` : undefined
+		return isFiltered.value ? `China travel guides about ${selectedName.value}, written by the wink planning team.` : undefined
 	},
 	get noIndex() {
 		return selectedId.value > 0 && !visibleGuides.value.some(guide => guide.indexable)

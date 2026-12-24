@@ -1,9 +1,9 @@
 import type { BookingLine, BookingTab } from '~/types/travel'
 
-const stages: Record<string, string> = { NEW: 'new', CONTACTING: 'contacting', PRE_ORDER_CREATED: 'preOrderCreated', CLOSED: 'closed' }
+const stages: Record<string, string> = { 0: 'new', 1: 'contacting', 2: 'preOrderCreated', 3: 'closed', NEW: 'new', CONTACTING: 'contacting', PRE_ORDER_CREATED: 'preOrderCreated', CLOSED: 'closed' }
 
 export function canPayLine(status: number, line: BookingLine) {
-	return Number(status) === 1 && [2, 3].includes(Number(line.lineType)) && [2, 3].includes(Number(line.paymentType))
+	return ([1, 2].includes(Number(status)) && Number(line.lineStatus ?? 0) <= 3) && [2, 3].includes(Number(line.lineType)) && [2, 3].includes(Number(line.paymentType))
 }
 
 export function useBookingLabels() {

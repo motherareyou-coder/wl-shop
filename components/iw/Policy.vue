@@ -1,7 +1,8 @@
 <script setup lang="ts">
 const props = defineProps<{ kind: 'privacy' | 'terms' }>()
 const { t, tm } = useI18n()
-const { domain, supportEmail, serviceOperator, dataRetention } = useRuntimeConfig().public
+const { domain, serviceOperator, dataRetention } = useRuntimeConfig().public
+const supportEmail = useSupportEmail()
 const route = useRoute()
 const path = useLocalePath()
 const base = `policies.${props.kind}`
@@ -55,7 +56,7 @@ useSEO({
 						{{ t('policies.operator') }} · {{ serviceOperator }}
 					</p>
 					<p>{{ t('policies.help') }}</p>
-					<a :href="`mailto:${supportEmail}`">{{ supportEmail }}</a>
+					<a v-if="supportEmail" :href="`mailto:${supportEmail}`">{{ supportEmail }}</a>
 					<IwButton variant="link" :to="path(`/${other}`)" arrow>
 						{{ t(`policies.${other}.title`) }}
 					</IwButton>

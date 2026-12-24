@@ -22,6 +22,7 @@ const [{ data: staffRaw, error: staffError }] = await Promise.all([
 if (staffError.value || !staffRaw.value)
 	failDetailPage(staffError.value, 'Staff not found', 'Failed to load profile')
 const detail = ref(mapStaff(staffRaw.value))
+const picks = await useDiscovery({ providerId: id, limit: 4 })
 
 // 面包屑：首页 > 服务团队 > [成员名]（label 预计算：回调内 $t 不可用）
 const staffListLabel = $t('iw.teamLink')
@@ -106,7 +107,7 @@ const stats = computed(() => [
 						<IwButton :to="`${$path('/companion')}?host=${id}#cp-form`" arrow>
 							{{ $t('iw.people.book') }}
 						</IwButton>
-						<IwButton variant="outline" :to="$path('/full')">
+						<IwButton variant="outline" :to="`${$path('/full')}?preferredProviderId=${id}`">
 							{{ $t('iw.fullAction') }}
 						</IwButton>
 					</div>
@@ -139,6 +140,7 @@ const stats = computed(() => [
 			</div>
 		</div>
 		<IwMoments v-if="detail.userId" :id="detail.id" :key="id" :user-id="detail.userId" :name="detail.name" />
+		<IwTravelStories :items="picks.stories" />
 		<IwTeamCta />
 	</div>
 </template>

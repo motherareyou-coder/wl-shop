@@ -1,46 +1,62 @@
 <script setup lang="ts">
 defineOptions({ name: 'AppTourBanner' })
-// 轮播图片来自后台「首页」位置的轮播图（按排序值从大到小，第一张对应「私人定制」，第二张对应「当地陪同」），
-// 说明文字来自后台文件表；后台没有配置时不显示图片，只保留底色。文案仍是这两项服务的界面文案
-const banners = await useBanners(BANNER_POSITION.HOME)
-const bannerMeta = await useFileMetaMap(banners.map(banner => banner.picUrl))
-const slides = [
-	{ key: 'tours', icon: 'map', url: $path('/custom') },
-	{ key: 'hosts', icon: 'family', url: $path('/companion') },
-].map((slide, i) => ({
-	...slide,
-	pic: banners[i]?.picUrl || '',
-	alt: bannerMeta[banners[i]?.picUrl || '']?.alt || '',
-	// 轮播图上配置了站内跳转地址时用它，否则用这两项服务的默认入口
-	url: banners[i]?.url?.startsWith('/') ? $path(banners[i].url) : slide.url,
-}))
-// 头图是全宽大图：各档宽度由浏览器按屏幕自选，手机不用下整张原图。第一张铺满，第二张按样式只占右侧 65%
-const { srcset: srcset0, onError: onError0, recover: recover0 } = usePhotoSource(() => slides[0].pic)
-const { srcset: srcset1, onError: onError1, recover: recover1 } = usePhotoSource(() => slides[1].pic)
-const shot0 = ref<HTMLImageElement>()
-const shot1 = ref<HTMLImageElement>()
-// 头图在首屏：服务端渲染时它可能在脚本接管前就已加载失败，那时没有 error 事件；挂载后补查一次
-onMounted(() => {
-	recover0(shot0.value)
-	recover1(shot1.value)
-})
+
+const [banners, destinations] = await Promise.all([useBanners(BANNER_POSITION.HOME), useDestinations()])
+const slides = banners.filter(item => item.picUrl)
+const meta = await useFileMetaMap(slides.map(item => item.picUrl))
 const index = ref(0)
 const active = computed(() => slides[index.value])
+const destination = computed(() => destinations.find(item => item.id === active.value?.destinationId))
+const link = computed(() => {
+	if (destination.value)
+		return destinationPath(destination.value)
+	const url = active.value?.url || ''
+	return /^\/[a-z0-9-]+(?:[/?#]|$)/i.test(url) ? url : ''
+})
 const playing = ref(false)
+const reduced = ref(false)
+const failed = ref<number[]>([])
+const clip = ref<HTMLVideoElement>()
+const paused = ref(false)
+let media: MediaQueryList | undefined
 let start: Touch | undefined
-
-watch(playing, (enabled, _, cleanup) => {
-	if (!enabled)
+function preference() {
+	reduced.value = !!media?.matches
+	playing.value = !reduced.value
+}
+function visibility() {
+	paused.value = document.hidden
+}
+onMounted(() => {
+	media = window.matchMedia('(prefers-reduced-motion: reduce)')
+	preference()
+	visibility()
+	media.addEventListener('change', preference)
+	document.addEventListener('visibilitychange', visibility)
+})
+onBeforeUnmount(() => {
+	media?.removeEventListener('change', preference)
+	document.removeEventListener('visibilitychange', visibility)
+})
+const running = computed(() => playing.value && !paused.value)
+watch([running, clip], ([play, video]) => {
+	if (!video)
 		return
-	const timer = window.setInterval(() => {
-		if (!document.hidden)
-			index.value = (index.value + 1) % slides.length
-	}, 8000)
-	cleanup(() => window.clearInterval(timer))
+	if (play)
+		video.play().catch(() => {})
+	else
+		video.pause()
+}, { flush: 'post' })
+watch([running, index], ([run], _, cleanup) => {
+	if (!run || slides.length < 2)
+		return
+	const timer = window.setTimeout(() => index.value = (index.value + 1) % slides.length, 10000)
+	cleanup(() => window.clearTimeout(timer))
 })
 function select(i: number) {
-	playing.value = false
-	index.value = i
+	if (!slides.length)
+		return
+	index.value = (i + slides.length) % slides.length
 }
 function swipe(event: TouchEvent) {
 	if (!start)
@@ -48,118 +64,117 @@ function swipe(event: TouchEvent) {
 	const end = event.changedTouches[0]
 	const dx = end.clientX - start.clientX
 	if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(end.clientY - start.clientY) * 1.5)
-		select((index.value + (dx > 0 ? -1 : 1) + slides.length) % slides.length)
+		select(index.value + (dx > 0 ? -1 : 1))
 	start = undefined
 }
 </script>
 
 <template>
 	<section
-		class="hero" :data-slide="index" :aria-label="$t('iw.services')"
+		class="hero" :aria-label="$t('iw.services')"
 		@touchstart.passive="start = $event.touches.length === 1 ? $event.touches[0] : undefined"
 		@touchend.passive="swipe" @touchcancel="start = undefined"
-		@focusin="!($event.target as HTMLElement).closest('.autoplay') && (playing = false)"
+		@focusin="!($event.target as HTMLElement).closest('.controls') && (playing = false)"
 	>
-		<div class="shots">
-			<img v-if="slides[0].pic" ref="shot0" class="shot" :src="slides[0].pic" :srcset="srcset0 || undefined" sizes="min(95vw, 1810px)" :alt="slides[0].alt" :aria-hidden="index !== 0" fetchpriority="high" width="1962" height="801" referrerpolicy="no-referrer" @error="onError0">
-			<img v-if="slides[1].pic" ref="shot1" class="shot" :src="slides[1].pic" :srcset="srcset1 || undefined" sizes="min(62vw, 1177px)" :alt="slides[1].alt" :aria-hidden="index !== 1" fetchpriority="low" width="1536" height="1024" referrerpolicy="no-referrer" @error="onError1">
-		</div>
-		<div class="hero-shade"></div>
-		<div class="banner-box">
-			<div class="hero-copy" :aria-live="playing ? 'off' : 'polite'" aria-atomic="true">
-				<p class="eyebrow iw-label">
-					<svg class="sunrise" viewBox="0 0 42 22" aria-hidden="true"><path d="M2 19h38M8 16a13 13 0 0 1 26 0M13 16l7-8 5 6 3-3 5 5M3 16h3M36 16h3" /></svg>
-					{{ $t(`iw.${active.key}.label`) }}
-				</p>
-				<h1 class="iw-display" :aria-label="[$t(`iw.${active.key}.title`), $t(`iw.${active.key}.accent`)].join(' ')">
-					{{ $t(`iw.${active.key}.title`) }}<br>
-					<em>{{ $t(`iw.${active.key}.accent`) }}</em>
-				</h1>
-				<p class="lead iw-lead">
-					{{ $t(`iw.${active.key}.lead`) }}
-				</p>
-				<IwButton :to="active.url" arrow>
-					{{ $t(`iw.${active.key}.action`) }}
-				</IwButton>
+		<Transition name="scenery">
+			<div v-if="active" :key="active.id" class="scenery" :class="{ running }">
+				<TripPhoto
+					:src="active.picUrl" :alt="active.altText || meta[active.picUrl]?.alt || active.title"
+					eager sizes="min(95vw, 1810px)" class="shot"
+				/>
+				<video
+					v-if="active.videoUrl && !reduced && !failed.includes(active.id)"
+					ref="clip" class="clip" :src="active.videoUrl" :poster="active.picUrl"
+					muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"
+					@error="failed.push(active.id)"
+				></video>
 			</div>
-			<div class="controls">
-				<div class="selector">
-					<button v-for="(slide, i) in slides" :key="slide.key" class="iw-tab" type="button" :aria-pressed="index === i" @click="select(i)">
-						<IwIcon :name="slide.icon" />
-						{{ $t(`iw.${slide.key}.tab`) }}
-					</button>
-				</div>
-				<button class="iw-icon autoplay" type="button" :aria-label="$t(playing ? 'iw.pause' : 'iw.play')" @click="playing = !playing">
+		</Transition>
+		<div class="shade"></div>
+		<div class="copy">
+			<p v-if="$t('iw.tours.label')" class="iw-label">
+				<IwIcon name="map" /> {{ $t('iw.tours.label') }}
+			</p>
+			<h1 class="iw-display">
+				{{ $t('iw.tours.title') || $t('iw.tours.action') }}
+				<em v-if="$t('iw.tours.accent')">{{ $t('iw.tours.accent') }}</em>
+			</h1>
+			<p v-if="$t('iw.tours.lead')" class="iw-lead">{{ $t('iw.tours.lead') }}</p>
+			<div class="actions">
+				<IwButton :to="$path('/custom')" arrow>{{ $t('iw.tours.action') }}</IwButton>
+				<IwButton :to="$path('/staff')" variant="outline">{{ $t('wink.findHost') }}</IwButton>
+			</div>
+		</div>
+		<div v-if="active" class="controls">
+			<div v-if="slides.length > 1 || !reduced" class="switch">
+				<template v-if="slides.length > 1">
+					<button
+						v-for="(scene, i) in slides" :key="scene.id" type="button"
+						:aria-label="scene.altText || scene.title || String(i + 1)" :aria-pressed="index === i"
+						@click="select(i)"
+					><span></span></button>
+				</template>
+				<button v-if="!reduced" class="iw-icon" type="button" :aria-label="$t(playing ? 'iw.pause' : 'iw.play')" @click="playing = !playing">
 					<IwIcon :name="playing ? 'pause' : 'play'" />
 				</button>
 			</div>
-			<span class="place"><IwIcon name="pin" />{{ $t(`iw.${active.key}.place`) }}</span>
+			<NuxtLink v-if="link" :to="$path(link)" class="place">
+				<IwIcon name="pin" /> {{ destination?.name || active.title }} <IwIcon name="right" />
+			</NuxtLink>
+			<span v-else-if="active.title" class="place"><IwIcon name="pin" /> {{ active.title }}</span>
 		</div>
 	</section>
 </template>
 
 <style scoped>
-.controls, .selector, .place, .hero .eyebrow { display: flex; align-items: center; }
-.hero .sunrise { stroke: currentColor; fill: none; stroke-linecap: round; stroke-linejoin: round; }
-.shot { object-fit: cover; }
 .hero {
 	position: relative; isolation: isolate; overflow: hidden; margin: auto;
 	width: min(95%, 1810px); border-radius: var(--iw-r-cover); background: var(--iw-mist);
-	touch-action: pan-y pinch-zoom;
+	touch-action: pan-y pinch-zoom; display: flex; align-items: center;
+	min-height: clamp(510px, 39vw, 715px); padding: 58px 6% 105px;
 }
-.shots, .shot, .hero-shade { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
-.shot { object-position: 76% 55%; transition: opacity var(--iw-slow) var(--iw-ease); }
-.shot:nth-child(2) { width: 65%; margin-left: auto; object-position: 70% 40%; mask-image: linear-gradient(90deg,transparent,#000 28%); }
-.shot[aria-hidden=true] { opacity: 0; }
-.hero-shade { background: linear-gradient(90deg,#f6faf5e0 0%,#f3f7f19e 31%,transparent 59%),radial-gradient(ellipse 34% 21% at 90% 100%,#0a2c26a1,transparent); }
-.hero[data-slide="1"] .hero-shade { background: linear-gradient(90deg,#f2f5eb 18%,#f2f5ebf5 39%,transparent 69%),radial-gradient(ellipse 34% 18% at 90% 100%,#06271fa3,transparent); }
-.banner-box {
-	width: min(83vw, 1510px); margin: auto; min-height: clamp(515px,39.6vw,720px);
-	position: relative; display: flex; align-items: center; padding: 56px 0 112px;
+.scenery, .shade, .shot, .clip { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.scenery { z-index: -2; }
+.shot, .clip { object-fit: cover; object-position: 68% 52%; }
+.shot { animation: drift 14s ease-in-out alternate infinite paused; }
+.running .shot { animation-play-state: running; }
+@keyframes drift { to { transform: scale(1.065); } }
+.scenery-enter-active, .scenery-leave-active { transition: opacity .8s ease; }
+.scenery-enter-from, .scenery-leave-to { opacity: 0; }
+.shade { z-index: -1; background: linear-gradient(90deg,#f4f8f1eb 0%,#f4f8f1b5 30%,#f4f8f100 66%); }
+.copy { max-width: min(48%, 37rem); text-shadow: 0 1px 16px #fff7; }
+.iw-label, .actions, .controls, .place, .switch { display: flex; align-items: center; gap: 10px; }
+.iw-label { margin-bottom: 18px; }
+em { display: block; color: var(--iw-brand); }
+.iw-lead { margin: 20px 0 28px; max-width: 43ch; }
+.actions { flex-wrap: wrap; text-shadow: none; margin-top: 24px; }
+.actions .iw-action--outline { background: #fff9; }
+.controls { position: absolute; inset: auto 4% 24px 6.3%; justify-content: space-between; }
+.switch, .place { padding: 0 12px; background: #fff9; border-radius: 32px; backdrop-filter: blur(10px); gap: 0; }
+.switch { max-width: 62%; overflow: auto; }
+.switch button { display: grid; place-items: center; flex: none; width: 44px; height: 44px; }
+.switch span { width: 28px; height: 3px; border-radius: 3px; background: #143c3436; }
+.switch [aria-pressed=true] span { background: var(--iw-brand); }
+.place { margin-left: auto; gap: 6px; min-height: 44px; font-size: var(--iw-small); background: #102f2acf; color: white; }
+.place .ic { width: 16px; }
+@media (max-width: 1024px) {
+	.hero { width: calc(100% - 40px); padding-inline: 5%; }
+	.copy { max-width: 65%; }
+	.shade { background: linear-gradient(90deg,#f4f8f1ef,#f4f8f1ab 47%,transparent 82%); }
 }
-.hero-copy { width: min(54%, 760px); }
-.hero .eyebrow { gap: 12px; color: var(--iw-brand); font-size: clamp(11px,.8vw,14px); margin-bottom: 23px; }
-.sunrise { width: 37px; height: 22px; stroke-width: 1.65; }
-.hero h1 em { display: inline-block; margin-top: .04em; vertical-align: top; }
-.hero .lead { width: min(27em, 92%); margin: 17px 0 28px; color: #26423f; }
-.hero .iw-action { padding-inline: 26px; gap: 26px; font-size: .95rem; }
-.controls, .place { position: absolute; bottom: 29px; }
-.controls { gap: 22px; left: 0; }
-.selector { gap: 20px; border-bottom: 1px solid #183d3729; }
-.selector .ic { width: 18px; height: 18px; }
-.controls .iw-tab { font-size: .84375rem; }
-.controls .autoplay { border: 1px solid #4769625e; }
-.autoplay .ic { width: 14px; height: 14px; }
-.place { bottom: 38px; right: -1.5vw; color: #fff; text-shadow: 0 1px 6px #102623a1; font-size: .8125rem; font-weight: var(--iw-medium); gap: 7px; }
-.place .ic { width: 16px; height: 16px; }
-@media screen and (min-width: 1025px) and (max-width: 1440px) {
-	.hero .lead { font-size: clamp(1rem,1.21vw,1.125rem); }
+@media (max-width: 720px) {
+	.hero { width: calc(100% - 24px); align-items: start; padding: 30px 20px 248px; min-height: 560px; }
+	.copy { max-width: 100%; }
+	.iw-lead { font-size: 1rem; margin: 12px 0; }
+	.actions { margin-top: 18px; }
+	.shade { background: linear-gradient(180deg,#f6f9f2f5 5%,#f6f9f2c9 43%,transparent 80%); }
+	.shot, .clip { object-position: 64% center; }
+	.controls { inset: auto 12px 14px; flex-wrap: wrap-reverse; }
+	.switch { padding-inline: 4px; max-width: 100%; }
+	.place { font-size: .75rem; }
 }
-@media screen and (min-width: 721px) and (max-width: 1024px) {
-	.hero { width: calc(100% - 40px); }
-	.banner-box { width: calc(100% - 72px); min-height: clamp(490px,61vw,540px); padding: 40px 0 105px; }
-	.hero-copy { width: 62%; }
-	.hero .lead { max-width: 43vw; }
-	.hero-shade { background: linear-gradient(90deg,#f7faf4e8 8%,#f7faf4b8 36%,transparent 72%),radial-gradient(ellipse 35% 17% at 91% 100%,#0a201ea8,transparent); }
-	.hero[data-slide="1"] .hero-shade { background: linear-gradient(90deg,#f3f7f1 33%,#f3f7f1cc 46%,transparent 72%); }
-	.controls, .selector { gap: 16px; }
-}
-@media screen and (max-width: 720px) {
-	.hero { width: calc(100% - 24px); }
-	.banner-box { width: calc(100% - 36px); align-items: start; min-height: clamp(555px,72svh,706px); padding: 28px 0 260px; }
-	.hero-copy { width: 100%; }
-	.hero .eyebrow { margin-bottom: 15px; font-size: .625rem; gap: 9px; letter-spacing: .105em; }
-	.sunrise { width: 30px; height: 17px; }
-	.hero .lead { width: 100%; max-width: 26em; font-size: clamp(.9rem,3.8vw,1rem); margin: 13px 0 19px; }
-	.hero .iw-action { padding-inline: 21px; font-size: var(--iw-small); gap: 18px; }
-	.hero .shot { top: auto; height: 62%; object-position: 84% center; }
-	.hero .shot:nth-child(2) { height: 49%; width: 100%; object-position: 56% center; mask-image: linear-gradient(transparent,#000 20%); }
-	.hero .hero-shade, .hero[data-slide="1"] .hero-shade { background: linear-gradient(180deg,#eff5f2 38%,#eff5f2de 46%,transparent 66%,transparent 84%,#14362c61); }
-	.controls { left: -9px; width: min(100% + 18px,365px); bottom: 11px; border-radius: 44px; gap: 4px; padding: 3px 5px 3px 7px; background: #fdfefaf5; }
-	.selector { flex: 1; justify-content: space-evenly; gap: 2px; border: 0; }
-	.controls .iw-tab { font-size: clamp(.75rem,3.14vw,.83rem); gap: 6px; letter-spacing: -.02em; white-space: nowrap; }
-	.controls .iw-tab::after { bottom: 2px; }
-	.selector .ic { width: 15px; height: 15px; }
-	.place { display: none; }
+@media (prefers-reduced-motion: reduce) {
+	.shot { animation: none; }
+	.scenery-enter-active, .scenery-leave-active { transition: none; }
 }
 </style>

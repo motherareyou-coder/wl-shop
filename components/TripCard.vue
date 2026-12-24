@@ -22,7 +22,7 @@ const title = computed(() => String(props.item.title || ''))
 // 标题形如「Yunnan · Kunming, Dali and Lijiang · 8 Days」，第一段是目的地
 const destination = computed(() => title.value.split('·')[0].trim() || title.value)
 const days = computed(() => Number(props.item.days) || 0)
-const verified = computed(() => Number(props.item.orderId) > 0)
+const verified = computed(() => props.item.verified === true)
 
 const typeKeyMap: Record<string, string> = {
 	business: 'tour.caseList.filterBusiness',
@@ -47,7 +47,7 @@ const kind = computed(() => {
 
 <template>
 	<IwCard
-		:to="$path(`/case/${item.id}`)" :title="compact ? destination : title" :heading="heading"
+		:to="$path(`/trips/${item.id}`)" :title="compact ? destination : title" :heading="heading"
 		:action="t('iw.view')" :aria-label="title"
 	>
 		<template #media>

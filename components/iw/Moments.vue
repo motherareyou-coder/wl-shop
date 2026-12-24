@@ -5,6 +5,12 @@ defineOptions({ name: 'IwMoments' })
 const props = defineProps<{ id: number, userId: number, name: string }>()
 const id = props.id
 const route = useRoute()
+const destinations = await useDestinations()
+const postPlace = ref<number>()
+const focusedPost = Number(route.query.moment)
+const featured = Number.isSafeInteger(focusedPost) && focusedPost > 0
+	? (await useTravelUpdates([focusedPost])).find(item => item.providerId === id)
+	: undefined
 const userStore = useUserStore()
 const { gtag } = useGtag()
 const { pageByUser, commentPage, comment: commentApi, like: likeApi, unlike: unlikeApi, create: createMomentApi, deleteMoment: deleteMomentApi, mapMoment, mapComment } = useMomentApi()
@@ -38,6 +44,8 @@ async function loadMoments() {
 	try {
 		const res = await pageByUser({ userId: props.userId, pageNo: 1, pageSize: 20 })
 		remoteMoments.value = (res?.list || []).map(mapMoment)
+		if (featured && !remoteMoments.value.some(item => item.id === featured.id))
+			remoteMoments.value.unshift(featured)
 		// 并发拉取每条动态的评论
 		await Promise.all(remoteMoments.value.map(m => loadComments(m.id)))
 	}
@@ -167,6 +175,7 @@ function resetPublish() {
 	publishFiles.value.forEach(f => URL.revokeObjectURL(f.preview))
 	publishFiles.value = []
 	publishText.value = ''
+	postPlace.value = undefined
 }
 
 async function uploadImage(file: File): Promise<string> {
@@ -188,6 +197,7 @@ async function publishMoment() {
 			urls.push(await uploadImage(f.file))
 		await createMomentApi({
 			content: text,
+			destinationId: postPlace.value,
 			images: urls.length ? JSON.stringify(urls) : undefined,
 		})
 		notify(msgPublishOk, 'success')
@@ -235,9 +245,13 @@ async function submitReply() {
 	}
 }
 
-onMounted(() => {
+onMounted(async () => {
 	ready.value = true
-	loadMoments()
+	await loadMoments()
+	if (Number.isSafeInteger(focusedPost)) {
+		await nextTick()
+		document.getElementById(`moment-${focusedPost}`)?.scrollIntoView({ block: 'center' })
+	}
 })
 onBeforeUnmount(resetPublish)
 </script>
@@ -246,6 +260,13 @@ onBeforeUnmount(resetPublish)
 	<IwSection v-if="isOwner || loading || failed || remoteMoments.length" :title="$t('iw.people.updates', { name })" tone="mist">
 		<div class="posts">
 			<form v-if="isOwner" class="iw-panel" @submit.prevent="publishMoment">
+				<label v-if="destinations.length" class="iw-field">
+					{{ $t('wink.postPlace') }}
+					<select v-model="postPlace" class="iw-input">
+						<option :value="undefined">{{ $t('wink.noPlace') }}</option>
+						<option v-for="place in destinations" :key="place.id" :value="place.id">{{ place.name }}</option>
+					</select>
+				</label>
 				<IwInput v-model="publishText" type="textarea" :label="$t('travel.moments.publishPlaceholder')" required />
 				<div v-if="publishFiles.length" class="photos">
 					<div v-for="(img, i) in publishFiles" :key="img.preview" class="preview">
@@ -269,7 +290,7 @@ onBeforeUnmount(resetPublish)
 				{{ $t('iw.loadingPosts') }}
 			</p>
 			<IwNotice v-if="failed" kind="error" :message="$t('iw.member.unable')" @retry="loadMoments" />
-			<article v-for="m in remoteMoments" :key="m.id" class="iw-panel">
+			<article v-for="m in remoteMoments" :id="`moment-${m.id}`" :key="m.id" class="iw-panel">
 				<small>{{ m.date }}</small>
 				<p>{{ m.text }}</p>
 				<div v-if="m.images.length" class="photos">

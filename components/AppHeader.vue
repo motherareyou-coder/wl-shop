@@ -75,13 +75,14 @@ function mapArticleToProduct(node: any): Category {
 		specType: false,
 		price: 0,
 		kind: 'trip',
-		path: `/case/${t.id}`,
+		path: `/trips/${t.id}`,
 	}))
 	const childCategory = (node.childCategory || node.children || []).map(mapArticleToProduct)
 	const childProduct = [...guides, ...trips]
 	return {
 		id: node.id,
 		parentId: node.parentId || 0,
+		travelPath: node.travelPath,
 		name: node.name,
 		picUrl: node.picUrl || '',
 		childCategory: childCategory.length ? childCategory : undefined,
@@ -156,7 +157,7 @@ function handleDelete(p: CartItem) {
 				<i v-else class="micon micon-menu"></i>
 			</button>
 			<div class="navigation__logo">
-				<nuxt-link class="logo__link" :to="$path('/')" aria-label="iswink home">
+				<nuxt-link class="logo__link" :to="$path('/')" aria-label="wink home">
 					<BrandLogo />
 				</nuxt-link>
 			</div>

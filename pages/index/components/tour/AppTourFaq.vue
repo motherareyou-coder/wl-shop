@@ -18,7 +18,7 @@ const faqJson = {
 }
 
 useHead({
-	script: questions.length ? [{ type: 'application/ld+json', innerHTML: JSON.stringify(faqJson) }] : [],
+	script: questions.length ? [{ type: 'application/ld+json', innerHTML: JSON.stringify(faqJson).replace(/</g, '\\u003C') }] : [],
 })
 </script>
 

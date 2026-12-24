@@ -1,6 +1,8 @@
 <script setup lang="ts">
+import type { Booking } from '~/types/travel'
+
 defineOptions({ name: 'IwEnquiryForm' })
-const props = defineProps<{ full?: boolean, host?: string }>()
+const props = defineProps<{ full?: boolean, host?: string, providers?: { id: number, name: string, cities: string[] }[] }>()
 const destination = defineModel<string>('destination', { default: '' })
 const activity = defineModel<string>('activity', { default: '' })
 const services = defineModel<string[]>('services', { required: true })
@@ -25,15 +27,25 @@ const failed = ref(false)
 const attempted = ref(false)
 const today = ref('')
 const invalidDates = reactive({ start: false, end: false })
-const budgetOptions = ['Under $1,500', '$1,500-3,000', '$3,000-6,000', '$6,000+']
-const languages = computed(() => Array.from({ length: 6 }, (_, i) => t(`travel.companion.langOpts[${i}]`)))
-const help = computed(() => props.full
+const budgetOptions = useWinkBudgets()
+const languages = computed(() => Array.from({ length: 6 }, (_, i) => t(`travel.companion.langOpts[${i}]`)).filter(Boolean))
+const help = computed(() => (props.full
 	? ['culture', 'business', 'romance', 'special'].map(key => ({ label: t(`travel.companion.services.${key}.name`), value: t(`travel.companion.services.${key}.name`) }))
 	: ['translation', 'guide', 'escort', 'photography', 'other'].map((key, i) => ({ label: t(`iw.enquiry.${key}`), value: t(`travel.companion.svcTypeOpts[${i}]`) })))
+	.filter(item => item.label && item.value))
+const source = useTripSource()
+const sourceId = computed(() => props.full ? undefined : source.value.preOrderId)
+const { field, period } = useBookingLabels()
+const { data: linkedTrip, refresh: reloadTrip } = await useMemberRecord<Booking>(
+	'travel/pre-order/get', user.accessToken && sourceId.value ? sourceId.value : 0,
+)
+const segment = computed(() => linkedTrip.value?.record?.bookingLinks?.availableSegments[Number(route.query.segment || 0)])
 const form = reactive({
 	startDate: '',
 	endDate: '',
 	travelerCount: '1',
+	timeSlot: 1,
+	hostId: undefined as number | undefined,
 	email: '',
 	budget: '',
 	langs: [] as string[],
@@ -41,7 +53,15 @@ const form = reactive({
 	own: false,
 	outline: '',
 })
+watch(segment, (item) => {
+	if (item) {
+		destination.value = item.destination
+		form.startDate = item.startDate
+		form.endDate = item.endDate
+	}
+}, { immediate: true })
 const includeHost = ref(true)
+const hostOptions = computed(() => (props.providers || []).filter(person => person.name?.trim()))
 const preference = computed(() => props.host && t('iw.enquiry.preferred', { name: props.host }))
 
 function updateToday() {
@@ -55,6 +75,7 @@ const draft = useState<{
 	activity: string
 	services: string[]
 	includeHost: boolean
+	preOrderId?: number
 	host?: string
 } | null>('iw-host-draft', () => null)
 onMounted(() => {
@@ -62,7 +83,7 @@ onMounted(() => {
 	if (!props.full && draft.value) {
 		const saved = draft.value
 		draft.value = null
-		if (saved.host === props.host) {
+		if (saved.host === props.host && saved.preOrderId === sourceId.value) {
 			Object.assign(form, saved.form)
 			destination.value = saved.destination
 			services.value = saved.services
@@ -82,8 +103,8 @@ const errors = computed(() => {
 	return {
 		email: props.full && !/^[^\s@]+@[^\s@][^\s.@]*\.[^\s@]+$/.test(form.email.trim()) ? t('iw.invalidEmail') : '',
 		city: !destination.value.trim() ? t('iw.enquiry.cityError') : '',
-		start: !form.startDate ? t('iw.enquiry.dateError') : form.startDate < today.value ? t('iw.enquiry.past') : '',
-		end: !props.full && !form.endDate ? t('iw.enquiry.dateError') : form.endDate && form.endDate < form.startDate ? t('iw.enquiry.order') : '',
+		start: !form.startDate ? t('iw.enquiry.dateError') : form.startDate < today.value ? t('iw.enquiry.past') : segment.value && form.startDate < segment.value.startDate ? t('bookingFlow.within') : '',
+		end: !props.full && !form.endDate ? t('iw.enquiry.dateError') : form.endDate && form.endDate < form.startDate ? t('iw.enquiry.order') : segment.value && form.endDate > segment.value.endDate ? t('bookingFlow.within') : '',
 		count: !Number.isInteger(count) || count < 1 || count > 50 ? t('iw.enquiry.sizeError') : '',
 	}
 })
@@ -103,6 +124,7 @@ async function submit() {
 			services: [...services.value],
 			host: props.host,
 			includeHost: includeHost.value,
+			preOrderId: sourceId.value,
 		}
 		const back = `${route.fullPath.split('#')[0]}#cp-form`
 		await router.push(`${login}?redirect=${encodeURIComponent(back)}`)
@@ -110,6 +132,10 @@ async function submit() {
 	}
 	updateToday()
 	attempted.value = true
+	if (sourceId.value && !segment.value) {
+		failed.value = true
+		return
+	}
 	failed.value = false
 	if (invalidDates.start || invalidDates.end || Object.values(errors.value).some(Boolean)) {
 		await nextTick()
@@ -118,7 +144,10 @@ async function submit() {
 	}
 	submitting.value = true
 	const common = {
-		destination: destination.value.trim(),
+		...source.value,
+		preOrderId: sourceId.value,
+		preferredProviderId: includeHost.value && props.host ? source.value.preferredProviderId : form.hostId,
+		destination: segment.value?.destination || destination.value.trim(),
 		startDate: form.startDate,
 		endDate: form.endDate || undefined,
 		travelerCount: Number(form.travelerCount),
@@ -143,6 +172,7 @@ async function submit() {
 				method: 'post',
 				body: {
 					...common,
+					timeSlot: form.timeSlot,
 					languageNeeds: choices(form.langs),
 					serviceTypes: choices(services.value),
 					isOwnItinerary: form.own,
@@ -185,6 +215,9 @@ async function submit() {
 					{{ $t('iw.sent') }}
 				</h3>
 				<p>{{ $t(full ? 'iw.enquiry.bothNext' : 'iw.enquiry.hostNext') }}</p>
+				<IwButton v-if="sourceId" :to="$path(`/user/preorder/${sourceId}`)" arrow>
+					{{ $t('bookingFlow.trip') }}
+				</IwButton>
 				<IwButton :to="$path('/user/my-travel') + (full ? '' : '?tab=escort')" arrow>
 					{{ $t('iw.enquiry.tracking') }}
 				</IwButton>
@@ -202,7 +235,16 @@ async function submit() {
 					<small>{{ $t('iw.enquiry.availability') }}</small>
 				</div>
 				<IwInput v-if="full" v-model="form.email" :label="$t('iw.email')" type="email" autocomplete="email" :placeholder="$t('iw.emailHint')" :error="errors.email" required />
-				<IwInput v-model="destination" :wide="!full" :label="$t('iw.destination')" :placeholder="$t('iw.where')" :error="errors.city" required />
+				<div v-if="sourceId" class="wide booking-stack">
+					<strong>{{ $t('bookingFlow.add') }}</strong>
+					<small>{{ $t('bookingFlow.independent') }}</small>
+					<p v-if="segment">{{ segment.destination }} · {{ period(segment.startDate, segment.endDate) }}</p>
+					<template v-else-if="user.accessToken">
+						<span role="alert" class="iw-error">{{ $t('bookingFlow.unavailable') }}</span>
+						<IwButton variant="link" @click="reloadTrip()">{{ $t('bookingFlow.retry') }}</IwButton>
+					</template>
+				</div>
+				<IwInput v-else v-model="destination" :wide="!full" :label="$t('iw.destination')" :placeholder="$t('iw.where')" :error="errors.city" required />
 				<IwDatePicker
 					v-model="form.startDate" v-model:invalid-entry="invalidDates.start" :min="today" :label="$t('iw.enquiry.start')"
 					:placeholder="$t('travel.custom.startDatePlaceholder')" :error="errors.start" required
@@ -212,14 +254,30 @@ async function submit() {
 					:placeholder="$t('travel.custom.endDatePlaceholder')" :error="errors.end" :required="!full"
 				/>
 				<IwInput v-model="form.travelerCount" type="number" min="1" max="50" inputmode="numeric" :label="$t('iw.enquiry.group')" :error="errors.count" required />
-				<label v-if="full" class="iw-field">
+				<label v-if="sourceId && !preference && hostOptions.length" class="iw-field wide">
+					{{ $t('bookingFlow.prefer') }}
+					<select v-model="form.hostId" class="iw-input">
+						<option :value="undefined">{{ $t('bookingFlow.match') }}</option>
+						<option v-for="person in hostOptions" :key="person.id" :value="person.id">
+							{{ person.name }}{{ person.cities?.length ? ` · ${person.cities.join(', ')}` : '' }}
+						</option>
+					</select>
+					<small>{{ $t('iw.enquiry.availability') }}</small>
+				</label>
+				<label v-if="!full" class="iw-field">
+					{{ $t('bookingFlow.time') }}
+					<select v-model.number="form.timeSlot" class="iw-input">
+						<option v-for="slot in 3" :key="slot" :value="slot">{{ field('ts', slot) }}</option>
+					</select>
+				</label>
+				<label v-if="full && budgetOptions.length" class="iw-field">
 					{{ $t('iw.enquiry.budget') }}
 					<select v-model="form.budget" class="iw-input">
 						<option value="">{{ $t('iw.enquiry.unsure') }}</option>
 						<option v-for="budget in budgetOptions" :key="budget">{{ budget }}</option>
 					</select>
 				</label>
-				<div class="wide iw-field" role="group" :aria-label="$t(full ? 'iw.enquiry.interests' : 'iw.enquiry.hostHelp')">
+				<div v-if="help.length" class="wide iw-field" role="group" :aria-label="$t(full ? 'iw.enquiry.interests' : 'iw.enquiry.hostHelp')">
 					{{ $t(full ? 'iw.enquiry.interests' : 'iw.enquiry.hostHelp') }}
 					<div class="options">
 						<label v-for="item in help" :key="item.value" class="iw-choice" :class="{ active: services.includes(item.value) }">
@@ -227,7 +285,7 @@ async function submit() {
 						</label>
 					</div>
 				</div>
-				<div class="wide iw-field" role="group" :aria-label="$t('iw.enquiry.languages')">
+				<div v-if="languages.length" class="wide iw-field" role="group" :aria-label="$t('iw.enquiry.languages')">
 					{{ $t('iw.enquiry.languages') }}
 					<div class="options">
 						<label v-for="lang in languages" :key="lang" class="iw-choice" :class="{ active: form.langs.includes(lang) }">
@@ -235,7 +293,7 @@ async function submit() {
 						</label>
 					</div>
 				</div>
-				<label v-if="!full" class="wide check"><input v-model="form.own" type="checkbox">{{ $t('iw.enquiry.own') }}</label>
+				<label v-if="!full && !sourceId" class="wide check"><input v-model="form.own" type="checkbox">{{ $t('iw.enquiry.own') }}</label>
 				<IwInput v-if="form.own" v-model="form.outline" wide :label="$t('iw.enquiry.outline')" type="textarea" />
 				<IwInput v-model="form.notes" wide type="textarea" :label="$t('iw.enquiry.notes')" :placeholder="$t('iw.enquiry.placeholder')" />
 				<div class="wide submit">

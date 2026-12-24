@@ -28,39 +28,21 @@ const cardCredits = computed(() => photoCredits(destCards.value.map(d => cardPho
 
 // ===== 表单（左宽表单卡 + 右价值点），对接 travel/inquiry/create =====
 // 旅行风格（8 项，含原"行程类型" Tab 的口径，收编进偏好）
-const styleOptions = [
-	{ key: 'explore', labelKey: 'tour.customPage.style.explore', fallback: '深度探索' },
-	{ key: 'relax', labelKey: 'tour.customPage.style.relax', fallback: '休闲度假' },
-	{ key: 'culture', labelKey: 'tour.customPage.style.culture', fallback: '文化艺术' },
-	{ key: 'food', labelKey: 'tour.customPage.style.food', fallback: '美食之旅' },
-	{ key: 'romantic', labelKey: 'tour.customPage.style.romantic', fallback: '浪漫蜜月' },
-	{ key: 'family', labelKey: 'tour.customPage.style.family', fallback: '亲子时光' },
-	{ key: 'business', labelKey: 'tour.customPage.style.business', fallback: '商务出行' },
-	{ key: 'theme', labelKey: 'tour.customPage.style.theme', fallback: '主题定制' },
-]
-// 风格/预算/附加标签预计算：$t 依赖 setup 上下文，事件回调中调用会抛
-// "Must be called at the top of a setup function"，因此全部在 computed（渲染期）算好
-const styleItems = computed(() =>
-	styleOptions.map(o => ({ key: o.key, label: tr(o.labelKey, o.fallback) })))
+const styles = ['explore', 'relax', 'culture', 'food', 'romantic', 'family', 'business', 'theme']
+const styleItems = computed(() => styles
+	.map(key => ({ key, label: $t(`tour.customPage.style.${key}`) })).filter(item => item.label))
 
-// 预算档位是客户自选的区间（每人），不是报价：从低到高覆盖多数私家团，不替客户预设高预算
-const budgets = [
-	{ key: 'low', range: 'Under $1,500' },
-	{ key: 'standard', range: '$1,500-3,000' },
-	{ key: 'high', range: '$3,000-6,000' },
-	{ key: 'premium', range: '$6,000+' },
-]
+const budgets = useWinkBudgets()
 const perPerson = computed(() => $t('travel.custom.budgetPerPerson'))
-// 胶囊只显示区间（档位语义由组标签"预算范围（每人）"承担），值保留 /人 供 API
-const budgetItems = computed(() => budgets.map(b => ({
-	key: b.key,
-	label: b.range,
-	value: `${b.range}${perPerson.value}`,
+const budgetItems = computed(() => budgets.value.map(range => ({
+	key: range,
+	label: range,
+	value: `${range}${perPerson.value}`,
 })))
 
 const addonKeys = ['car', 'translation', 'photography', 'insurance', 'visa', 'meal']
 const addonItems = computed(() =>
-	addonKeys.map(k => ({ key: k, label: $t(`travel.custom.addonsList.${k}`) })))
+	addonKeys.map(k => ({ key: k, label: $t(`travel.custom.addonsList.${k}`) })).filter(item => item.label))
 
 // 右列价值点（Evaneos 式信任前置，文案渲染期取，无需进事件回调）
 const valuePoints = computed(() => [1, 2, 3].map(i => ({
@@ -94,13 +76,57 @@ const form = reactive(emptyForm())
 const selectedAddons = ref<string[]>([])
 // 限定公开的行程和选项。只预填可编辑字段，不添加跟踪参数或个人信息。
 const initialQuery = useRoute().query
+const source = useTripSource()
+const city = destCards.value.find(item => item.id === source.value.destinationId)
+if (city)
+	form.destination = city.name
+const quick = ref(false)
+const quickName = ref('')
+const quickError = ref('')
+const consult = useTripConsultation()
+const { t } = useI18n()
+async function sendQuick() {
+	if (submitting.value)
+		return
+	quickError.value = ''
+	if (!quickName.value.trim() || !/^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/.test(form.email.trim())) {
+		quickError.value = quickName.value.trim() ? t('iw.invalidEmail') : t('tour.form.nameRequired')
+		return
+	}
+	if (form.people && !/^[1-9]\d{0,5}$/.test(form.people)) {
+		quickError.value = t('iw.invalidCount')
+		return
+	}
+	submitting.value = true
+	try {
+		await consult({
+			name: quickName.value.trim(),
+			email: form.email.trim(),
+			destination: form.destination.trim() || undefined,
+			travelerCount: form.people ? Number(form.people) : undefined,
+			message: [form.specialRequirements, ...form.preferences, ...addonLabels(), form.budget,
+				form.needEscort && needEscortFlagText, form.startDate].filter(Boolean).join('\n') || undefined,
+		})
+		submitted.value = true
+		gtag('event', 'generate_lead', { source: 'custom-consultation' })
+	}
+	catch {
+		quickError.value = t('iw.failed')
+	}
+	finally {
+		submitting.value = false
+	}
+}
+function addonLabels() {
+	return addonItems.value.filter(item => selectedAddons.value.includes(item.key)).map(item => item.label)
+}
 // ?journey=<行程编号>：从行程页、分享链接进来时带入目的地和一条说明
 const journeyValue = String(initialQuery.journey || '')
 const journey = trips.find(t => String(t.id) === journeyValue)
 if (journey) {
 	// 标题形如「Yunnan · Kunming, Dali and Lijiang · 8 Days」，第一段是目的地
 	const name = String(journey.title || '').split('·')[0].trim()
-	form.destination = name
+	form.destination = city?.name || name
 	form.specialRequirements = $t('tour.customPage.journeyBrief', { name, n: journey.days })
 }
 // ?extras=car,meal：预选附加服务（旧链接兼容）
@@ -158,6 +184,8 @@ function toggleAddon(key: string) {
 }
 
 async function submit() {
+	if (quick.value)
+		return sendQuick()
 	if (submitting.value)
 		return
 	if (!formRef.value)
@@ -170,12 +198,14 @@ async function submit() {
 		submitting.value = true
 		try {
 			// 注意：回调内不可调用 $t（setup 上下文限制），一律用预计算文案
-			const addonLabelList = selectedAddons.value
-				.map(k => addonItems.value.find(a => a.key === k)?.label || k)
+			const addonLabelList = addonLabels()
 			const result = await $api<number>('travel/inquiry/create', {
 				method: 'post',
 				body: {
-					email: form.email,
+					...source.value,
+					routeId: journey?.id,
+					destinationId: destCards.value.find(d => d.name === form.destination)?.id,
+					email: form.email.trim(),
 					destination: form.destination,
 					startDate: form.startDate,
 					travelerCount: form.people ? Number(form.people) : undefined,
@@ -205,6 +235,8 @@ async function submit() {
 function resetForm() {
 	// 成功页已卸载表单，直接重置数据，也清掉上次的套餐预填和选项。
 	Object.assign(form, emptyForm())
+	quick.value = false
+	quickName.value = quickError.value = ''
 	selectedAddons.value = []
 	submittedInquiryId.value = null
 	submitted.value = false
@@ -388,8 +420,11 @@ onBeforeUnmount(() => {
 					{{ $t('travel.custom.successTitle') }}
 				</h2>
 				<p class="plan-form__success-desc">
-					{{ $t('travel.custom.successDesc1') }}<br>
-					{{ $t('travel.custom.successDesc2') }}
+					<template v-if="quick">{{ $t('Submitted successfully, a planner will contact you soon!') }}</template>
+					<template v-else>
+						{{ $t('travel.custom.successDesc1') }}<br>
+						{{ $t('travel.custom.successDesc2') }}
+					</template>
 				</p>
 				<div class="plan-form__success-actions">
 					<NuxtLink
@@ -521,9 +556,15 @@ onBeforeUnmount(() => {
 						{{ tr('tour.customPage.cardSub', '提交后规划师 24 小时内联系您') }}
 					</p>
 
+					<button class="iw-link" type="button" :disabled="submitting" @click="quick = !quick">
+						{{ $t(quick ? 'bookingFlow.toFull' : 'bookingFlow.toQuick') }}
+					</button>
+					<el-form-item v-if="quick" :label="$t('iw.name')" required>
+						<el-input v-model="quickName" maxlength="120" autocomplete="name" />
+					</el-form-item>
 					<el-form-item
 						:label="$t('travel.custom.destPref')"
-						prop="destination"
+						:prop="quick ? undefined : 'destination'"
 						:class="{ 'plan-form__item--flash': destFlash }"
 					>
 						<el-input
@@ -533,7 +574,7 @@ onBeforeUnmount(() => {
 					</el-form-item>
 
 					<div class="plan-form__row">
-						<el-form-item :label="$t('travel.custom.startDate')" prop="startDate">
+						<el-form-item v-if="!quick" :label="$t('travel.custom.startDate')" prop="startDate">
 							<IwDatePicker v-model="form.startDate" :placeholder="$t('travel.custom.startDatePlaceholder')" />
 						</el-form-item>
 						<el-form-item :label="$t('travel.custom.travelerCount')" prop="people">
@@ -549,7 +590,7 @@ onBeforeUnmount(() => {
 						<el-input v-model="form.email" :placeholder="$t('travel.custom.emailPlaceholder')" />
 					</el-form-item>
 
-					<div class="plan-form__group">
+					<div v-if="!quick && budgetItems.length" class="plan-form__group">
 						<span class="plan-form__group-label">{{ tr('tour.customPage.budgetEach', '预算范围（每人）') }}</span>
 						<div class="plan-form__pills">
 							<button
@@ -566,7 +607,7 @@ onBeforeUnmount(() => {
 						</div>
 					</div>
 
-					<div class="plan-form__group">
+					<div v-if="!quick && styleItems.length" class="plan-form__group">
 						<span class="plan-form__group-label">{{ tr('tour.customPage.styleLabel', '旅行风格') }}</span>
 						<div class="plan-form__pills">
 							<button
@@ -583,7 +624,7 @@ onBeforeUnmount(() => {
 						</div>
 					</div>
 
-					<div class="plan-form__group">
+					<div v-if="!quick && addonItems.length" class="plan-form__group">
 						<span class="plan-form__group-label">{{ $t('travel.custom.addons') }}</span>
 						<div class="plan-form__pills">
 							<button
@@ -614,9 +655,10 @@ onBeforeUnmount(() => {
 						{{ $t('travel.custom.needEscort') }}
 					</label>
 
+					<p v-if="quick && quickError" class="iw-error" role="alert">{{ quickError }}</p>
 					<IwPrivacyNote />
 					<IwButton class="plan-form__submit" type="submit" :loading="submitting" arrow>
-						{{ submitting ? $t('travel.custom.submitting') : $t('iw.submit') }}
+						{{ submitting ? $t('travel.custom.submitting') : $t(quick ? 'bookingFlow.consult' : 'iw.submit') }}
 					</IwButton>
 					<p class="plan-form__trust">
 						<span>✓ {{ $t('travel.custom.freeConsult') }}</span>

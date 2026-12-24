@@ -4,6 +4,9 @@
  */
 
 export interface CaseShareVO {
+	verified?: boolean
+	pace?: string
+	legacyCaseId?: number
 	id: number
 	userId: number
 	title: string
@@ -79,7 +82,10 @@ export function mapCase(raw: any): CaseShareVO {
 	}
 	return {
 		id: raw.id,
-		userId: raw.userId,
+		userId: Number(raw.userId) || 0,
+		verified: raw.verified === true,
+		pace: raw.pace,
+		legacyCaseId: raw.legacyCaseId,
 		title: raw.title || '',
 		picUrl: raw.picUrl || '',
 		content: raw.content || '',
@@ -95,7 +101,7 @@ export function mapCase(raw: any): CaseShareVO {
 		shareCount: Number(raw.shareCount) || 0,
 		commentCount: Number(raw.commentCount) || 0,
 		// 没有关联订单的案例是运营整理的故事：不把挂载账号的昵称当成客户署名展示
-		author: Number(raw.orderId) > 0 && raw.userNickname ? raw.userNickname : 'iswink Traveler',
+		author: raw.verified === true ? raw.userNickname || '' : '',
 		avatar: raw.userAvatar || '',
 		date: toDateStr(raw.createTime),
 		// 后端没有案例评分字段：统一记 0，页面不展示星级（不得用固定 5 星充当客户评分）

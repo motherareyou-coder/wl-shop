@@ -18,6 +18,7 @@ export interface SEOConfig {
 export const seoConfig: SEOConfig = {
 	// 不收录的页面（路径不带语言前缀）。爬虫可读取 noindex，站点地图按允许列表生成
 	noIndexRoutes: [
+		'/staff/apply',
 		'/user',
 		'/login',
 		'/register',
@@ -129,6 +130,9 @@ export const seoConfig: SEOConfig = {
 			priority: 0.8,
 			changeFreq: 'weekly',
 		},
+		destinations: { title: 'wink.destinations', description: 'wink.placesLead' },
+		destination: { title: 'wink.destinations', description: 'wink.placesLead' },
+		tripDetail: { title: 'seo.caseList.title', description: 'seo.caseList.description' },
 		staffDetail: { title: 'seo.staffList.title', description: 'seo.staffList.description' },
 		caseDetail: { title: 'seo.caseList.title', description: 'seo.caseList.description' },
 		bargain: { title: 'offers.bargain', description: 'offers.bargainLead' },

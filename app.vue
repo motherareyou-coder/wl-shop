@@ -27,7 +27,7 @@ const isNoIndex = computed(() => {
 
 // 路由元信息里带 title 的页面（用户中心等）用它在语言包里的文案兜底；
 // 其余页面的标题由各页面通过 useSEO 设置。这里不再拼接 appTitle：
-// SEO 模块会自动在标题后追加「| iswink」，再拼一次就会出现重复品牌名
+// SEO 模块会自动在标题后追加「| wink」，再拼一次就会出现重复品牌名
 const routeTitle = route.meta.title ? t(route.meta.title as string) : ''
 
 useSeoMeta({

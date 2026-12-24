@@ -33,11 +33,11 @@ export function tripsForCategory(categoryId: number, trips: any[], limit = 5): a
 }
 
 /**
- * 分类树里的目的地分类：导航里排在第一个的一级分类下面挂的都是目的地。
+ * 分类树里的目的地分类：按目的地接口标识匹配，不依赖分类排序。
  * 分类树为空或还没有分类时返回空数组
  */
 export function destinationCategories(tree: GuideCategory[]): GuideCategory[] {
-	return (tree?.[0]?.children || []) as GuideCategory[]
+	return (tree || []).flatMap(node => node.destinationSlug ? [node] : destinationCategories(node.children))
 }
 
 /**

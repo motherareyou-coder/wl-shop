@@ -53,7 +53,7 @@ function mapStaff(raw: any): StaffVO {
 		cities: parseJsonArray(raw.cities),
 		baseLocation: raw.baseLocation || '',
 		// 评分只认后台数据：没有就记 0（展示层据此隐藏），不再兜底成 5 星
-		rating: Number(raw.rating) || 0,
+		rating: Number(raw.serviceCount) > 0 && Number(raw.rating) > 0 ? Number(raw.rating) : 0,
 		orders: Number(raw.serviceCount) || 0,
 		years: Number(raw.years) || 0,
 		viewCount: Number(raw.viewCount) || 0,
@@ -93,10 +93,22 @@ export async function useStaffList(params: Parameters<ReturnType<typeof useStaff
 
 // 公开团队页和服务页使用相同的人员数据，保留加载失败与重试状态。
 export async function useTravelTeam() {
-	const { data, pending, error, refresh } = await useAPI<{ list: unknown[] }>('member/service-provider/public-page', {
-		params: { pageNo: 1, pageSize: 50 },
-		key: 'travel-team',
-	})
-	const team = computed(() => (data.value?.list ?? []).map(mapStaff))
+	const nuxt = useNuxtApp()
+	const { data, pending, error, refresh } = await useAsyncData('travel-team', async () => {
+		const all = new Map<number, StaffVO>()
+		const pageSize = 50
+		for (let pageNo = 1; ; pageNo++) {
+			const page = await nuxt.$api<{ list: unknown[], total: number }>('member/service-provider/public-page', {
+				params: { pageNo, pageSize },
+			})
+			const previousSize = all.size
+			for (const item of (page?.list || []).map(mapStaff))
+				all.set(item.id, item)
+			if (all.size === previousSize || page.list.length < pageSize || pageNo * pageSize >= page.total)
+				break
+		}
+		return [...all.values()]
+	}, { dedupe: 'defer' })
+	const team = computed(() => data.value || [])
 	return { team, pending, error, refresh }
 }
