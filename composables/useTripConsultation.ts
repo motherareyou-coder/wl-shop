@@ -19,7 +19,7 @@ export function useTripConsultation() {
 	const source = useTripSource()
 	let previous = ''
 	let requestKey = ''
-	return async (input: { name: string, email: string, destination?: string, travelerCount?: number, message?: string, tripType?: string }) => {
+	return async (input: { name: string, email: string, destination?: string, destinationId?: number, travelerCount?: number, message?: string, tripType?: string }) => {
 		const body = { ...source.value, ...input }
 		const snapshot = JSON.stringify(body)
 		if (!requestKey || previous !== snapshot) {

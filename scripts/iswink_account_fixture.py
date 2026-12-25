@@ -39,11 +39,29 @@ ITEM = dict(id=53, spuId=78, spuName="Li River postcard collection", count=2, pr
 SHOP = dict(id=51, no="S-70051", status=20, createTime="2027-01-10", items=[ITEM],
             receiverName="Alex", receiverAreaName="Guilin", receiverDetailAddress="Hotel reception",
             totalPrice=2400, deliveryPrice=500, payPrice=2900, logisticsNo="TEST-001", logisticsName="Local delivery")
+PAYMENT = dict(appId=501, appKey="travel", payPrice=LINE["prepaymentAmount"], payOrderId=101, status=0)
+HOST_TEXTS = {
+    "iw.service.hostFaq[0].q": "Can I book a host for one day?",
+    "iw.service.hostFaq[0].a": "Select the same start and end date.",
+    "iw.service.hostFaq[1].q": "Can I bring my own itinerary?",
+    "iw.service.hostFaq[1].a": "Include your planned stops in the request.",
+    "travel.companion.langOpts[0]": "English",
+    "travel.companion.svcTypeOpts[1]": "Guide",
+}
 
 
 def fixture(key, query):
     selected = int(query.get("id", ["0"])[0])
     page = int(query.get("pageNo", ["1"])[0])
+    if key == "promotion/site-text/list":
+        return [dict(code=key, content=text) for key, text in HOST_TEXTS.items()]
+    if key == "travel/payment/status":
+        # No existing payment before the browser submits an order.
+        return None
+    if key == "travel/payment/app-id":
+        return PAYMENT["appId"]
+    if key == "pay/channel/get-enable-code-list":
+        return ["wallet"] if query.get("appId") == [str(PAYMENT["appId"])] else []
     if selected == 404:
         return None
     if key == "member/user/get":
@@ -64,6 +82,9 @@ def fixture(key, query):
     if key == "travel/order/get":
         if selected == 42:
             return dict(ORDER, id=42, lines=[dict(LINE, lineStatus=5, remainingAuditStatus=0)])
+        if selected == 43:
+            return dict(ORDER, id=43, no="T-60043", orderType=2, status=0, onlineAmount=0, thirdPartyAmount=0,
+                        lines=[dict(LINE, id=44, lineType=2, paymentType=3, lineStatus=1)])
         return ORDER
     if key == "travel/communication-log/list-by-pre-order":
         return LOGS

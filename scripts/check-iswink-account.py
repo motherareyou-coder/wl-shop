@@ -7,7 +7,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
 from playwright.sync_api import expect, sync_playwright
-from iswink_account_fixture import CONTACT, TOKEN
+from iswink_account_fixture import CONTACT, PAYMENT, TOKEN
 
 SUPPORT = runpy.run_path(str(Path(__file__).with_name("check-iswink.py")))
 PAGES = {
@@ -60,11 +60,21 @@ def run(args):
     out.mkdir(parents=True, exist_ok=True)
     gallery(args.out)
     failures, writes, tested, requests = [], [], [], []
+    payment_states = []
     current = "init"
 
     def intercept(route):
         request = route.request
         target = urlsplit(request.url)
+        if request.method == "GET" and request.url.startswith(api + "/travel/payment/status?"):
+            if parse_qs(target.query) != {"preOrderLineId": ["33"]} or request.headers.get("authorization") != TOKEN:
+                failures.append("Payment status queried without the correct line or member")
+                route.abort()
+                return
+            if payment_states:
+                route.fulfill(json={"code": 0, "data": payment_states.pop(0)},
+                              headers={"Access-Control-Allow-Origin": root})
+                return
         if request.method in ("GET", "HEAD", "OPTIONS"):
             if request.resource_type == "image" and request.url.startswith("https://img.iswink.com/trips/"):
                 SUPPORT["project_image"](route, args.media)
@@ -87,7 +97,19 @@ def run(args):
             data = {"accessToken": TOKEN, "refreshToken": "test-only"}
         if key == "travel/payment/create":
             count = sum(entry[1] == key for entry in writes)
-            data = {} if count == 1 else {"payOrderId": 101}
+            data = {} if count == 1 else dict(PAYMENT, payOrderId=99 + count)
+        if key == "pay/order/submit":
+            count = sum(entry[1] == key for entry in writes)
+            order = dict(PAYMENT, payOrderId=100 + count)
+            expected = dict(id=order["payOrderId"], channelCode="wallet", channelExtras={},
+                            returnUrl=root + "/en/user/payment/33?preOrderId=31")
+            if request.method != "POST" or writes[-1][3] != expected or payment_states:
+                failures.append("Unexpected channel submission or payment reference")
+            # First checkout clears on the next poll. The timeout test needs an initial
+            # read and all 30 scheduled reads before a manual status refresh succeeds.
+            payment_states.extend([order] * (1 if count == 1 else 31))
+            payment_states.append(dict(order, status=10))
+            data = {"status": 0}
         route.fulfill(status=200, json={"code": 0, "data": data},
                       headers={"Access-Control-Allow-Origin": root})
 
@@ -321,13 +343,17 @@ def interactions(page, visit, sign_in, writes):
     on_write("travel/pre-order/cancel", "PUT", lambda: submit(page))
     expect(main.locator("a[href$='?preOrderId=31']")).to_be_visible()
     main.locator("a[href$='?preOrderId=31']").click()
+    expect(button(main, "Wallet")).to_have_attribute("aria-pressed", "true")
+    assert not any(key == "travel/payment/create" for _, key, *_ in writes)
     on_write("travel/payment/create", "POST", lambda: click("Pay $280.00"))
     expect(main.get_by_role("alert")).to_contain_text("Payment initiation failed")
+    assert not any(key == "pay/order/submit" for _, key, *_ in writes)
     result = on_write("travel/payment/create", "POST", lambda: click("Pay $280.00"))
     assert result[3]["preOrderLineId"] == 33
     expect(main).to_contain_text("Waiting for payment")
     expect(main.locator("h1")).to_contain_text("Payment confirmed", timeout=10000)
     assert sum(key == "travel/payment/create" for _, key, *_ in writes) == 2
+    assert sum(key == "pay/order/submit" for _, key, *_ in writes) == 1
     for path in ("/user/payment/33", "/user/payment/999?preOrderId=31", "/user/payment/33?preOrderId=32"):
         visit(path)
         expect(main.get_by_role("button", name=re.compile("^Pay "))).to_have_count(0)
@@ -338,13 +364,17 @@ def interactions(page, visit, sign_in, writes):
     modal.locator("input").fill("https://example.invalid/proof")
     result = on_write("travel/order/confirm-remaining", "PUT", lambda: submit(page))
     assert result[2] == {"orderLineId": ["43"], "proof": ["https://example.invalid/proof"]}
-    click("Cancel Order")
-    on_write("travel/order/cancel", "PUT", lambda: submit(page))
+    # The paid host line protects the whole mixed order from self-service cancellation.
+    expect(button(main, "Cancel Order")).to_have_count(0)
     page.evaluate("""Object.defineProperty(navigator, "share", {value: async info => {window.localShare = info}})""")
     click("Share itinerary")
     assert page.evaluate("window.localShare.url").endswith("/en/share/travel-order/41")
     visit("/user/travel-order/42")
     expect(button(main, "Report a balance payment")).to_have_count(0)
+    visit("/user/travel-order/43")
+    click("Cancel Order")
+    result = on_write("travel/order/cancel", "PUT", lambda: submit(page))
+    assert result[2] == {"id": ["43"]}
     print("OK travel actions, payment guards, polling and balance", flush=True)
     visit("/user/orderlist?type=20")
     expect(main).to_contain_text("S-70051")
@@ -382,11 +412,16 @@ def interactions(page, visit, sign_in, writes):
     visit("/user/payment/33?preOrderId=31")
     on_write("travel/payment/create", "POST", lambda: click("Pay $280.00"))
     expect(main).to_contain_text("Waiting for payment")
-    page.clock.fast_forward(121000)
+    # Wait for each response so that the next async polling timer is installed.
+    for _ in range(30):
+        with page.expect_request_finished(lambda request: request.method == "GET" and
+                                          "/travel/payment/status?preOrderLineId=33" in request.url):
+            page.clock.run_for(3100)
     expect(main).to_contain_text("Payment timed out")
-    click("Retry")
+    click("Check payment status")
     expect(main.locator("h1")).to_contain_text("Payment confirmed", timeout=10000)
     assert sum(key == "travel/payment/create" for _, key, *_ in writes) == 3
+    assert sum(key == "pay/order/submit" for _, key, *_ in writes) == 2
     print("OK timeout and retry with the same payment ID", flush=True)
 
 

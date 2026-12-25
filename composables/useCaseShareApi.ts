@@ -7,6 +7,7 @@ export interface CaseShareVO {
 	verified?: boolean
 	pace?: string
 	legacyCaseId?: number
+	destinationIds?: number[]
 	id: number
 	userId: number
 	title: string
@@ -86,6 +87,7 @@ export function mapCase(raw: any): CaseShareVO {
 		verified: raw.verified === true,
 		pace: raw.pace,
 		legacyCaseId: raw.legacyCaseId,
+		destinationIds: Array.isArray(raw.destinationIds) ? raw.destinationIds.map(Number) : [],
 		title: raw.title || '',
 		picUrl: raw.picUrl || '',
 		content: raw.content || '',

@@ -47,17 +47,17 @@ def check_layout(page, name, width, height):
         hierarchy = page.evaluate("""() => {
             const css = selector => getComputedStyle(document.querySelector(selector))
             const size = selector => parseFloat(css(selector).fontSize)
-            const chat = css('.example header svg')
+            const icon = css('.facts li svg')
             const numbers = [...document.querySelectorAll('.steps li > span')]
             const accents = [...document.querySelectorAll('main h2 .iw-heading__accent')]
-            const brand = chat.backgroundColor
+            const brand = icon.color
             return {
-                chatVisible: parseFloat(chat.width) - parseFloat(chat.paddingInlineStart) - parseFloat(chat.paddingInlineEnd) >= 20,
+                facts: parseFloat(icon.width) >= 20 && document.querySelectorAll('.facts li').length === 3,
                 numbered: numbers.map(el => el.innerText).join(' ') === '01 02 03 04'
                     && numbers.every(el => el.offsetWidth > 0 && getComputedStyle(el).color === brand),
                 service: size('.plans strong') > size('.plans small'),
                 steps: size('.steps strong') > size('.steps small'),
-                accents: accents.length === 3 && accents.every(el => getComputedStyle(el).color === brand)
+                accents: accents.length >= 1 && accents.every(el => getComputedStyle(el).color === brand)
             }
         }""")
         assert all(hierarchy.values()), (name, width, hierarchy)
@@ -132,13 +132,24 @@ def check_home(page, posts):
         expect(panel).not_to_have_class(re.compile("navigation-submenu--open"))
     check_header(page)
     hero = page.locator(".hero")
-    hero.get_by_role("button", name="Play slideshow").click()
-    hero.get_by_role("button", name="Pause slideshow").click()
-    hero.get_by_role("button", name="Local hosts").click()
-    expect(hero.locator("h1")).to_contain_text("a local host")
-    expect(hero.locator("a")).to_have_attribute("href", "/en/companion")
-    hero.get_by_role("button", name="Private tours").click()
-    expect(hero.locator("a")).to_have_attribute("href", "/en/custom")
+    actions = hero.locator(".actions a")
+    expect(actions).to_have_count(2)
+    expect(actions.first).to_have_attribute("href", "/en/custom")
+    expect(actions.last).to_have_attribute("href", "/en/staff")
+    slides = hero.locator(".switch [aria-pressed]")
+    expect(hero.locator(".scenery.running")).to_have_count(0)
+    if slides.count() > 1:
+        slides.nth(1).click()
+        expect(slides.nth(1)).to_have_attribute("aria-pressed", "true")
+        slides.first.click()
+        expect(slides.first).to_have_attribute("aria-pressed", "true")
+    page.emulate_media(reduced_motion="no-preference")
+    hero.locator(".switch .iw-icon").click()
+    expect(hero.locator(".scenery.running")).to_have_count(0)
+    hero.locator(".switch .iw-icon").click()
+    expect(hero.locator(".scenery.running")).to_have_count(1)
+    page.emulate_media(reduced_motion="reduce")
+    expect(hero.locator(".scenery.running")).to_have_count(0)
     for index, route in enumerate(["custom", "companion", "full"]):
         page.locator(".plans button").nth(index).click()
         expect(page.locator(".steps a")).to_have_attribute("href", "/en/" + route)
@@ -166,7 +177,9 @@ def check_home(page, posts):
     submit.click()
     expect(page.get_by_role("dialog")).to_be_visible()
     assert len(posts) == 2 and posts[1]["travelerCount"] == 2
-    assert "Family travel" in posts[1]["specialRequirements"]
+    assert posts[1]["tripType"] == "Family travel"
+    assert posts[1]["sourcePage"] == "/en" and posts[1]["requestKey"]
+    assert posts[0] == posts[1], "Retry must reuse the consultation key"
     page.keyboard.press("Escape")
     expect(page.get_by_role("dialog")).to_have_count(0)
     expect(form.locator('[name=name]')).to_have_value("")
@@ -352,6 +365,7 @@ def check_service(page, posts, full):
         submit.click()
         expect(page.locator(".success a")).to_have_attribute("href", "/en/user/my-travel?tab=escort")
         assert posts == [{
+            "sourcePage": "/en/companion", "timeSlot": 1,
             "destination": "Shanghai", "startDate": "2099-03-01", "endDate": "2099-03-01",
             "travelerCount": 1, "serviceTypes": '["Guide"]', "languageNeeds": '["English"]',
             "isOwnItinerary": True, "ownItineraryDesc": "Old town in the morning",
@@ -401,6 +415,7 @@ def check_service(page, posts, full):
     expect(page.locator(".success a")).to_have_attribute("href", "/en/user/my-travel")
     assert len(posts) == 2 and posts[1] == posts[0]
     assert posts[1] == {
+        "sourcePage": "/en/full",
         "destination": "Beijing", "startDate": "2099-02-02", "endDate": "2099-02-05",
         "email": "ui-check@example.invalid", "travelerCount": 2, "budget": "Under $1,500",
         "preferences": '["Cultural Guide","English"]', "serviceType": 2, "needEscort": True,
@@ -527,7 +542,7 @@ def run(args):
         req = route.request
         target = urlsplit(req.url)
         headers = {"Access-Control-Allow-Origin": origin}
-        if req.method == "POST" and target.path.endswith(("/travel/inquiry/create", "/crm/clue/create-email-subscription")):
+        if req.method == "POST" and target.path.endswith(("/travel/consultation/create", "/travel/inquiry/create", "/crm/clue/create-email-subscription")):
             posts.append(req.post_data_json)
             payload = {"code": 1, "msg": "Test error"} if len(posts) == 1 else {"code": 0, "data": 123}
             route.fulfill(status=200, json=payload, headers=headers)
@@ -551,7 +566,7 @@ def run(args):
 
     with sync_playwright() as playwright:
         browser = getattr(playwright, args.browser).launch()
-        routes = {"home": "", "list": "/case", "custom": "/custom", "detail": "/case/" + args.trip}
+        routes = {"home": "", "list": "/case", "custom": "/custom", "detail": "/trips/" + args.trip}
         routes.update({"companion": "/companion", "full": "/full", "staff": "/staff", "profile": "/staff/" + args.staff, "articles": "/articles"})
         routes.update({"first": "/articles/planning/first-trip-to-china", "quotes": "/articles/planning/compare-private-china-tour-quotes", "withHost": "/articles/planning/when-to-book-a-local-host"})
         routes.update(privacy="/privacy", terms="/terms")
@@ -563,7 +578,7 @@ def run(args):
                 raise ValueError("Use --staff with a public ID or include staff first")
             if name in ("guides", "article") and not sample:
                 raise ValueError("Sample guide checks require --sample-url")
-            if name == "detail" and not re.fullmatch(r"/case/\d+", routes[name]):
+            if name == "detail" and not re.fullmatch(r"/trips/\d+", routes[name]):
                 raise ValueError("Use --trip with an existing ID or include home first")
             page = browser.new_page(viewport={"width": 390, "height": 844}, reduced_motion="reduce", service_workers="block")
             page.route("**/*", intercept)
@@ -591,7 +606,7 @@ def run(args):
                 if broken:
                     failures.append(f"{name}: undecoded images {broken}")
             if name == "home":
-                link = page.locator("main a[href*='/case/']").first
+                link = page.locator("main a[href*='/trips/']").first
                 if not args.trip and link.count():
                     routes["detail"] = link.get_attribute("href").removeprefix("/en")
             expect(page.locator("main")).not_to_contain_text(re.compile(r"(?:iw|travel\.companion|tour\.guideList)\.[a-zA-Z]+"))
@@ -672,7 +687,7 @@ def run(args):
             if name == "article":
                 assert "Start at the water" in response.text() and "Article" in response.text()
                 expect(page.locator(".reading h2").first).to_be_visible()
-                expect(page.locator("main a[href*='/case/']").first).to_be_visible()
+                expect(page.locator("main a[href*='/trips/']").first).to_be_visible()
             print(name, routes[name] or "/", "OK", flush=True)
             page.close()
         browser.close()

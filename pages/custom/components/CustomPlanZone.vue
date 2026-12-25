@@ -80,6 +80,7 @@ const source = useTripSource()
 const city = destCards.value.find(item => item.id === source.value.destinationId)
 if (city)
 	form.destination = city.name
+const chosenDestination = computed(() => destCards.value.find(d => d.name === form.destination.trim()))
 const quick = ref(false)
 const quickName = ref('')
 const quickError = ref('')
@@ -103,6 +104,7 @@ async function sendQuick() {
 			name: quickName.value.trim(),
 			email: form.email.trim(),
 			destination: form.destination.trim() || undefined,
+			destinationId: chosenDestination.value?.id,
 			travelerCount: form.people ? Number(form.people) : undefined,
 			message: [form.specialRequirements, ...form.preferences, ...addonLabels(), form.budget,
 				form.needEscort && needEscortFlagText, form.startDate].filter(Boolean).join('\n') || undefined,
@@ -124,9 +126,12 @@ function addonLabels() {
 const journeyValue = String(initialQuery.journey || '')
 const journey = trips.find(t => String(t.id) === journeyValue)
 if (journey) {
-	// 标题形如「Yunnan · Kunming, Dali and Lijiang · 8 Days」，第一段是目的地
+	// 按线路实际关联的目的地预填。跨城线路保留全部地名，单个编号只在明确选中一地时提交。
+	const places = (journey.destinationIds || [])
+		.map(id => destCards.value.find(place => place.id === id)?.name)
+		.filter(Boolean)
 	const name = String(journey.title || '').split('·')[0].trim()
-	form.destination = city?.name || name
+	form.destination = city?.name || places.join(', ') || name
 	form.specialRequirements = $t('tour.customPage.journeyBrief', { name, n: journey.days })
 }
 // ?extras=car,meal：预选附加服务（旧链接兼容）
@@ -204,9 +209,9 @@ async function submit() {
 				body: {
 					...source.value,
 					routeId: journey?.id,
-					destinationId: destCards.value.find(d => d.name === form.destination)?.id,
+					destinationId: chosenDestination.value?.id,
 					email: form.email.trim(),
-					destination: form.destination,
+					destination: form.destination.trim(),
 					startDate: form.startDate,
 					travelerCount: form.people ? Number(form.people) : undefined,
 					budget: form.budget || undefined,
