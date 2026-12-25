@@ -1,0 +1,100 @@
+{
+  "mode": "Simulated member, city choices, application and review states. No real account or writes.",
+  "browser": "148.0.7778.96",
+  "checks": {
+    "guestRedirect": "/en/login?redirect=/en/staff/apply",
+    "returnAfterSimulatedSignIn": "/en/staff/apply",
+    "blankNameBlocked": true,
+    "newApplicationFieldsAndPending": true,
+    "cancelWithdrawalKeptApplication": true,
+    "withdrawn": true,
+    "resubmittedAfterWithdrawal": true,
+    "rejectedNotPublic": true,
+    "resubmittedAfterRejection": true,
+    "approvedProfileLink": "/en/staff/820001",
+    "approvedButPausedNoPublicLink": true
+  },
+  "blockedWrites": [
+    "POST member/auth/account-login",
+    "POST travel/inquiry/bind-email",
+    "POST member/service-provider/apply",
+    "DELETE member/service-provider/cancel-mine",
+    "PUT member/service-provider/update-mine",
+    "PUT member/service-provider/update-mine"
+  ],
+  "mockedReads": [
+    "member/user/get",
+    "trade/cart/list",
+    "member/user/get",
+    "promotion/mall-article-category/list/top",
+    "promotion/travel-catalog/destinations",
+    "promotion/travel-catalog/trip-list",
+    "member/service-provider/get-mine",
+    "promotion/travel-catalog/destinations",
+    "member/service-provider/get-mine",
+    "member/service-provider/get-mine",
+    "member/service-provider/get-mine",
+    "member/service-provider/get-mine",
+    "member/service-provider/get-mine",
+    "member/service-provider/get-mine",
+    "member/service-provider/get-mine"
+  ],
+  "applicationActions": [
+    {
+      "method": "POST",
+      "endpoint": "member/service-provider/apply",
+      "body": {
+        "nickname": "Local QA",
+        "avatar": "",
+        "role": "Local host",
+        "intro": "Simulated application only.",
+        "baseLocation": "Beijing",
+        "years": 4,
+        "cities": "[\"Beijing\",\"Shanghai\"]",
+        "languages": "[\"English\",\"Mandarin\"]",
+        "serviceTypes": "[\"Walking tours\",\"Translation\"]",
+        "specialties": "[\"Architecture\",\"Food\"]",
+        "skills": "[\"Photography\",\"History\"]"
+      }
+    },
+    {
+      "method": "DELETE",
+      "endpoint": "member/service-provider/cancel-mine"
+    },
+    {
+      "method": "PUT",
+      "endpoint": "member/service-provider/update-mine",
+      "body": {
+        "nickname": "QA Second",
+        "avatar": "",
+        "role": "Local host",
+        "intro": "Simulated application only.",
+        "baseLocation": "Beijing",
+        "years": 4,
+        "cities": "[\"Beijing\",\"Shanghai\"]",
+        "languages": "[\"English\",\"Mandarin\"]",
+        "serviceTypes": "[\"Walking tours\",\"Translation\"]",
+        "specialties": "[\"Architecture\",\"Food\"]",
+        "skills": "[\"Photography\",\"History\"]"
+      }
+    },
+    {
+      "method": "PUT",
+      "endpoint": "member/service-provider/update-mine",
+      "body": {
+        "nickname": "QA Second",
+        "avatar": "",
+        "role": "Local host",
+        "intro": "Updated simulation.",
+        "baseLocation": "Beijing",
+        "years": 4,
+        "cities": "[\"Beijing\",\"Shanghai\"]",
+        "languages": "[\"English\",\"Mandarin\"]",
+        "serviceTypes": "[\"Walking tours\",\"Translation\"]",
+        "specialties": "[\"Architecture\",\"Food\"]",
+        "skills": "[\"Photography\",\"History\"]"
+      }
+    }
+  ],
+  "pageErrors": []
+}

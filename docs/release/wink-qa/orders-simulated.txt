@@ -1,0 +1,8 @@
+OK auth validation, recovery, guest share
+OK settings and password forms
+OK requests, binding, paging, retry, no access
+OK travel actions, payment guards, polling and balance
+OK shop orders, filtering, tracking, receipt and deletion
+OK sign out and social callback route
+OK timeout and retry with the same payment ID
+Browser errors []

@@ -1,0 +1,11 @@
+OK home shop entry
+OK category 11 and high sort on SSR, direct visit, reload and reset
+OK search, sorting, SKU selection and guest basket
+OK product, favourites, coupons, cart edits and removal
+OK address create, validation, update, default and delete
+OK checkout payload, simulated payment and existing order retry
+OK return, upload, tracking, withdrawal, review and redirect
+OK favourites, coupon states, wallet filters, points, check-in and groups
+OK cart reload, support dialog, missing order item and unavailable variants
+OK no supported payment method, failed payment and recovery link
+Browser errors []

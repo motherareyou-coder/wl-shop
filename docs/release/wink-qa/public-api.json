@@ -1,0 +1,110 @@
+{
+  "copy": {
+    "path": "promotion/site-text/list",
+    "http": 200,
+    "code": 0,
+    "count": 240,
+    "absentOrBlank": [],
+    "withAssurance": 6
+  },
+  "banner": {
+    "path": "promotion/banner/list?position=1",
+    "http": 200,
+    "code": 0,
+    "count": 2,
+    "videoCount": 0,
+    "pics": 2,
+    "places": 0
+  },
+  "destination": {
+    "path": "promotion/travel-catalog/destinations",
+    "http": 200,
+    "code": 0,
+    "count": 14,
+    "uniqueSlugs": 14
+  },
+  "trips": {
+    "path": "promotion/travel-catalog/trip-list",
+    "http": 200,
+    "code": 0,
+    "count": 33,
+    "unique": 33,
+    "fields": [
+      "id",
+      "userId",
+      "title",
+      "picUrl",
+      "content",
+      "images",
+      "introduction",
+      "browseCount",
+      "likeCount",
+      "shareCount",
+      "commentCount",
+      "auditStatus",
+      "createTime",
+      "userNickname",
+      "userAvatar",
+      "hasLiked",
+      "topHome",
+      "type",
+      "serviceType",
+      "days",
+      "people",
+      "budget",
+      "sort",
+      "categoryIds",
+      "imageList",
+      "legacyCaseId",
+      "pace",
+      "destinationIds",
+      "tripIds",
+      "hostIds",
+      "verified"
+    ]
+  },
+  "home": {
+    "path": "promotion/travel-catalog/discover?limit=6",
+    "http": 200,
+    "code": 0,
+    "counts": {
+      "destinations": 6,
+      "trips": 6,
+      "stories": 0,
+      "guides": 6,
+      "providerIds": 6,
+      "momentIds": 0
+    },
+    "total": null
+  },
+  "staff": {
+    "path": "member/service-provider/public-page?pageNo=1&pageSize=6",
+    "http": 200,
+    "code": 0,
+    "counts": {
+      "list": 6
+    },
+    "total": 6
+  },
+  "moments": {
+    "path": "member/moment/discover?pageNo=1&pageSize=6",
+    "http": 200,
+    "code": 0,
+    "counts": {
+      "list": 0
+    },
+    "total": 0
+  },
+  "faq": {
+    "path": "promotion/faq/list?scene=home",
+    "http": 200,
+    "code": 0,
+    "count": 8
+  },
+  "stat": {
+    "path": "promotion/site-stat/list",
+    "http": 200,
+    "code": 0,
+    "count": 3
+  }
+}

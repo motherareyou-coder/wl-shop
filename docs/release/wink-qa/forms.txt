@@ -1,0 +1,4 @@
+OK custom request headcount validation, retry, payload and reset
+custom /custom OK
+full /full OK
+companion /companion OK

@@ -1,0 +1,21 @@
+{
+  "fixture": "Local silent WebM (VP8), browser-only injection. No configuration or server changes.",
+  "publicBannerCount": 2,
+  "media": [
+    200,
+    404,
+    200
+  ],
+  "playing": {
+    "muted": true,
+    "playing": true,
+    "loop": true,
+    "inline": true,
+    "width": 96,
+    "currentTime": 0.090829
+  },
+  "pauseAndResume": true,
+  "fallbackPosterWidth": 1182,
+  "switchBackPlaying": true,
+  "reducedMotionPoster": true
+}

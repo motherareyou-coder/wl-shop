@@ -1,0 +1,313 @@
+{
+  "home": {
+    "status": 200,
+    "ssrH1": 1,
+    "url": "http://127.0.0.1:3000/en",
+    "documentTitle": "Private China Tours & Local Travel Companions | wink",
+    "logo": [
+      [
+        null,
+        "wink home",
+        null
+      ],
+      [
+        "wink",
+        null,
+        "data:image/svg+xml"
+      ]
+    ],
+    "hero": "Your China trip,\nyour way.",
+    "ctas": [
+      [
+        "Plan my trip",
+        "/en/custom"
+      ],
+      [
+        "Find a local host",
+        "/en/staff"
+      ]
+    ],
+    "sections": [
+      "Destinations in China ",
+      "Signature routes",
+      "Meet the people behind your trip ",
+      "Start planning your trip",
+      "Request received",
+      "Choose how we can help ",
+      "China Travel Guide ",
+      "Frequently asked questions"
+    ],
+    "hydrated": true,
+    "images": [
+      [
+        true,
+        1368
+      ]
+    ],
+    "destinations": 6,
+    "trips": 4,
+    "products": 0,
+    "proxyCount": 14
+  },
+  "banner": {
+    "slides": 2,
+    "differentPosters": true,
+    "manual": true,
+    "pauseOver10s": true,
+    "resumesAuto": true,
+    "reducedMotion": true
+  },
+  "lead": {
+    "invalidBlocked": 3,
+    "postsIntercepted": 1,
+    "fields": [
+      "email",
+      "name",
+      "requestKey",
+      "sourcePage"
+    ],
+    "source": "/en",
+    "cleared": true,
+    "dialog": [
+      "Request received\n\nSubmitted successfully, a planner will contact you soon!"
+    ]
+  },
+  "custom": {
+    "status": 200,
+    "url": "http://127.0.0.1:3000/en/custom",
+    "title": [
+      "A private China tour built around you."
+    ],
+    "fields": [
+      [
+        "text",
+        "Choose or type a place",
+        false
+      ],
+      [
+        "text",
+        "Select start date",
+        false
+      ],
+      [
+        "text",
+        "e.g. 3 including children",
+        false
+      ],
+      [
+        "text",
+        "Your email address",
+        false
+      ],
+      [
+        "textarea",
+        "Describe your ideal journey in a sentence: who you travel with, what you want to experience…",
+        false
+      ],
+      [
+        "checkbox",
+        "on",
+        false
+      ]
+    ],
+    "formText": "Tell us about your trip\n\nShare your dates and ideas for a first route by email.\n\nDates undecided? Ask a planner first\nDestination Preference\nStart Date\nTravelers\nEmail\nBudget (per person)\nUnder $1,500\n$1,500-3,000\n$3,000-6,000\n$6,000+\nTravel Style\nDeep Exploration\nLeisure\nCulture & Arts\nFoodie Tour\nRomantic Honeymoon\nFamily Time\nBusiness Travel\nThemed Trip\nAdd-on Services\nPrivate Car\nMultilingual Translation\nProfessional Photography\nTravel Insurance\nVisa Assistance\nSpecial Meals\nYour Story\nNeed companion translation/guide/escort service?\nWe’ll use these details to respond to your enquiry. Privacy Policy\nSend my trip request\n\n✓ Personal planning\n✓ Private group\n✓ Your dates"
+  },
+  "full": {
+    "status": 200,
+    "url": "http://127.0.0.1:3000/en/full",
+    "title": [
+      "Your own route, a local welcome."
+    ],
+    "fields": [
+      [
+        "email",
+        "Email address",
+        true
+      ],
+      [
+        "text",
+        "e.g. Beijing, Guilin",
+        true
+      ],
+      [
+        "text",
+        "Select start date",
+        true
+      ],
+      [
+        "text",
+        "Select end date",
+        false
+      ],
+      [
+        "number",
+        "1",
+        true
+      ],
+      [
+        "select-one",
+        "",
+        false
+      ],
+      [
+        "checkbox",
+        "Cultural Guide",
+        false
+      ],
+      [
+        "checkbox",
+        "Business Companion",
+        false
+      ],
+      [
+        "checkbox",
+        "Romantic Moments",
+        false
+      ],
+      [
+        "checkbox",
+        "Signature Experiences",
+        false
+      ],
+      [
+        "checkbox",
+        "Chinese",
+        false
+      ],
+      [
+        "checkbox",
+        "English",
+        false
+      ],
+      [
+        "checkbox",
+        "Japanese",
+        false
+      ],
+      [
+        "checkbox",
+        "Korean",
+        false
+      ],
+      [
+        "checkbox",
+        "French",
+        false
+      ],
+      [
+        "checkbox",
+        "German",
+        false
+      ],
+      [
+        "textarea",
+        "A meeting point, a slower pace, dietary needs…",
+        false
+      ]
+    ],
+    "formText": "Fields marked * are required.\nEmail *\nDestination *\nStart date *\nEnd date\nTravellers (1–50) *\nBudget per person (USD)\nStill deciding\nUnder $1,500\n$1,500-3,000\n$3,000-6,000\n$6,000+\nInterests for your hosted days\nCultural Guide\nBusiness Companion\nRomantic Moments\nSignature Experiences\nPreferred languages\nChinese\nEnglish\nJapanese\nKorean\nFrench\nGerman\nAnything else we should know?\nWe’ll use these details to respond to your enquiry. Privacy Policy\nSend my trip request"
+  },
+  "companion": {
+    "status": 200,
+    "url": "http://127.0.0.1:3000/en/companion",
+    "title": [
+      "Spend a day with a local."
+    ],
+    "fields": [
+      [
+        "text",
+        "e.g. Beijing, Guilin",
+        true
+      ],
+      [
+        "text",
+        "Select start date",
+        true
+      ],
+      [
+        "text",
+        "Select end date",
+        true
+      ],
+      [
+        "number",
+        "1",
+        true
+      ],
+      [
+        "select-one",
+        "1",
+        false
+      ],
+      [
+        "checkbox",
+        "Translation",
+        false
+      ],
+      [
+        "checkbox",
+        "Guide",
+        false
+      ],
+      [
+        "checkbox",
+        "Escort",
+        false
+      ],
+      [
+        "checkbox",
+        "Photography",
+        false
+      ],
+      [
+        "checkbox",
+        "Other",
+        false
+      ],
+      [
+        "checkbox",
+        "Chinese",
+        false
+      ],
+      [
+        "checkbox",
+        "English",
+        false
+      ],
+      [
+        "checkbox",
+        "Japanese",
+        false
+      ],
+      [
+        "checkbox",
+        "Korean",
+        false
+      ],
+      [
+        "checkbox",
+        "French",
+        false
+      ],
+      [
+        "checkbox",
+        "German",
+        false
+      ],
+      [
+        "checkbox",
+        "on",
+        false
+      ],
+      [
+        "textarea",
+        "A meeting point, a slower pace, dietary needs…",
+        false
+      ]
+    ],
+    "formText": "Fields marked * are required.\nDestination *\nStart date *\nEnd date *\nTravellers (1–50) *\nTime of day\nFull day\nMorning\nAfternoon\nHow can your host help?\nTranslation\nLocal guiding\nGetting around\nPhotography\nOther\nPreferred languages\nChinese\nEnglish\nJapanese\nKorean\nFrench\nGerman\nI already have an itinerary\nAnything else we should know?\nWe’ll use these details to respond to your enquiry. Privacy Policy\nSign in to send my request",
+    "ownTripTextAreas": 2
+  },
+  "pageErrors": [],
+  "failures": []
+}

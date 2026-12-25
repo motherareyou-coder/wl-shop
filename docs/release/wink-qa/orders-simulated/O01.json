@@ -1,0 +1,53 @@
+{
+  "simulated": true,
+  "source": 31,
+  "quote": 35,
+  "request": 25,
+  "steps": [
+    "total $1400.00",
+    "source confirmation intercepted",
+    "/en/companion?preOrderId=31&segment=1#cp-form",
+    "selected segment submitted with original pre-order ID",
+    "/en/user/preorder/31",
+    "total $1400.00",
+    "/en/user/preorder/35",
+    "total $280.00",
+    "/en/user/preorder/31",
+    "total $1400.00",
+    "/en/user/escort/25",
+    "/en/user/preorder/35",
+    "total $280.00",
+    "/en/user/preorder/31",
+    "total $1400.00",
+    "/en/user/escort/25",
+    "/en/user/preorder/31",
+    "total $1400.00",
+    "PASS UI only"
+  ],
+  "writes": [
+    [
+      "PUT",
+      "travel/pre-order/confirm",
+      {
+        "id": 31
+      }
+    ],
+    [
+      "POST",
+      "travel/escort-inquiry/create",
+      {
+        "sourcePage": "/en/companion",
+        "preOrderId": 31,
+        "destination": "Shanghai",
+        "startDate": "2027-05-16",
+        "endDate": "2027-05-17",
+        "travelerCount": 2,
+        "timeSlot": 2,
+        "languageNeeds": "[\"English\"]",
+        "serviceTypes": "[\"Guide\"]",
+        "isOwnItinerary": false
+      }
+    ]
+  ],
+  "errors": []
+}

@@ -1,0 +1,30 @@
+{
+  "checks": {
+    "Chromium": "148.0.7778.96",
+    "shop desktop": [
+      "http://127.0.0.1:3000/en/product-list",
+      "Travel shop"
+    ],
+    "visible product links": 0,
+    "product none": "Home\nTravel shop\nFavourites\nView cart\nSearch products\nSearch the shop\nSort by\nRelevance\nNew arrivals\nPrice, low to high\nPrice, high to low\nBest sellers\n\nThere are no products to show right now.",
+    "shop footer": [
+      "http://127.0.0.1:3000/en/product-list",
+      "Travel shop"
+    ],
+    "shop drawer": [
+      "http://127.0.0.1:3000/en/product-list",
+      "Travel shop"
+    ],
+    "shop mobile footer": [
+      "http://127.0.0.1:3000/en/product-list",
+      "Travel shop"
+    ],
+    "H07": "BLOCKED no published products"
+  },
+  "logs": {
+    "blocked writes": [],
+    "member fixtures": [],
+    "page errors": [],
+    "hydration warnings": 0
+  }
+}

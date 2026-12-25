@@ -1,0 +1,199 @@
+{
+  "engine": "148.0.7778.96",
+  "viewport": "1440x900",
+  "checks": {
+    "single": {
+      "route": 10,
+      "action": "keep",
+      "quick": false,
+      "origin": "trip",
+      "url": "/en/custom?journey=10#custom-form",
+      "originalDestination": "Beijing",
+      "linkedDestinations": [
+        "Beijing"
+      ],
+      "notesEditable": true,
+      "capturedRequest": {
+        "sourcePage": "/en/custom",
+        "routeId": 10,
+        "destination": "Beijing",
+        "destinationId": 24
+      },
+      "pass": true
+    },
+    "multi": {
+      "route": 7,
+      "action": "keep",
+      "quick": false,
+      "origin": "trip",
+      "url": "/en/custom?journey=7#custom-form",
+      "originalDestination": "Chengdu, Chongqing",
+      "linkedDestinations": [
+        "Chengdu",
+        "Chongqing"
+      ],
+      "notesEditable": true,
+      "capturedRequest": {
+        "sourcePage": "/en/custom",
+        "routeId": 7,
+        "destination": "Chengdu, Chongqing"
+      },
+      "pass": true
+    },
+    "changeCity": {
+      "route": 10,
+      "action": "card",
+      "quick": false,
+      "origin": "trip",
+      "url": "/en/custom?journey=10#custom-form",
+      "originalDestination": "Beijing",
+      "linkedDestinations": [
+        "Beijing"
+      ],
+      "notesEditable": true,
+      "capturedRequest": {
+        "sourcePage": "/en/custom",
+        "routeId": 10,
+        "destination": "Shanghai",
+        "destinationId": 50
+      },
+      "pass": true
+    },
+    "freeText": {
+      "route": 10,
+      "action": "free",
+      "quick": false,
+      "origin": "trip",
+      "url": "/en/custom?journey=10#custom-form",
+      "originalDestination": "Beijing",
+      "linkedDestinations": [
+        "Beijing"
+      ],
+      "notesEditable": true,
+      "capturedRequest": {
+        "sourcePage": "/en/custom",
+        "routeId": 10,
+        "destination": "Beijing countryside"
+      },
+      "pass": true
+    },
+    "changeCityFromCity": {
+      "route": null,
+      "action": "card",
+      "quick": false,
+      "origin": "city",
+      "url": "/en/custom?destinationId=24&destination=Beijing#custom-form",
+      "originalDestination": "Beijing",
+      "linkedDestinations": [
+        "Beijing"
+      ],
+      "notesEditable": true,
+      "capturedRequest": {
+        "sourcePage": "/en/custom",
+        "destination": "Shanghai",
+        "destinationId": 50
+      },
+      "pass": true
+    },
+    "freeTextFromCity": {
+      "route": null,
+      "action": "free",
+      "quick": false,
+      "origin": "city",
+      "url": "/en/custom?destinationId=24&destination=Beijing#custom-form",
+      "originalDestination": "Beijing",
+      "linkedDestinations": [
+        "Beijing"
+      ],
+      "notesEditable": true,
+      "capturedRequest": {
+        "sourcePage": "/en/custom",
+        "destination": "Beijing countryside"
+      },
+      "pass": true
+    },
+    "quickOtherCity": {
+      "route": null,
+      "action": "card",
+      "quick": true,
+      "origin": "city",
+      "url": "/en/custom?destinationId=24&destination=Beijing#custom-form",
+      "originalDestination": "Beijing",
+      "linkedDestinations": [
+        "Beijing"
+      ],
+      "capturedRequest": {
+        "sourcePage": "/en/custom",
+        "destination": "Shanghai",
+        "destinationId": 50
+      },
+      "pass": true
+    },
+    "quickFreeText": {
+      "route": null,
+      "action": "free",
+      "quick": true,
+      "origin": "city",
+      "url": "/en/custom?destinationId=24&destination=Beijing#custom-form",
+      "originalDestination": "Beijing",
+      "linkedDestinations": [
+        "Beijing"
+      ],
+      "capturedRequest": {
+        "sourcePage": "/en/custom",
+        "destination": "Beijing countryside"
+      },
+      "pass": true
+    }
+  },
+  "blockedWrites": [
+    [
+      "PUT",
+      "/app-api/promotion/travel-catalog/trip-browse"
+    ],
+    [
+      "POST",
+      "/app-api/travel/inquiry/create"
+    ],
+    [
+      "PUT",
+      "/app-api/promotion/travel-catalog/trip-browse"
+    ],
+    [
+      "POST",
+      "/app-api/travel/inquiry/create"
+    ],
+    [
+      "PUT",
+      "/app-api/promotion/travel-catalog/trip-browse"
+    ],
+    [
+      "POST",
+      "/app-api/travel/inquiry/create"
+    ],
+    [
+      "PUT",
+      "/app-api/promotion/travel-catalog/trip-browse"
+    ],
+    [
+      "POST",
+      "/app-api/travel/inquiry/create"
+    ],
+    [
+      "POST",
+      "/app-api/travel/inquiry/create"
+    ],
+    [
+      "POST",
+      "/app-api/travel/inquiry/create"
+    ],
+    [
+      "POST",
+      "/app-api/travel/consultation/create"
+    ],
+    [
+      "POST",
+      "/app-api/travel/consultation/create"
+    ]
+  ]
+}

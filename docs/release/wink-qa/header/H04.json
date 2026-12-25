@@ -1,0 +1,36 @@
+{
+  "checks": {
+    "Chromium": "148.0.7778.96",
+    "url": "http://127.0.0.1:3000/en?qa=header#navigation",
+    "project check_header": "PASS",
+    "guest links": [
+      "/en/login?redirect=/en?qa=header%23navigation",
+      "/en/login?type=1&redirect=/en?qa=header%23navigation"
+    ],
+    "click account, hover language, Esc": "PASS",
+    "arrow loop, tab and Esc": "PASS",
+    "category language exclusion": "PASS",
+    "same language scroll": [
+      335,
+      335,
+      "http://127.0.0.1:3000/en?qa=header#navigation"
+    ],
+    "signup": "http://127.0.0.1:3000/en/login?type=1&redirect=/en?qa=header%23navigation",
+    "simulated signup return": "http://127.0.0.1:3000/en?qa=header#navigation",
+    "H04": "PASS"
+  },
+  "logs": {
+    "blocked writes": [
+      "POST member/auth/email-account-register"
+    ],
+    "member fixtures": [
+      "member/user/get",
+      "promotion/mall-article-category/list/top",
+      "promotion/travel-catalog/destinations",
+      "promotion/travel-catalog/trip-list",
+      "promotion/travel-catalog/discover"
+    ],
+    "page errors": [],
+    "hydration warnings": 0
+  }
+}

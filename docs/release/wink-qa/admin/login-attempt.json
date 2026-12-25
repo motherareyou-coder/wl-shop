@@ -1,0 +1,46 @@
+{
+  "browser": "Chromium 148.0.7778.96",
+  "build": "http://10.10.10.37:6061/assets/index-DUqyg2Cn.js",
+  "public_asset_references": {
+    "mall/promotion/travelCatalog/index.vue": true,
+    "mall/promotion/caseShare/index.vue": true,
+    "travel/inquiry/index.vue": true,
+    "travel/escortInquiry/index.vue": true,
+    "travel/order/index.vue": true,
+    "member/moment/index.vue": true,
+    "travel/preOrder/index.vue": true,
+    "ConsultationQueue": true,
+    "BindingPanel": true,
+    "RulePanel": true
+  },
+  "xhr": [
+    [
+      200,
+      "http://10.10.10.37:48080/admin-api/system/tenant/get-by-website"
+    ],
+    [
+      200,
+      "http://10.10.10.37:48080/admin-api/system/tenant/get-by-website"
+    ],
+    [
+      200,
+      "http://10.10.10.37:48080/admin-api/system/captcha/get"
+    ],
+    [
+      200,
+      "http://10.10.10.37:48080/admin-api/system/captcha/get"
+    ],
+    [
+      200,
+      "http://10.10.10.37:48080/admin-api/system/tenant/get-id-by-name"
+    ],
+    [
+      200,
+      "http://10.10.10.37:48080/admin-api/system/auth/login"
+    ]
+  ],
+  "blocked": [],
+  "final_location": "http://10.10.10.37:6061/login",
+  "expects_login": true,
+  "permission_request": false
+}

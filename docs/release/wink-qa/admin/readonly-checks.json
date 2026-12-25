@@ -1,0 +1,404 @@
+{
+  "auth": {
+    "http": 200,
+    "code": 0
+  },
+  "permissions": {
+    "promotion:travel-catalog:query": true,
+    "promotion:travel-catalog:update": true,
+    "travel:inquiry:query": true,
+    "travel:inquiry:create": true,
+    "travel:escort-inquiry:query": true,
+    "travel:pre-order:create": true,
+    "travel:pre-order:update": true,
+    "travel:order:query": true,
+    "travel:order:complete": true
+  },
+  "routes": {
+    "mall/promotion/caseShare/config/index": "/member/signin/case-share-config",
+    "member/moment/index": "/member/moment/list",
+    "member/moment/comment/index": "/member/moment/comment",
+    "member/serviceprovider/index": "/member/service-provider/list",
+    "travel/inquiry/index": "/mall/travel/travel-inquiry",
+    "travel/escortInquiry/index": "/mall/travel/escort-inquiry",
+    "travel/preOrder/index": "/mall/travel/pre-order",
+    "travel/communicationLog/index": "/mall/travel/communication-log",
+    "travel/memberPricing/index": "/mall/travel/member-pricing",
+    "travel/order/index": "/mall/travel/travel-order",
+    "mall/articlemall/category/index": "/mall/promotion/articlemall/category",
+    "mall/articlemall/article/index": "/mall/promotion/articlemall/article",
+    "mall/articlemall/comment/index": "/mall/promotion/articlemall/comment",
+    "mall/promotion/travelCatalog/index": "/mall/promotion/articlemall/travel-catalog",
+    "mall/promotion/caseShare/index": "/mall/promotion/articlemall/case-share",
+    "mall/promotion/caseShare/comment/index": "/mall/promotion/articlemall/case-share-comment",
+    "mall/promotion/siteContent/text/index": "/mall/promotion/content/site-text",
+    "mall/promotion/siteContent/faq/index": "/mall/promotion/content/site-faq",
+    "mall/promotion/siteContent/stat/index": "/mall/promotion/content/site-stat",
+    "mall/promotion/banner/index": "/mall/promotion/content/banner"
+  },
+  "pages": {
+    "mall/promotion/travelCatalog/index": {
+      "matched": true,
+      "requests": [
+        [
+          "promotion/travel-catalog/destinations",
+          200,
+          0
+        ],
+        [
+          "promotion/travel-catalog/trip-page",
+          200,
+          0
+        ]
+      ]
+    },
+    "travel/inquiry/index": {
+      "matched": true,
+      "requests": [
+        [
+          "travel/inquiry/page",
+          200,
+          0
+        ]
+      ]
+    },
+    "travel/escortInquiry/index": {
+      "matched": true,
+      "requests": [
+        [
+          "travel/escort-inquiry/page",
+          200,
+          0
+        ]
+      ]
+    },
+    "travel/order/index": {
+      "matched": true,
+      "requests": [
+        [
+          "travel/order/page",
+          200,
+          0
+        ]
+      ]
+    },
+    "member/serviceprovider/index": {
+      "matched": true,
+      "requests": [
+        [
+          "member/service-provider/page",
+          200,
+          0
+        ]
+      ]
+    },
+    "member/moment/index": {
+      "matched": true,
+      "requests": [
+        [
+          "promotion/travel-catalog/destinations",
+          200,
+          0
+        ],
+        [
+          "member/moment/page",
+          200,
+          0
+        ]
+      ]
+    },
+    "mall/promotion/caseShare/index": {
+      "matched": true,
+      "requests": [
+        [
+          "promotion/case-share/page",
+          200,
+          0
+        ]
+      ]
+    },
+    "mall/articlemall/article/index": {
+      "matched": true,
+      "requests": [
+        [
+          "promotion/mall-article-category/list",
+          200,
+          0
+        ],
+        [
+          "promotion/mall-article/page",
+          200,
+          0
+        ]
+      ]
+    },
+    "mall/promotion/siteContent/text/index": {
+      "matched": true,
+      "requests": [
+        [
+          "promotion/site-text/page",
+          200,
+          0
+        ]
+      ]
+    },
+    "mall/promotion/banner/index": {
+      "matched": true,
+      "requests": [
+        [
+          "promotion/banner/page",
+          200,
+          0
+        ]
+      ]
+    }
+  },
+  "bindings": {
+    "destination": {
+      "http": 200,
+      "code": 0,
+      "count": 14
+    },
+    "guide": {
+      "http": 200,
+      "code": 0,
+      "count": 0
+    },
+    "provider": {
+      "http": 200,
+      "code": 0,
+      "count": 5
+    },
+    "story": {
+      "http": 200,
+      "code": 0,
+      "count": 0
+    },
+    "rules": {
+      "http": 200,
+      "code": 0,
+      "count": 0,
+      "preview": {
+        "destinations": 8,
+        "trips": 8,
+        "stories": 0,
+        "guides": 8,
+        "providerIds": 6,
+        "momentIds": 0
+      }
+    }
+  },
+  "catalog": {
+    "count": 33,
+    "legacy_ids_match_design": true,
+    "distinct_legacy": 33,
+    "published": 33,
+    "without_destination": 0,
+    "destination_count": 14,
+    "distinct_slugs": 14,
+    "tenant_1": true,
+    "sample_fields_match": true
+  },
+  "consultation": {
+    "button_visible": true,
+    "http": 200,
+    "code": 0
+  },
+  "legacy": {
+    "case_count": 33,
+    "source_ids_match": true,
+    "unmatched_examples": 0,
+    "unchanged": {
+      "title": 33,
+      "days": 33,
+      "content": 33,
+      "picUrl": 33,
+      "introduction": 33,
+      "images": 33,
+      "budget": 33,
+      "people": 33,
+      "status": 33
+    }
+  },
+  "guides": {
+    "count": 29,
+    "published": 27,
+    "primary_destination": 15,
+    "published_primary_destination": 13,
+    "outside_destination_root": [
+      72,
+      71,
+      70,
+      60,
+      59,
+      58,
+      57,
+      56,
+      55,
+      52,
+      50,
+      48,
+      47,
+      46
+    ],
+    "extra_pairs": 0
+  },
+  "providers": {
+    "approved_enabled": 6,
+    "mapped": 5,
+    "unmatched_count": 1
+  },
+  "order_checks": {
+    "inquiry_total": 0,
+    "orders_total": 0,
+    "quote_visible": false
+  },
+  "writes_blocked": 0,
+  "city_checks": {
+    "beijing-24": {
+      "http": 200,
+      "code": 0,
+      "guides": 2,
+      "trips": 3,
+      "providers": 3,
+      "match_guides": true,
+      "match_trips": true,
+      "match_providers": true
+    },
+    "place-25": {
+      "http": 200,
+      "code": 0,
+      "guides": 1,
+      "trips": 3,
+      "providers": 2,
+      "match_guides": true,
+      "match_trips": true,
+      "match_providers": true
+    },
+    "chengdu-26": {
+      "http": 200,
+      "code": 0,
+      "guides": 0,
+      "trips": 2,
+      "providers": 2,
+      "match_guides": true,
+      "match_trips": true,
+      "match_providers": true
+    },
+    "chongqing-48": {
+      "http": 200,
+      "code": 0,
+      "guides": 1,
+      "trips": 2,
+      "providers": 1,
+      "match_guides": true,
+      "match_trips": true,
+      "match_providers": true
+    },
+    "zhangjiajie-47": {
+      "http": 200,
+      "code": 0,
+      "guides": 1,
+      "trips": 1,
+      "providers": 0,
+      "match_guides": true,
+      "match_trips": true,
+      "match_providers": true
+    },
+    "guilin-46": {
+      "http": 200,
+      "code": 0,
+      "guides": 1,
+      "trips": 2,
+      "providers": 1,
+      "match_guides": true,
+      "match_trips": true,
+      "match_providers": true
+    },
+    "yunnan-28": {
+      "http": 200,
+      "code": 0,
+      "guides": 1,
+      "trips": 2,
+      "providers": 0,
+      "match_guides": true,
+      "match_trips": true,
+      "match_providers": true
+    },
+    "tibet-27": {
+      "http": 200,
+      "code": 0,
+      "guides": 1,
+      "trips": 1,
+      "providers": 0,
+      "match_guides": true,
+      "match_trips": true,
+      "match_providers": true
+    },
+    "silk-road-31": {
+      "http": 200,
+      "code": 0,
+      "guides": 1,
+      "trips": 1,
+      "providers": 0,
+      "match_guides": true,
+      "match_trips": true,
+      "match_providers": true
+    },
+    "shanghai-50": {
+      "http": 200,
+      "code": 0,
+      "guides": 1,
+      "trips": 3,
+      "providers": 2,
+      "match_guides": true,
+      "match_trips": true,
+      "match_providers": true
+    },
+    "jiangnan-water-towns-29": {
+      "http": 200,
+      "code": 0,
+      "guides": 1,
+      "trips": 1,
+      "providers": 0,
+      "match_guides": true,
+      "match_trips": true,
+      "match_providers": true
+    },
+    "sanya-30": {
+      "http": 200,
+      "code": 0,
+      "guides": 1,
+      "trips": 1,
+      "providers": 1,
+      "match_guides": true,
+      "match_trips": true,
+      "match_providers": true
+    },
+    "harbin-49": {
+      "http": 200,
+      "code": 0,
+      "guides": 1,
+      "trips": 1,
+      "providers": 0,
+      "match_guides": true,
+      "match_trips": true,
+      "match_providers": true
+    },
+    "xinjiang-51": {
+      "http": 200,
+      "code": 0,
+      "guides": 0,
+      "trips": 13,
+      "providers": 0,
+      "match_guides": true,
+      "match_trips": true,
+      "match_providers": true
+    }
+  },
+  "approval_counts": {
+    "moments": 0,
+    "banner": 6,
+    "site_text": 240
+  }
+}

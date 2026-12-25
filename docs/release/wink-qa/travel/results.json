@@ -1,0 +1,218 @@
+{
+  "tests": {
+    "T01": {
+      "listCount": 14,
+      "listMatchesApi": true,
+      "city": "Beijing",
+      "inPage": {
+        "trips": [
+          9,
+          10,
+          21
+        ],
+        "articles": [
+          49,
+          54
+        ],
+        "staff": [
+          1,
+          2,
+          4
+        ]
+      },
+      "fromApi": {
+        "trips": [
+          9,
+          10,
+          21
+        ],
+        "articles": [
+          49,
+          54
+        ],
+        "staff": [
+          1,
+          2,
+          4
+        ]
+      },
+      "match": true,
+      "cityTripsValid": true,
+      "hasPlanner": true,
+      "aboveFoldImageWidths": [
+        720,
+        475,
+        475,
+        475
+      ]
+    },
+    "T03": {
+      "redirectStatus": 302,
+      "location": "/en/trips/10?utm_source=qa&party=2&target=one+two",
+      "resolved": "/en/trips/10",
+      "queryPreserved": true,
+      "storyCount": 0,
+      "allStoriesVerified": null
+    },
+    "T04": {
+      "guideSeo": {
+        "title": "Great Wall from Beijing: Mutianyu, Jinshanling or Badaling | wink",
+        "h1": "Great Wall from Beijing: Mutianyu, Jinshanling or Badaling",
+        "headingCount": 1,
+        "ogImage": "https://img.iswink.com/trips/beijing-great-wall-snow-1600.jpg",
+        "ogTitle": "Great Wall from Beijing: Mutianyu, Jinshanling or Badaling",
+        "canonical": "http://127.0.0.1:3000/en/articles/54"
+      },
+      "relatedTripIds": [
+        9,
+        10,
+        21
+      ],
+      "relatedGuideIds": [
+        49,
+        71,
+        72
+      ],
+      "ogHttpStatus": 200,
+      "ogType": "image/jpeg",
+      "relatedTripOpened": "/en/trips/9",
+      "backToGuide": "/en/articles/54",
+      "backToCity": "/en/destinations/beijing-24",
+      "sitemapStatus": 200,
+      "xmlCount": 90,
+      "sourceCount": 90,
+      "sitemapMembership": {
+        "/en/articles/54": true,
+        "/en/trips/10": true,
+        "/en/destinations/beijing-24": true,
+        "/en/case/10": false
+      },
+      "missingPublicPaths": []
+    },
+    "L01": {
+      "before": 6,
+      "selection": [
+        1,
+        2,
+        4
+      ],
+      "expected": [
+        1,
+        2,
+        4
+      ],
+      "cityMatch": true,
+      "profile": "/en/staff/1",
+      "hasName": true,
+      "cityInProfile": true,
+      "originalHostChecked": true,
+      "ownItineraryRevealsTextarea": true,
+      "ownItineraryEditable": true,
+      "bookingLink": "/en/companion?host=1#cp-form",
+      "hostPreselected": true,
+      "hasItineraryOption": 2,
+      "visibleFields": 17
+    },
+    "L02": {
+      "visiblePosts": 0,
+      "commentsInputs": 0,
+      "citiesChecked": 14,
+      "featuredPostsByCity": [],
+      "profilesChecked": 6,
+      "profilesWithMember": 6,
+      "totalVisiblePosts": 0,
+      "totalCommentInputs": 0
+    },
+    "T02": {
+      "routeCount": 33,
+      "detail": {
+        "title": "Beijing First-Timer · Great Wall, Forbidden City and Hutongs · 5 Days | wink",
+        "h1": "Beijing First-Timer · Great Wall, Forbidden City and Hutongs · 5 Days",
+        "headingCount": 1,
+        "ogImage": "https://img.iswink.com/trips/beijing-great-wall-mountains-1600.jpg",
+        "ogTitle": "Beijing First-Timer · Great Wall, Forbidden City and Hutongs · 5 Days",
+        "canonical": "http://127.0.0.1:3000/en/trips/10"
+      },
+      "journey": [
+        "10"
+      ],
+      "originalDestination": "Beijing First-Timer",
+      "originalNotes": "I'm interested in the 5-day Beijing First-Timer itinerary. Please tailor the route to my dates.",
+      "editable": true,
+      "aboveFoldImageWidths": [
+        1152
+      ],
+      "interceptedRequestFields": [
+        {
+          "routeId": 10,
+          "destination": "Beijing First-Timer",
+          "destinationId": null
+        }
+      ]
+    }
+  },
+  "scriptErrors": [],
+  "blockedWrites": [
+    [
+      "PUT",
+      "/app-api/promotion/travel-catalog/trip-browse"
+    ],
+    [
+      "PUT",
+      "/app-api/promotion/travel-catalog/trip-browse"
+    ],
+    [
+      "PUT",
+      "/app-api/promotion/mall-article/add-browse-count"
+    ],
+    [
+      "PUT",
+      "/app-api/promotion/travel-catalog/trip-browse"
+    ],
+    [
+      "PUT",
+      "/app-api/promotion/mall-article/add-browse-count"
+    ],
+    [
+      "PUT",
+      "/app-api/member/service-provider/add-view-count"
+    ],
+    [
+      "PUT",
+      "/app-api/promotion/travel-catalog/trip-browse"
+    ],
+    [
+      "PUT",
+      "/app-api/promotion/travel-catalog/trip-browse"
+    ],
+    [
+      "POST",
+      "/app-api/travel/inquiry/create"
+    ],
+    [
+      "PUT",
+      "/app-api/member/service-provider/add-view-count"
+    ],
+    [
+      "PUT",
+      "/app-api/member/service-provider/add-view-count"
+    ],
+    [
+      "PUT",
+      "/app-api/member/service-provider/add-view-count"
+    ],
+    [
+      "PUT",
+      "/app-api/member/service-provider/add-view-count"
+    ],
+    [
+      "PUT",
+      "/app-api/member/service-provider/add-view-count"
+    ],
+    [
+      "PUT",
+      "/app-api/member/service-provider/add-view-count"
+    ]
+  ],
+  "apiFailures": []
+}

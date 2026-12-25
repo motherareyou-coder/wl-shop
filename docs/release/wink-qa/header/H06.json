@@ -1,0 +1,74 @@
+{
+  "checks": {
+    "Chromium": "148.0.7778.96",
+    "login url": "http://127.0.0.1:3000/en/login?redirect=/en?qa=header%23navigation",
+    "member links": [
+      [
+        "My account",
+        "/en/user",
+        44
+      ],
+      [
+        "My travel",
+        "/en/user/my-travel",
+        44
+      ],
+      [
+        "Shop orders",
+        "/en/user/orderlist",
+        44
+      ],
+      [
+        "Sign out",
+        null,
+        44
+      ]
+    ],
+    "member My travel": "http://127.0.0.1:3000/en/user/my-travel",
+    "member Shop orders": "http://127.0.0.1:3000/en/user/orderlist",
+    "member My account": "http://127.0.0.1:3000/en/user",
+    "signed out": "http://127.0.0.1:3000/en",
+    "H06": "PASS"
+  },
+  "logs": {
+    "blocked writes": [
+      "POST member/auth/account-login",
+      "POST travel/inquiry/bind-email",
+      "POST member/auth/logout"
+    ],
+    "member fixtures": [
+      "member/user/get",
+      "promotion/mall-article-category/list/top",
+      "promotion/travel-catalog/destinations",
+      "promotion/travel-catalog/trip-list",
+      "promotion/travel-catalog/discover",
+      "trade/cart/list",
+      "promotion/banner/list",
+      "promotion/travel-catalog/destinations",
+      "promotion/mall-article-category/list/top",
+      "promotion/travel-catalog/destinations",
+      "product/spu/page",
+      "promotion/faq/list",
+      "travel/inquiry/my-list",
+      "promotion/travel-catalog/discover",
+      "promotion/banner/list",
+      "promotion/travel-catalog/destinations",
+      "promotion/mall-article-category/list/top",
+      "promotion/travel-catalog/destinations",
+      "product/spu/page",
+      "promotion/faq/list",
+      "trade/order/page",
+      "promotion/travel-catalog/discover",
+      "promotion/banner/list",
+      "promotion/travel-catalog/destinations",
+      "promotion/mall-article-category/list/top",
+      "promotion/travel-catalog/destinations",
+      "product/spu/page",
+      "promotion/faq/list",
+      "product/favorite/get-count",
+      "pay/wallet/get"
+    ],
+    "page errors": [],
+    "hydration warnings": 0
+  }
+}

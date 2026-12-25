@@ -1,0 +1,135 @@
+{
+  "checks": {
+    "Chromium": "148.0.7778.96",
+    "tap language, open drawer, Escape": "PASS",
+    "touch account and language 1025": "PASS",
+    "touch account and language 1194": "PASS",
+    "layout": [
+      {
+        "size": "390x844",
+        "width": 390,
+        "overflow": 0,
+        "bad": [],
+        "H1": 1,
+        "userLink": 1,
+        "accountButton": 0
+      },
+      {
+        "size": "834x1194",
+        "width": 834,
+        "overflow": 0,
+        "bad": [],
+        "H1": 1,
+        "userLink": 1,
+        "accountButton": 0
+      },
+      {
+        "size": "1024x768",
+        "width": 1024,
+        "overflow": 0,
+        "bad": [],
+        "H1": 1,
+        "userLink": 1,
+        "accountButton": 0
+      },
+      {
+        "size": "1025x768",
+        "width": 1025,
+        "overflow": 0,
+        "bad": [],
+        "H1": 1,
+        "userLink": 0,
+        "accountButton": 1
+      },
+      {
+        "size": "1194x834",
+        "width": 1194,
+        "overflow": 0,
+        "bad": [],
+        "H1": 1,
+        "userLink": 0,
+        "accountButton": 1
+      },
+      {
+        "size": "1440x900",
+        "width": 1440,
+        "overflow": 0,
+        "bad": [],
+        "H1": 1,
+        "userLink": 0,
+        "accountButton": 1
+      },
+      {
+        "size": "320x640",
+        "width": 320,
+        "overflow": 0,
+        "bad": [],
+        "H1": 1,
+        "userLink": 1,
+        "accountButton": 0
+      },
+      {
+        "size": "720x960",
+        "width": 720,
+        "overflow": 0,
+        "bad": [],
+        "H1": 1,
+        "userLink": 1,
+        "accountButton": 0
+      },
+      {
+        "size": "721x960",
+        "width": 721,
+        "overflow": 0,
+        "bad": [],
+        "H1": 1,
+        "userLink": 1,
+        "accountButton": 0
+      },
+      {
+        "size": "1441x900",
+        "width": 1441,
+        "overflow": 0,
+        "bad": [],
+        "H1": 1,
+        "userLink": 0,
+        "accountButton": 1
+      },
+      {
+        "size": "1920x1080",
+        "width": 1920,
+        "overflow": 0,
+        "bad": [],
+        "H1": 1,
+        "userLink": 0,
+        "accountButton": 1
+      },
+      {
+        "size": "1921x1080",
+        "width": 1921,
+        "overflow": 0,
+        "bad": [],
+        "H1": 1,
+        "userLink": 0,
+        "accountButton": 1
+      },
+      {
+        "size": "1024x500",
+        "width": 1024,
+        "overflow": 0,
+        "bad": [],
+        "H1": 1,
+        "userLink": 1,
+        "accountButton": 0
+      }
+    ],
+    "1024px account guest": "http://127.0.0.1:3000/en/login?redirect=/en/user",
+    "H05": "PASS"
+  },
+  "logs": {
+    "blocked writes": [],
+    "member fixtures": [],
+    "page errors": [],
+    "hydration warnings": 0
+  }
+}
