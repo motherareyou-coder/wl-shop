@@ -9,9 +9,11 @@ const meta = await useFileMetaMap(props.items.map(place => place.picUrl))
 <template>
 	<div class="places" :class="{ directory }">
 		<NuxtLink v-for="place in items" :key="place.id" :to="$path(destinationPath(place))" class="place">
-			<TripPhoto v-if="place.picUrl" :src="place.picUrl" :alt="meta[place.picUrl]?.alt || place.name" sizes="(max-width: 720px) 85vw, (max-width: 1024px) 48vw, 30vw" />
+			<TripPhoto v-if="place.picUrl" :src="place.picUrl" :alt="meta[place.picUrl]?.alt || place.name" :sizes="directory ? '(max-width: 720px) 90vw, (max-width: 1024px) 48vw, 30vw' : '(max-width: 1024px) 46vw, 22vw'" />
 			<div>
-				<component :is="directory ? 'h2' : 'h3'" class="iw-title">{{ place.name }} <IwIcon name="out" /></component>
+				<component :is="directory ? 'h2' : 'h3'" class="iw-title">
+					{{ place.name }} <IwIcon name="out" />
+				</component>
 				<span v-if="place.description">{{ place.description }}</span>
 			</div>
 		</NuxtLink>
@@ -27,10 +29,29 @@ const meta = await useFileMetaMap(props.items.map(place => place.picUrl))
 .place .iw-title { display: flex; justify-content: space-between; align-items: center; color: inherit; font-size: clamp(1.35rem, 1.9vw, 2rem); }
 .place span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin-top: 7px; font-size: var(--iw-small); }
 @media (prefers-reduced-motion: no-preference) and (hover: hover) { .place:hover img { transform: scale(1.045); } }
-@media (max-width: 1024px) { .places { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; } }
+.places:not(.directory) .place { width: 100%; min-width: 0; min-height: 196px; aspect-ratio: 1.25; }
+.places:not(.directory) .place::after { background: linear-gradient(0deg, #051815e6, #05181587 28%, transparent 68%); }
+.places:not(.directory) .place > div { padding: 22px; }
+@media (min-width: 1025px) {
+	.places:not(.directory) { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
+}
+@media (min-width: 1025px) and (max-width: 1199px) {
+	.places:not(.directory) .place { aspect-ratio: 1; }
+	.places:not(.directory) .place > div { padding: 16px; }
+}
+@media (max-width: 1024px) {
+	.places { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+	.places:not(.directory) .place { aspect-ratio: 1.6; }
+}
 @media (max-width: 720px) {
-	.places { grid-template-columns: 100%; }
-	.places:not(.directory) { display: flex; overflow: auto; scroll-snap-type: x mandatory; padding: 4px 0; }
-	.places:not(.directory) .place { flex: none; width: 85%; scroll-snap-align: start; }
+	.places.directory { grid-template-columns: 100%; }
+	.places:not(.directory) { gap: 12px; }
+	.places:not(.directory) .place { aspect-ratio: .92; min-height: 174px; }
+	.places:not(.directory) .place > div { padding: clamp(12px, 3.8vw, 20px); }
+	.places:not(.directory) .iw-title { font-size: clamp(1rem, 4.7vw, 1.35rem); }
+	.places:not(.directory) span { font-size: 13px; line-height: 1.4; }
+}
+@media (max-width: 359px) {
+	.places:not(.directory) .iw-title .ic { display: none; }
 }
 </style>

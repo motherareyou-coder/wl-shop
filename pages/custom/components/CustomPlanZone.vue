@@ -7,6 +7,7 @@ import { photoCredits } from '~/config/trip-photos'
 
 defineOptions({ name: 'CustomPlanZone' })
 const notify = useSiteFeedback()
+const { t } = useI18n()
 
 // ===== 目的地横向卡片带（照片卡，点选带入表单）=====
 // 目的地的名称、一句话介绍、封面图都是后台的分类数据（导航里排在第一个的一级分类下的子分类）；
@@ -21,7 +22,7 @@ const destCards = computed(() =>
 	buildDestinationCards(destinationCategories(flattenCategories(categoryTree.value)), trips).map(d => ({
 		...d,
 		alt: cardPhotoMeta[d.photo]?.alt || d.name,
-		daysLabel: d.days ? $t('tour.caseList.daysLabel', { n: d.days }) : '',
+		daysLabel: d.days ? t('tour.caseList.daysLabel', { n: d.days }) : '',
 	})))
 // 卡片照片的署名（有署名的才显示）
 const cardCredits = computed(() => photoCredits(destCards.value.map(d => cardPhotoMeta[d.photo])))
@@ -30,10 +31,11 @@ const cardCredits = computed(() => photoCredits(destCards.value.map(d => cardPho
 // 旅行风格（8 项，含原"行程类型" Tab 的口径，收编进偏好）
 const styles = ['explore', 'relax', 'culture', 'food', 'romantic', 'family', 'business', 'theme']
 const styleItems = computed(() => styles
-	.map(key => ({ key, label: $t(`tour.customPage.style.${key}`) })).filter(item => item.label))
+	.map(key => ({ key, label: t(`tour.customPage.style.${key}`) }))
+	.filter(item => item.label))
 
 const budgets = useWinkBudgets()
-const perPerson = computed(() => $t('travel.custom.budgetPerPerson'))
+const perPerson = computed(() => t('travel.custom.budgetPerPerson'))
 const budgetItems = computed(() => budgets.value.map(range => ({
 	key: range,
 	label: range,
@@ -42,7 +44,7 @@ const budgetItems = computed(() => budgets.value.map(range => ({
 
 const addonKeys = ['car', 'translation', 'photography', 'insurance', 'visa', 'meal']
 const addonItems = computed(() =>
-	addonKeys.map(k => ({ key: k, label: $t(`travel.custom.addonsList.${k}`) })).filter(item => item.label))
+	addonKeys.map(k => ({ key: k, label: t(`travel.custom.addonsList.${k}`) })).filter(item => item.label))
 
 // 右列价值点（Evaneos 式信任前置，文案渲染期取，无需进事件回调）
 const valuePoints = computed(() => [1, 2, 3].map(i => ({
@@ -84,8 +86,10 @@ const chosenDestination = computed(() => destCards.value.find(d => d.name === fo
 const quick = ref(false)
 const quickName = ref('')
 const quickError = ref('')
+const submitting = ref(false)
+const submitted = ref(false)
+const submittedInquiryId = ref<number | null>(null)
 const consult = useTripConsultation()
-const { t } = useI18n()
 async function sendQuick() {
 	if (submitting.value)
 		return
@@ -106,8 +110,7 @@ async function sendQuick() {
 			destination: form.destination.trim() || undefined,
 			destinationId: chosenDestination.value?.id,
 			travelerCount: form.people ? Number(form.people) : undefined,
-			message: [form.specialRequirements, ...form.preferences, ...addonLabels(), form.budget,
-				form.needEscort && needEscortFlagText, form.startDate].filter(Boolean).join('\n') || undefined,
+			message: [form.specialRequirements, ...form.preferences, ...addonLabels(), form.budget, form.needEscort && needEscortFlagText, form.startDate].filter(Boolean).join('\n') || undefined,
 		})
 		submitted.value = true
 		gtag('event', 'generate_lead', { source: 'custom-consultation' })
@@ -148,10 +151,6 @@ const rules = computed<FormRules>(() => ({
 	destination: [{ required: true, message: $t('travel.custom.v.destinationRequired'), trigger: 'change' }],
 	people: [{ pattern: /^[1-9]\d{0,5}$/, message: $t('iw.invalidCount'), trigger: 'blur' }],
 }))
-
-const submitting = ref(false)
-const submitted = ref(false)
-const submittedInquiryId = ref<number | null>(null)
 
 // 点选目的地卡后的填入反馈：目的地输入框金框闪烁
 const destFlash = ref(false)
@@ -248,7 +247,8 @@ function resetForm() {
 }
 
 function tr(key: string, fallback: string) {
-	return $t(key) !== key ? $t(key) : fallback
+	const value = t(key)
+	return value !== key ? value : fallback
 }
 
 // ===== 目的地横带：自动轮播 + PC 鼠标拖拽 + 两侧箭头导航 =====
@@ -425,7 +425,9 @@ onBeforeUnmount(() => {
 					{{ $t('travel.custom.successTitle') }}
 				</h2>
 				<p class="plan-form__success-desc">
-					<template v-if="quick">{{ $t('Submitted successfully, a planner will contact you soon!') }}</template>
+					<template v-if="quick">
+						{{ $t('Submitted successfully, a planner will contact you soon!') }}
+					</template>
 					<template v-else>
 						{{ $t('travel.custom.successDesc1') }}<br>
 						{{ $t('travel.custom.successDesc2') }}
@@ -660,7 +662,9 @@ onBeforeUnmount(() => {
 						{{ $t('travel.custom.needEscort') }}
 					</label>
 
-					<p v-if="quick && quickError" class="iw-error" role="alert">{{ quickError }}</p>
+					<p v-if="quick && quickError" class="iw-error" role="alert">
+						{{ quickError }}
+					</p>
 					<IwPrivacyNote />
 					<IwButton class="plan-form__submit" type="submit" :loading="submitting" arrow>
 						{{ submitting ? $t('travel.custom.submitting') : $t(quick ? 'bookingFlow.consult' : 'iw.submit') }}

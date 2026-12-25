@@ -61,6 +61,20 @@ def check_layout(page, name, width, height):
             }
         }""")
         assert all(hierarchy.values()), (name, width, hierarchy)
+        # PC 首屏应露出目的地照片。卡片数可随推荐减少，空内容时不做假数据断言。
+        cards = page.locator(".home-places .place")
+        if cards.count():
+            top, columns = cards.evaluate_all("""items => {
+                const rows = items.map(el => el.getBoundingClientRect().top)
+                return [rows[0], rows.filter(y => Math.abs(y - rows[0]) < 1).length]
+            }""")
+            assert columns == min(cards.count(), 4 if width >= 1025 else 2), (width, columns)
+            if (width, height) == (1440, 900):
+                assert top <= height - 90, f"Destination photos start at {top}px"
+        if page.locator(".journeys").count():
+            expect(page.locator(".journeys a.feature")).to_have_count(1)
+            assert page.locator(".journeys .sample").count() <= 3
+            expect(page.locator(".journeys .ask-planner a")).to_have_attribute("href", re.compile("#consult$"))
     if name in ("privacy", "terms"):
         layout = page.locator("main article").evaluate("""article => {
             const trail = article.querySelector('.trail')

@@ -67,12 +67,12 @@ async function submit(event: Event) {
 						{{ $t('iw.tours.label') }}
 					</p>
 					<h2 class="iw-heading">
-						{{ $t('iw.plan') }}
+						{{ $t('wink.home.plan') }} <span class="iw-heading__accent">{{ $t('wink.home.trip') }}</span>
 					</h2>
 					<p>{{ $t('iw.planIntro') }}</p>
 					<ul v-if="benefits.length">
 						<li v-for="(benefit, index) in benefits" :key="index">
-							<IwIcon name="check" /> {{ benefit }}
+							<span aria-hidden="true">{{ String(index + 1).padStart(2, '0') }}</span> {{ benefit }}
 						</li>
 					</ul>
 					<IwOptions v-if="tripTypes.length" v-model="selected" optional :items="tripTypes" :label="$t('iw.plan')" />
@@ -105,12 +105,11 @@ async function submit(event: Event) {
 				</IwDialog>
 			</div>
 		</section>
-
 	</div>
 </template>
 
 <style scoped>
-.planning { scroll-margin-top: var(--iw-bar); background: var(--iw-mist); }
+.planning { scroll-margin-top: var(--iw-bar); background: var(--iw-sand); padding-block: calc(var(--iw-section) * .8); }
 .split { align-items: center; }
 .split > * { grid-column: span 6; }
 .intro { padding-right: 7%; }
@@ -118,7 +117,7 @@ async function submit(event: Event) {
 .intro > p:not(.iw-label) { margin: 12px 0; max-width: 50ch; }
 ul { display: grid; gap: 9px; margin: 24px 0; padding: 0; }
 li { display: flex; gap: 10px; align-items: center; font-size: .9375rem; }
-li svg { width: 18px; color: var(--iw-brand); }
+li span { color: var(--iw-brand); font-weight: var(--iw-bold); font-variant-numeric: tabular-nums; }
 form .iw-title { font-size: clamp(1.5rem, 2vw, 2rem); }
 form p { font-size: var(--iw-small); margin: 7px 0 22px; }
 .fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 15px; }

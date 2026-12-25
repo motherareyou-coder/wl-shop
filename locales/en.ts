@@ -4,7 +4,7 @@ import policies from './en-policies'
 
 export default {
 	hostApplication,
-	wink: {
+	'wink': {
 		afterSales: 'Contact us about a change or refund',
 		goPay: 'Open secure payment',
 		checkPayment: 'Check payment status',
@@ -19,6 +19,27 @@ export default {
 		send: 'Send for review',
 		submitted: 'We’ve received your story. Public sharing requires separate permission.',
 		findHost: 'Find a local host',
+		home: {
+			greatWall: 'Great Wall',
+			palace: 'Forbidden City',
+			river: 'Li River',
+			landscapes: 'Destination film',
+			where: 'Where will you',
+			first: 'go first?',
+			tripIdeas: 'Trip ideas',
+			customise: 'you can customise',
+			allTrips: 'All trip ideas',
+			tailor: 'Want to tailor a route to your plans?',
+			planner: 'Ask a planner',
+			choose: 'Choose your',
+			localHost: 'local host',
+			browseHosts: 'Find hosts by city or language',
+			help: 'Need help choosing?',
+			plan: 'Let’s plan',
+			trip: 'your trip',
+			notes: 'China through',
+			eyes: 'local eyes',
+		},
 		match: 'Ask us to find a host',
 		apply: 'Become a local host',
 		destinations: 'Destinations in China',
@@ -1933,7 +1954,7 @@ export default {
 		},
 
 	},
-	bookingFlow: {
+	'bookingFlow': {
 		match: 'Match me with an available host',
 		prefer: 'Preferred local host',
 		within: 'Choose dates within the selected part of your trip.',
