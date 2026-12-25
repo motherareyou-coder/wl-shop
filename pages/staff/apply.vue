@@ -91,6 +91,11 @@ function resetForm() {
 }
 
 watch(profile, resetForm, { immediate: true })
+function refreshStatus() {
+	feedback.value = ''
+	return refresh()
+}
+
 function edit(value: boolean) {
 	resetForm()
 	feedback.value = ''
@@ -219,14 +224,14 @@ async function submit(withdraw = false) {
 		</IwButton>
 	</IwPageIntro>
 	<div class="iw-container iw-section">
-		<IwLoadState :pending="pending" :error="!!error" @retry="refresh()">
+		<IwLoadState :pending="pending" :error="!!error" @retry="refreshStatus">
 			<div class="site-grid iw-grid application-layout">
 				<section ref="statusPanel" class="status" tabindex="-1">
 					<p class="iw-label">{{ t('hostApplication.statusLabel') }}</p>
 					<h2 class="iw-heading">{{ t(`hostApplication.${status}`) }}</h2>
 					<p>{{ t(`hostApplication.${status}Help`) }}</p>
 					<p v-if="feedback" class="success" role="status">{{ feedback }}</p>
-					<IwButton v-if="profile && !editing" variant="link" :disabled="busy" @click="refresh()">
+					<IwButton v-if="profile && !editing" variant="link" :disabled="busy" @click="refreshStatus">
 						{{ t('hostApplication.reload') }}
 					</IwButton>
 				</section>
