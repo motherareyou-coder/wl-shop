@@ -1,5 +1,7 @@
 # wink 首页视觉与页面流程验收
 
+> 本页保留上一版记录。当前首页和二级页请看[旅行设计稿还原验收](TRAVEL-DESIGN-QA.md)。
+
 2026-12-25 在 `develop` 的 `1c05c76` 上复现，再用同一启动命令 `pnpm run dev`、同一英文首页 `/en` 和 Chromium 复测。使用项目的 `.env.development`。本次只验收网站页面，保留[三端验收](WINK-ACCEPTANCE.md)的独立结论。
 
 ## 同尺寸对照

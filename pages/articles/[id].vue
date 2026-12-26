@@ -16,13 +16,14 @@ if (id === null)
 // ===== 数据：promotion/mall-article（旅行攻略）=====
 // 攻略只读旅行文章体系。旧的 promotion/article 是商城积分 / 会员说明，两边 id 相互独立，不在攻略页混读
 // 正文是页面主体内容，必须服务端渲染（SEO 规范 §1.2），否则搜索引擎读到的是空页面
-const [{ data: raw, error }, { data: categoryTree }, allGuides, allTrips] = await Promise.all([
+const [{ data: raw, error }, { data: categoryTree }, allGuides, allTrips, cities] = await Promise.all([
 	// 未启用（草稿、已下线）的攻略接口返回 null，对外一律视为不存在
 	useAPI<Record<string, unknown>>('promotion/mall-article/get', { params: { id } }),
 	useGuideCategories(),
 	useGuides(),
 	// 行程库全站共用一份请求（见 useTripApi）：用来放同目的地的示例行程
 	useAllTrips(),
+	useDestinations(),
 ])
 
 // 接口业务错误（攻略不存在）或数据为空 → 真实 404；服务端故障 → 5xx，让搜索引擎稍后重试
@@ -37,6 +38,7 @@ const categories = computed<GuideCategory[]>(() => flattenCategories(categoryTre
 const categoryPath = computed(() => findCategoryPath(categories.value, guide.value.categoryId))
 
 // 相关攻略：同分类优先，最多 3 篇；服务端渲染，保证攻略之间有内链
+const city = computed(() => cities.find(c => categoryPath.value.some(item => item.id === c.id)))
 const relatedGuides = computed(() => {
 	const categoryId = guide.value.categoryId
 	return allGuides
@@ -96,17 +98,19 @@ useSEO({
 </script>
 
 <template>
-	<div>
-		<IwBreadcrumb :items="breadcrumbs" />
-		<article class="iw-container guide">
-			<header>
-				<p v-if="guide.categoryName" class="iw-label">
-					{{ guide.categoryName }}
-				</p>
-				<h1 class="iw-display">
+	<div class="itinerary j-page">
+		<IwBreadcrumb class="j-crumbs" :items="breadcrumbs" />
+		<article>
+			<header class="j-article-top">
+				<div class="j-label">
+					{{ $t('explore.tips') }}<template v-if="guide.categoryName">
+						· {{ guide.categoryName }}
+					</template>
+				</div>
+				<h1 class="j-title">
 					{{ guide.title }}
 				</h1>
-				<p v-if="guide.introduction" class="iw-lead">
+				<p v-if="guide.introduction" class="j-lead">
 					{{ guide.introduction }}
 				</p>
 				<div class="byline">
@@ -115,42 +119,67 @@ useSEO({
 					<span>{{ $t('tour.guideList.readingTime', { n: guide.readingMinutes }) }}</span>
 				</div>
 			</header>
-			<TripPhoto
-				v-if="guide.picUrl" class="cover" :src="guide.picUrl" :alt="guide.title" :width="1200" :height="675" eager
-				sizes="(max-width: 1024px) 100vw, 1080px"
-			/>
-			<div class="reading">
+			<div v-if="guide.picUrl" class="j-visual j-cover">
+				<TripPhoto :src="guide.picUrl" :alt="guide.title" :width="1200" :height="675" eager sizes="90vw" />
+			</div>
+			<div class="j-reading">
 				<div v-if="contentHtml" class="prose" v-html="contentHtml"></div>
 				<p v-else>
 					{{ $t('iw.journal.noBody') }}
 				</p>
-				<aside>{{ $t('tour.guideDetail.factNote') }}</aside>
+				<aside class="j-box">
+					<div class="j-label">
+						{{ city?.name || $t('explore.before') }}
+					</div>
+					<h2 class="j-subhead">
+						{{ $t('explore.around') }}
+					</h2>
+					<p>{{ $t('tour.guideDetail.factNote') }}</p>
+					<NuxtLink v-if="city" class="btn outline" :to="$path(destinationPath(city))">
+						{{ $t('explore.exploreCity', { city: city.name }) }}
+					</NuxtLink>
+					<NuxtLink v-else class="btn outline" :to="$path('/destinations')">
+						{{ $t('explore.allDestinations') }}
+					</NuxtLink>
+					<NuxtLink class="link" :to="city ? `${$path('/stories')}?city=${city.id}` : $path('/stories')">
+						{{ $t('explore.local') }} <IwIcon name="right" />
+					</NuxtLink>
+				</aside>
 			</div>
 		</article>
-
-		<IwSection v-if="relatedTrips.length" tone="mist" :title="$t('iw.journal.relevant')" :action="$t('iw.allTrips')" :to="$path('/case')">
-			<div class="iw-grid-cards">
-				<TripCard v-for="trip in relatedTrips" :key="trip.id" :item="trip" />
+		<section v-if="relatedTrips.length" class="j-space">
+			<header class="j-top">
+				<h2 class="j-heading">
+					{{ $t('iw.journal.relevant') }}
+				</h2>
+				<NuxtLink class="link" :to="$path('/case')">
+					{{ $t('explore.seeTrips') }} <IwIcon name="right" />
+				</NuxtLink>
+			</header>
+			<div class="j-card-grid" :class="{ 'j-single': relatedTrips.length === 1, 'j-pair': relatedTrips.length === 2 }">
+				<IwJourneyTile v-for="trip in relatedTrips" :key="trip.id" :trip="trip" :cities="cities" />
 			</div>
-		</IwSection>
-		<IwGuideCta />
-		<IwSection v-if="relatedGuides.length" :title="$t('iw.journal.next')" :action="$t('iw.journal.all')" :to="$path('/articles')">
-			<div class="iw-grid-cards">
-				<GuideCard v-for="item in relatedGuides" :key="item.id" :item="item" />
+		</section>
+		<section v-if="relatedGuides.length" class="j-space">
+			<header class="j-top">
+				<h2 class="j-heading">
+					{{ $t('iw.journal.next') }}
+				</h2>
+				<NuxtLink class="link" :to="$path('/articles')">
+					{{ $t('iw.journal.all') }} <IwIcon name="right" />
+				</NuxtLink>
+			</header>
+			<div class="j-card-grid">
+				<IwGuideTile v-for="item in relatedGuides" :key="item.id" :guide="item" />
 			</div>
-		</IwSection>
+		</section>
+		<IwJourneyPlan :city="city" />
 	</div>
 </template>
 
 <style scoped>
-.guide { padding-bottom: var(--iw-section); overflow-wrap: anywhere; }
-header { text-align: center; max-width: 900px; padding-block: 16px var(--iw-padding); margin-inline: auto; }
-header .iw-label { margin-top: 12px; }
-h1.iw-display { margin-block: 16px; font-size: min(var(--iw-display), 3.625rem); text-wrap: balance; }
-.iw-lead { max-width: 62ch; margin: auto; color: var(--iw-muted); }
-.byline { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 20px; margin-top: 22px; color: var(--iw-muted); font-size: var(--iw-small); }
-.cover { display: block; width: min(100%, 1080px); height: auto; aspect-ratio: 2.15; object-fit: cover; border-radius: var(--iw-r-cover); margin: auto; }
-.reading { max-width: 66ch; margin: calc(var(--iw-section) * .65) auto 0; font-size: var(--iw-lead); line-height: 1.85; }
+.prose { min-width: 0; overflow-wrap: anywhere; }
+.byline { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 20px; color: var(--iw-muted); font-size: var(--iw-small); }
 .prose :deep(h2), .prose :deep(h3), .prose :deep(h4) { font-size: var(--iw-title); line-height: 1.25; letter-spacing: -.02em; margin: 1.65em 0 .65em; font-weight: var(--iw-medium); }
 .prose :deep(h2) { font-size: clamp(1.625rem, 3vw, 2rem); }
 .prose :deep(p), .prose :deep(ul), .prose :deep(ol) { margin: 0 0 1.1em; }
@@ -162,13 +191,4 @@ h1.iw-display { margin-block: 16px; font-size: min(var(--iw-display), 3.625rem);
 .prose :deep(img), .prose :deep(video) { display: block; max-width: 100%; height: auto; margin-block: 24px; border-radius: var(--iw-r-card); }
 .prose :deep(table), .prose :deep(pre) { display: block; max-width: 100%; overflow-x: auto; }
 .prose :deep(td), .prose :deep(th) { padding: 12px; border: 1px solid var(--iw-border); }
-.prose :deep(blockquote), aside { border-left: 3px solid var(--iw-brand); margin: 2em 0 0; padding: var(--iw-space-5); background: var(--iw-mist); }
-aside { color: var(--iw-muted); font-size: var(--iw-small); }
-@media (min-width: 1025px) {
-	.iw-grid-cards { --iw-cols-cards: 3; }
-}
-@media (max-width: 720px) {
-	.cover { aspect-ratio: 3/2; }
-	.reading { font-size: var(--iw-body); }
-}
 </style>

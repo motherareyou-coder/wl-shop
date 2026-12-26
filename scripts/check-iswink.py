@@ -53,10 +53,11 @@ def check_layout(page, name, width, height):
             const brand = icon.color
             return {
                 facts: parseFloat(icon.width) >= 20 && document.querySelectorAll('.facts li').length === 3,
-                numbered: numbers.map(el => el.innerText).join(' ') === '01 02 03 04'
+                numbered: numbers.map(el => el.innerText).join(' ') === '01 02 03'
                     && numbers.every(el => el.offsetWidth > 0 && getComputedStyle(el).color === brand),
-                service: size('.plans strong') > size('.plans small'),
-                steps: size('.steps strong') > size('.steps small'),
+                fields: document.querySelectorAll('.contact .fields :is(input, textarea)').length === 5,
+                providers: document.querySelectorAll('#responsibility article').length === 2,
+                steps: size('.steps h3') >= size('.steps p'),
                 accents: accents.length >= 1 && accents.every(el => getComputedStyle(el).color === brand)
             }
         }""")
@@ -72,9 +73,9 @@ def check_layout(page, name, width, height):
             if (width, height) == (1440, 900):
                 assert top <= height - 90, f"Destination photos start at {top}px"
         if page.locator(".journeys").count():
-            expect(page.locator(".journeys a.feature")).to_have_count(1)
+            expect(page.locator(".journeys .feature a.iw-link")).to_have_count(1)
             assert page.locator(".journeys .sample").count() <= 3
-            expect(page.locator(".journeys .ask-planner a")).to_have_attribute("href", re.compile("#consult$"))
+            expect(page.locator(".journeys .ask-planner a")).to_have_attribute("href", "/en/custom")
     if name in ("privacy", "terms"):
         layout = page.locator("main article").evaluate("""article => {
             const trail = article.querySelector('.trail')
@@ -164,13 +165,19 @@ def check_home(page, posts):
     expect(hero.locator(".scenery.running")).to_have_count(1)
     page.emulate_media(reduced_motion="reduce")
     expect(hero.locator(".scenery.running")).to_have_count(0)
-    for index, route in enumerate(["custom", "companion", "full"]):
-        page.locator(".plans button").nth(index).click()
-        expect(page.locator(".steps a")).to_have_attribute("href", "/en/" + route)
-    page.locator("#faq summary").nth(1).click()
-    expect(page.locator("#faq details").nth(1).locator("p")).to_be_visible()
-    expect(page.locator("#faq details[open] summary")).to_have_css(
-        "color", page.locator("#faq .iw-heading__accent").evaluate("el => getComputedStyle(el).color"))
+    expect(page.locator(".host-help p a")).to_have_attribute("href", "/en/companion")
+    expect(page.locator(".host-help > a")).to_have_attribute("href", "/en/staff/apply")
+    expect(page.locator(".travel-footer a[href='/en/full']")).to_be_visible()
+    questions = page.locator("#faq details")
+    if questions.count():
+        question = questions.nth(1) if questions.count() > 1 else questions.first
+        if not question.locator("p").is_visible():
+            question.locator("summary").click()
+        expect(question.locator("p")).to_be_visible()
+        expect(question.locator("summary")).to_have_css(
+            "color", page.locator("#faq .iw-heading__accent").evaluate("el => getComputedStyle(el).color"))
+    else:
+        expect(page.locator("#faq a")).to_have_attribute("href", "#consult")
     form = page.locator("main form")
     submit = form.locator("button[type=submit]")
     submit.click()
@@ -182,7 +189,7 @@ def check_home(page, posts):
     assert not posts
     form.locator('[name=email]').fill("ui-check@example.invalid")
     form.locator('[name=people]').fill("2")
-    page.locator(".planning .options button").nth(1).click()
+    form.locator('[name=requirement]').fill("Family travel")
     page.set_viewport_size({"width": 390, "height": 844})
     expect(form.locator('[name=name]')).to_have_value("UI check")
     submit.click()
@@ -191,16 +198,12 @@ def check_home(page, posts):
     submit.click()
     expect(page.get_by_role("dialog")).to_be_visible()
     assert len(posts) == 2 and posts[1]["travelerCount"] == 2
-    assert posts[1]["tripType"] == "Family travel"
+    assert posts[1]["message"] == "Family travel"
     assert posts[1]["sourcePage"] == "/en" and posts[1]["requestKey"]
     assert posts[0] == posts[1], "Retry must reuse the consultation key"
     page.keyboard.press("Escape")
     expect(page.get_by_role("dialog")).to_have_count(0)
     expect(form.locator('[name=name]')).to_have_value("")
-    rail = page.locator(".track").first
-    if rail.count() and rail.locator("a").count() > 1:
-        rail.locator("..").get_by_role("button", name="Next").click()
-        expect(rail.locator("..").get_by_role("button", name="Previous")).to_be_enabled()
     expect(page.locator("header.site-header a[href='/en/user']").first).to_be_visible()
     menu = page.locator(".navigation__menu-btn")
     menu.click()
@@ -246,33 +249,23 @@ def enter_date(field, value):
 def check_custom(page, posts):
     check_layout(page, "custom", 1158, 909)
     form = page.locator(".plan-form__card")
-    expect(form).to_have_css("background-color", "rgb(255, 255, 255)")
-    expect(page.locator(".plan-form__zone")).to_have_css("background-color", "rgba(0, 0, 0, 0)")
-    expect(page.locator(".custom-flowbar")).to_have_css("background-image", "none")
-    controls = form.locator(".mi-input__wrapper, .mi-textarea__inner, .plan-form__pill[aria-pressed=false]")
-    expect(controls.first).to_be_visible()
-    tinted = controls.evaluate_all("""items => items
-        .filter(item => getComputedStyle(item).backgroundColor !== 'rgb(255, 255, 255)')
-        .map(item => item.className)""")
-    assert not tinted, ("Tinted custom form controls", tinted)
-    page.locator(".intro .iw-action").first.click()
-    expect(page).to_have_url(re.compile(r"/custom#custom-form$"))
+    expect(page.locator(".f-card")).to_have_css("background-color", "rgb(255, 255, 255)")
+    expect(page.locator(".f-modes a")).to_have_count(3)
+    expect(page.locator(".f-modes a[aria-current=page]")).to_have_attribute("href", "/en/custom")
+    expect(form.locator(".mi-input__wrapper").first).to_have_css("min-height", "48px")
     fields = form.locator("input:not([type=checkbox])")
-    city, date, people, email = [fields.nth(i) for i in range(4)]
+    city, people, date, email = [fields.nth(i) for i in range(4)]
     submit = form.locator(".plan-form__submit")
     check_calendar(page, date)
     page.set_viewport_size({"width": 1440, "height": 900})
     submit.click()
     expect(form.locator(".is-error").first).to_be_visible()
-    card = page.locator(".plan-strip__card").first
-    if card.count():
-        card.click()
-        expect(card).to_have_attribute("aria-pressed", "true")
 
     page.set_viewport_size({"width": 390, "height": 844})
     city.fill("Guilin")
     enter_date(date, "2099-03-01")
     email.fill("check@example.invalid")
+    form.locator("details summary").click()
     groups = form.locator(".plan-form__group")
     for index in range(3):
         groups.nth(index).locator("button").first.click()
@@ -281,7 +274,7 @@ def check_custom(page, posts):
     for invalid in ("2 adults 1 child", "0", "-1", "1.5"):
         people.fill(invalid)
         submit.click()
-        expect(form.locator(".plan-form__row .is-error")).to_have_count(1)
+        expect(form.locator(".form-fields .is-error")).to_have_count(1)
         assert not posts, (invalid, posts)
     people.fill("3")
     assert not posts
@@ -292,8 +285,7 @@ def check_custom(page, posts):
     expect(form.locator(".plan-form__pill--on")).to_have_count(3)
     selected = form.locator(".plan-form__pill[aria-pressed=true]")
     expect(selected).to_have_count(3)
-    expect(selected.first).to_have_css("background-color", "rgb(20, 100, 85)")
-    expect(selected.first).to_have_css("color", "rgb(255, 255, 255)")
+    expect(selected.first).to_have_css("border-top-color", "rgb(20, 100, 85)")
     submit.click()
     success = page.locator(".plan-form__success")
     expect(success.locator("a")).to_have_attribute("href", "/en/user/my-travel?tab=travel")
@@ -321,24 +313,15 @@ def check_custom(page, posts):
 
 def check_service(page, posts, full):
     form = page.locator(".enquiry form")
-    page.locator("#cp-faq summary").nth(1).click()
-    expect(page.locator("#cp-faq details").nth(1).locator("p")).to_be_visible()
+    modes = page.locator(".f-modes a")
+    expect(modes).to_have_count(3)
+    expect(page.locator(".f-modes a[aria-current=page]")).to_have_attribute("href", "/en/full" if full else "/en/companion")
     page.set_viewport_size({"width": 390, "height": 844})
-    page.locator("#cp-flow").scroll_into_view_if_needed()
-    expect(page.locator(".shortcut a")).to_be_visible()
-    page.locator(".shortcut a").click()
-    expect(page).to_have_url(re.compile("#full-form$" if full else "#cp-form$"))
-    check_enquiry_position(page)
-    page.locator(".scene").first.click()
-    check_enquiry_position(page)
+    expect(form).to_be_visible()
     page.set_viewport_size({"width": 1440, "height": 900})
     if full:
+        form.locator(".options").first.locator("input").first.check()
         expect(form.locator(".options").first.locator("input:checked")).to_have_count(1)
-    else:
-        expect(form.locator(".activity")).to_contain_text("Cultural walks")
-        form.locator(".activity button").click()
-        expect(form.locator(".activity")).to_have_count(0)
-        page.locator(".scene").first.click()
     city = form.locator("input[type=text]").first
     dates = form.locator(".iw-date input")
     expect(dates).to_have_count(2)
@@ -358,6 +341,7 @@ def check_service(page, posts, full):
         form.get_by_label("English", exact=True).check()
         form.get_by_label("Local guiding", exact=True).check()
         form.locator("textarea").first.fill("Old town in the morning")
+        form.locator("textarea").last.fill("Cultural walks")
         enter_date(start, "2099-03-01")
         page.set_viewport_size({"width": 390, "height": 844})
         submit.click()
@@ -369,7 +353,7 @@ def check_service(page, posts, full):
         login.locator("button[type=submit]").click()
         expect(page).to_have_url(re.compile(r"/companion#cp-form$"), timeout=20000)
         expect(city).to_have_value("Shanghai")
-        expect(form.locator(".activity")).to_contain_text("Cultural walks")
+        expect(form.locator("textarea").last).to_have_value("Cultural walks")
         expect(form.locator("textarea").first).to_have_value("Old town in the morning")
         submit.click()
         expect(start).to_have_value("2099-03-01")
@@ -389,10 +373,7 @@ def check_service(page, posts, full):
 
     submit.click()
     expect(form.locator("[aria-invalid=true]")).to_have_count(3)
-    page.locator("#destinations button.iw-card").first.click()
-    check_enquiry_position(page)
-    expect(city).to_have_value("Beijing")
-    expect(page.locator("#destinations button.iw-card").first).to_have_attribute("aria-pressed", "true")
+    city.fill("Beijing")
     form.locator("input[type=email]").fill("ui-check@example.invalid")
     end.click()
     end.fill("2099-09-31")
@@ -418,7 +399,7 @@ def check_service(page, posts, full):
     expect(end).to_have_value("2099-02-05")
     expect(end).to_have_attribute("aria-invalid", "false")
     form.locator("input[type=number]").fill("2")
-    form.locator("select").select_option(index=1)
+    form.locator("select").last.select_option(index=1)
     form.get_by_label("English", exact=True).check()
     page.set_viewport_size({"width": 390, "height": 844})
     expect(city).to_have_value("Beijing")
@@ -441,26 +422,23 @@ def check_directory(page, routes):
     total = cards.count()
     if not total:
         return
-    name = cards.first.locator(".iw-title").inner_text()
-    link = cards.first.locator("a.iw-card").get_attribute("href")
+    link = cards.first.get_attribute("href")
     routes["profile"] = link.removeprefix("/en")
     assert not page.locator("a a").count()
-    search = page.locator(".filters input")
-    search.fill("no matches expected xyz")
-    expect(cards).to_have_count(0)
-    search.fill(name)
-    expect(cards.first.locator(".iw-title")).to_have_text(name)
-    search.fill("")
-    page.locator(".filters select").select_option(index=1)
-    page.locator(".directory .tabs button").nth(1).click()
-    page.locator(".filters button").click()
-    expect(cards).to_have_count(total)
-    expect(cards.first.locator("a.iw-action")).to_have_attribute("href", "/en/companion?host=" + link.split("/")[-1] + "#cp-form")
+    for name in ("city", "lang", "interest"):
+        select = page.locator(f".lo-filters select[name={name}]")
+        if select.locator("option").count() > 1:
+            select.select_option(index=1)
+            expect(page).to_have_url(re.compile(fr"[?&]{name}="))
+            assert 0 < cards.count() <= total
+            page.locator(".lo-clear").click()
+            expect(page).to_have_url(re.compile("/staff$"))
+            expect(cards).to_have_count(total)
 
 
 def check_sample_guides(page):
-    groups = page.locator(".directory .tabs")
-    cards = page.locator(".directory .iw-card")
+    groups = page.locator(".j-chips")
+    cards = page.locator(".j-card[href*='/articles/']")
     robots = page.locator("meta[name=robots]").first
     expect(cards).to_have_count(3)
     groups.get_by_text("Destinations", exact=True).click()
@@ -472,7 +450,7 @@ def check_sample_guides(page):
     groups.get_by_text("Getting around", exact=True).click()
     expect(cards).to_have_count(0)
     expect(robots).to_have_attribute("content", re.compile("noindex"))
-    page.locator(".directory .empty button").click()
+    page.locator("main .iw-link").first.click()
     expect(cards).to_have_count(3)
     expect(robots).to_have_attribute("content", re.compile("^index"))
 
@@ -481,7 +459,7 @@ def check_topic_selects(page, origin, snapshot):
     """Exercise the native select only when a real category group has enough children."""
     data = json.loads(snapshot.read_text(encoding="utf-8-sig"))
     groups = data["promotion/mall-article-category/list/top"]
-    select = page.locator(".directory .topics select")
+    select = page.locator(".itinerary .topics select")
     checked = []
 
     def link(topic):
@@ -495,7 +473,7 @@ def check_topic_selects(page, origin, snapshot):
             assert response.ok, (response.url, response.status)
             values = page.evaluate("""html => {
                 const doc = new DOMParser().parseFromString(html, 'text/html')
-                return Array.from(doc.querySelectorAll('.directory .topics option[selected]'), option => option.value)
+                return Array.from(doc.querySelectorAll('.itinerary .topics option[selected]'), option => option.value)
             }""", response.text())
             assert values == [expected], ("SSR selected topic", link(topic), values)
         expect(select).to_have_value(expected)
@@ -602,19 +580,24 @@ def run(args):
             origin = sample if name in ("guides", "article") else root
             api = f"http://127.0.0.1:{fixtures[origin]}/app-api" if fixtures[origin] else None
             response = page.goto(origin + "/en" + routes[name], wait_until="domcontentloaded", timeout=120000)
-            assert response.ok and len(re.findall(r"<h1\b", response.text())) == 1, (name, response.status, "SSR")
+            assert response.ok, (name, response.status)
+            if not args.client:
+                assert len(re.findall(r"<h1\b", response.text())) == 1, (name, response.status, "SSR")
             if api:
                 assert api == page.evaluate("window.__NUXT__.config.public.apiBaseProxyPath"), "Wrong fixture preview"
             page.wait_for_selector("main h1")
             page.evaluate("document.fonts.ready")
+            if args.client:
+                page.add_style_tag(content="#nuxt-devtools-container,nuxt-devtools,#__nuxt-devtools-container{display:none!important}")
             if name == "home":
-                expect(page.locator("img.shot").first).to_be_visible()
+                expect(page.locator(".hero .shot img").first).to_be_visible()
                 expect(page.get_by_role("heading", name="Your China trip, your way.")).to_be_visible()
                 robots = page.locator('meta[name="robots"]')
                 if robots.count():
                     assert "noindex" not in (robots.first.get_attribute("content") or "")
             page.evaluate("document.querySelectorAll('main img').forEach(i => i.loading='eager')")
             page.wait_for_function("Array.from(document.querySelectorAll('main img')).every(i => i.complete)", timeout=45000)
+            page.evaluate("Promise.allSettled([...document.querySelectorAll('main img')].map(i => i.decode()))")
             if args.media:
                 broken = page.locator("main img").evaluate_all("imgs => imgs.filter(i => !i.naturalWidth).map(i => i.currentSrc || i.src)")
                 if broken:
@@ -623,7 +606,7 @@ def run(args):
                 link = page.locator("main a[href*='/trips/']").first
                 if not args.trip and link.count():
                     routes["detail"] = link.get_attribute("href").removeprefix("/en")
-            expect(page.locator("main")).not_to_contain_text(re.compile(r"(?:iw|travel\.companion|tour\.guideList)\.[a-zA-Z]+"))
+            expect(page.locator("main")).not_to_contain_text(re.compile(r"(?:iw|explore|travel\.companion|tour\.guideList)\.[a-zA-Z]+"))
             if name in ("home", "full", "companion", "custom"):
                 expect(page.locator('main form .privacy-note a[href="/en/privacy"]')).to_be_visible()
             if name in ("terms", "privacy"):
@@ -646,8 +629,8 @@ def run(args):
                 check_layout(page, name, width, height)
                 if name == "home":
                     for path in ("terms", "privacy"):
-                        expect(page.locator(f'.site-footer a[href="/en/{path}"]')).to_be_visible()
-                    expect(page.locator("footer .policy-links")).to_have_css("display", "flex")
+                        expect(page.locator(f'.travel-footer a[href="/en/{path}"]')).to_be_visible()
+                    expect(page.locator("footer .legal")).to_have_css("display", "flex")
                 page.screenshot(path=out / f"{name}-{width}.jpg", quality=90, full_page=True, animations="disabled")
             if name == "home":
                 check_home(page, posts)
@@ -660,10 +643,21 @@ def run(args):
                 expect(page.locator("main #contact a.iw-link")).to_have_attribute(
                     "href", "/en/terms" if name == "privacy" else "/en/privacy")
             if name == "list":
-                page.locator(".filters .tabs button").nth(1).click()
-                expect(page.locator(".filters .tabs button").nth(1)).to_have_attribute("aria-pressed", "true")
-                page.locator(".filters select").select_option("daysAsc")
-                expect(page.locator(".filters select")).to_have_value("daysAsc")
+                filters = page.locator(".j-filters select")
+                expect(filters).to_have_count(3)
+                if filters.nth(1).locator("option").count() > 1:
+                    days = filters.nth(1).select_option(index=1)[0]
+                    page.locator(".j-filters button").click()
+                    expect(page).to_have_url(re.compile(fr"days={days}"))
+                    expect(page.locator(".j-card").first).to_be_visible()
+                    page.locator(".j-count a").click()
+                    expect(filters.nth(1)).to_have_value("")
+            if name == "detail":
+                days = page.locator(".j-days details")
+                if days.count() > 1:
+                    days.nth(1).locator("summary").click()
+                    expect(days.nth(1).locator(".day-content")).to_be_visible()
+                expect(page.locator('.j-detail a[href*="/custom?journey="]')).to_be_visible()
             if name == "custom":
                 check_custom(page, posts)
             if name in ("full", "companion"):
@@ -671,14 +665,14 @@ def run(args):
             if name == "staff":
                 check_directory(page, routes)
             if name == "profile":
-                profile = page.locator(".identity h1").inner_text()
-                page.locator(".identity a.iw-action").first.click()
+                profile = page.locator(".lo-info h1 em").inner_text()
+                page.locator(".lo-info .lo-actions .btn").first.click()
                 expect(page.locator(".enquiry .check").first).to_contain_text(profile, timeout=20000)
                 check_enquiry_position(page)
                 expect(page.locator(".enquiry .check input").first).to_be_checked()
                 page.locator(".enquiry .check input").first.uncheck()
             if name == "articles":
-                expect(page.locator(".essentials .iw-card")).to_have_count(3)
+                expect(page.locator(".j-chips a[aria-current=page]")).to_have_count(1)
                 expect(page.locator("meta[name=robots]").first).to_have_attribute("content", re.compile("^index"))
                 if args.snapshot:
                     checked = check_topic_selects(page, origin, args.snapshot)
@@ -691,7 +685,8 @@ def run(args):
                 page.locator(".reading aside button").click()
                 expect(checks.first).not_to_be_checked()
                 expect(page.locator(".essentials .iw-card")).to_have_count(2)
-                assert "Article" in response.text() and "Your checklist" in response.text()
+                if not args.client:
+                    assert "Article" in response.text() and "Your checklist" in response.text()
                 target = {"first": "/packages/beijing", "quotes": "/custom", "withHost": "/companion"}
                 expect(page.locator(".reading aside a")).to_have_attribute("href", "/en" + target[name])
             if name == "guides":
@@ -699,8 +694,9 @@ def run(args):
                     check_subscription(page, posts)
                 check_sample_guides(page)
             if name == "article":
-                assert "Start at the water" in response.text() and "Article" in response.text()
-                expect(page.locator(".reading h2").first).to_be_visible()
+                if not args.client:
+                    assert "Start at the water" in response.text() and "Article" in response.text()
+                expect(page.locator(".j-reading h2").first).to_be_visible()
                 expect(page.locator("main a[href*='/trips/']").first).to_be_visible()
             print(name, routes[name] or "/", "OK", flush=True)
             page.close()
@@ -714,6 +710,7 @@ if __name__ == "__main__":
     parser.add_argument("--url", default="http://127.0.0.1:3000")
     parser.add_argument("--out", type=Path, default=Path(".cache/iswink-review"))
     parser.add_argument("--media", type=Path, help="Use only local WebP copies of the project gallery.")
+    parser.add_argument("--client", action="store_true", help="Check the client-rendered development site. Default requires server-rendered HTML.")
     parser.add_argument("--browser", choices=("chromium", "webkit"), default="chromium")
     parser.add_argument("--pages", nargs="+", choices=("home", "list", "custom", "detail", "companion", "full", "staff", "profile", "articles", "first", "quotes", "withHost", "guides", "article", "terms", "privacy"))
     parser.add_argument("--staff", default="", help="Public staff ID. Defaults to first staff profile.")

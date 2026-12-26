@@ -40,7 +40,7 @@ const relatedCases = verified
 const relatedGuides = picks?.guides || []
 const sourceQuery = verified ? `caseId=${id}` : `journey=${id}`
 const customise = `${$path('/custom')}?${sourceQuery}#custom-form`
-const assistance = useWinkContent()
+const subtitle = detail.value.title.split('·').slice(1, -1).join(' · ').trim()
 
 // 标题形如「Yunnan · Kunming, Dali and Lijiang · 8 Days」，第一段是目的地
 const destination = computed(() => String(detail.value.title || '').split('·')[0].trim())
@@ -55,6 +55,22 @@ const contentPhotoMeta = await useFileMetaMap(contentPhotos.map(url => originalP
 const itineraryHtml = computed(() =>
 	withRichPhotos(toSafeRichText(detail.value.content, { images: true }), contentPhotoMeta, '(max-width: 1024px) 89vw, (max-width: 1560px) 59vw, 994px'))
 // 图床转换地址加载失败时，正文里的图片退回原图
+// 在净化后的 HTML 里识别运营按天编写的行程。其他格式完整保留，不推测行程天数。
+const itinerary = computed(() => {
+	const html = itineraryHtml.value || ''
+	const headings = [...html.matchAll(/<h[2-4](?:\s[^>]*)?>\s*Day\s+(\d+)\s*[·:—–-]([^<>]+)<\/h[2-4]>/gi)]
+	if (!headings.length)
+		return { intro: html, days: [] }
+	return {
+		intro: html.slice(0, headings[0].index),
+		days: headings.map((heading, i) => ({
+			number: heading[1],
+			title: heading[2].trim().replaceAll('&amp;', '&'),
+			body: html.slice(heading.index + heading[0].length, headings[i + 1]?.index),
+		})),
+	}
+})
+
 const { onImgError, recover } = useRichTextPhotos()
 const richTextEl = ref<HTMLElement>()
 
@@ -283,304 +299,291 @@ function avatarText(c: CaseCommentVO) {
 </script>
 
 <template>
-	<div v-if="detail" class="case-detail-page">
-		<IwBreadcrumb :items="breadcrumbs" />
-		<div class="case-detail__container">
-			<!-- 双栏布局：左主内容 + 右交流区 -->
-			<div class="case-detail__layout">
-				<!-- ========== 左侧：主要内容 ========== -->
-				<article class="case-detail__main">
-					<!-- ① 行程头图 + 标题 + 快速信息 -->
-					<header class="case-detail__hero">
-						<div class="case-detail__hero-media">
-							<TripPhoto
-								v-if="detail.picUrl"
-								:src="detail.picUrl"
-								:alt="detail.title"
-								class="case-detail__hero-image"
-								:width="1600"
-								:height="820"
-								eager
-								sizes="(max-width: 1024px) 100vw, 80vw"
-							/>
-							<span v-else class="case-detail__hero-fallback">{{ destination }}</span>
+	<div class="itinerary j-page">
+		<IwBreadcrumb class="j-crumbs" :items="breadcrumbs" />
+		<template v-if="verified">
+			<header class="j-article-top">
+				<div class="j-label">
+					{{ $t('explore.story') }} · {{ $t('tour.caseDetail.verifiedOrder') }}
+				</div>
+				<h1 class="j-title">
+					{{ detail.title }}
+				</h1>
+				<p class="j-lead">
+					{{ detail.introduction }}
+				</p>
+			</header>
+			<div v-if="detail.picUrl" class="j-visual j-cover">
+				<TripPhoto :src="detail.picUrl" :alt="detail.title" eager sizes="90vw" />
+			</div>
+			<div class="j-reading">
+				<div ref="richTextEl" class="rich-text" @error.capture="onImgError" v-html="itineraryHtml"></div>
+				<aside class="j-box">
+					<template v-if="hosts.length">
+						<div class="j-label">
+							{{ $t('wink.sharedHosts') }}
 						</div>
-						<div class="case-detail__hero-body">
-							<div class="case-detail__hero-tags">
-								<span v-if="typeLabel(detail.type)" class="case-detail__type-tag">{{ typeLabel(detail.type) }}</span>
-								<span v-if="serviceLabel(detail.serviceType)" class="case-detail__service-tag">{{ serviceLabel(detail.serviceType) }}</span>
-								<!-- 「已验证订单」只给关联了真实订单的行程展示，其余明确标为示例行程 -->
-								<span v-if="verified" class="case-detail__badge">✓ {{ $t('tour.caseDetail.verifiedOrder') }}</span>
-								<span v-else class="case-detail__badge">{{ $t('tour.caseList.sampleBadge') }}</span>
-							</div>
-							<!-- h1 = 行程名（含目的地关键词） -->
-							<h1 class="case-detail__route iw-heading">
-								{{ detail.title }}
-							</h1>
-							<!-- 只有真实客户行程才显示客户署名和出行日期 -->
-							<p v-if="verified" class="case-detail__name">
-								{{ [detail.author, detail.date].filter(Boolean).join(' · ') }}
-							</p>
-							<ul class="case-detail__quick">
-								<li v-if="detail.days">
-									<span>{{ $t('tour.caseDetail.days') }}</span>
-									<strong>{{ $t('tour.caseList.daysLabel', { n: detail.days }) }}</strong>
-								</li>
-								<li v-if="detail.people">
-									<span>{{ $t('tour.caseDetail.people') }}</span>
-									<strong>{{ detail.people }}</strong>
-								</li>
-								<li v-if="detail.budget">
-									<span>{{ $t('tour.caseDetail.budget') }}</span>
-									<strong>{{ detail.budget }}</strong>
-								</li>
-							</ul>
-							<div v-if="stops.length" class="stops">
-								<NuxtLink v-for="place in stops" :key="place.id" class="iw-link" :to="$path(destinationPath(place))">{{ place.name }}</NuxtLink>
-							</div>
-							<IwButton v-if="!verified" class="mobile-plan" :to="customise" arrow>{{ $t('wink.startHere') }}</IwButton>
-						</div>
-					</header>
-
-					<!-- ② 行程概览 -->
-					<section v-if="detail.introduction" class="case-detail__panel">
-						<h2 class="case-detail__section-title iw-title">
-							{{ $t('tour.caseDetail.overviewTitle') }}
-						</h2>
-						<p class="case-detail__overview">
-							{{ detail.introduction }}
-						</p>
-					</section>
-
-					<!-- ③ 示例行程说明：没有关联真实订单的行程，在正文前讲清楚这是什么、价格怎么来 -->
-					<div v-if="!verified" class="case-detail__note">
-						<p>{{ $t('tour.caseDetail.sampleNote') }}</p>
-						<p v-if="detail.budget">
-							{{ $t('tour.caseDetail.budgetNote') }}
-						</p>
+						<NuxtLink v-for="host in hosts" :key="host.id" :to="$path(`/staff/${host.id}`)" class="trip-host">
+							<IwPortrait :item="host" bare />
+							<span>{{ host.name }}<small>{{ host.baseLocation }}</small></span><IwIcon name="right" />
+						</NuxtLink>
+					</template>
+					<NuxtLink :to="customise" class="btn">
+						{{ $t('explore.itinerary') }} <IwIcon name="right" />
+					</NuxtLink>
+				</aside>
+			</div>
+		</template>
+		<template v-else>
+			<section class="j-detail">
+				<div class="j-visual">
+					<TripPhoto v-if="detail.picUrl" :src="detail.picUrl" :alt="detail.title" eager sizes="(max-width: 860px) 93vw, 46vw" />
+					<span v-if="tripCaption(detail, places)" class="j-stamp"><IwIcon name="pin" /> {{ tripCaption(detail, places) }}</span>
+				</div>
+				<div>
+					<div class="j-label">
+						{{ typeLabel(detail.type) || serviceLabel(detail.serviceType) || $t('explore.route') }}
 					</div>
-
-					<!-- ④ 逐日行程（后台富文本，渲染前已净化） -->
-					<section v-if="itineraryHtml" class="case-detail__panel">
-						<h2 class="case-detail__section-title iw-title">
+					<h1 class="j-title">
+						{{ destination }} <em v-if="subtitle">{{ subtitle }}</em>
+					</h1>
+					<div class="j-facts">
+						<span v-if="detail.days"><IwIcon name="calendar" /> {{ $t('explore.days', { n: detail.days }) }}</span>
+						<span v-if="pace"><IwIcon name="clock" /> {{ pace }}</span>
+						<span v-if="detail.people"><IwIcon name="family" /> {{ detail.people }}</span>
+					</div>
+					<p class="j-lead">
+						{{ detail.introduction }}
+					</p>
+					<div class="j-actions">
+						<NuxtLink :to="customise" class="btn">
+							{{ $t('explore.itinerary') }} <IwIcon name="right" />
+						</NuxtLink>
+						<NuxtLink v-if="picks?.stories[0]" class="link" :to="$path(`/case/${picks.stories[0].id}`)">
+							{{ $t('explore.readStory') }} <IwIcon name="right" />
+						</NuxtLink>
+						<NuxtLink v-else-if="stops[0]" class="link" :to="$path(destinationPath(stops[0]))">
+							{{ $t('explore.exploreCity', { city: stops[0].name }) }} <IwIcon name="right" />
+						</NuxtLink>
+					</div>
+				</div>
+			</section>
+			<section class="j-details j-space">
+				<div ref="richTextEl" @error.capture="onImgError">
+					<div class="j-intro">
+						<h2 v-if="itinerary.days.length" class="j-heading">
+							{{ $t('explore.dayBy') }} <em>{{ $t('explore.perDay') }}</em>
+						</h2>
+						<h2 v-else class="j-heading">
 							{{ $t('tour.caseDetail.itineraryTitle') }}
 						</h2>
-						<div ref="richTextEl" class="case-detail__rich rich-text" @error.capture="onImgError" v-html="itineraryHtml"></div>
-						<!-- 摄影师署名：正文里放了照片时跟在正文后面；有署名才显示 -->
-						<p v-if="inlinePhotoUrls.size && credits.length" class="case-detail__credits">
-							{{ $t('tour.caseDetail.photoCredits') }}: {{ credits.map(c => c.name).join(', ') }}
+						<p v-if="itinerary.days.length">
+							{{ $t('explore.adjust') }}
 						</p>
-					</section>
-
-					<!-- ⑤ 沿途照片 -->
-					<section v-if="photos.length" class="case-detail__panel">
-						<h2 class="case-detail__section-title iw-title">
-							{{ $t('tour.caseDetail.photosTitle') }}
-						</h2>
-						<div class="case-detail__photo-grid" :class="{ 'case-detail__photo-grid--single': photos.length === 1 }">
-							<figure v-for="photo in photos" :key="photo.url" class="case-detail__photo">
-								<TripPhoto
-									:src="photo.url"
-									:alt="photo.alt"
-									class="case-detail__photo-image"
-									:width="800"
-									:height="600"
-									sizes="(max-width: 720px) 100vw, 40vw"
-								/>
-							</figure>
-						</div>
-						<!-- 摄影师署名：有登记才显示。正文里放过照片时署名已经跟在正文后面，这里不再重复 -->
-						<p v-if="!inlinePhotoUrls.size && credits.length" class="case-detail__credits">
-							{{ $t('tour.caseDetail.photoCredits') }}: {{ credits.map(c => c.name).join(', ') }}
-						</p>
-					</section>
-
-					<IwTravelStories v-if="picks" :items="picks.stories" embedded />
-					<section v-if="hosts.length" class="case-detail__related">
-						<h2 class="case-detail__section-title iw-title">{{ $t('wink.sharedHosts') }}</h2>
-						<div class="case-detail__related-grid">
-							<IwStaffCard v-for="host in hosts" :key="host.id" :item="host" book />
-						</div>
-					</section>
-					<!-- ⑥ 相关攻略：同目的地的已发布攻略（没有就不显示这一块） -->
-					<section v-if="relatedGuides.length" class="case-detail__related">
-						<h2 class="case-detail__section-title iw-title">
-							{{ $t('tour.caseDetail.relatedGuidesTitle') }}
-						</h2>
-						<div class="case-detail__related-grid">
-							<GuideCard v-for="g in relatedGuides" :key="g.id" :item="g" />
-						</div>
-					</section>
-
-					<!-- ⑦ 相关行程 -->
-					<section v-if="relatedCases.length" class="case-detail__related">
-						<h2 class="case-detail__section-title iw-title">
-							{{ $t('tour.caseDetail.relatedTitle') }}
-						</h2>
-						<div class="case-detail__related-grid">
-							<TripCard v-for="c in relatedCases" :key="c.id" :item="c" />
-						</div>
-					</section>
-
-					<!-- ⑧ CTA -->
-					<section class="case-detail__cta">
-						<h2 class="case-detail__cta-title">
-							{{ tr('tour.caseDetail.ctaTitle', 'Customize a Similar Trip') }}
-						</h2>
-						<p class="case-detail__cta-desc">
-							{{ tr('tour.caseDetail.ctaDesc', 'wink customizes your exclusive China journey') }}
-						</p>
-						<IwButton :to="serviceCta.link" arrow>
-							{{ tr(serviceCta.labelKey, serviceCta.fallback) }}
-						</IwButton>
-					</section>
-				</article>
-
-				<!-- ========== 右侧：交流区（sticky） ========== -->
-				<aside class="case-detail__aside">
-					<div v-if="!verified" class="planner iw-panel">
-						<p class="iw-label">{{ $t('tour.caseList.sampleBadge') }}</p>
-						<h2 class="iw-title">{{ detail.title }}</h2>
-						<p v-if="detail.budget">{{ $t('wink.estimate') }}<br><strong>{{ detail.budget }}</strong></p>
-						<p v-if="pace">{{ pace }}</p>
-						<IwButton :to="customise" arrow>{{ $t('wink.startHere') }}</IwButton>
-						<IwButton variant="link" :to="`${$path('/')}?${sourceQuery}#consult`">{{ $t('wink.ask') }}</IwButton>
-						<small v-if="assistance['iw.assurance.2.text']">{{ assistance['iw.assurance.2.text'] }}</small>
 					</div>
-					<div v-else class="case-detail__comments">
-						<!-- 交流区标题 -->
-						<div class="case-detail__comments-header">
-							<h2 class="case-detail__comments-title">
-								{{ tr('tour.caseDetail.discussionTitle', 'Discussion') }}
-							</h2>
-							<span class="case-detail__comments-count">{{ commentCount }}</span>
-						</div>
+					<div v-if="itinerary.intro" class="rich-text" v-html="itinerary.intro"></div>
+					<div v-if="itinerary.days.length" class="j-days">
+						<details v-for="(day, i) in itinerary.days" :key="i" :open="i === 0">
+							<summary><span>{{ $t('explore.day', { n: day.number }) }}</span><strong>{{ day.title }}</strong><IwIcon name="plus" /></summary>
+							<div class="rich-text day-content" v-html="day.body"></div>
+						</details>
+					</div>
+				</div>
+				<aside class="j-box">
+					<div class="j-label">
+						<IwIcon name="shield" /> {{ $t('explore.beforeBooking') }}
+					</div>
+					<h2 class="j-subhead">
+						{{ $t('explore.cost') }}
+					</h2>
+					<p v-if="detail.budget">
+						{{ $t('wink.estimate') }} <strong>{{ detail.budget }}</strong>
+					</p>
+					<p>{{ $t('explore.agencyNote') }}</p>
+					<p>{{ $t('explore.hostNote') }}</p>
+					<NuxtLink class="link" :to="`${$path('/full')}?${sourceQuery}`">
+						{{ $t('explore.withHost') }} <IwIcon name="right" />
+					</NuxtLink>
+					<NuxtLink class="link" :to="`${$path('/')}?${sourceQuery}#consult`">
+						{{ $t('wink.ask') }} <IwIcon name="right" />
+					</NuxtLink>
+				</aside>
+			</section>
+		</template>
+		<details v-if="photos.length" class="j-space">
+			<summary class="gallery-title">
+				{{ $t('explore.photos') }} ({{ photos.length }})
+			</summary>
+			<div class="case-detail__photo-grid">
+				<figure v-for="photo in photos" :key="photo.url" class="case-detail__photo">
+					<TripPhoto :src="photo.url" :alt="photo.alt" class="case-detail__photo-image" />
+				</figure>
+			</div>
+		</details>
+		<p v-if="credits.length" class="case-detail__credits">
+			{{ $t('tour.caseDetail.photoCredits') }} {{ credits.map(c => c.name).join(', ') }}
+		</p>
+		<IwTravelStories v-if="picks" :items="picks.stories" embedded />
+		<section v-if="relatedGuides.length || relatedCases.length" class="j-space">
+			<div class="j-top">
+				<h2 v-if="stops[0]" class="j-heading">
+					{{ $t('explore.more') }} <em>{{ stops[0].name }}</em>
+				</h2>
+				<h2 v-else class="j-heading">
+					{{ $t('explore.route') }}
+				</h2>
+				<NuxtLink v-for="place in stops" :key="place.id" class="link" :to="$path(destinationPath(place))">
+					{{ $t('explore.exploreCity', { city: place.name }) }} <IwIcon name="right" />
+				</NuxtLink>
+			</div>
+			<div class="j-card-grid j-pair">
+				<NuxtLink v-if="relatedGuides[0]" class="j-card" :to="$path(`/articles/${relatedGuides[0].id}`)">
+					<div class="j-visual">
+						<TripPhoto v-if="relatedGuides[0].picUrl" :src="relatedGuides[0].picUrl" :alt="relatedGuides[0].title" />
+					</div>
+					<div class="j-card-text">
+						<div class="j-label">
+							{{ $t('explore.tips') }}
+						</div><h3 class="j-subhead">
+							{{ relatedGuides[0].title }}
+						</h3><span class="j-route">{{ $t('explore.readGuide') }} <IwIcon name="right" /></span>
+					</div>
+				</NuxtLink>
+				<IwJourneyTile v-for="trip in relatedCases.slice(0, relatedGuides.length ? 1 : 2)" :key="trip.id" :trip="trip" :cities="places" />
+			</div>
+		</section>
+		<IwJourneyPlan :source="serviceCta.link" />
+		<div v-if="verified" class="case-detail__comments j-space">
+			<!-- 交流区标题 -->
+			<div class="case-detail__comments-header">
+				<h2 class="case-detail__comments-title">
+					{{ tr('tour.caseDetail.discussionTitle', 'Discussion') }}
+				</h2>
+				<span class="case-detail__comments-count">{{ commentCount }}</span>
+			</div>
 
-						<!-- 输入区 -->
-						<div class="case-detail__comment-input">
-							<div v-if="!commentsReady || !isLoggedIn" class="case-detail__login-hint">
-								<p>{{ tr('tour.caseDetail.loginToComment', 'Sign in to join the discussion') }}</p>
-								<IwButton :to="`${$path('/login')}?redirect=${encodeURIComponent(route.fullPath)}`" variant="outline">
-									{{ $t('Please sign in first') }}
-								</IwButton>
-							</div>
+			<!-- 输入区 -->
+			<div class="case-detail__comment-input">
+				<div v-if="!commentsReady || !isLoggedIn" class="case-detail__login-hint">
+					<p>{{ tr('tour.caseDetail.loginToComment', 'Sign in to join the discussion') }}</p>
+					<IwButton :to="`${$path('/login')}?redirect=${encodeURIComponent(route.fullPath)}`" variant="outline">
+						{{ $t('Please sign in first') }}
+					</IwButton>
+				</div>
+				<template v-else>
+					<div class="case-detail__input-user">
+						<span class="case-detail__input-avatar">{{ currentUser.name.charAt(0) }}</span>
+						<span class="case-detail__input-name">{{ currentUser.name }}</span>
+					</div>
+					<!-- 回复条：点某条评论的「回复」后出现 -->
+					<div v-if="replyTarget" class="case-detail__reply-bar">
+						<span>{{ tr('tour.caseDetail.reply', 'Reply') }} @{{ replyTarget.name }}</span>
+						<button type="button" @click="cancelReply">
+							{{ tr('tour.caseDetail.cancelReply', 'Cancel reply') }}
+						</button>
+					</div>
+					<el-input
+						v-model="commentText"
+						type="textarea"
+						:rows="3"
+						:placeholder="tr('tour.caseDetail.commentPlaceholder', 'Share your thoughts or ask a question...')"
+						:maxlength="500"
+						show-word-limit
+						class="case-detail__textarea"
+					/>
+					<button
+						type="button"
+						class="case-detail__submit-btn"
+						:disabled="submitting || !commentText.trim()"
+						@click="submitComment"
+					>
+						{{ submitting ? tr('tour.caseDetail.commentSubmitting', 'Posting...') : tr('tour.caseDetail.submitComment', 'Post') }}
+					</button>
+				</template>
+			</div>
+
+			<!-- 评论列表：一级评论 + 其下回复（数据来自 promotion/case-share/comment-page） -->
+			<div class="case-detail__comment-list">
+				<div v-if="commentsLoading" class="case-detail__comment-empty">
+					{{ $t('Loading') }}
+				</div>
+				<IwNotice v-else-if="commentsFailed" kind="error" :message="$t('iw.member.unable')" @retry="loadComments" />
+				<div v-else-if="!comments.length" class="case-detail__comment-empty">
+					{{ tr('tour.caseDetail.noComments', 'No comments yet') }}
+				</div>
+				<template v-for="comment in comments" :key="comment.id">
+					<div
+						class="case-detail__comment-item"
+						:class="{ 'case-detail__comment-item--mine': comment.userId === currentUser.id }"
+					>
+						<div class="case-detail__comment-avatar">
+							<img v-if="comment.avatar" :src="comment.avatar" :alt="comment.name" referrerpolicy="no-referrer">
 							<template v-else>
-								<div class="case-detail__input-user">
-									<span class="case-detail__input-avatar">{{ currentUser.name.charAt(0) }}</span>
-									<span class="case-detail__input-name">{{ currentUser.name }}</span>
-								</div>
-								<!-- 回复条：点某条评论的「回复」后出现 -->
-								<div v-if="replyTarget" class="case-detail__reply-bar">
-									<span>{{ tr('tour.caseDetail.reply', 'Reply') }} @{{ replyTarget.name }}</span>
-									<button type="button" @click="cancelReply">
-										{{ tr('tour.caseDetail.cancelReply', 'Cancel reply') }}
-									</button>
-								</div>
-								<el-input
-									v-model="commentText"
-									type="textarea"
-									:rows="3"
-									:placeholder="tr('tour.caseDetail.commentPlaceholder', 'Share your thoughts or ask a question...')"
-									:maxlength="500"
-									show-word-limit
-									class="case-detail__textarea"
-								/>
-								<button
-									type="button"
-									class="case-detail__submit-btn"
-									:disabled="submitting || !commentText.trim()"
-									@click="submitComment"
-								>
-									{{ submitting ? tr('tour.caseDetail.commentSubmitting', 'Posting...') : tr('tour.caseDetail.submitComment', 'Post') }}
-								</button>
+								{{ avatarText(comment) }}
 							</template>
 						</div>
-
-						<!-- 评论列表：一级评论 + 其下回复（数据来自 promotion/case-share/comment-page） -->
-						<div class="case-detail__comment-list">
-							<div v-if="commentsLoading" class="case-detail__comment-empty">
-								{{ $t('Loading') }}
+						<div class="case-detail__comment-body">
+							<div class="case-detail__comment-meta">
+								<span class="case-detail__comment-name">{{ comment.name }}</span>
+								<span v-if="comment.userId === currentUser.id" class="case-detail__comment-tag">{{ tr('tour.caseDetail.mine', 'Me') }}</span>
+								<span class="case-detail__comment-date">{{ comment.date }}</span>
 							</div>
-							<IwNotice v-else-if="commentsFailed" kind="error" :message="$t('iw.member.unable')" @retry="loadComments" />
-							<div v-else-if="!comments.length" class="case-detail__comment-empty">
-								{{ tr('tour.caseDetail.noComments', 'No comments yet') }}
-							</div>
-							<template v-for="comment in comments" :key="comment.id">
-								<div
-									class="case-detail__comment-item"
-									:class="{ 'case-detail__comment-item--mine': comment.userId === currentUser.id }"
+							<p class="case-detail__comment-text">
+								{{ comment.content }}
+							</p>
+							<div class="case-detail__comment-actions">
+								<button type="button" class="case-detail__comment-btn" @click="startReply(comment)">
+									{{ tr('tour.caseDetail.reply', 'Reply') }}
+								</button>
+								<button
+									v-if="comment.userId === currentUser.id" type="button"
+									class="case-detail__comment-btn case-detail__comment-btn--danger"
+									@click="removeComment(comment)"
 								>
-									<div class="case-detail__comment-avatar">
-										<img v-if="comment.avatar" :src="comment.avatar" :alt="comment.name" referrerpolicy="no-referrer">
+									{{ tr('tour.caseDetail.delete', 'Delete') }}
+								</button>
+							</div>
+
+							<!-- 该评论下的回复（后端只允许回复一级评论，故这里的「回复」仍指向一级评论） -->
+							<div v-if="comment.replies.length" class="case-detail__comment-replies">
+								<div
+									v-for="r in comment.replies" :key="r.id"
+									class="case-detail__comment-item case-detail__comment-item--reply"
+									:class="{ 'case-detail__comment-item--mine': r.userId === currentUser.id }"
+								>
+									<div class="case-detail__comment-avatar case-detail__comment-avatar--sm">
+										<img v-if="r.avatar" :src="r.avatar" :alt="r.name" referrerpolicy="no-referrer">
 										<template v-else>
-											{{ avatarText(comment) }}
+											{{ avatarText(r) }}
 										</template>
 									</div>
 									<div class="case-detail__comment-body">
 										<div class="case-detail__comment-meta">
-											<span class="case-detail__comment-name">{{ comment.name }}</span>
-											<span v-if="comment.userId === currentUser.id" class="case-detail__comment-tag">{{ tr('tour.caseDetail.mine', 'Me') }}</span>
-											<span class="case-detail__comment-date">{{ comment.date }}</span>
+											<span class="case-detail__comment-name">{{ r.name }}</span>
+											<span v-if="r.userId === currentUser.id" class="case-detail__comment-tag">{{ tr('tour.caseDetail.mine', 'Me') }}</span>
+											<span class="case-detail__comment-date">{{ r.date }}</span>
 										</div>
 										<p class="case-detail__comment-text">
-											{{ comment.content }}
+											<span v-if="r.replyTo" class="case-detail__comment-replyto">{{ tr('tour.caseDetail.reply', 'Reply') }} @{{ r.replyTo }}</span>{{ r.content }}
 										</p>
 										<div class="case-detail__comment-actions">
 											<button type="button" class="case-detail__comment-btn" @click="startReply(comment)">
 												{{ tr('tour.caseDetail.reply', 'Reply') }}
 											</button>
 											<button
-												v-if="comment.userId === currentUser.id" type="button"
+												v-if="r.userId === currentUser.id" type="button"
 												class="case-detail__comment-btn case-detail__comment-btn--danger"
-												@click="removeComment(comment)"
+												@click="removeComment(r)"
 											>
 												{{ tr('tour.caseDetail.delete', 'Delete') }}
 											</button>
 										</div>
-
-										<!-- 该评论下的回复（后端只允许回复一级评论，故这里的「回复」仍指向一级评论） -->
-										<div v-if="comment.replies.length" class="case-detail__comment-replies">
-											<div
-												v-for="r in comment.replies" :key="r.id"
-												class="case-detail__comment-item case-detail__comment-item--reply"
-												:class="{ 'case-detail__comment-item--mine': r.userId === currentUser.id }"
-											>
-												<div class="case-detail__comment-avatar case-detail__comment-avatar--sm">
-													<img v-if="r.avatar" :src="r.avatar" :alt="r.name" referrerpolicy="no-referrer">
-													<template v-else>
-														{{ avatarText(r) }}
-													</template>
-												</div>
-												<div class="case-detail__comment-body">
-													<div class="case-detail__comment-meta">
-														<span class="case-detail__comment-name">{{ r.name }}</span>
-														<span v-if="r.userId === currentUser.id" class="case-detail__comment-tag">{{ tr('tour.caseDetail.mine', 'Me') }}</span>
-														<span class="case-detail__comment-date">{{ r.date }}</span>
-													</div>
-													<p class="case-detail__comment-text">
-														<span v-if="r.replyTo" class="case-detail__comment-replyto">{{ tr('tour.caseDetail.reply', 'Reply') }} @{{ r.replyTo }}</span>{{ r.content }}
-													</p>
-													<div class="case-detail__comment-actions">
-														<button type="button" class="case-detail__comment-btn" @click="startReply(comment)">
-															{{ tr('tour.caseDetail.reply', 'Reply') }}
-														</button>
-														<button
-															v-if="r.userId === currentUser.id" type="button"
-															class="case-detail__comment-btn case-detail__comment-btn--danger"
-															@click="removeComment(r)"
-														>
-															{{ tr('tour.caseDetail.delete', 'Delete') }}
-														</button>
-													</div>
-												</div>
-											</div>
-										</div>
 									</div>
 								</div>
-							</template>
+							</div>
 						</div>
 					</div>
-				</aside>
+				</template>
 			</div>
 		</div>
 		<IwShopConfirm v-model="confirmOpen" :title="msgDeleteConfirm" :label="$t('tour.caseDetail.delete')" :action="confirmDelete" />
@@ -588,191 +591,18 @@ function avatarText(c: CaseCommentVO) {
 </template>
 
 <style lang="scss" scoped>
-.planner { display: grid; gap: 20px; padding: 26px; }
-.planner .iw-action { white-space: normal; }
-.stops { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
-@media (min-width: 1025px) { .case-detail__hero .mobile-plan { display: none; } }
-@media (max-width: 1024px) { .case-detail__aside .planner { display: none; } .mobile-plan { margin-top: 16px; } }
-.case-detail-page { background: var(--iw-paper); min-height: 100vh; }
-.case-detail__container {
-	width: min(var(--iw-width), 100% - 2 * var(--iw-inset));
-	margin-inline: auto;
-	padding-block: var(--iw-gutter) var(--iw-section);
-}
-.case-detail__layout {
-	display: grid;
-	grid-template-columns: minmax(0, 1fr) 340px;
-	gap: 24px;
-	align-items: start;
-
-	@media (max-width: 1024px) {
-		grid-template-columns: 1fr;
-	}
-}
-
-/* ========== 左侧主内容 ========== */
-.case-detail__main {
-	min-width: 0; /* 防止 grid 子元素溢出 */
-}
-
-/* ===== ① 行程头图 ===== */
-.case-detail {
-	&__hero {
-		background: #fff;
-		border: 1px solid var(--iw-border);
-		border-radius: var(--iw-r-card);
-		margin-bottom: 24px;
-		overflow: hidden;
-		box-shadow: var(--iw-elevation);
-	}
-
-	&__hero-media {
-		aspect-ratio: 1600 / 820;
-		background: linear-gradient(135deg, var(--iw-brand), var(--iw-pine));
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		overflow: hidden;
-	}
-
-	&__hero-image {
-		width: 100%;
-		height: 100%;
-		object-fit: cover;
-		display: block;
-	}
-
-	&__hero-fallback {
-		font-size: clamp(24px, 4vw, 36px);
-		font-weight: 700;
-		color: #fff;
-		letter-spacing: 0.04em;
-	}
-
-	&__hero-body {
-		padding: var(--iw-padding);
-	}
-
-	&__hero-tags {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 8px;
-		margin-bottom: 14px;
-	}
-
-	&__type-tag,
-	&__service-tag {
-		font-size: 12px;
-		font-weight: 600;
-		padding: 4px 12px;
-		border-radius: 999px;
-	}
-
-	/* 出行场景：金底白字 */
-	&__type-tag {
-		background: var(--iw-brand);
-		color: #fff;
-	}
-
-	/* 定制类型：描边 */
-	&__service-tag {
-		border: 1px solid var(--iw-brand);
-		color: var(--iw-brand);
-	}
-
-	/* 示例行程 / 已验证订单 */
-	&__badge {
-		font-size: 12px;
-		font-weight: 600;
-		padding: 4px 12px;
-		border-radius: 999px;
-		background: var(--iw-ink);
-		color: #fff;
-	}
-
-	&__route { margin: 0 0 8px; }
-
-	&__name {
-		font-size: 14px;
-		color: var(--iw-muted);
-		margin: 0 0 16px;
-	}
-
-	/* 快速信息：时长 / 出行人数 / 预算 */
-	&__quick {
-		list-style: none;
-		display: flex;
-		flex-wrap: wrap;
-		gap: 12px;
-		margin: 18px 0 0;
-		padding: 0;
-
-		li {
-			flex: 1 1 180px;
-			background: var(--iw-mist);
-			border-radius: 10px;
-			padding: 12px 16px;
-			display: flex;
-			flex-direction: column;
-			gap: 4px;
-			min-width: 0;
-		}
-
-		span {
-			font-size: 12px;
-			color: var(--iw-muted);
-		}
-
-		strong {
-			font-size: 15px;
-			font-weight: 700;
-			color: var(--iw-ink);
-		}
-	}
-}
-
-/* ===== ②–⑤ 通用白色内容卡 ===== */
-.case-detail__panel {
-	background: #fff;
-	border: 1px solid var(--iw-border);
-	border-radius: var(--iw-r-card);
-	padding: var(--iw-padding);
-	margin-bottom: 24px;
-}
-
-.case-detail__section-title { margin-bottom: var(--iw-space-5); }
-
-.case-detail__overview {
-	font-size: 16px;
-	line-height: 1.9;
-	color: var(--iw-ink);
-	margin: 0;
-	white-space: pre-wrap;
-}
-
-/* ===== ③ 示例行程说明 ===== */
-.case-detail__note {
-	background: var(--iw-mist);
-	border: 1px solid var(--iw-border);
-	border-radius: 12px;
-	padding: 16px 20px;
-	margin-bottom: 24px;
-
-	p {
-		font-size: 13px;
-		line-height: 1.75;
-		color: var(--iw-ink);
-		margin: 0;
-
-		& + p {
-			margin-top: 6px;
-		}
-	}
-}
-
-/* ===== ④ 富文本行程：排版规则在全局 assets/css/rich-text.scss（.rich-text） ===== */
-
-/* ===== ⑤ 沿途照片 ===== */
+.j-detail .j-title em { display: block; margin-top: .12em; }
+.trip-host { display: flex; gap: 12px; align-items: center; width: 100%; }
+.trip-host small { display: block; }
+.trip-host .portrait { flex: none; width: 64px; height: 64px; border-radius: 50%; overflow: hidden; }
+.trip-host :deep(.initials) { font-size: 1rem; }
+.trip-host :deep(img) { object-fit: cover; width: 100%; height: 100%; }
+.trip-host svg { margin-left: auto; }
+.day-content { padding-bottom: 22px; }
+.j-days .day-content :deep(p) { padding-block: 0 8px; }
+.j-details .rich-text { margin-top: 12px; }
+.j-details :deep(.rich-text img), .j-reading :deep(.rich-text img) { max-width: 100%; height: auto; border-radius: var(--iw-r-card); }
+.gallery-title { cursor: pointer; padding-block: 14px; font-weight: var(--iw-bold); color: var(--iw-brand); }
 .case-detail__photo-grid {
 	display: grid;
 	grid-template-columns: repeat(2, 1fr);
@@ -802,35 +632,6 @@ function avatarText(c: CaseCommentVO) {
 	font-size: 12px;
 	color: var(--iw-muted);
 	margin: 12px 0 0;
-}
-
-/* ===== ⑥ 相关行程 ===== */
-.case-detail__related {
-	margin-bottom: 24px;
-}
-
-.case-detail__related-grid {
-	display: grid;
-	grid-template-columns: repeat(3, 1fr);
-	gap: 20px;
-}
-
-/* ===== ⑦ CTA ===== */
-.case-detail__cta {
-	background: var(--iw-mist);
-	padding: var(--iw-padding);
-	border-radius: var(--iw-r-cover);
-	text-align: center;
-}
-.case-detail__cta-title { font-size: var(--iw-heading); line-height: 1.2; }
-.case-detail__cta-desc { margin: 14px auto 24px; color: var(--iw-muted); max-width: 55ch; }
-.case-detail__aside {
-	position: sticky;
-	top: calc(var(--iw-bar) + 16px); /* 避开 sticky header */
-
-	@media (max-width: 1024px) {
-		position: static;
-	}
 }
 
 .case-detail__comments {
@@ -1145,42 +946,7 @@ function avatarText(c: CaseCommentVO) {
 	}
 }
 
-/* ===== 响应式 ===== */
-@media (max-width: 1024px) {
-	.case-detail__related-grid {
-		grid-template-columns: repeat(2, 1fr);
-	}
-}
-
 @media (max-width: 720px) {
-	.case-detail {
-		&__hero-body {
-			padding: 20px;
-		}
-
-		&__quick {
-			flex-direction: column;
-
-			li {
-				flex: none;
-			}
-		}
-	}
-
-	.case-detail__panel {
-		padding: 24px 20px;
-	}
-
-	.case-detail__photo-grid {
-		grid-template-columns: 1fr;
-	}
-
-	.case-detail__related-grid {
-		grid-template-columns: 1fr;
-	}
-
-	.case-detail__cta {
-		padding: 36px 24px;
-	}
+	.case-detail__photo-grid { grid-template-columns: 1fr; }
 }
 </style>

@@ -2,8 +2,9 @@
 defineOptions({ name: 'AppFooter' })
 
 const { t } = useI18n()
-const { shortDomain, socialLinks, shopEntryEnabled, newsletterEnabled } = useRuntimeConfig().public
+const { shortDomain, shopEntryEnabled, newsletterEnabled } = useRuntimeConfig().public
 const supportEmail = useSupportEmail()
+const { socials, email, field, state, busy, submit } = useFooterContact()
 
 // 攻略分类：旅行页上和导航菜单（AppHeader）是同一个请求，不会多发一次
 const { data: categoryTree } = useGuideCategories()
@@ -52,41 +53,6 @@ const columns = computed(() => [
 	},
 ])
 
-// 社交账号：只显示运行时配置（NUXT_PUBLIC_SOCIAL_LINKS）里填了完整主页地址的，
-// 没配置就不显示这一栏——不挂平台首页冒充官方账号
-const socials = computed(() =>
-	['facebook', 'youtube', 'instagram', 'twitter', 'tiktok']
-		.map(name => ({ name, url: socialLinks?.[name] }))
-		.filter(s => typeof s.url === 'string' && /^https?:\/\//.test(s.url)),
-)
-
-const email = ref('')
-const field = ref()
-const state = ref('idle')
-const busy = computed(() => state.value === 'sending')
-async function submit() {
-	if (!newsletterEnabled || busy.value)
-		return
-	if (!/^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/.test(email.value.trim())) {
-		state.value = 'invalid'
-		field.value?.focus()
-		return
-	}
-	state.value = 'sending'
-	try {
-		await $api('crm/clue/create-email-subscription', {
-			method: 'post',
-			body: { email: email.value.trim() },
-		})
-		email.value = ''
-		state.value = 'received'
-	}
-	catch {
-		state.value = 'failed'
-	}
-}
-
-// 版权年份：取当前年份，不再写死区间
 const year = new Date().getFullYear()
 </script>
 
@@ -203,7 +169,7 @@ const year = new Date().getFullYear()
 							<h3 class="site-footer__title">
 								{{ t('policies.contact') }}
 							</h3>
-							<a class="support-email" v-if="supportEmail" :href="`mailto:${supportEmail}`">{{ supportEmail }}</a>
+							<a v-if="supportEmail" class="support-email" :href="`mailto:${supportEmail}`">{{ supportEmail }}</a>
 						</div>
 					</div>
 				</section>

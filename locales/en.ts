@@ -1,8 +1,10 @@
 import pageError from './en-errors'
+import explore from './en-explore'
 import hostApplication from './en-host'
 import policies from './en-policies'
 
 export default {
+	explore,
 	hostApplication,
 	'wink': {
 		afterSales: 'Contact us about a change or refund',

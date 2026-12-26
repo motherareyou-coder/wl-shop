@@ -13,14 +13,24 @@ useSEO({
 </script>
 
 <template>
-	<div>
-		<IwPageIntro :label="$t('iw.tours.label')" :title="$t('wink.destinations')" :lead="$t('wink.placesLead')" />
-		<div class="iw-container iw-section">
-			<IwNotice v-if="error" kind="error" :message="$t('iw.member.unable')" @retry="refresh()" />
-			<IwDestinationCards v-else-if="data?.length" :items="data" directory />
-			<IwNotice v-else :message="$t('wink.empty')">
-				<IwButton :to="$path('/custom')" arrow>{{ $t('iw.tours.action') }}</IwButton>
-			</IwNotice>
+	<div class="itinerary j-page">
+		<IwBreadcrumb class="j-crumbs" :items="[{ label: $t('explore.destinations') }]" />
+		<div class="j-top">
+			<div>
+				<h1 class="j-title">
+					{{ $t('wink.home.where') }} <em>{{ $t('wink.home.first') }}</em>
+				</h1>
+				<p class="j-lead">
+					{{ $t('explore.placesIntro') }}
+				</p>
+			</div>
+			<NuxtLink :to="$path('/case')" class="link">
+				{{ $t('explore.seeTrips') }} <IwIcon name="right" />
+			</NuxtLink>
 		</div>
+		<IwNotice v-if="error" kind="error" :message="$t('iw.member.unable')" @retry="refresh()" />
+		<IwDestinationCards v-else-if="data?.length" :items="data" directory />
+		<IwNotice v-else :message="$t('wink.empty')" />
+		<IwJourneyPlan />
 	</div>
 </template>

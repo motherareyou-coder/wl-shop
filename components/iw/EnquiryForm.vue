@@ -37,7 +37,8 @@ const source = useTripSource()
 const sourceId = computed(() => props.full ? undefined : source.value.preOrderId)
 const { field, period } = useBookingLabels()
 const { data: linkedTrip, refresh: reloadTrip } = await useMemberRecord<Booking>(
-	'travel/pre-order/get', user.accessToken && sourceId.value ? sourceId.value : 0,
+	'travel/pre-order/get',
+	user.accessToken && sourceId.value ? sourceId.value : 0,
 )
 const segment = computed(() => linkedTrip.value?.record?.bookingLinks?.availableSegments[Number(route.query.segment || 0)])
 const form = reactive({
@@ -195,127 +196,117 @@ async function submit() {
 </script>
 
 <template>
-	<section :id="full ? 'full-form' : 'cp-form'" ref="section" class="iw-section enquiry" tabindex="-1">
-		<div class="iw-container iw-grid">
-			<header>
-				<p class="iw-label">
-					{{ $t(full ? 'iw.full' : 'iw.hosts.tab') }}
+	<section :id="full ? 'full-form' : 'cp-form'" ref="section" class="enquiry" tabindex="-1">
+		<div v-if="submitted" ref="successEl" class="iw-panel success" tabindex="-1" role="status">
+			<IwIcon name="check" />
+			<h3 class="iw-title">
+				{{ $t('iw.sent') }}
+			</h3>
+			<p>{{ $t(full ? 'iw.enquiry.bothNext' : 'iw.enquiry.hostNext') }}</p>
+			<IwButton v-if="sourceId" :to="$path(`/user/preorder/${sourceId}`)" arrow>
+				{{ $t('bookingFlow.trip') }}
+			</IwButton>
+			<IwButton :to="$path('/user/my-travel') + (full ? '' : '?tab=escort')" arrow>
+				{{ $t('iw.enquiry.tracking') }}
+			</IwButton>
+		</div>
+		<form v-else ref="formEl" class="planner-form" novalidate :aria-busy="submitting" @submit.prevent="submit">
+			<h2 class="wide">
+				{{ $t(full ? 'explore.plans' : 'explore.when') }}
+			</h2>
+			<small class="wide">{{ $t('iw.enquiry.requirements') }}</small>
+			<div v-if="activity" class="activity wide">
+				{{ $t('iw.chosenIdea', { name: activity }) }}
+				<button type="button" class="iw-icon" :aria-label="$t('iw.changeIdea')" @click="activity = ''">
+					<IwIcon name="close" />
+				</button>
+			</div>
+			<div v-if="preference" class="wide">
+				<label class="check"><input v-model="includeHost" type="checkbox">{{ preference }}</label>
+				<small>{{ $t('iw.enquiry.availability') }}</small>
+			</div>
+			<IwInput v-if="full" v-model="form.email" :label="$t('iw.email')" type="email" autocomplete="email" :placeholder="$t('iw.emailHint')" :error="errors.email" required />
+			<div v-if="sourceId" class="wide booking-stack">
+				<strong>{{ $t('bookingFlow.add') }}</strong>
+				<small>{{ $t('bookingFlow.independent') }}</small>
+				<p v-if="segment">
+					{{ segment.destination }} · {{ period(segment.startDate, segment.endDate) }}
 				</p>
-				<h2 class="iw-heading">
-					{{ $t(full ? 'iw.enquiry.both' : 'iw.enquiry.host') }}
-				</h2>
-				<p v-if="!submitted">
-					{{ $t(full ? 'iw.enquiry.bothIntro' : 'iw.enquiry.hostIntro') }}
-				</p>
-				<slot></slot>
-			</header>
-			<div v-if="submitted" ref="successEl" class="iw-panel success" tabindex="-1" role="status">
-				<IwIcon name="check" />
-				<h3 class="iw-title">
-					{{ $t('iw.sent') }}
-				</h3>
-				<p>{{ $t(full ? 'iw.enquiry.bothNext' : 'iw.enquiry.hostNext') }}</p>
-				<IwButton v-if="sourceId" :to="$path(`/user/preorder/${sourceId}`)" arrow>
-					{{ $t('bookingFlow.trip') }}
-				</IwButton>
-				<IwButton :to="$path('/user/my-travel') + (full ? '' : '?tab=escort')" arrow>
-					{{ $t('iw.enquiry.tracking') }}
+				<template v-else-if="user.accessToken">
+					<span role="alert" class="iw-error">{{ $t('bookingFlow.unavailable') }}</span>
+					<IwButton variant="link" @click="reloadTrip()">
+						{{ $t('bookingFlow.retry') }}
+					</IwButton>
+				</template>
+			</div>
+			<IwInput v-else v-model="destination" :wide="!full" :label="$t('iw.destination')" :placeholder="$t('iw.where')" :error="errors.city" required />
+			<IwDatePicker
+				v-model="form.startDate" v-model:invalid-entry="invalidDates.start" :min="today" :label="$t('iw.enquiry.start')"
+				:placeholder="$t('travel.custom.startDatePlaceholder')" :error="errors.start" required
+			/>
+			<IwDatePicker
+				v-model="form.endDate" v-model:invalid-entry="invalidDates.end" :min="form.startDate || today" :label="$t('iw.enquiry.end')"
+				:placeholder="$t('travel.custom.endDatePlaceholder')" :error="errors.end" :required="!full"
+			/>
+			<IwInput v-model="form.travelerCount" type="number" min="1" max="50" inputmode="numeric" :label="$t('iw.enquiry.group')" :error="errors.count" required />
+			<label v-if="!preference && hostOptions.length" class="iw-field wide">
+				{{ $t('bookingFlow.prefer') }}
+				<select v-model="form.hostId" class="iw-input">
+					<option :value="undefined">{{ $t('bookingFlow.match') }}</option>
+					<option v-for="person in hostOptions" :key="person.id" :value="person.id">
+						{{ person.name }}{{ person.cities?.length ? ` · ${person.cities.join(', ')}` : '' }}
+					</option>
+				</select>
+				<small>{{ $t('iw.enquiry.availability') }}</small>
+			</label>
+			<label v-if="!full" class="iw-field">
+				{{ $t('bookingFlow.time') }}
+				<select v-model.number="form.timeSlot" class="iw-input">
+					<option v-for="slot in 3" :key="slot" :value="slot">{{ field('ts', slot) }}</option>
+				</select>
+			</label>
+			<label v-if="full && budgetOptions.length" class="iw-field">
+				{{ $t('iw.enquiry.budget') }}
+				<select v-model="form.budget" class="iw-input">
+					<option value="">{{ $t('iw.enquiry.unsure') }}</option>
+					<option v-for="budget in budgetOptions" :key="budget">{{ budget }}</option>
+				</select>
+			</label>
+			<div v-if="help.length" class="wide iw-field" role="group" :aria-label="$t(full ? 'iw.enquiry.interests' : 'iw.enquiry.hostHelp')">
+				{{ $t(full ? 'iw.enquiry.interests' : 'iw.enquiry.hostHelp') }}
+				<div class="options">
+					<label v-for="item in help" :key="item.value" class="iw-choice" :class="{ active: services.includes(item.value) }">
+						<input v-model="services" type="checkbox" :value="item.value">{{ item.label }}
+					</label>
+				</div>
+			</div>
+			<div v-if="languages.length" class="wide iw-field" role="group" :aria-label="$t('iw.enquiry.languages')">
+				{{ $t('iw.enquiry.languages') }}
+				<div class="options">
+					<label v-for="lang in languages" :key="lang" class="iw-choice" :class="{ active: form.langs.includes(lang) }">
+						<input v-model="form.langs" type="checkbox" :value="lang">{{ lang }}
+					</label>
+				</div>
+			</div>
+			<label v-if="!full && !sourceId" class="wide check"><input v-model="form.own" type="checkbox">{{ $t('iw.enquiry.own') }}</label>
+			<IwInput v-if="form.own" v-model="form.outline" wide :label="$t('iw.enquiry.outline')" type="textarea" />
+			<IwInput v-model="form.notes" wide type="textarea" :label="$t('iw.enquiry.notes')" :placeholder="$t('iw.enquiry.placeholder')" />
+			<div class="wide submit">
+				<IwPrivacyNote />
+				<IwButton type="submit" :loading="submitting" arrow>
+					{{ $t(full ? 'iw.submit' : user.accessToken ? 'iw.enquiry.hostAction' : 'iw.loginToSend') }}
 				</IwButton>
 			</div>
-			<form v-else ref="formEl" class="iw-panel" novalidate :aria-busy="submitting" @submit.prevent="submit">
-				<small class="wide">{{ $t('iw.enquiry.requirements') }}</small>
-				<div v-if="activity" class="activity wide">
-					{{ $t('iw.chosenIdea', { name: activity }) }}
-					<button type="button" class="iw-icon" :aria-label="$t('iw.changeIdea')" @click="activity = ''">
-						<IwIcon name="close" />
-					</button>
-				</div>
-				<div v-if="preference" class="wide">
-					<label class="check"><input v-model="includeHost" type="checkbox">{{ preference }}</label>
-					<small>{{ $t('iw.enquiry.availability') }}</small>
-				</div>
-				<IwInput v-if="full" v-model="form.email" :label="$t('iw.email')" type="email" autocomplete="email" :placeholder="$t('iw.emailHint')" :error="errors.email" required />
-				<div v-if="sourceId" class="wide booking-stack">
-					<strong>{{ $t('bookingFlow.add') }}</strong>
-					<small>{{ $t('bookingFlow.independent') }}</small>
-					<p v-if="segment">{{ segment.destination }} · {{ period(segment.startDate, segment.endDate) }}</p>
-					<template v-else-if="user.accessToken">
-						<span role="alert" class="iw-error">{{ $t('bookingFlow.unavailable') }}</span>
-						<IwButton variant="link" @click="reloadTrip()">{{ $t('bookingFlow.retry') }}</IwButton>
-					</template>
-				</div>
-				<IwInput v-else v-model="destination" :wide="!full" :label="$t('iw.destination')" :placeholder="$t('iw.where')" :error="errors.city" required />
-				<IwDatePicker
-					v-model="form.startDate" v-model:invalid-entry="invalidDates.start" :min="today" :label="$t('iw.enquiry.start')"
-					:placeholder="$t('travel.custom.startDatePlaceholder')" :error="errors.start" required
-				/>
-				<IwDatePicker
-					v-model="form.endDate" v-model:invalid-entry="invalidDates.end" :min="form.startDate || today" :label="$t('iw.enquiry.end')"
-					:placeholder="$t('travel.custom.endDatePlaceholder')" :error="errors.end" :required="!full"
-				/>
-				<IwInput v-model="form.travelerCount" type="number" min="1" max="50" inputmode="numeric" :label="$t('iw.enquiry.group')" :error="errors.count" required />
-				<label v-if="sourceId && !preference && hostOptions.length" class="iw-field wide">
-					{{ $t('bookingFlow.prefer') }}
-					<select v-model="form.hostId" class="iw-input">
-						<option :value="undefined">{{ $t('bookingFlow.match') }}</option>
-						<option v-for="person in hostOptions" :key="person.id" :value="person.id">
-							{{ person.name }}{{ person.cities?.length ? ` · ${person.cities.join(', ')}` : '' }}
-						</option>
-					</select>
-					<small>{{ $t('iw.enquiry.availability') }}</small>
-				</label>
-				<label v-if="!full" class="iw-field">
-					{{ $t('bookingFlow.time') }}
-					<select v-model.number="form.timeSlot" class="iw-input">
-						<option v-for="slot in 3" :key="slot" :value="slot">{{ field('ts', slot) }}</option>
-					</select>
-				</label>
-				<label v-if="full && budgetOptions.length" class="iw-field">
-					{{ $t('iw.enquiry.budget') }}
-					<select v-model="form.budget" class="iw-input">
-						<option value="">{{ $t('iw.enquiry.unsure') }}</option>
-						<option v-for="budget in budgetOptions" :key="budget">{{ budget }}</option>
-					</select>
-				</label>
-				<div v-if="help.length" class="wide iw-field" role="group" :aria-label="$t(full ? 'iw.enquiry.interests' : 'iw.enquiry.hostHelp')">
-					{{ $t(full ? 'iw.enquiry.interests' : 'iw.enquiry.hostHelp') }}
-					<div class="options">
-						<label v-for="item in help" :key="item.value" class="iw-choice" :class="{ active: services.includes(item.value) }">
-							<input v-model="services" type="checkbox" :value="item.value">{{ item.label }}
-						</label>
-					</div>
-				</div>
-				<div v-if="languages.length" class="wide iw-field" role="group" :aria-label="$t('iw.enquiry.languages')">
-					{{ $t('iw.enquiry.languages') }}
-					<div class="options">
-						<label v-for="lang in languages" :key="lang" class="iw-choice" :class="{ active: form.langs.includes(lang) }">
-							<input v-model="form.langs" type="checkbox" :value="lang">{{ lang }}
-						</label>
-					</div>
-				</div>
-				<label v-if="!full && !sourceId" class="wide check"><input v-model="form.own" type="checkbox">{{ $t('iw.enquiry.own') }}</label>
-				<IwInput v-if="form.own" v-model="form.outline" wide :label="$t('iw.enquiry.outline')" type="textarea" />
-				<IwInput v-model="form.notes" wide type="textarea" :label="$t('iw.enquiry.notes')" :placeholder="$t('iw.enquiry.placeholder')" />
-				<div class="wide submit">
-					<IwPrivacyNote />
-					<IwButton type="submit" :loading="submitting" arrow>
-						{{ $t(full ? 'iw.submit' : user.accessToken ? 'iw.enquiry.hostAction' : 'iw.loginToSend') }}
-					</IwButton>
-				</div>
-				<p v-if="failed" role="alert" class="iw-error wide">
-					{{ $t('iw.failed') }}
-				</p>
-			</form>
-		</div>
+			<p v-if="failed" role="alert" class="iw-error wide">
+				{{ $t('iw.failed') }}
+			</p>
+		</form>
 	</section>
 </template>
 
 <style scoped>
-.enquiry { background: var(--iw-sand); scroll-margin-top: var(--iw-bar); }
-.iw-grid { align-items: start; }
-header { grid-column: span 4; }
-h2, h3 { margin: 14px 0; text-wrap: balance; }
-.iw-panel { grid-column: 6 / -1; padding: var(--iw-padding); }
+.enquiry { scroll-margin-top: calc(var(--iw-bar) + 16px); }
+.planner-form h2 { margin-bottom: 0; }
 form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: var(--iw-space-5); }
 .activity { display: flex; align-items: center; justify-content: space-between; padding-left: 16px; background: var(--iw-selected); color: var(--iw-brand); border-radius: var(--iw-r-control); font-size: var(--iw-small); }
 .wide { grid-column: 1 / -1; }
@@ -330,11 +321,8 @@ small { color: var(--iw-muted); font-size: var(--iw-small); }
 input[type=checkbox] { accent-color: var(--iw-brand); width: 16px; height: 16px; flex: none; cursor: pointer; }
 .success .ic { width: 44px; height: 44px; color: var(--iw-brand); }
 .success .iw-action { margin-top: 20px; }
-@media (max-width: 1024px) {
-	header, .iw-panel { grid-column: 1 / -1; }
-}
-@media (max-width: 720px) {
+
+@media (max-width: 540px) {
 	form { grid-template-columns: minmax(0, 1fr); }
-	.submit .iw-action { width: 100%; }
 }
 </style>

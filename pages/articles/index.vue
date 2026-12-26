@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import type { GuideCategory } from '~/composables/useGuideApi'
 import { categoryWithDescendants, findCategoryPath, flattenCategories, useGuideCategories, useGuidePage } from '~/composables/useGuideApi'
-import { BANNER_POSITION, usePageHero } from '~/composables/useSiteContent'
 import { tripsForCategory } from '~/config/destinations'
 
 defineOptions({ name: 'GuideList' })
@@ -18,10 +17,11 @@ gtag('event', 'screen_view', { screen_name: 'guide-list' })
 
 // ===== 数据：旅行攻略（promotion/mall-article）=====
 // 攻略列表是页面主体内容，必须服务端渲染（SEO 规范 §1.2）。分类树与导航菜单共用同一个请求
-const [{ data: categoryTree, error: categoryError, refresh: reloadCategories }, { guides, error, pending, refresh }, trips] = await Promise.all([
+const [{ data: categoryTree, error: categoryError, refresh: reloadCategories }, { guides, error, pending, refresh }, trips, cities] = await Promise.all([
 	useGuideCategories(),
 	useGuidePage(),
 	useAllTrips(),
+	useDestinations(),
 ])
 const categories = computed<GuideCategory[]>(() => flattenCategories(categoryTree.value))
 
@@ -65,7 +65,7 @@ function selectCategory(key: string) {
 }
 
 // SEO：按分类筛选的页面带上分类名；分类下还没有已发布攻略时不收录（不给搜索引擎一个空页面）
-const hero = await usePageHero(BANNER_POSITION.ARTICLES_HERO)
+const city = computed(() => cities.find(c => selectedPath.value.some(item => item.id === c.id)))
 const isFiltered = computed(() => selectedId.value > 0 && Boolean(selectedName.value))
 const groups = computed(() => groupTabs.value.map(tab => ({ key: String(tab.id), label: tab.name })))
 const topics = computed(() => childTabs.value.map(tab => ({ key: String(tab.id), label: tab.name })))
@@ -96,20 +96,34 @@ useSEO({
 </script>
 
 <template>
-	<div>
-		<IwPageIntro :label="t('iw.journal.label')" :title="t('iw.journal.title')" :accent="t('iw.journal.accent')" :lead="t('iw.journal.lead')" :photo="hero">
-			<IwButton v-if="!guides.length" :to="$path('/case')" arrow>
-				{{ t('iw.allTrips') }}
-			</IwButton>
-		</IwPageIntro>
-
-		<section v-if="guides.length || pending || error || selectedId || categoryError" class="iw-container directory" :aria-label="t('iw.journal.all')">
+	<div class="itinerary j-page">
+		<IwBreadcrumb class="j-crumbs" :items="[{ label: t('explore.tips') }]" />
+		<div class="j-top">
+			<div>
+				<h1 class="j-title">
+					{{ t('explore.guideTitle') }} <em>{{ t('explore.guideAccent') }}</em>
+				</h1>
+				<p class="j-lead">
+					{{ t('explore.guideLead') }}
+				</p>
+			</div>
+			<NuxtLink class="link" :to="$path('/destinations')">
+				{{ t('explore.allDestinations') }} <IwIcon name="right" />
+			</NuxtLink>
+		</div>
+		<section :aria-label="t('iw.journal.all')">
 			<IwNotice v-if="categoryError" kind="error" :message="t('iw.categoriesUnavailable')" @retry="reloadCategories()" />
 			<template v-else-if="categories.length">
-				<IwChoices :model-value="String(activeGroup?.id || 0)" :items="groups" :label="t('iw.journal.category')" tabs @update:model-value="selectCategory" />
-				<label v-if="topics.length > 6" class="topics topic-select iw-field">
+				<nav class="j-chips" :aria-label="t('iw.journal.category')">
+					<NuxtLink
+						v-for="group in groups" :key="group.key" :aria-current="String(activeGroup?.id || 0) === group.key ? 'page' : undefined"
+						:to="{ path: route.path, query: group.key === '0' ? {} : { categoryId: group.key }, hash: route.hash }"
+					>
+						{{ group.label }}
+					</NuxtLink>
+				</nav>
+				<label v-if="topics.length > 6" class="topics iw-field">
 					{{ t('iw.journal.topic') }}
-					<!-- 首次访问带分类的链接时，SSR 的选中状态必须在 option 上。 -->
 					<select class="iw-input" @change="selectCategory(($event.target as HTMLSelectElement).value)">
 						<option v-for="topic in topics" :key="topic.key" :value="topic.key" :selected="topic.key === String(selectedId)">
 							{{ topic.label }}
@@ -122,42 +136,33 @@ useSEO({
 				{{ t('iw.journal.loading') }}
 			</p>
 			<IwNotice v-else-if="error" kind="error" :message="t('iw.member.unable')" @retry="refresh()" />
-			<template v-else-if="visibleGuides.length">
-				<header>
-					<h2 class="iw-heading">
-						{{ selectedName || t('iw.journal.all') }}
-					</h2>
-					<span role="status">{{ visibleGuides.length === 1 ? t('iw.journal.one') : t('tour.guideList.countLabel', { n: visibleGuides.length }) }}</span>
-				</header>
-				<div class="iw-grid-cards">
-					<GuideCard v-for="item in visibleGuides" :key="item.id" :item="item" />
-				</div>
-			</template>
-			<IwNotice v-else-if="!categoryError" class="empty" :message="t('iw.journal.noMatch')">
-				<IwButton variant="link" arrow @click="selectCategory('0')">
+			<div v-else-if="visibleGuides.length" class="j-card-grid" :class="{ 'j-single': visibleGuides.length === 1, 'j-pair': visibleGuides.length === 2 }">
+				<IwGuideTile v-for="item in visibleGuides" :key="item.id" :guide="item" />
+			</div>
+			<IwNotice v-else-if="!categoryError" :message="t('iw.journal.noMatch')">
+				<IwButton v-if="selectedId" variant="link" arrow @click="selectCategory('0')">
 					{{ t('iw.journal.all') }}
 				</IwButton>
 			</IwNotice>
 		</section>
-
-		<IwSection v-if="relatedTrips.length" tone="mist" :title="t('iw.ideas')" :intro="t('iw.ideasIntro')" :action="t('iw.allTrips')" :to="isFiltered ? $path({ path: '/case', query: { categoryId: String(selectedId) } }) : $path('/case')">
-			<IwRail :label="t('iw.ideas')">
-				<TripCard v-for="trip in relatedTrips" :key="trip.id" :item="trip" />
-			</IwRail>
-		</IwSection>
-		<IwGuideCta />
+		<section v-if="isFiltered && relatedTrips.length" class="j-space">
+			<header class="j-top">
+				<h2 class="j-heading">
+					{{ t('iw.journal.relevant') }}
+				</h2>
+				<NuxtLink class="link" :to="$path({ path: '/case', query: { categoryId: String(selectedId) } })">
+					{{ t('explore.seeTrips') }} <IwIcon name="right" />
+				</NuxtLink>
+			</header>
+			<div class="j-card-grid" :class="{ 'j-single': relatedTrips.length === 1, 'j-pair': relatedTrips.length === 2 }">
+				<IwJourneyTile v-for="trip in relatedTrips" :key="trip.id" :trip="trip" :cities="cities" />
+			</div>
+		</section>
+		<IwJourneyPlan :city="city" />
 	</div>
 </template>
 
 <style scoped>
-.intro .iw-action, .topics { margin-top: var(--iw-space-6); }
-.topic-select { width: min(100%, 25rem); }
-.directory { padding-block: var(--iw-padding) var(--iw-section); }
-.directory header { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-block: var(--iw-padding); }
-.directory header span { font-size: var(--iw-small); color: var(--iw-muted); }
-.directory .iw-grid-cards { row-gap: var(--iw-space-10); }
-.empty, [role=alert] { margin-top: 24px; }
-@media (min-width: 1025px) {
-	.iw-grid-cards { --iw-cols-cards: 3; }
-}
+.topics { max-width: 100%; margin-bottom: 24px; }
+.topics select { width: min(100%, 380px); }
 </style>

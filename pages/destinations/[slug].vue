@@ -30,29 +30,76 @@ useSEO({
 </script>
 
 <template>
-	<div>
-		<IwBreadcrumb :items="breadcrumbs" />
-		<IwPageIntro :title="place.name" :lead="place.description || ''" :label="listTitle" :photo="place.picUrl" :alt="meta[place.picUrl]?.alt || place.name">
-			<div class="actions">
-				<IwButton :to="planner" arrow>{{ $t('wink.planHere') }}</IwButton>
-				<IwButton :to="`${$path('/staff')}?city=${encodeURIComponent(place.name)}`" variant="outline">{{ $t('wink.findHost') }}</IwButton>
+	<div class="itinerary j-page">
+		<IwBreadcrumb class="j-crumbs" :items="breadcrumbs" />
+		<section class="j-city-hero">
+			<div class="j-visual">
+				<TripPhoto v-if="place.picUrl" eager :src="place.picUrl" :alt="meta[place.picUrl]?.alt || place.name" sizes="90vw" />
 			</div>
-		</IwPageIntro>
-		<IwSection v-if="picks.trips.length" :title="$t('iw.ideas')" :action="$t('iw.allTrips')" :to="`${$path('/case')}?categoryId=${place.id}`">
-			<IwRail :label="$t('iw.ideas')">
-				<TripCard v-for="trip in picks.trips" :key="trip.id" :item="trip" />
-			</IwRail>
-		</IwSection>
-		<IwTravelStories :items="picks.stories" />
-		<IwLocalHighlights :provider-ids="picks.providerIds" :moment-ids="picks.momentIds" :destination-id="place.id" />
-		<IwSection v-if="picks.guides.length" :title="$t('tour.guide.heading')" :to="$path('/articles')" :action="$t('tour.guide.viewAll')" tone="sand">
-			<IwRail :label="$t('tour.guide.heading')">
-				<GuideCard v-for="guide in picks.guides" :key="guide.id" :item="guide" />
-			</IwRail>
-		</IwSection>
+			<div>
+				<div class="j-label">
+					{{ $t('explore.destinations') }}
+				</div>
+				<h1 class="j-title">
+					{{ place.name }}
+				</h1>
+				<p v-if="place.description" class="j-lead">
+					{{ place.description }}
+				</p>
+				<div class="j-actions actions">
+					<NuxtLink :to="`${$path('/case')}?categoryId=${place.id}`" class="btn light">
+						{{ $t('explore.explore') }} <IwIcon name="right" />
+					</NuxtLink>
+					<NuxtLink :to="planner" class="link">
+						{{ $t('explore.planVisit') }} <IwIcon name="right" />
+					</NuxtLink>
+				</div>
+			</div>
+		</section>
+		<section v-if="picks.trips.length" class="j-space">
+			<header class="j-top">
+				<h2 class="j-heading">
+					{{ $t('explore.ways') }} <em>{{ place.name }}</em>
+				</h2>
+				<NuxtLink :to="$path('/case')" class="link">
+					{{ $t('wink.home.allTrips') }} <IwIcon name="right" />
+				</NuxtLink>
+			</header>
+			<div class="j-card-grid" :class="{ 'j-single': picks.trips.length === 1, 'j-pair': [2, 4].includes(picks.trips.length) }">
+				<IwJourneyTile v-for="trip in picks.trips" :key="trip.id" :trip="trip" :cities="data || []" />
+			</div>
+		</section>
+		<section v-if="picks.guides[0]" class="j-feature j-space">
+			<div class="j-visual">
+				<TripPhoto v-if="picks.guides[0].picUrl" :src="picks.guides[0].picUrl" :alt="picks.guides[0].title" />
+			</div>
+			<div>
+				<div class="j-label">
+					{{ $t('explore.before') }}
+				</div>
+				<h2 class="j-heading">
+					{{ picks.guides[0].title }}
+				</h2>
+				<p>{{ picks.guides[0].introduction }}</p>
+				<NuxtLink :to="$path(`/articles/${picks.guides[0].id}`)" class="link">
+					{{ $t('explore.readGuide') }} <IwIcon name="right" />
+				</NuxtLink>
+			</div>
+		</section>
+		<IwTravelStories class="related-stories" :items="picks.stories.slice(0, 2)" embedded />
+		<section class="j-plan j-space">
+			<div>
+				<h2 class="j-heading">
+					{{ $t('explore.through') }} <em>{{ $t('wink.home.eyes') }}</em>
+				</h2>
+				<p>{{ $t('explore.cityNotes', { city: place.name }) }}</p>
+			</div>
+			<NuxtLink v-if="picks.momentIds.length" class="btn" :to="`${$path('/stories')}?city=${place.id}`">
+				{{ $t('explore.local') }} <IwIcon name="right" />
+			</NuxtLink>
+			<NuxtLink v-else class="btn" :to="`${$path('/staff')}?city=${encodeURIComponent(place.name)}`">
+				{{ $t('wink.findHost') }} <IwIcon name="right" />
+			</NuxtLink>
+		</section>
 	</div>
 </template>
-
-<style scoped>
-.actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
-</style>

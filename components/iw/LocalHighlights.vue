@@ -1,79 +1,116 @@
 <script setup lang="ts">
+import type { GuideSummary } from '~/composables/useGuideApi'
+
 defineOptions({ name: 'IwLocalHighlights' })
-const props = defineProps<{ momentIds: number[], providerIds: number[], destinationId?: number }>()
+const props = defineProps<{ momentIds: number[], providerIds: number[], guides: GuideSummary[] }>()
 const [updates, staff, places] = await Promise.all([
-	useTravelUpdates(props.momentIds, props.destinationId),
+	useTravelUpdates(props.momentIds),
 	useFeaturedHosts(props.providerIds),
 	useDestinations(),
 	useGuideCategories(),
+	useAllTrips(),
 ])
 const names = new Map(places.map(place => [place.id, place.name]))
+const guides = props.guides.slice(0, 3)
 </script>
 
 <template>
-	<div>
-		<IwSection
-			v-if="updates.length" :title="$t(destinationId ? 'wink.localNotes' : 'wink.home.notes')"
-			:accent="destinationId ? '' : $t('wink.home.eyes')" tone="mist"
-		>
-			<IwRail :label="$t('wink.localNotes')" :class="{ notes: !destinationId }">
-				<NuxtLink
-					v-for="post in updates" :key="post.id" class="post"
-					:to="`${$path(`/staff/${post.providerId}`)}?moment=${post.id}#moment-${post.id}`"
-				>
-					<TripPhoto v-if="post.images[0]" :src="post.images[0]" :alt="names.get(post.destinationId) || post.author" />
-					<div>
-						<h3 class="iw-label">
-							<IwIcon name="pin" /> {{ names.get(post.destinationId) }}
-						</h3>
-						<p>{{ post.text }}</p>
-						<span class="iw-link">{{ post.author || $t('iw.profile') }} <IwIcon name="right" /></span>
+	<section v-if="updates.length || guides.length" class="stories">
+		<div class="iw-container">
+			<header class="section-title">
+				<div>
+					<h2 class="iw-heading">
+						{{ $t('wink.home.notes') }} <span class="iw-heading__accent">{{ $t('wink.home.eyes') }}</span>
+					</h2>
+					<p>{{ $t(updates.length ? 'explore.notesIntro' : 'explore.guideIntro') }}</p>
+				</div>
+				<IwButton variant="link" :to="$path(updates.length ? '/stories' : '/articles')" arrow>
+					{{ $t(updates.length ? 'explore.moreStories' : 'explore.tips') }}
+				</IwButton>
+			</header>
+			<div v-if="updates.length" class="story-grid">
+				<article v-for="post in updates" :key="post.id" class="post">
+					<div class="iw-photo">
+						<TripPhoto v-if="post.images[0]" :src="post.images[0]" :alt="names.get(post.destinationId) || post.author" />
 					</div>
-				</NuxtLink>
-			</IwRail>
-		</IwSection>
-		<IwSection
-			:class="{ 'host-section': !destinationId, 'adjacent': !destinationId && !updates.length }"
-			:title="$t(destinationId ? 'iw.staff' : 'wink.home.choose')" :accent="destinationId ? '' : $t('wink.home.localHost')"
-			:intro="$t('iw.staffIntro')" :to="$path('/staff')" :action="$t(destinationId ? 'wink.findHost' : 'wink.home.browseHosts')"
-		>
-			<IwRail v-if="staff.length" :label="$t('iw.staff')">
-				<IwStaffCard v-for="member in staff" :key="member.id" :item="member" />
-			</IwRail>
-			<div class="actions">
-				<span v-if="!destinationId"><IwIcon name="chat" /> {{ $t('wink.home.help') }}</span>
-				<IwButton
-					:to="destinationId ? `${$path('/companion')}?destinationId=${destinationId}#cp-form` : $path('/companion')"
-					:variant="destinationId ? 'solid' : 'link'" arrow
-				>
-					{{ $t('wink.match') }}
-				</IwButton>
-				<IwButton variant="link" :to="$path('/staff/apply')" arrow>
-					{{ $t('wink.apply') }}
-				</IwButton>
+					<h3 class="iw-title">
+						<NuxtLink :to="$path(`/stories/${post.id}`)">
+							{{ names.get(post.destinationId) || post.author }}
+						</NuxtLink>
+					</h3>
+					<p class="excerpt">
+						{{ post.text }}
+					</p>
+					<div class="story-end">
+						<NuxtLink class="byline" :to="$path(`/staff/${post.providerId}`)">
+							<IwIcon name="person" /><span>{{ post.author }}<small>{{ names.get(post.destinationId) }}</small></span>
+						</NuxtLink>
+						<NuxtLink class="reactions" :aria-label="$t('explore.local')" :to="$path(`/stories/${post.id}`)">
+							<IwIcon name="heart" /> {{ post.likes }} <IwIcon name="chat" /> {{ post.commentCount }}
+						</NuxtLink>
+					</div>
+				</article>
 			</div>
-		</IwSection>
-	</div>
+			<div v-else class="story-grid">
+				<article v-for="guide in guides" :key="guide.id" class="post">
+					<div class="iw-photo">
+						<TripPhoto v-if="guide.picUrl" :src="guide.picUrl" :alt="guide.title" sizes="(max-width: 720px) 94vw, 31vw" />
+					</div>
+					<h3 class="iw-title">
+						<NuxtLink :to="$path(`/articles/${guide.id}`)">
+							{{ guide.title }}
+						</NuxtLink>
+					</h3>
+					<p class="excerpt">
+						{{ guide.introduction }}
+					</p>
+					<div class="story-end">
+						<span class="byline"><IwIcon name="map" /><span>{{ guide.author || $t('explore.tips') }}<small>{{ guide.categoryName || guide.date }}</small></span></span>
+						<IwIcon name="out" />
+					</div>
+				</article>
+			</div>
+		</div>
+	</section>
+	<section class="hosts host-section iw-container">
+		<header class="section-title">
+			<div>
+				<h2 class="iw-heading">
+					{{ $t('explore.choose') }} <span class="iw-heading__accent">{{ $t('explore.yourHost') }}</span>
+				</h2>
+				<p>{{ $t('explore.hostsIntro') }}</p>
+			</div>
+			<IwButton :to="$path('/staff')" variant="link" arrow>
+				{{ $t('wink.home.browseHosts') }}
+			</IwButton>
+		</header>
+		<div class="iw-grid-cards">
+			<article v-for="member in staff" :key="member.id" class="host staff-card">
+				<IwPortrait :item="member" bare />
+				<div class="host-name">
+					<h3 class="iw-title">
+						{{ member.name }} <IwIcon name="shield" />
+					</h3>
+					<span v-if="member.baseLocation"><IwIcon name="pin" /> {{ member.baseLocation }}</span>
+				</div>
+				<p>{{ member.specialties.slice(0, 2).join(' · ') || member.role }}</p>
+				<p class="languages">
+					{{ member.languages.join(', ') }}
+				</p>
+				<IwButton :to="$path(`/staff/${member.id}`)" variant="link" arrow>
+					{{ $t('iw.profile') }}
+				</IwButton>
+			</article>
+		</div>
+		<div class="host-help actions">
+			<p>
+				<IwIcon name="chat" /> {{ $t('wink.home.help') }} <IwButton :to="$path('/companion')" variant="link" arrow>
+					{{ $t('explore.suggest') }}
+				</IwButton>
+			</p>
+			<IwButton variant="link" :to="$path('/staff/apply')">
+				{{ $t('explore.join') }} <IwIcon name="out" />
+			</IwButton>
+		</div>
+	</section>
 </template>
-
-<style scoped>
-.post { display: flex; flex-direction: column; border-radius: var(--iw-r-card); background: var(--iw-paper); overflow: hidden; }
-.post img { width: 100%; aspect-ratio: 4/3; object-fit: cover; height: auto; }
-.post > div { padding: 22px; flex: 1; display: flex; flex-direction: column; align-items: start; }
-.post p { margin: 14px 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
-.post .iw-link { margin-top: auto; }
-.actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 26px; margin-top: 24px; }
-.host-section.adjacent { padding-top: 0; }
-.host-section .actions { gap: 4px 14px; padding: 10px 22px; background: var(--iw-mist); border-radius: var(--iw-r-card); }
-.host-section .actions span { display: flex; align-items: center; gap: 10px; font-size: var(--iw-small); }
-.host-section .actions span svg { color: var(--iw-brand); }
-.host-section .actions a:last-child { margin-left: auto; }
-@media (min-width: 721px) {
-	.notes :deep(.track) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-	.notes .post img { aspect-ratio: 1.65; }
-}
-@media (max-width: 720px) {
-	.host-section .actions { padding: 16px 18px 10px; flex-direction: column; align-items: start; }
-	.host-section .actions a:last-child { margin-left: 0; border-top: 1px solid var(--iw-border); width: 100%; justify-content: start; }
-}
-</style>

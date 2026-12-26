@@ -3,14 +3,6 @@ defineOptions({ name: 'AppTourCustom' })
 const { t } = useI18n()
 const consult = useTripConsultation()
 const { gtag } = useGtag()
-const tripTypes = computed(() => ([
-	{ key: 'business', icon: 'case' },
-	{ key: 'family', icon: 'family' },
-	{ key: 'culture', icon: 'culture' },
-	{ key: 'themed', icon: 'camera' },
-] as const).filter(item => t(`iw.${item.key}`)))
-const benefits = computed(() => [1, 2, 3].map(i => t(`iw.planPoint${i}`)).filter(Boolean))
-const selected = ref('')
 const initial = { name: '', contact: '', destination: '', people: '', requirement: '' }
 const form = reactive({ ...initial })
 const submitting = ref(false)
@@ -40,13 +32,11 @@ async function submit(event: Event) {
 			email: form.contact.trim(),
 			destination: form.destination.trim() || undefined,
 			travelerCount: form.people ? Number(form.people) : undefined,
-			tripType: selected.value ? t(`iw.${selected.value}`) : undefined,
 			message: form.requirement.trim() || undefined,
 		})
 		gtag('event', 'generate_lead', { source: 'home-consultation' })
 		tried.value = false
 		Object.assign(form, initial)
-		selected.value = ''
 		sent.value = true
 	}
 	catch {
@@ -59,76 +49,48 @@ async function submit(event: Event) {
 </script>
 
 <template>
-	<div>
-		<section id="consult" class="iw-section planning">
-			<div class="iw-container iw-grid split">
-				<div class="intro">
-					<p class="iw-label">
-						{{ $t('iw.tours.label') }}
-					</p>
-					<h2 class="iw-heading">
-						{{ $t('wink.home.plan') }} <span class="iw-heading__accent">{{ $t('wink.home.trip') }}</span>
-					</h2>
-					<p>{{ $t('iw.planIntro') }}</p>
-					<ul v-if="benefits.length">
-						<li v-for="(benefit, index) in benefits" :key="index">
-							<span aria-hidden="true">{{ String(index + 1).padStart(2, '0') }}</span> {{ benefit }}
-						</li>
-					</ul>
-					<IwOptions v-if="tripTypes.length" v-model="selected" optional :items="tripTypes" :label="$t('iw.plan')" />
-				</div>
-				<form class="iw-panel" novalidate @submit.prevent="submit">
-					<h3 class="iw-title">
-						{{ $t('iw.formTitle') }}
-					</h3>
-					<p>{{ $t('iw.formLead') }}</p>
-					<div class="fields">
-						<IwInput v-model="form.name" name="name" required autocomplete="name" :label="$t('iw.name')" :placeholder="$t('iw.yourName')" :error="tried ? errors.name : ''" />
-						<IwInput v-model="form.contact" name="email" type="email" required autocomplete="email" :label="$t('iw.email')" :placeholder="$t('iw.emailHint')" :error="tried ? errors.email : ''" />
-						<IwInput v-model="form.destination" name="destination" :label="$t('iw.destination')" :placeholder="$t('iw.where')" />
-						<IwInput v-model="form.people" name="people" inputmode="numeric" maxlength="6" :label="$t('iw.count')" :placeholder="$t('iw.countHint')" :error="tried ? errors.people : ''" />
-						<IwInput v-model="form.requirement" name="requirement" type="textarea" wide :label="$t('iw.request')" :placeholder="$t('iw.requestHint')" />
-					</div>
-					<button v-if="selected" class="iw-link" type="button" @click="selected = ''">
-						{{ $t(`iw.${selected}`) }} <IwIcon name="close" />
-					</button>
-					<p v-if="failed" class="iw-error" role="alert">
-						{{ $t('iw.failed') }}
-					</p>
-					<IwButton type="submit" :loading="submitting" arrow>
-						{{ $t('iw.submit') }}
-					</IwButton>
-					<IwPrivacyNote />
-				</form>
-				<IwDialog v-model="sent" :title="$t('iw.sent')">
-					<p>{{ $t('Submitted successfully, a planner will contact you soon!') }}</p>
-				</IwDialog>
+	<section id="consult" class="plan planning">
+		<div class="iw-container iw-grid">
+			<div class="intro">
+				<p class="iw-label">
+					{{ $t('explore.private') }}
+				</p>
+				<h2 class="iw-heading">
+					{{ $t('wink.home.plan') }} <span class="iw-heading__accent">{{ $t('wink.home.trip') }}</span>
+				</h2>
+				<p class="iw-lead">
+					{{ $t('explore.lead') }}
+				</p>
+				<ol class="steps">
+					<li v-for="i in 3" :key="i">
+						<span>0{{ i }}</span>
+						<div><h3>{{ $t(`explore.step${i}`) }}</h3><p>{{ $t(`explore.note${i}`) }}</p></div>
+					</li>
+				</ol>
 			</div>
-		</section>
-	</div>
+			<form class="iw-panel contact" novalidate @submit.prevent="submit">
+				<h3 class="iw-title">
+					{{ $t('explore.form') }}
+				</h3>
+				<p>{{ $t('explore.required') }}</p>
+				<div class="fields">
+					<IwInput v-model="form.name" name="name" required autocomplete="name" :label="$t('iw.name')" :placeholder="$t('iw.yourName')" :error="tried ? errors.name : ''" />
+					<IwInput v-model="form.contact" name="email" type="email" required autocomplete="email" :label="$t('iw.email')" :placeholder="$t('iw.emailHint')" :error="tried ? errors.email : ''" />
+					<IwInput v-model="form.destination" name="destination" :label="$t('iw.destination')" :placeholder="$t('iw.where')" />
+					<IwInput v-model="form.people" name="people" inputmode="numeric" maxlength="6" :label="$t('explore.travellers')" :placeholder="$t('iw.countHint')" :error="tried ? errors.people : ''" />
+					<IwInput v-model="form.requirement" name="requirement" type="textarea" rows="3" maxlength="1500" wide :label="$t('iw.request')" :placeholder="$t('explore.hint')" />
+				</div>
+				<p v-if="failed" class="iw-error" role="alert">
+					{{ $t('iw.failed') }}
+				</p>
+				<IwButton type="submit" :loading="submitting" arrow>
+					{{ $t('explore.submit') }}
+				</IwButton>
+				<IwPrivacyNote />
+			</form>
+			<IwDialog v-model="sent" :title="$t('iw.sent')">
+				<p>{{ $t('Submitted successfully, a planner will contact you soon!') }}</p>
+			</IwDialog>
+		</div>
+	</section>
 </template>
-
-<style scoped>
-.planning { scroll-margin-top: var(--iw-bar); background: var(--iw-sand); padding-block: calc(var(--iw-section) * .8); }
-.split { align-items: center; }
-.split > * { grid-column: span 6; }
-.intro { padding-right: 7%; }
-.iw-label { margin-bottom: 14px; }
-.intro > p:not(.iw-label) { margin: 12px 0; max-width: 50ch; }
-ul { display: grid; gap: 9px; margin: 24px 0; padding: 0; }
-li { display: flex; gap: 10px; align-items: center; font-size: .9375rem; }
-li span { color: var(--iw-brand); font-weight: var(--iw-bold); font-variant-numeric: tabular-nums; }
-form .iw-title { font-size: clamp(1.5rem, 2vw, 2rem); }
-form p { font-size: var(--iw-small); margin: 7px 0 22px; }
-.fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 15px; }
-form .iw-action { width: 100%; margin-top: 20px; }
-small { display: block; margin-top: 12px; text-align: center; color: var(--iw-muted); font-size: var(--iw-caption); }
-@media (max-width: 1024px) {
-	.intro { padding: 0; }
-	.fields { grid-template-columns: 100%; }
-}
-@media (max-width: 720px) {
-	.split { row-gap: 28px; }
-	.split > * { grid-column: 1/-1; }
-}
-</style>

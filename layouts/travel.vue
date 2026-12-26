@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import IwTravelFooter from '~/components/iw/TravelFooter.vue'
+
 defineOptions({
 	name: 'TravelLayout',
 })
@@ -16,7 +18,7 @@ defineOptions({
 		<main id="travel-main" tabindex="-1" class="app-container__main">
 			<slot></slot>
 		</main>
-		<AppFooter />
+		<IwTravelFooter />
 		<AppChat />
 	</div>
 </template>
@@ -48,3 +50,5 @@ defineOptions({
 	width: 100%;
 }
 </style>
+
+<style lang="scss" src="~/assets/css/iswink/itinerary.scss"></style>

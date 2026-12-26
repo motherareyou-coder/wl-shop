@@ -2,7 +2,7 @@
 import type { MomentVO } from '~/composables/useMomentApi'
 
 defineOptions({ name: 'IwMoments' })
-const props = defineProps<{ id: number, userId: number, name: string }>()
+const props = defineProps<{ id: number, userId: number, name: string, city?: string, post?: MomentVO }>()
 const id = props.id
 const route = useRoute()
 const destinations = await useDestinations()
@@ -17,7 +17,7 @@ const { pageByUser, commentPage, comment: commentApi, like: likeApi, unlike: unl
 const router = useRouter()
 
 // 远端动态 + 远端评论（momentId → 评论列表）
-const remoteMoments = ref<MomentVO[]>([])
+const remoteMoments = ref<MomentVO[]>(props.post ? [{ ...props.post }] : [])
 const loading = ref(false)
 const failed = ref(false)
 const notify = useSiteFeedback()
@@ -37,6 +37,10 @@ async function loadComments(momentId: number) {
 }
 
 async function loadMoments() {
+	if (props.post) {
+		await loadComments(props.post.id)
+		return
+	}
 	if (!props.userId)
 		return // 接口数据未就绪（无 userId）
 	loading.value = true
@@ -257,9 +261,15 @@ onBeforeUnmount(resetPublish)
 </script>
 
 <template>
-	<IwSection v-if="isOwner || loading || failed || remoteMoments.length" :title="$t('iw.people.updates', { name })" tone="mist">
+	<section v-if="isOwner || loading || failed || remoteMoments.length" class="local-feed" :class="{ discussion: post }">
+		<header v-if="!post" class="lo-heading">
+			<h2>{{ city || name }} <em>{{ $t('explore.eyes') }}</em></h2>
+			<NuxtLink class="link" :to="$path('/stories')">
+				{{ $t('explore.allNotes') }} <IwIcon name="right" />
+			</NuxtLink>
+		</header>
 		<div class="posts">
-			<form v-if="isOwner" class="iw-panel" @submit.prevent="publishMoment">
+			<form v-if="!post && isOwner" class="iw-panel" @submit.prevent="publishMoment">
 				<label v-if="destinations.length" class="iw-field">
 					{{ $t('wink.postPlace') }}
 					<select v-model="postPlace" class="iw-input">
@@ -290,21 +300,23 @@ onBeforeUnmount(resetPublish)
 				{{ $t('iw.loadingPosts') }}
 			</p>
 			<IwNotice v-if="failed" kind="error" :message="$t('iw.member.unable')" @retry="loadMoments" />
-			<article v-for="m in remoteMoments" :id="`moment-${m.id}`" :key="m.id" class="iw-panel">
-				<small>{{ m.date }}</small>
-				<p>{{ m.text }}</p>
-				<div v-if="m.images.length" class="photos">
-					<el-image
-						v-for="(img, i) in m.images.slice(0, 4)" :key="i" :src="img" :preview-src-list="m.images" :initial-index="i"
-						:alt="$t('iw.people.photo', { n: i + 1, name })" fit="cover" lazy
-					/>
-				</div>
+			<article v-for="m in remoteMoments" :id="`moment-${m.id}`" :key="m.id" :class="{ 'iw-panel': !post }">
+				<template v-if="!post">
+					<small>{{ m.date }}</small>
+					<p>{{ m.text }}</p>
+					<div v-if="m.images.length" class="photos">
+						<el-image
+							v-for="(img, i) in m.images.slice(0, 4)" :key="i" :src="img" :preview-src-list="m.images" :initial-index="i"
+							:alt="$t('iw.people.photo', { n: i + 1, name })" fit="cover" lazy
+						/>
+					</div>
+				</template>
 				<div class="row">
 					<button class="iw-choice" type="button" :aria-label="$t('iw.people.like')" :aria-pressed="m.hasLiked" :disabled="likeBusy.has(m.id)" @click="toggleLike(m.id)">
 						<IwIcon name="heart" /> {{ m.likes }}
 					</button>
 					<span><IwIcon name="chat" /> {{ $t('iw.people.comments') }} ({{ m.commentCount }})</span>
-					<IwButton v-if="isOwner" variant="link" @click="selectedMoment = m.id; confirmOpen = true">
+					<IwButton v-if="!post && isOwner" variant="link" @click="selectedMoment = m.id; confirmOpen = true">
 						{{ $t('travel.moments.delete') }}
 					</IwButton>
 				</div>
@@ -325,7 +337,8 @@ onBeforeUnmount(resetPublish)
 					</IwButton>
 				</form>
 				<form class="row" @submit.prevent="submitComment(m.id)">
-					<input v-model="commentInputs[m.id]" class="iw-input" :aria-label="$t('travel.moments.placeholder')" :placeholder="$t('travel.moments.placeholder')">
+					<textarea v-if="post" v-model="commentInputs[m.id]" class="iw-input" rows="3" maxlength="500" :aria-label="$t('travel.moments.placeholder')" :placeholder="$t('travel.moments.placeholder')"></textarea>
+					<input v-else v-model="commentInputs[m.id]" class="iw-input" :aria-label="$t('travel.moments.placeholder')" :placeholder="$t('travel.moments.placeholder')">
 					<IwButton type="submit" :disabled="!commentInputs[m.id]?.trim()" :loading="commentBusy.has(m.id)">
 						{{ $t('travel.moments.post') }}
 					</IwButton>
@@ -333,10 +346,16 @@ onBeforeUnmount(resetPublish)
 			</article>
 		</div>
 		<IwShopConfirm v-if="isOwner" v-model="confirmOpen" :title="msgDeleteConfirm" :label="$t('travel.moments.delete')" :action="deleteMoment" />
-	</IwSection>
+	</section>
 </template>
 
 <style scoped>
+.local-feed { margin-top: var(--lo-space); }
+.local-feed.discussion { display: block; margin: 0; padding: 0; border: 0; }
+.discussion .comment { display: grid; gap: 4px; margin-bottom: 14px; font-size: var(--iw-body); }
+.discussion .comment strong { color: var(--iw-ink); }
+.discussion article > .row:first-child { margin-top: 0; }
+.discussion textarea { flex-basis: 100%; resize: vertical; }
 .posts { display: grid; gap: var(--iw-gutter); max-width: 780px; margin-inline: auto; overflow-wrap: anywhere; }
 .iw-panel { min-width: 0; }
 .row { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
