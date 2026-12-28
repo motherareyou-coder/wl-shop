@@ -1,0 +1,14 @@
+{
+  "step": "O1-explore",
+  "base": "http://10.10.10.37:48080",
+  "passed": 1,
+  "failed": 0,
+  "results": [
+    {
+      "name": "exploratory: travel pre-order created, sent and visible to its member",
+      "ok": true,
+      "detail": "{\"preOrderId\":3,\"lineId\":5}",
+      "at": "2026-12-25T03:22:27.849Z"
+    }
+  ]
+}

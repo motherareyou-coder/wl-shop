@@ -1,0 +1,38 @@
+{
+  "step": "O03-group-fix",
+  "base": "http://10.10.10.37:48080",
+  "passed": 5,
+  "failed": 0,
+  "results": [
+    {
+      "name": "the wallet channel group for travel exists (platform wallet, created in the first attempt)",
+      "ok": true,
+      "detail": "{\"id\":44,\"platform\":\"wallet\",\"appId\":null,\"status\":0}",
+      "at": "2026-12-25T03:30:00.803Z"
+    },
+    {
+      "name": "bind the channel group to the travel app with update-by-pay-app",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\"}",
+      "at": "2026-12-25T03:30:00.991Z"
+    },
+    {
+      "name": "the stray wallet channel is moved into the travel wallet group",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\",\"channelId\":\"51\"}",
+      "at": "2026-12-25T03:30:01.277Z"
+    },
+    {
+      "name": "the travel app offers exactly the wallet channel",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\",\"channels\":[\"wallet\"]}",
+      "at": "2026-12-25T03:30:01.282Z"
+    },
+    {
+      "name": "the mall app still offers its own channels (mock, paypal, wallet, cryptocurrencies)",
+      "ok": true,
+      "detail": "{\"mallChannels\":[\"wallet\",\"mock\",\"paypal\",\"cryptocurrencies\"]}",
+      "at": "2026-12-25T03:30:01.293Z"
+    }
+  ]
+}

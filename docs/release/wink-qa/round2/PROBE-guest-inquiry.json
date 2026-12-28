@@ -1,0 +1,14 @@
+{
+  "step": "PROBE-guest-inquiry",
+  "base": "http://10.10.10.37:48080",
+  "passed": 1,
+  "failed": 0,
+  "results": [
+    {
+      "name": "guest submits a formal inquiry with an unregistered email",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\",\"inquiryRows\":\"1\",\"memberRows\":\"0\"}",
+      "at": "2026-12-25T03:15:42.834Z"
+    }
+  ]
+}

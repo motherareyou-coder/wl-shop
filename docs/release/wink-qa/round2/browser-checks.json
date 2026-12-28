@@ -1,0 +1,92 @@
+{
+  "base": "http://127.0.0.1:3100",
+  "passed": 14,
+  "failed": 3,
+  "results": [
+    {
+      "name": "home page renders with server-side content",
+      "ok": false,
+      "detail": "h1 count 1"
+    },
+    {
+      "name": "guest submits the home consultation form in the browser",
+      "ok": true,
+      "detail": "request code 0, rows 0 -> 1"
+    },
+    {
+      "name": "the form shows a success state after submission",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no horizontal overflow on the home page (1440)",
+      "ok": true,
+      "detail": "overflow 0px"
+    },
+    {
+      "name": "member A signs in through the login page",
+      "ok": true,
+      "detail": "url http://127.0.0.1:3100/en"
+    },
+    {
+      "name": "my-travel page opens for the signed-in member",
+      "ok": false,
+      "detail": "no QA marker in text"
+    },
+    {
+      "name": "my-travel has no horizontal overflow (1440)",
+      "ok": true,
+      "detail": "overflow 0px"
+    },
+    {
+      "name": "my-travel has no horizontal overflow (390)",
+      "ok": true,
+      "detail": "overflow 0px"
+    },
+    {
+      "name": "my-travel page has no script errors",
+      "ok": true,
+      "detail": "[('console-error', 'Failed to load resource: net::ERR_CONNECTION_CLOSED'), ('console-warning', \"Timer '[nuxt-app] link:prefetch' already exists\"), ('console-warning', \"Timer '[nuxt-app] link:prefetch' already exists\")]"
+    },
+    {
+      "name": "payment page of a paid companion quote opens",
+      "ok": true,
+      "detail": "url http://127.0.0.1:3100/en/user/payment/11"
+    },
+    {
+      "name": "payment page has no script errors",
+      "ok": true,
+      "detail": "[('console-error', 'Failed to load resource: net::ERR_CONNECTION_CLOSED'), ('console-warning', \"Timer '[nuxt-app] link:prefetch' already exists\"), ('console-warning', \"Timer '[nuxt-app] link:prefetch' already exists\")]"
+    },
+    {
+      "name": "public page of the approved QA host shows the host",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "companion listing shows the approved QA host",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Beijing destination page opens with the QA host among the local companions",
+      "ok": false,
+      "detail": ""
+    },
+    {
+      "name": "public pages have no script errors",
+      "ok": true,
+      "detail": "[('console-error', 'Failed to load resource: net::ERR_CONNECTION_CLOSED'), ('console-error', 'Failed to load resource: net::ERR_CONNECTION_CLOSED'), ('console-error', 'Failed to load resource: net::ERR_CONNECTION_CLOSED')]"
+    },
+    {
+      "name": "apply page of the approved host opens without errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "apply page has no script errors",
+      "ok": true,
+      "detail": "[('console-error', 'Failed to load resource: net::ERR_CONNECTION_CLOSED'), ('console-warning', \"Timer '[nuxt-app] page:loading:start' already exists\"), ('console-warning', \"Timer '[nuxt-app] schema-org:meta' already exists\")]"
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "step": "L02-host-binding",
+  "base": "http://10.10.10.37:48080",
+  "passed": 4,
+  "failed": 0,
+  "results": [
+    {
+      "name": "L02: an approved host bound to a destination appears in that destination's data",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\",\"before\":[1,2,4],\"after\":[1,2,4,8]}",
+      "at": "2026-12-25T03:50:00.731Z"
+    },
+    {
+      "name": "L02: the host profile carries the bound destination",
+      "ok": true,
+      "detail": "{\"cities\":\"[\\\"Beijing\\\"]\"}",
+      "at": "2026-12-25T03:50:00.738Z"
+    },
+    {
+      "name": "RESTORE: withdrawing the binding removes the host from the destination again",
+      "ok": true,
+      "detail": "{\"before\":[1,2,4],\"after\":[1,2,4]}",
+      "at": "2026-12-25T03:50:00.872Z"
+    },
+    {
+      "name": "binding record left in place but withdrawn",
+      "ok": true,
+      "detail": "provider/8/1",
+      "at": "2026-12-25T03:50:01.088Z"
+    }
+  ]
+}

@@ -231,7 +231,9 @@ def check_calendar(page, date):
         page.wait_for_function("""field => {
             const a = field.closest('.mi-date-editor').getBoundingClientRect()
             const b = document.getElementById(field.getAttribute('aria-controls')).querySelector('.mi-date-picker').getBoundingClientRect()
-            return b.height > 80 && b.top >= -1 && b.bottom <= innerHeight + 1 &&
+            const day = document.getElementById(field.getAttribute('aria-controls')).querySelector('td.available').getBoundingClientRect()
+            return day.width >= 44 && day.height >= 44 && day.top >= b.top - 1 && day.bottom <= b.bottom + 1 &&
+                b.height > 80 && b.top >= -1 && b.bottom <= innerHeight + 1 &&
                 b.left >= -1 && b.right <= innerWidth + 1 && (a.bottom < b.top || b.bottom < a.top)
         }""", arg=date.element_handle(), timeout=5000)
         page.keyboard.press("Escape")
@@ -246,6 +248,24 @@ def enter_date(field, value):
     expect(field).to_have_value(value)
 
 
+def check_date_entry(page, field):
+    enter_date(field, "2000-02-29")
+    expect(field).to_have_accessible_description("Choose today or a later date.")
+    expect(page.locator(".iw-calendar:visible")).to_have_count(0)
+    field.click()
+    field.fill("2099-02-29")
+    field.press("Tab")
+    expect(field).to_have_value("")
+    expect(field).to_have_accessible_description("Enter a valid date as YYYY-MM-DD.")
+    enter_date(field, "2096-02-29")
+    expect(field).to_have_attribute("aria-invalid", "false")
+    clear = page.locator(".iw-date__clear")
+    expect(clear).to_have_accessible_name(re.compile("^Clear "))
+    clear.click()
+    expect(field).to_have_value("")
+    expect(field).to_be_focused()
+
+
 def check_custom(page, posts):
     check_layout(page, "custom", 1158, 909)
     form = page.locator(".plan-form__card")
@@ -257,6 +277,7 @@ def check_custom(page, posts):
     city, people, date, email = [fields.nth(i) for i in range(4)]
     submit = form.locator(".plan-form__submit")
     check_calendar(page, date)
+    check_date_entry(page, date)
     page.set_viewport_size({"width": 1440, "height": 900})
     submit.click()
     expect(form.locator(".is-error").first).to_be_visible()
@@ -311,6 +332,14 @@ def check_custom(page, posts):
     print("OK custom request headcount validation, retry, payload and reset", flush=True)
 
 
+def service_payload(post):
+    # The optional ID comes from this tenant's live destination directory.
+    data = dict(post)
+    if "destinationId" in data:
+        assert type(data["destinationId"]) is int and data.pop("destinationId") > 0
+    return data
+
+
 def check_service(page, posts, full):
     form = page.locator(".enquiry form")
     modes = page.locator(".f-modes a")
@@ -322,7 +351,7 @@ def check_service(page, posts, full):
     if full:
         form.locator(".options").first.locator("input").first.check()
         expect(form.locator(".options").first.locator("input:checked")).to_have_count(1)
-    city = form.locator("input[type=text]").first
+    city = form.locator("input[name=destination]")
     dates = form.locator(".iw-date input")
     expect(dates).to_have_count(2)
     start, end = dates.nth(0), dates.nth(1)
@@ -332,6 +361,7 @@ def check_service(page, posts, full):
         expect(field).to_have_js_property("required", required)
         expect(field).to_have_accessible_name(hint.removeprefix("Select ").capitalize())
         check_calendar(page, field)
+    check_date_entry(page, start)
     assert not posts
     submit = form.locator("button[type=submit]")
     if not full:
@@ -362,13 +392,13 @@ def check_service(page, posts, full):
         enter_date(end, "2099-03-01")
         submit.click()
         expect(page.locator(".success a")).to_have_attribute("href", "/en/user/my-travel?tab=escort")
-        assert posts == [{
+        assert len(posts) == 1 and service_payload(posts[0]) == {
             "sourcePage": "/en/companion", "timeSlot": 1,
             "destination": "Shanghai", "startDate": "2099-03-01", "endDate": "2099-03-01",
             "travelerCount": 1, "serviceTypes": '["Guide"]', "languageNeeds": '["English"]',
             "isOwnItinerary": True, "ownItineraryDesc": "Old town in the morning",
             "specialRequirements": "Cultural walks",
-        }], posts
+        }, posts
         return
 
     submit.click()
@@ -385,7 +415,8 @@ def check_service(page, posts, full):
     # The calendar blocks earlier days. Changing the start after picking the end can still invert the range.
     enter_date(end, "2099-02-01")
     enter_date(start, "2099-02-02")
-    form.locator("input[type=number]").fill("51")
+    expect(end).to_have_accessible_description("Choose an end date on or after your start date.")
+    form.locator("input[name=travelerCount]").fill("51")
     submit.click()
     expect(form.locator("[aria-invalid=true]")).to_have_count(2)
     assert not posts
@@ -398,7 +429,7 @@ def check_service(page, posts, full):
     days.get_by_text("5", exact=True).click()
     expect(end).to_have_value("2099-02-05")
     expect(end).to_have_attribute("aria-invalid", "false")
-    form.locator("input[type=number]").fill("2")
+    form.locator("input[name=travelerCount]").fill("2")
     form.locator("select").last.select_option(index=1)
     form.get_by_label("English", exact=True).check()
     page.set_viewport_size({"width": 390, "height": 844})
@@ -409,7 +440,7 @@ def check_service(page, posts, full):
     submit.click()
     expect(page.locator(".success a")).to_have_attribute("href", "/en/user/my-travel")
     assert len(posts) == 2 and posts[1] == posts[0]
-    assert posts[1] == {
+    assert service_payload(posts[1]) == {
         "sourcePage": "/en/full",
         "destination": "Beijing", "startDate": "2099-02-02", "endDate": "2099-02-05",
         "email": "ui-check@example.invalid", "travelerCount": 2, "budget": "Under $1,500",

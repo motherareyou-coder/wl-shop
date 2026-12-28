@@ -1,0 +1,14 @@
+{
+  "step": "L03-cleanup",
+  "base": "http://10.10.10.37:48080",
+  "passed": 1,
+  "failed": 0,
+  "results": [
+    {
+      "name": "orphaned QA reply removed",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\"}",
+      "at": "2026-12-25T03:21:55.426Z"
+    }
+  ]
+}

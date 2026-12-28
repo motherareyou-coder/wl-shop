@@ -7,6 +7,8 @@ const { t } = useI18n()
 const { date } = useBookingLabels()
 const { data, pending, error, refresh } = await useAPI<CommunicationLog[]>('travel/communication-log/list-by-pre-order', { params: { preOrderId: props.preOrderId } })
 function label(type: CommunicationLog['type']) {
+	if (!type)
+		return t('iw.member.systemLog')
 	if ([1, 2, 'AUTO_EMAIL', 'MANUAL_EMAIL'].includes(type))
 		return t('iw.member.emailLog')
 	return t([3, 'MANUAL_INPUT'].includes(type) ? 'iw.member.noteLog' : 'iw.member.systemLog')
@@ -25,8 +27,9 @@ function label(type: CommunicationLog['type']) {
 			<ol v-else>
 				<li v-for="item in data" :key="item.id" :class="{ incoming: [2, 'INCOMING'].includes(item.direction) }">
 					<p class="booking-meta">
-						{{ label(item.type) }} · {{ date(item.createTime) }}
+						{{ label(item.logType ?? item.type) }} · {{ date(item.createTime) }}
 					</p>
+					<strong v-if="item.subject">{{ item.subject }}</strong>
 					<p class="booking-copy">
 						{{ item.content }}
 					</p>

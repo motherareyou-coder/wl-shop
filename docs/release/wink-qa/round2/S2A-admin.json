@@ -1,0 +1,37 @@
+{
+  "admin": "http://127.0.0.1:5180",
+  "passed": 6,
+  "failed": 0,
+  "results": [
+    {
+      "name": "admin signs in on the local backend",
+      "ok": true,
+      "detail": "http://127.0.0.1:5180/index"
+    },
+    {
+      "name": "the trip request list opens",
+      "ok": true,
+      "detail": "rows 10"
+    },
+    {
+      "name": "unowned requests are shown with the 未认领 tag",
+      "ok": true,
+      "detail": "rows with the tag 4"
+    },
+    {
+      "name": "owned requests still show the member id",
+      "ok": true,
+      "detail": "rows with a member id 6"
+    },
+    {
+      "name": "no row shows both a tag and a member id",
+      "ok": true,
+      "detail": "0"
+    },
+    {
+      "name": "no script error on the admin list",
+      "ok": true,
+      "detail": "[]"
+    }
+  ]
+}

@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import type { GuideCategory } from '~/composables/useGuideApi'
 import { categoryWithDescendants, findCategoryPath, flattenCategories, useGuideCategories, useGuidePage } from '~/composables/useGuideApi'
-import { tripsForCategory } from '~/config/destinations'
 
 defineOptions({ name: 'GuideList' })
 definePageMeta({ layout: 'travel', title: 'Travel Guides' })
@@ -52,11 +51,11 @@ const childTabs = computed(() => {
 })
 
 // 选了一级分类时，挂在它各个子分类下的攻略一起算
+const categoryIds = computed(() => new Set(categoryWithDescendants(selectedPath.value.at(-1) || null)))
 const visibleGuides = computed(() => {
 	if (!selectedId.value)
 		return guides.value
-	const ids = new Set(categoryWithDescendants(selectedPath.value[selectedPath.value.length - 1] || null))
-	return guides.value.filter(g => ids.has(g.categoryId))
+	return guides.value.filter(g => categoryIds.value.has(g.categoryId))
 })
 
 function selectCategory(key: string) {
@@ -69,10 +68,14 @@ const city = computed(() => cities.find(c => selectedPath.value.some(item => ite
 const isFiltered = computed(() => selectedId.value > 0 && Boolean(selectedName.value))
 const groups = computed(() => groupTabs.value.map(tab => ({ key: String(tab.id), label: tab.name })))
 const topics = computed(() => childTabs.value.map(tab => ({ key: String(tab.id), label: tab.name })))
+const topicItems = computed(() => topics.value.map(topic => ({ value: topic.key, label: topic.label })))
 
 // 行程栏：选了分类时只放归属到该分类的行程（导航点进来的分类可以只有行程、没有攻略，这里不再是死胡同）；
 // trips 是 useAllTrips 返回的普通数组
-const relatedTrips = computed(() => isFiltered.value ? tripsForCategory(selectedId.value, trips, 4) : trips.slice(0, 4))
+const relatedTrips = computed(() => {
+	const relevant = trips.filter(trip => [...trip.categoryIds, ...trip.destinationIds || []].some(id => categoryIds.value.has(id)))
+	return relevant.slice(0, 4)
+})
 
 useSEO({
 	routeKey: 'articleList',
@@ -124,11 +127,7 @@ useSEO({
 				</nav>
 				<label v-if="topics.length > 6" class="topics iw-field">
 					{{ t('iw.journal.topic') }}
-					<select class="iw-input" @change="selectCategory(($event.target as HTMLSelectElement).value)">
-						<option v-for="topic in topics" :key="topic.key" :value="topic.key" :selected="topic.key === String(selectedId)">
-							{{ topic.label }}
-						</option>
-					</select>
+					<IwSelect :label="t('iw.journal.topic')" :model-value="String(selectedId)" :items="topicItems" @update:model-value="selectCategory" />
 				</label>
 				<IwChoices v-else-if="topics.length" class="topics" :model-value="String(selectedId)" :items="topics" :label="t('iw.journal.topic')" @update:model-value="selectCategory" />
 			</template>
@@ -164,5 +163,5 @@ useSEO({
 
 <style scoped>
 .topics { max-width: 100%; margin-bottom: 24px; }
-.topics select { width: min(100%, 380px); }
+.topics.iw-field { width: min(100%, 380px); }
 </style>

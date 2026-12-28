@@ -2,7 +2,15 @@
 import type { WinkDestination } from '~/composables/useTravelCatalog'
 
 defineOptions({ name: 'IwJourneyPlan' })
-defineProps<{ city?: WinkDestination, source?: string }>()
+const props = defineProps<{ city?: WinkDestination, source?: string }>()
+const customPath = $path('/custom')
+const planner = computed(() => {
+	if (props.source)
+		return props.source
+	if (!props.city)
+		return customPath
+	return `${customPath}?destinationId=${props.city.id}&destination=${encodeURIComponent(props.city.name)}#custom-form`
+})
 </script>
 
 <template>
@@ -16,7 +24,7 @@ defineProps<{ city?: WinkDestination, source?: string }>()
 			</h2>
 			<p>{{ $t('explore.tellUs') }}</p>
 		</div>
-		<NuxtLink :to="source || (city ? `${$path('/custom')}?destinationId=${city.id}&destination=${encodeURIComponent(city.name)}#custom-form` : $path('/custom'))" class="btn">
+		<NuxtLink :to="planner" class="btn">
 			{{ $t('iw.tours.action') }} <IwIcon name="right" />
 		</NuxtLink>
 	</section>

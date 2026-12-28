@@ -1,0 +1,14 @@
+PASS chromium home 8 widths, escape, typeahead, enter, free text
+PASS chromium /custom 8 widths, escape, typeahead, enter, free text
+PASS chromium /full 8 widths, escape, typeahead, enter, free text
+PASS chromium /companion 8 widths, escape, typeahead, enter, free text
+BLOCK /api/travel/consultation/create 123
+PASS chromium validation, mode switch, failure and retain
+errors []
+PASS webkit home 8 widths, escape, typeahead, enter, free text
+PASS webkit /custom 8 widths, escape, typeahead, enter, free text
+PASS webkit /full 8 widths, escape, typeahead, enter, free text
+PASS webkit /companion 8 widths, escape, typeahead, enter, free text
+BLOCK /api/travel/consultation/create 123
+PASS webkit validation, mode switch, failure and retain
+errors []

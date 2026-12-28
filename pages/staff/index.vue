@@ -25,7 +25,28 @@ const router = useRouter()
 const activeCategory = ref('all')
 const activeLanguage = ref('all')
 const searchQuery = ref('')
-const cities = computed(() => [...new Set(team.value.flatMap(person => [person.baseLocation, ...person.cities]).filter(Boolean))].sort())
+// 去掉接口标签中的空白和重复项。保留外链传入的筛选值，零结果时也能看清条件。
+function options(values: string[], current: string, fallback: string, label: string) {
+	const choices = new Map<string, string>()
+	for (const value of values) {
+		const text = typeof value === 'string' ? value.trim() : ''
+		const key = text.toLowerCase()
+		if (text && key !== fallback && !choices.has(key))
+			choices.set(key, text)
+	}
+	if (current && current !== fallback)
+		choices.set(current.toLowerCase(), current)
+	return [
+		{ value: fallback, label },
+		...Array.from(choices.values()).sort().map(value => ({ value, label: value })),
+	]
+}
+const cities = computed(() => options(
+	team.value.flatMap(person => [person.baseLocation, ...person.cities]),
+	searchQuery.value,
+	'',
+	t('explore.allCities'),
+))
 watch(() => route.query, (query) => {
 	searchQuery.value = String(query.city || '')
 	activeCategory.value = String(query.interest || 'all')
@@ -44,13 +65,13 @@ function filter() {
 }
 
 const categories = computed(() => {
-	const tags = new Set(team.value.flatMap(person => [...person.serviceTypes, ...person.specialties, ...person.skills]).filter(Boolean))
-	const items = [{ key: 'all', label: t('tour.staffList.filterAll') }, ...[...tags].sort().map(key => ({ key, label: key }))]
-	if (team.value.some(person => person.languages.length > 1))
-		items.push({ key: 'multilingual', label: t('tour.staffList.filterMultilingual') })
+	const tags = team.value.flatMap(person => [...person.serviceTypes, ...person.specialties, ...person.skills])
+	const items = options(tags, activeCategory.value, 'all', t('explore.anyInterest')).filter(item => item.value !== 'multilingual')
+	if (team.value.some(person => person.languages.length > 1) || activeCategory.value === 'multilingual')
+		items.push({ value: 'multilingual', label: t('tour.staffList.filterMultilingual') })
 	return items
 })
-const languages = computed(() => Array.from(new Set(team.value.flatMap(person => person.languages))).sort())
+const languages = computed(() => options(team.value.flatMap(person => person.languages), activeLanguage.value, 'all', t('explore.languages')))
 
 function includesTag(tags: string[] | undefined, tag: string) {
 	return (tags || []).some(t => t.trim().toLowerCase() === tag.trim().toLowerCase())
@@ -89,30 +110,18 @@ const filteredStaff = computed(() => {
 				{{ t('explore.readNotes') }} <IwIcon name="right" />
 			</NuxtLink>
 		</div>
-		<form class="lo-filters" :aria-label="t('explore.findHost')" @change="filter" @submit.prevent="filter">
+		<form class="lo-filters" :aria-label="t('explore.hosts')" @change="filter" @submit.prevent="filter">
 			<label>
 				<span>{{ t('explore.city') }}</span>
-				<select v-model="searchQuery" name="city">
-					<option value="">{{ t('explore.allCities') }}</option>
-					<option v-if="searchQuery && !cities.includes(searchQuery)" :value="searchQuery">{{ searchQuery }}</option>
-					<option v-for="city in cities" :key="city" :value="city">{{ city }}</option>
-				</select>
-				<IwIcon name="down" />
+				<IwSelect v-model="searchQuery" name="city" :label="t('explore.city')" :items="cities" />
 			</label>
 			<label>
 				<span>{{ t('explore.language') }}</span>
-				<select v-model="activeLanguage" name="lang">
-					<option value="all">{{ t('explore.languages') }}</option>
-					<option v-for="language in languages" :key="language" :value="language">{{ language }}</option>
-				</select>
-				<IwIcon name="down" />
+				<IwSelect v-model="activeLanguage" name="lang" :label="t('explore.language')" :items="languages" />
 			</label>
 			<label>
 				<span>{{ t('explore.interests') }}</span>
-				<select v-model="activeCategory" name="interest">
-					<option v-for="option in categories" :key="option.key" :value="option.key">{{ option.key === 'all' ? t('explore.anyInterest') : option.label }}</option>
-				</select>
-				<IwIcon name="down" />
+				<IwSelect v-model="activeCategory" name="interest" :label="t('explore.interests')" :items="categories" />
 			</label>
 			<NuxtLink class="lo-clear" :to="$path('/staff')">
 				{{ t('explore.clear') }}

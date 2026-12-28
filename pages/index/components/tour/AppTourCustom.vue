@@ -1,7 +1,10 @@
 <script setup lang="ts">
+import IwDestinationInput from '~/components/iw/DestinationInput.vue'
+
 defineOptions({ name: 'AppTourCustom' })
 const { t } = useI18n()
 const consult = useTripConsultation()
+const destinations = await useDestinations()
 const { gtag } = useGtag()
 const initial = { name: '', contact: '', destination: '', people: '', requirement: '' }
 const form = reactive({ ...initial })
@@ -31,6 +34,7 @@ async function submit(event: Event) {
 			name: form.name.trim(),
 			email: form.contact.trim(),
 			destination: form.destination.trim() || undefined,
+			destinationId: findDestinationId(destinations, form.destination),
 			travelerCount: form.people ? Number(form.people) : undefined,
 			message: form.requirement.trim() || undefined,
 		})
@@ -74,9 +78,9 @@ async function submit(event: Event) {
 				</h3>
 				<p>{{ $t('explore.required') }}</p>
 				<div class="fields">
-					<IwInput v-model="form.name" name="name" required autocomplete="name" :label="$t('iw.name')" :placeholder="$t('iw.yourName')" :error="tried ? errors.name : ''" />
-					<IwInput v-model="form.contact" name="email" type="email" required autocomplete="email" :label="$t('iw.email')" :placeholder="$t('iw.emailHint')" :error="tried ? errors.email : ''" />
-					<IwInput v-model="form.destination" name="destination" :label="$t('iw.destination')" :placeholder="$t('iw.where')" />
+					<IwInput v-model="form.name" name="name" maxlength="120" required autocomplete="name" :label="$t('iw.name')" :placeholder="$t('iw.yourName')" :error="tried ? errors.name : ''" />
+					<IwInput v-model="form.contact" name="email" maxlength="254" type="email" required autocomplete="email" :label="$t('iw.email')" :placeholder="$t('iw.emailHint')" :error="tried ? errors.email : ''" />
+					<IwDestinationInput v-model="form.destination" :places="destinations" :label="$t('iw.destination')" :placeholder="$t('iw.where')" />
 					<IwInput v-model="form.people" name="people" inputmode="numeric" maxlength="6" :label="$t('explore.travellers')" :placeholder="$t('iw.countHint')" :error="tried ? errors.people : ''" />
 					<IwInput v-model="form.requirement" name="requirement" type="textarea" rows="3" maxlength="1500" wide :label="$t('iw.request')" :placeholder="$t('explore.hint')" />
 				</div>

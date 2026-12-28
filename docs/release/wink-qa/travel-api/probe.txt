@@ -1,0 +1,15 @@
+hero links + Shop + FAQ PASS
+controls [' Great Wall · Beijing', ' Forbidden City · Beijing', ' Li River · Guilin', ' Pause slideshow']
+hero keyboard + click list, spend a day with a local host, or combine both.
+
+Plan my trip
+Find a local host
+Forbidden City · Beijing
+guest like → login redirects to post
+guest travel centre http://localhost:3000/en/login?redirect=/en/user/my-travel ['Welcome back.']
+guest join → sign in, keeps original path
+full + custom trip context PASS
+no story → city planner PASS
+normal tenant, live fallback, no samples PASS
+normal tenant host 3 related cities ['Explore Chengdu', 'Explore Sanya']
+image failure → destinations, hosts, enquiry still present. writes blocked ['/api/member/service-provider/add-view-count', '/api/promotion/travel-catalog/trip-browse']

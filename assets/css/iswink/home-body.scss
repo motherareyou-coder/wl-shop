@@ -115,7 +115,7 @@
 	.fields { display: grid; grid-template-columns: 1fr 1fr; margin-block: var(--iw-space-6); gap: var(--iw-space-4) var(--iw-space-5); }
 	.wide { grid-column: 1/-1; }
 	.wide .iw-input { min-height: 88px; }
-	.fields .iw-input { color: var(--iw-muted); }
+	.fields .iw-input { color: var(--iw-ink); }
 	.contact .iw-action { width: 100%; }
 	.contact small { display: block; margin-top: var(--iw-space-3); text-align: center; }
 	.help h2 { margin-bottom: var(--iw-space-6); text-wrap: balance; }

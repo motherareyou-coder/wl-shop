@@ -25,6 +25,12 @@ interface Selection {
 	momentIds: number[]
 }
 
+// 自填多城市或非目录地点时，不能沿用来源页的单城市编号。
+export function findDestinationId(places: { id: number, name: string }[], input: string) {
+	const value = input.trim().toLowerCase()
+	return value ? places.find(place => place.name.trim().toLowerCase() === value)?.id : undefined
+}
+
 export function destinationPath(item: WinkDestination) {
 	return `/destinations/${encodeURIComponent(item.slug)}`
 }
@@ -86,5 +92,21 @@ export async function useTravelUpdates(ids: number[], destinationId?: number) {
 	})
 	const list: any[] = error.value ? [] : data.value?.list || []
 	return ids.flatMap(id => list.filter(item => item.id === id && item.providerId)
-		.map(item => ({ ...mapMoment(item), author: item.userNickname, providerId: item.providerId, destinationId: item.destinationId })))
+		.map((item) => {
+			const moment = mapMoment(item)
+			// A short standalone opening line can serve as the headline for an editorial post.
+			// Keep ordinary one-paragraph posts intact, including text-only updates.
+			const heading = /^([^\r\n]{1,80})\r?\n[ \t]*\r?\n(?=\s*\S)/u.exec(moment.text)
+			return {
+				...moment,
+				title: heading?.[1].trim() || '',
+				text: heading ? moment.text.slice(heading[0].length).trimStart() : moment.text,
+				author: String(item.userNickname || ''),
+				avatar: String(item.userAvatar || ''),
+				providerId: Number(item.providerId),
+				destinationId: Number(item.destinationId),
+			}
+		}))
 }
+
+export type LocalStory = Awaited<ReturnType<typeof useTravelUpdates>>[number]

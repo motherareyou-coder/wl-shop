@@ -83,10 +83,10 @@
 .j-plan { display:flex; align-items:center; justify-content:space-between; gap:24px; background: var(--iw-mist); padding: clamp(26px,4vw,58px); border-radius: 22px; }
 .j-plan p { margin-top: 10px; }
 .j-plan .btn { flex-shrink: 0; }
-.j-filters { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)) auto; align-items:end; padding: 22px 24px 24px; gap: 18px; background: var(--iw-mist); border-radius: 18px; }
-.j-filters label { display:grid; gap:7px; min-width:0; font-size:.83rem; font-weight:620; }
-.j-filters select { font: 500 .95rem var(--iw-sans); color: var(--iw-ink); width: 100%; min-width: 0; height: 50px; border-radius: 10px; background-color: white; padding-inline: 12px; border: 1px solid var(--iw-control-border); }
-.j-filters .btn { min-height: 50px; }
+.j-filters { display: grid; grid-template-columns: 1.4fr .9fr 1fr auto; padding: 22px 24px 24px; gap: 18px; background: var(--iw-mist); border-radius: 18px; }
+.j-filters label { display:grid; grid-template-rows:auto 1fr; gap:7px; min-width:0; font-size:var(--iw-small); font-weight:var(--iw-medium); }
+.iw .itinerary .j-filters .iw-input { min-height: 50px; height: 100%; }
+.iw .itinerary .j-filters .btn { min-height: 50px; align-self: end; }
 .j-count { display: flex; align-items: center; justify-content:space-between; min-height:76px; font-weight: 620; }
 .j-empty { display:grid; gap: 14px; justify-items:center; text-align:center; padding: 54px 20px; }
 .j-empty .j-actions { justify-content:center; }
@@ -134,7 +134,6 @@
 	.j-feature,.j-detail { grid-template-columns:1fr 1fr; }
 	.j-detail > div + div { padding-block:8px; }
 	.j-filters { gap:12px; padding:16px; }
-	.j-filters select { font-size:.91rem; padding-inline:8px; }
 	.j-days summary { grid-template-columns:56px 1fr auto; }
 	.j-days p { padding-left:68px; }
 	.j-details,.j-reading { gap:24px; }
@@ -167,7 +166,6 @@
 	.j-plan { flex-direction:column; align-items:start; padding:24px; }
 	.j-filters { padding:14px; gap:12px; }
 	.j-filters .btn { padding-inline:8px; font-size:.92rem; gap:5px; }
-	.j-filters select { font-size:1rem; padding-inline:4px; }
 	.j-detail { gap:24px; }
 	.j-detail > .j-visual,.j-feature > .j-visual { min-height:0; aspect-ratio:1.48; }
 	.j-detail > div + div { padding-block:0; }
@@ -183,6 +181,11 @@
 	.j-article-top { gap:14px; margin-bottom:24px; }
 	.j-chips { gap:6px; }
 	.j-chips a { padding:0 14px; font-size:.88rem; }
+}
+@media (max-width:480px) {
+	.j-filters { grid-template-columns: .94fr 1.06fr; }
+	.j-filters label:first-child, .j-filters .btn { grid-column: 1 / -1; }
+	.iw .itinerary .j-filters .iw-input { padding-inline: 10px var(--iw-space-8); }
 }
 @media (max-width:359px) {
 	.j-filters { grid-template-columns:1fr; }
@@ -264,8 +267,8 @@
 /* Directory */
 .lo-filters {
 	display: grid;
-	grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
-	align-items: center;
+	grid-template-columns: .95fr 1.15fr 1.55fr auto;
+	align-items: start;
 	padding: 16px 24px;
 	border-radius: 18px;
 	border: 1px solid var(--iw-border);
@@ -273,23 +276,16 @@
 	box-shadow: 0 6px 20px rgb(21 47 45 / 4%);
 }
 .lo-filters label { position: relative; display: block; min-width: 0; margin-right: 22px; padding-right: 22px; border-right: 1px solid var(--iw-border); }
-.lo-filters label span { font-size: 13px; color: var(--iw-muted); }
-.lo-filters select {
-	display: block;
-	color: var(--iw-ink);
+.lo-filters label > span:first-child { font-size: var(--iw-small); color: var(--iw-muted); }
+.iw .lo-filters .iw-select .iw-input {
 	background: transparent;
-	font: 620 16px/1.4 var(--iw-sans);
-	width: 100%;
+	font-weight: var(--iw-medium);
 	border: 0;
-	margin: -24px 0 0;
-	min-height: 56px;
-	padding: 26px 26px 0 0;
-	cursor: pointer;
-	appearance: none;
-	position: relative;
+	min-height: var(--iw-target);
+	padding: 0 var(--iw-space-6) 0 0;
 }
-.lo-filters label svg { position: absolute; bottom: 5px; right: 22px; pointer-events: none; width: 19px; height: 19px; }
-.lo-clear { display: inline-flex; align-items: center; min-height: 44px; color: var(--iw-brand); font-weight: 620; font-size: 14px; }
+.lo-filters .iw-select .ic { inset-inline-end: 0; }
+.lo-clear { display: inline-flex; align-self: center; align-items: center; min-height: 44px; color: var(--iw-brand); font-weight: 620; font-size: 14px; }
 .lo-shell .lo-meta { margin: 32px 0 16px; }
 .lo-meta strong { font-size: 18px; }
 .lo-meta span { display: inline-flex; align-items: center; }
@@ -355,6 +351,7 @@
 	.lo-person:hover h2, .lo-byline:hover strong, .lo-read:hover :is(h2, h3) { color: var(--iw-brand); }
 }
 @media (max-width: 1024px) {
+	.lo-filters label { margin-right: var(--iw-space-3); padding-right: var(--iw-space-3); }
 	.lo-cards, .lo-stream { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 	.lo-profile, .lo-trip { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); }
 	.lo-shell .lo-intro { align-items: flex-start; flex-direction: column; gap: 8px; padding-bottom: 18px; }
@@ -375,7 +372,6 @@
 	.lo-shell .lo-meta span { font-size: 13px; }
 	.lo-filters { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; padding: 14px 16px; }
 	.lo-filters label { padding-right: 0; margin: 0; border-right: 0; }
-	.lo-filters label svg { right: 0; }
 	.lo-filters label:nth-child(3), .lo-clear { border-top: 1px solid var(--iw-border); padding-top: 6px; }
 	.lo-clear { justify-content: center; align-self: stretch; }
 	.lo-profile .lo-portrait { max-width: 390px; aspect-ratio: 1.26; justify-self: center; }
@@ -387,9 +383,9 @@
 	.lo-person h2 { margin: 12px 0 6px; }
 }
 @media (max-width: 480px) {
-	.lo-filters { gap: 8px; padding: 10px 12px; }
-	.lo-filters select { font-size: 14px; padding-right: 19px; text-overflow: ellipsis; }
-	.lo-filters label svg { width: 15px; height: 15px; }
+	.lo-filters { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 8px; padding: 10px 12px; }
+	.lo-filters label:nth-child(3), .lo-filters .lo-clear { grid-column: 1 / -1; }
+	.lo-filters .lo-clear { padding-top: 0; }
 	.lo-cards { grid-template-columns: minmax(0, 1fr); gap: 32px; }
 	.lo-person p { margin-bottom: 8px; }
 	.lo-shell .lo-invite .btn { width: 100%; }

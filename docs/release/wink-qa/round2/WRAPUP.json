@@ -1,0 +1,50 @@
+{
+  "step": "WRAPUP",
+  "base": "http://10.10.10.37:48080",
+  "passed": 7,
+  "failed": 0,
+  "results": [
+    {
+      "name": "RESTORE: the QA host is taken off the shelf and no longer public",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\"}",
+      "at": "2026-12-25T03:51:01.932Z"
+    },
+    {
+      "name": "RESTORE: the QA moment is hidden and no QA host is in the public listing",
+      "ok": true,
+      "detail": "{\"publicHostsInBeijing\":[1,2,4]}",
+      "at": "2026-12-25T03:51:02.010Z"
+    },
+    {
+      "name": "no QA story is public",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\"}",
+      "at": "2026-12-25T03:51:02.015Z"
+    },
+    {
+      "name": "no QA banner is public",
+      "ok": true,
+      "detail": "{\"bannerIds\":[7,8]}",
+      "at": "2026-12-25T03:51:02.020Z"
+    },
+    {
+      "name": "no QA page text is public",
+      "ok": true,
+      "detail": "",
+      "at": "2026-12-25T03:51:02.029Z"
+    },
+    {
+      "name": "home feed contains no QA record",
+      "ok": true,
+      "detail": "{\"providers\":[1,2,3,4,5,6]}",
+      "at": "2026-12-25T03:51:02.048Z"
+    },
+    {
+      "name": "discover feed contains no QA moment",
+      "ok": true,
+      "detail": "",
+      "at": "2026-12-25T03:51:02.055Z"
+    }
+  ]
+}

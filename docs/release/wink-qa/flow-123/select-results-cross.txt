@@ -1,0 +1,14 @@
+engine webkit 26.4 True
+200 http://localhost:3000/en/case
+PASS case webkit
+200 http://localhost:3000/en/staff
+PASS staff webkit
+200 http://localhost:3000/en/articles?categoryId=120
+PASS articles?categoryId=120 webkit
+engine chromium 148.0.7778.96 True
+200 http://localhost:3000/en/case
+PASS case chromium
+200 http://localhost:3000/en/staff
+PASS staff chromium
+200 http://localhost:3000/en/articles?categoryId=120
+PASS articles?categoryId=120 chromium

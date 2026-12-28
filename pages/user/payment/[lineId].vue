@@ -123,8 +123,9 @@ onMounted(loadMethods)
 
 async function pay() {
 	if (!payable.value || closing.value || creating.value || waiting.value || paid.value || refunded.value || loadingMethods.value
-		|| methodsFailed.value || !channels.value.some(item => item.key === channel.value))
+		|| methodsFailed.value || !channels.value.some(item => item.key === channel.value)) {
 		return
+	}
 	creating.value = true
 	failed.value = false
 	timedOut.value = false
@@ -143,7 +144,7 @@ async function pay() {
 				id: order.payOrderId,
 				channelCode: channel.value,
 				channelExtras: {},
-				returnUrl: window.location.origin + route.path + '?preOrderId=' + id,
+				returnUrl: `${window.location.origin + route.path}?preOrderId=${id}`,
 			},
 		})
 		if (['url', 'iframe'].includes(response.displayMode)) {
@@ -173,8 +174,11 @@ async function pay() {
 		<IwLoadState v-else :pending="pending" :error="!!error" @retry="refresh()">
 			<div v-if="paid" class="iw-panel booking-stack" role="status">
 				<p>{{ t('travel.payment.successDesc') }}</p>
-				<div>
-					<IwButton :to="`${$path('/user/my-travel')}?tab=order`" arrow>
+				<div class="booking-actions">
+					<IwButton :to="$path(`/user/preorder/${id}`)" arrow>
+						{{ t('travel.payment.backToPreorderDetail') }}
+					</IwButton>
+					<IwButton variant="link" :to="`${$path('/user/my-travel')}?tab=order`">
 						{{ t('travel.payment.viewMyOrders') }}
 					</IwButton>
 				</div>
@@ -216,16 +220,24 @@ async function pay() {
 					<IwNotice v-if="methodsFailed" kind="error" :message="t('travel.payment.initFailed')" @retry="loadMethods" />
 					<template v-else-if="!loadingMethods">
 						<IwChoices v-if="channels.length" v-model="channel" :items="channels" :label="t('iw.shop.payment')" />
-						<p v-else>{{ t('iw.shop.noPayment') }}</p>
-						<p v-if="closing" role="status">{{ t('wink.paymentClosing') }}</p>
-						<p v-if="closed" role="status">{{ t('wink.paymentClosed') }}</p>
+						<p v-else>
+							{{ t('iw.shop.noPayment') }}
+						</p>
+						<p v-if="closing" role="status">
+							{{ t('wink.paymentClosing') }}
+						</p>
+						<p v-if="closed" role="status">
+							{{ t('wink.paymentClosed') }}
+						</p>
 						<a v-if="paymentLink" :href="paymentLink" target="_blank" rel="noopener noreferrer" class="iw-link">
 							{{ t('wink.goPay') }} <IwIcon name="out" />
 						</a>
 						<IwButton v-if="channels.length && !closing" :loading="creating || waiting" @click="pay">
 							{{ t('travel.payment.pay') }} {{ fmtYuan(amount) }}
 						</IwButton>
-						<IwButton v-if="!creating && !waiting" variant="link" @click="check()">{{ t('wink.checkPayment') }}</IwButton>
+						<IwButton v-if="!creating && !waiting" variant="link" @click="check()">
+							{{ t('wink.checkPayment') }}
+						</IwButton>
 					</template>
 				</aside>
 			</div>

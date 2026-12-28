@@ -1,0 +1,62 @@
+{
+  "step": "O02-fixup",
+  "base": "http://10.10.10.37:48080",
+  "passed": 7,
+  "failed": 2,
+  "results": [
+    {
+      "name": "cleanup: the two deliberately invalid assignments are removed",
+      "ok": true,
+      "detail": "{\"removed\":[7,8],\"left\":[5,6]}",
+      "at": "2026-12-25T03:24:53.443Z"
+    },
+    {
+      "name": "O02: after the first quote was cancelled the same host, date and slot can be quoted again",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\"}",
+      "at": "2026-12-25T03:24:53.635Z"
+    },
+    {
+      "name": "BEHAVIOUR: a draft quote accepts impossible schedules (unknown host, overlapping slot); they are only refused when the quote is sent",
+      "ok": true,
+      "detail": "see first-run results: assignment/create returned code 0 for host 999999 and for an extra slot on the same day; send refused the quote until they were removed",
+      "at": "2026-12-25T03:24:53.635Z"
+    },
+    {
+      "name": "O02: the same slot with different details is refused instead of silently reusing the first request",
+      "ok": false,
+      "detail": "{\"code\":0,\"msg\":\"\"}",
+      "at": "2026-12-25T03:24:53.717Z"
+    },
+    {
+      "name": "BEHAVIOUR: morning and afternoon on the same days are separate requests (both allowed)",
+      "ok": true,
+      "detail": "{\"count\":4}",
+      "at": "2026-12-25T03:24:53.726Z"
+    },
+    {
+      "name": "O02: a request without a quote can be withdrawn and is closed",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\"}",
+      "at": "2026-12-25T03:24:54.001Z"
+    },
+    {
+      "name": "O02: the slot of a withdrawn request can be requested again",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\"}",
+      "at": "2026-12-25T03:24:54.203Z"
+    },
+    {
+      "name": "O03: a customer can start paying a companion quote",
+      "ok": false,
+      "detail": "{\"appId\":{\"code\":1007000000,\"msg\":\"The Pay App does not exist\"},\"paymentCreate\":{\"code\":1007000000,\"msg\":\"The Pay App does not exist\"},\"expected\":\"pay order id\",\"rootCause\":\"pay app with key \\\"travel\\\" is not configured in the existing database (only mall, demo, wallet exist)\"}",
+      "at": "2026-12-25T03:24:54.432Z"
+    },
+    {
+      "name": "O03: payment status of the quote line is readable by its owner",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\"}",
+      "at": "2026-12-25T03:24:54.438Z"
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { CaseShareVO } from '~/composables/useCaseShareApi'
 import type { GuideCategory } from '~/composables/useGuideApi'
-import { findCategoryPath, flattenCategories, useGuideCategories } from '~/composables/useGuideApi'
+import { categoryWithDescendants, findCategoryPath, flattenCategories, useGuideCategories } from '~/composables/useGuideApi'
 
 defineOptions({ name: 'TripList' })
 definePageMeta({
@@ -53,24 +53,56 @@ gtag('event', 'screen_view', { screen_name: 'case-list' })
 
 const cities = await useDestinations()
 const chosenCity = computed(() => cities.find(city => city.id === selectedCategoryId.value))
-const { t } = useI18n()
-const styles = ['business', 'family', 'romantic', 'culture', 'special', 'team']
+const customPath = computed(() => ({
+	path: '/custom',
+	query: chosenCity.value ? { destinationId: String(chosenCity.value.id), destination: chosenCity.value.name } : {},
+	hash: chosenCity.value ? '#custom-form' : '',
+}))
+const { t, te } = useI18n()
 const cityFilter = ref('')
 const duration = ref('')
 const style = ref('')
-const lengths = computed(() => [...new Set(caseList.value.map(trip => trip.days).filter(n => n > 0))].sort((a, b) => a - b))
+const cityItems = computed(() => {
+	const items = [{ value: '', label: t('explore.allDestinations') }]
+	if (selectedCategory.value && !chosenCity.value)
+		items.push({ value: String(selectedCategory.value.id), label: selectedCategory.value.name })
+	return items.concat(cities.map(city => ({ value: String(city.id), label: city.name })))
+})
+const lengthItems = computed(() => {
+	const lengths = new Set(caseList.value.map(trip => trip.days).filter(n => n > 0))
+	const days = Number(route.query.days)
+	if (Number.isInteger(days) && days > 0)
+		lengths.add(days)
+	return [
+		{ value: '', label: t('explore.time') },
+		...[...lengths].sort((a, b) => a - b).map(n => ({ value: String(n), label: t('explore.days', { n }) })),
+	]
+})
+function styleKey(type: string) {
+	return type === 'romance' ? 'romantic' : type
+}
+const styleItems = computed(() => {
+	const styles = new Set(caseList.value.map(trip => styleKey(trip.type)).filter(Boolean))
+	const items = [{ value: '', label: t('explore.styles') }]
+	for (const value of styles) {
+		const key = `tour.caseList.filter${value.charAt(0).toUpperCase()}${value.slice(1)}`
+		items.push({ value, label: te(key) ? t(key) : value })
+	}
+	return items
+})
 watch(() => route.query, (query) => {
 	cityFilter.value = String(query.categoryId || '')
 	duration.value = String(query.days || '')
-	style.value = String(query.style || '')
+	style.value = styleKey(String(query.style || ''))
 }, { immediate: true })
 
+const categoryIds = computed(() => new Set([selectedCategoryId.value, ...categoryWithDescendants(selectedCategory.value)]))
 const filtered = computed(() => caseList.value.filter((trip) => {
-	if (selectedCategoryId.value && ![...trip.categoryIds, ...trip.destinationIds || []].includes(selectedCategoryId.value))
+	if (selectedCategoryId.value && ![...trip.categoryIds, ...trip.destinationIds || []].some(id => categoryIds.value.has(id)))
 		return false
 	if (route.query.days && trip.days !== Number(route.query.days))
 		return false
-	return !route.query.style || trip.type === route.query.style
+	return !route.query.style || styleKey(trip.type) === styleKey(String(route.query.style))
 }))
 function search() {
 	router.push({
@@ -90,32 +122,22 @@ function search() {
 				</h1>
 				<p>{{ $t('explore.listIntro') }}</p>
 			</div>
-			<NuxtLink class="link" :to="chosenCity ? `${$path('/custom')}?destinationId=${chosenCity.id}&destination=${encodeURIComponent(chosenCity.name)}#custom-form` : $path('/custom')">
+			<NuxtLink class="link" :to="$path(customPath)">
 				{{ $t('explore.ownTrip') }} <IwIcon name="right" />
 			</NuxtLink>
 		</header>
-		<form class="j-filters" @submit.prevent="search">
+		<form class="j-filters" :aria-label="t('explore.find')" @submit.prevent="search">
 			<label>
 				<span>{{ $t('iw.destination') }}</span>
-				<select v-model="cityFilter" name="city">
-					<option value="">{{ $t('explore.allDestinations') }}</option>
-					<option v-if="selectedCategory && !chosenCity" :value="String(selectedCategory.id)">{{ selectedCategory.name }}</option>
-					<option v-for="city in cities" :key="city.id" :value="String(city.id)">{{ city.name }}</option>
-				</select>
+				<IwSelect v-model="cityFilter" name="city" :label="t('iw.destination')" :items="cityItems" />
 			</label>
 			<label>
 				<span>{{ $t('explore.duration') }}</span>
-				<select v-model="duration" name="length">
-					<option value="">{{ $t('explore.time') }}</option>
-					<option v-for="n in lengths" :key="n" :value="String(n)">{{ t('explore.days', { n }) }}</option>
-				</select>
+				<IwSelect v-model="duration" name="length" :label="t('explore.duration')" :items="lengthItems" />
 			</label>
 			<label>
 				<span>{{ $t('explore.style') }}</span>
-				<select v-model="style" name="style">
-					<option value="">{{ $t('explore.styles') }}</option>
-					<option v-for="key in styles" :key="key" :value="key">{{ t(`tour.caseList.filter${key[0].toUpperCase()}${key.slice(1)}`) }}</option>
-				</select>
+				<IwSelect v-model="style" name="style" :label="t('explore.style')" :items="styleItems" />
 			</label>
 			<button type="submit" class="btn">
 				<IwIcon name="compass" /> {{ $t('explore.find') }}
@@ -141,7 +163,7 @@ function search() {
 					<NuxtLink :to="$path('/case')" class="btn outline">
 						{{ t('explore.show') }}
 					</NuxtLink>
-					<NuxtLink :to="$path('/custom')" class="link">
+					<NuxtLink :to="$path(customPath)" class="link">
 						{{ t('explore.request') }} <IwIcon name="right" />
 					</NuxtLink>
 				</div>

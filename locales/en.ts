@@ -2,10 +2,12 @@ import pageError from './en-errors'
 import explore from './en-explore'
 import hostApplication from './en-host'
 import policies from './en-policies'
+import travelSupport from './en-travel-support'
 
 export default {
 	explore,
 	hostApplication,
+	travelSupport,
 	'wink': {
 		afterSales: 'Contact us about a change or refund',
 		goPay: 'Open secure payment',
@@ -345,6 +347,14 @@ export default {
 			request: 'Request #{id}',
 			undecided: 'Destination to be decided',
 			noDates: 'Dates to be agreed',
+			// 游客用这个邮箱提交过、还没归属账号的诉求，登录后由本人认领
+			claimLabel: 'Requests waiting to be claimed',
+			claimTitleOne: 'One request was sent with this email before you signed in',
+			claimTitleMany: '{n} requests were sent with this email before you signed in',
+			claimDesc: 'They are not on your account yet. If you sent them, add them here to see replies and status.',
+			claimAction: 'Add them to my account',
+			claimDone: '{n} added to your trip requests',
+			claimError: 'We couldn’t add them. Please try again.',
 			travellers: '{n} travellers',
 			solo: '1 traveller',
 			details: 'View details',
@@ -411,9 +421,13 @@ export default {
 			success: 'Payment confirmed',
 			unpayable: 'Payment is unavailable for this service. Check the pre-order for details.',
 			plan: 'Your itinerary',
-			shareFailed: 'Couldn’t share automatically. Copy the link below.',
+			receiptHint: 'Pay your travel agency directly and ask for a private receipt link. We need it to verify the trip payment.',
+			receiptError: 'Enter a valid receipt link starting with https://.',
+			shareHint: 'Review the text before sharing. Your order number, payment details and contact information are not included.',
+			shareFailed: 'Select the itinerary below and copy the text.',
+			copyText: 'Copy itinerary',
 			share: 'Share itinerary',
-			copy: 'Itinerary link',
+			copy: 'Itinerary text',
 			bound: 'Your requests have been refreshed.',
 			more: 'More services',
 			shopTitle: 'Shop order',
@@ -626,6 +640,7 @@ export default {
 			cityError: 'Enter a city or region in China.',
 			dateError: 'Select a date.',
 			dateFormat: 'Enter a valid date as YYYY-MM-DD.',
+			clearDate: 'Clear {label}',
 			leaveBlank: 'Leave blank',
 			past: 'Choose today or a later date.',
 			order: 'Choose an end date on or after your start date.',
@@ -925,14 +940,6 @@ export default {
 			preferences: 'Preferences',
 			specialNeeds: 'Special Needs',
 			people: 'people',
-			// my-travel 手动归集入口（设计文档 §2.1：用其他邮箱注册后可手动绑定邮箱关联匿名诉求）
-			bindEntry: 'Submitted with another email? Link it',
-			bindTitle: 'Link inquiries by email',
-			bindDesc: 'Enter the email you used when submitting anonymously. Inquiries under that email that are not yet linked will be attached to this account.',
-			bindPlaceholder: 'Enter your email',
-			bindEmailRequired: 'Please enter an email',
-			bindEmailFormat: 'Invalid email format',
-			bindSuccess: 'Linked. Your inquiry list has been updated',
 		},
 		// escort/[id].vue 字段
 		escort: {
@@ -964,7 +971,7 @@ export default {
 			remainingAmount: 'Remaining balance',
 			thirdPartyPayee: 'Third-party Payee',
 			remark: 'Remark (optional)',
-			proofUrl: 'Receipt link for third-party payments (optional)',
+			proofUrl: 'Agency payment receipt link',
 			confirming: 'Confirming...',
 			confirm: 'Confirm Pre-order',
 			cancelling: 'Cancelling...',
@@ -990,8 +997,8 @@ export default {
 			cancel: 'Cancel',
 			confirm: 'Confirm',
 			amountSummary: 'Amount Summary',
-			onlinePay: 'Online Payment',
-			thirdPartyPay: 'Third-party Payment',
+			onlinePay: 'Host services',
+			thirdPartyPay: 'Travel agency services',
 			cancelling: 'Cancelling...',
 			cancelOrder: 'Cancel Order',
 			staffShort: 'Staff',
@@ -1436,7 +1443,7 @@ export default {
 		metaDescription: 'View this trip itinerary and plan your own private China trip with wink.',
 		loading: 'Loading...',
 		fallbackTitle: 'Itinerary unavailable',
-		fallbackDesc: 'We can’t open this itinerary. Ask the person who shared it to check the link and your access.',
+		fallbackDesc: 'Only the traveller who booked this trip can open it. Ask them to share the itinerary text.',
 		cta: 'Plan My Trip for Free',
 		itinerary: 'Itinerary',
 		ctaTitle: 'Want a trip like this?',

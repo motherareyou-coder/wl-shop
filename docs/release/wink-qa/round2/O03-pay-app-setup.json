@@ -1,0 +1,38 @@
+{
+  "step": "O03-pay-app-setup",
+  "base": "http://10.10.10.37:48080",
+  "passed": 3,
+  "failed": 2,
+  "results": [
+    {
+      "name": "\"travel\" pay app already exists (from an earlier run)",
+      "ok": true,
+      "detail": "{\"appId\":9}",
+      "at": "2026-12-25T03:29:12.822Z"
+    },
+    {
+      "name": "create a wallet channel group for the travel app",
+      "ok": false,
+      "detail": "{\"code\":1007902002,\"msg\":\"The channel group code already exists\",\"groupId\":null}",
+      "at": "2026-12-25T03:29:12.843Z"
+    },
+    {
+      "name": "enable the wallet channel for the travel app",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\"}",
+      "at": "2026-12-25T03:29:13.086Z"
+    },
+    {
+      "name": "customers can now resolve the travel pay app",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\",\"appId\":9}",
+      "at": "2026-12-25T03:29:13.097Z"
+    },
+    {
+      "name": "the travel app offers exactly the wallet channel",
+      "ok": false,
+      "detail": "{\"code\":0,\"msg\":\"\",\"channels\":[]}",
+      "at": "2026-12-25T03:29:13.097Z"
+    }
+  ]
+}

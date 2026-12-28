@@ -1,0 +1,73 @@
+{
+  "admin": "http://127.0.0.1:5180",
+  "api": "http://127.0.0.1:48080",
+  "passed": 13,
+  "failed": 0,
+  "results": [
+    {
+      "name": "setup: unowned pre-order 21 and a customer (327) who registered afterwards",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the pre-order list has a 会员 column",
+      "ok": true,
+      "detail": "['编号', '预订单号', '类型', '联系邮箱', '会员', '金额（元）', '状态', '创建时间', '操作']"
+    },
+    {
+      "name": "unowned pre-orders are shown as 未归属 with a 关联会员 action",
+      "ok": true,
+      "detail": "tags 3, buttons 2"
+    },
+    {
+      "name": "the action never appears on a row that already has a member",
+      "ok": true,
+      "detail": "rows 10"
+    },
+    {
+      "name": "the dialog shows the pre-order email",
+      "ok": true,
+      "detail": "关联会员\n预订单号\nPO20261225160411f49688\n联系邮箱\nqa-wink-20261225-assignui-38996@example.co"
+    },
+    {
+      "name": "按邮箱查找会员 picks the customer who registered with that email",
+      "ok": true,
+      "detail": "User896452 (327)"
+    },
+    {
+      "name": "the confirm button is enabled once a member is chosen",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the operator can send the assigned pre-order to the customer",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "after confirming, the list shows the member id instead of 未归属",
+      "ok": true,
+      "detail": "327"
+    },
+    {
+      "name": "the row no longer offers 关联会员",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the stored pre-order has the member",
+      "ok": true,
+      "detail": "327"
+    },
+    {
+      "name": "the customer now sees the pre-order in their account",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no script error on the admin page",
+      "ok": true,
+      "detail": "[]"
+    }
+  ]
+}

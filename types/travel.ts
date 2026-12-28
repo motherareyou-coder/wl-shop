@@ -181,11 +181,14 @@ export interface PaymentCreateResp {
 }
 
 /* ===== 沟通记录 ===== */
+type CommunicationType = 'AUTO_EMAIL' | 'MANUAL_EMAIL' | 'MANUAL_INPUT' | 'SYSTEM' | 1 | 2 | 3 | 4
 export interface CommunicationLog {
 	id: number
 	relatedType: 'CLUE' | 'PRE_ORDER' | 'ORDER'
 	relatedId: number
-	type: 'AUTO_EMAIL' | 'MANUAL_EMAIL' | 'MANUAL_INPUT' | 'SYSTEM' | 1 | 2 | 3 | 4
+	type?: CommunicationType
+	logType?: CommunicationType
+	subject?: string
 	direction: 'OUTGOING' | 'INCOMING' | 1 | 2
 	source?: string
 	content: string
@@ -296,7 +299,8 @@ export const COMM_LOG_DIR_MAP: Record<number, string> = {
 /* ===== 辅助函数 ===== */
 
 /** 分转元（货币符号默认 $，可传参覆盖；生产建议用 useCurrency().fmt 配合） */
-export function fmtYuan(cents?: number | null, symbol = '$'): string {
+// 旅行预订单、排班和付款的单位均为人民币分。预算偏好与商城的货币设置不参与结算。
+export function fmtYuan(cents?: number | null, symbol = 'CNY\u00A0'): string {
 	if (cents == null)
 		return '--'
 	return `${symbol}${(cents / 100).toFixed(2)}`
@@ -354,6 +358,7 @@ export interface BookingLine {
 	prepaymentAmount?: number
 	remainingAmount?: number
 	thirdPartyName?: string
+	remainingConfirmedTime?: string | number | null
 	remainingAuditStatus?: number | null
 	remainingAuditRemark?: string
 }

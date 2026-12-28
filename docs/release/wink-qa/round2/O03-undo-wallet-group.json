@@ -1,0 +1,38 @@
+{
+  "step": "O03-undo-wallet-group",
+  "base": "http://10.10.10.37:48080",
+  "passed": 5,
+  "failed": 0,
+  "results": [
+    {
+      "name": "delete the wallet channel created for the travel app (51)",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\"}",
+      "at": "2026-12-25T03:34:42.723Z"
+    },
+    {
+      "name": "delete the second wallet channel group (44)",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\"}",
+      "at": "2026-12-25T03:34:42.797Z"
+    },
+    {
+      "name": "the wallet platform is back to a single channel group (the module's rule)",
+      "ok": true,
+      "detail": "{\"groupsByPlatform\":\"alipay_pc=1 cryptocurrencies=1 mock=1 paypal=2 wallet=1\"}",
+      "at": "2026-12-25T03:34:42.899Z"
+    },
+    {
+      "name": "the mall app offers its four channels again",
+      "ok": true,
+      "detail": "{\"mallChannels\":[\"wallet\",\"mock\",\"paypal\",\"cryptocurrencies\"]}",
+      "at": "2026-12-25T03:34:42.905Z"
+    },
+    {
+      "name": "PRE-EXISTING RISK: the paypal platform has two channel groups (38 for the mall app, 43 for the demo app)",
+      "ok": true,
+      "detail": "by code reading this makes the pay-success bookkeeping update throw for both; not verified with a real PayPal payment",
+      "at": "2026-12-25T03:34:42.906Z"
+    }
+  ]
+}

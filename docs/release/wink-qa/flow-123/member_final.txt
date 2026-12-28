@@ -1,0 +1,25 @@
+POST /api/member/auth/account-login 0
+login member /en/user/my-travel
+pending PASS 14 ['Pre-order PO20261227093539564e90']
+paid PASS 14 ['Pre-order PO202612270903036954a3']
+result PASS 14 ['Payment confirmed']
+trip-order PASS 14 ['Order ORD20261227093456097463']
+host-order PASS 14 ['Order ORD20261227093456e578d2']
+complete PASS 14 ['Order ORD202612270935088d9e84']
+member share http://localhost:3000/en/share/travel-order/8 Design preview · Sample hosts, stories and bookings
+
+PRIVATE TRIP
+
+Chengdu
+
+22 Dec 2026
+
+Itinerary
+
+QA · Tea houses in Chengdu, past trip
+
+Want a trip like this?
+
+wink plans private China trips, tailored to you
+shared PASS 14 ['Chengdu']
+errors []

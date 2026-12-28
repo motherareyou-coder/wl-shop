@@ -14,7 +14,7 @@ const [[host], places] = await Promise.all([useFeaturedHosts([post.providerId]),
 if (!host)
 	failDetailPage(null, 'Host not found', 'Failed to load host')
 const city = places.find(place => place.id === post.destinationId)
-const title = t('explore.noteTitle', { city: city?.name || host.baseLocation || t('explore.china'), name: host.name })
+const title = post.title || t('explore.noteTitle', { city: city?.name || host.baseLocation || t('explore.china'), name: host.name })
 const cover = post.images[0] || city?.picUrl
 const crumbs = [
 	{ label: t('explore.local'), to: '/stories' },

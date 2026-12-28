@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { BookingTab } from '~/types/travel'
-import BindEmailEntry from './components/BindEmailEntry.vue'
+import ClaimInquiries from './components/ClaimInquiries.vue'
 
 defineOptions({ name: 'MyTravelCache' })
 definePageMeta({ name: 'MyTravelCache', layout: 'travel', title: 'My Travel Service' })
@@ -20,11 +20,16 @@ function show(key: string, next = 1) {
 
 <template>
 	<IwAccount :back="$path('/user')" :title="t('iw.member.title')" :description="t('iw.member.hint')" photo>
+		<template #header>
+			<IwButton variant="link" arrow :to="$path('/user/travel-support')">
+				{{ t('travelSupport.title') }}
+			</IwButton>
+		</template>
 		<IwChoices :model-value="tab" :items="items" :label="t('iw.member.title')" tabs @update:model-value="show" />
 		<div class="description">
 			<p>{{ t(`iw.member.${tab}Hint`) }}</p>
-			<BindEmailEntry v-if="tab === 'travel'" @bound="revision++" />
 		</div>
+		<ClaimInquiries v-if="tab === 'travel'" :key="revision" @claimed="revision++" />
 		<IwBookingList :key="`${tab}-${page}-${revision}`" :tab="tab" :page="page" @change="show(tab, $event)" />
 	</IwAccount>
 </template>

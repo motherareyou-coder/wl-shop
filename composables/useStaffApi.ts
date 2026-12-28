@@ -10,6 +10,7 @@ export interface StaffVO {
 	name: string // ← nickname
 	role: string
 	avatar: string
+	lifePhotos: string[]
 	bio: string // ← intro
 	skills: string[]
 	serviceTypes: string[]
@@ -45,6 +46,7 @@ function mapStaff(raw: any): StaffVO {
 		name: raw.nickname || '',
 		role: raw.role || '',
 		avatar: raw.avatar || '',
+		lifePhotos: parseJsonArray(raw.lifePhotos).filter(url => typeof url === 'string' && url.trim()),
 		bio: raw.intro || '',
 		skills: parseJsonArray(raw.skills),
 		serviceTypes: parseJsonArray(raw.serviceTypes),

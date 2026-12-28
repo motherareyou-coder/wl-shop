@@ -1,0 +1,110 @@
+{
+  "step": "SEC-permissions",
+  "base": "http://10.10.10.37:48080",
+  "passed": 15,
+  "failed": 2,
+  "results": [
+    {
+      "name": "QA story is taken off (not public, not approved-visible)",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\"}",
+      "at": "2026-12-25T03:40:57.341Z"
+    },
+    {
+      "name": "SECURITY: a guest cannot list the inquiries of an email address",
+      "ok": true,
+      "detail": "{\"code\":401,\"msg\":\"Account not logged in\",\"count\":null}",
+      "at": "2026-12-25T03:40:57.350Z"
+    },
+    {
+      "name": "SECURITY: another member cannot list the inquiries of A's email",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\",\"count\":0}",
+      "at": "2026-12-25T03:40:57.350Z"
+    },
+    {
+      "name": "the owner still sees the inquiries of their own email",
+      "ok": true,
+      "detail": "{\"count\":3}",
+      "at": "2026-12-25T03:40:57.354Z"
+    },
+    {
+      "name": "SECURITY S2: an anonymous request that names a member's email should not be attached to that member",
+      "ok": false,
+      "detail": "{\"code\":0,\"msg\":\"\",\"attachedToA\":1,\"appearsInAsList\":true}",
+      "at": "2026-12-25T03:40:57.758Z"
+    },
+    {
+      "name": "setup: temporary admin with a role that has no permission can sign in",
+      "ok": true,
+      "detail": "{\"roleId\":113,\"userId\":132,\"assign\":{\"code\":0,\"msg\":\"\"},\"login\":{\"code\":0,\"msg\":\"\"}}",
+      "at": "2026-12-25T03:40:58.647Z"
+    },
+    {
+      "name": "setup: the limited admin has no permissions at all",
+      "ok": true,
+      "detail": "{\"permissions\":[],\"roles\":[\"qa_wink_1798170057758\"]}",
+      "at": "2026-12-25T03:40:58.659Z"
+    },
+    {
+      "name": "A01/O04: an admin without the permission cannot list the consultation queue",
+      "ok": true,
+      "detail": "{\"code\":403,\"msg\":\"The operation permission is not granted\"}",
+      "at": "2026-12-25T03:40:58.691Z"
+    },
+    {
+      "name": "A01/O04: an admin without the permission cannot read a pre-order",
+      "ok": true,
+      "detail": "{\"code\":403,\"msg\":\"The operation permission is not granted\"}",
+      "at": "2026-12-25T03:40:58.697Z"
+    },
+    {
+      "name": "A01/O04: an admin without the permission cannot convert a consultation",
+      "ok": true,
+      "detail": "{\"code\":403,\"msg\":\"The operation permission is not granted\"}",
+      "at": "2026-12-25T03:40:58.703Z"
+    },
+    {
+      "name": "A01/O04: an admin without the permission cannot quote a companion request",
+      "ok": true,
+      "detail": "{\"code\":403,\"msg\":\"The operation permission is not granted\"}",
+      "at": "2026-12-25T03:40:58.709Z"
+    },
+    {
+      "name": "A01/O04: an admin without the permission cannot confirm fulfilment of the completed order again",
+      "ok": true,
+      "detail": "{\"code\":403,\"msg\":\"The operation permission is not granted\"}",
+      "at": "2026-12-25T03:40:58.714Z"
+    },
+    {
+      "name": "A01/O04: an admin without the permission cannot cancel the completed order",
+      "ok": true,
+      "detail": "{\"code\":403,\"msg\":\"The operation permission is not granted\"}",
+      "at": "2026-12-25T03:40:58.722Z"
+    },
+    {
+      "name": "A01/O04: an admin without the permission cannot list wallets",
+      "ok": true,
+      "detail": "{\"code\":403,\"msg\":\"The operation permission is not granted\"}",
+      "at": "2026-12-25T03:40:58.728Z"
+    },
+    {
+      "name": "A01/O04: an admin without the permission cannot review a host application",
+      "ok": true,
+      "detail": "{\"code\":403,\"msg\":\"The operation permission is not granted\"}",
+      "at": "2026-12-25T03:40:58.735Z"
+    },
+    {
+      "name": "none of the refused admin attempts changed anything",
+      "ok": false,
+      "detail": "{\"order\":\"\",\"hostAudit\":\"1\"}",
+      "at": "2026-12-25T03:40:58.932Z"
+    },
+    {
+      "name": "RESTORE: temporary admin user and role are deleted",
+      "ok": true,
+      "detail": "{\"user\":{\"code\":0,\"msg\":\"\"},\"role\":{\"code\":0,\"msg\":\"\"}}",
+      "at": "2026-12-25T03:40:59.553Z"
+    }
+  ]
+}

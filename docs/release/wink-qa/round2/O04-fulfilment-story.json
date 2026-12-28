@@ -1,0 +1,110 @@
+{
+  "step": "O04-fulfilment-story",
+  "base": "http://10.10.10.37:48080",
+  "passed": 16,
+  "failed": 1,
+  "results": [
+    {
+      "name": "admin can build a trip whose service dates are already in the past",
+      "ok": true,
+      "detail": "{\"code\":0,\"id\":10}",
+      "at": "2026-12-25T03:38:10.168Z"
+    },
+    {
+      "name": "order is generated after the customer confirmed and the admin confirmed",
+      "ok": true,
+      "detail": "{\"preOrderId\":10,\"orderId\":1,\"order\":{\"status\":\"0\",\"total\":\"80000\",\"proofLength\":\"38\"},\"lineStatusInOrder\":\"8\"}",
+      "at": "2026-12-25T03:38:11.009Z"
+    },
+    {
+      "name": "O04: an order whose service has not ended yet cannot be confirmed as fulfilled",
+      "ok": true,
+      "detail": "{\"orderId\":2,\"code\":400,\"msg\":\"请确认每项服务日期完整，且已过最后一个服务日（中国时间）\"}",
+      "at": "2026-12-25T03:38:11.392Z"
+    },
+    {
+      "name": "O04: an order without a payment proof cannot be confirmed as fulfilled",
+      "ok": true,
+      "detail": "{\"preOrderId\":11,\"customerConfirm\":{\"code\":0,\"msg\":\"\"},\"adminConfirm\":{\"code\":0,\"msg\":\"\"},\"orderId\":3,\"complete\":{\"code\":400,\"msg\":\"旅行安排缺少确认收款记录或付款凭证\"}}",
+      "at": "2026-12-25T03:38:12.076Z"
+    },
+    {
+      "name": "O04: admin confirms fulfilment of an ended, paid third-party order",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\",\"orderId\":1,\"status\":\"2\",\"completedTime\":\"2026-12-25 11:38:12\"}",
+      "at": "2026-12-25T03:38:12.351Z"
+    },
+    {
+      "name": "O04: confirming fulfilment twice is refused",
+      "ok": true,
+      "detail": "{\"code\":1040006001,\"msg\":\"Travel order confirmation failed: status not allowed\"}",
+      "at": "2026-12-25T03:38:12.450Z"
+    },
+    {
+      "name": "O04: the completed order keeps its amount and proof",
+      "ok": true,
+      "detail": "{\"total\":\"80000\"}",
+      "at": "2026-12-25T03:38:12.450Z"
+    },
+    {
+      "name": "O04: another member cannot submit a story for someone else's order",
+      "ok": true,
+      "detail": "{\"code\":1013040002,\"msg\":\"Order does not belong to the current user\"}",
+      "at": "2026-12-25T03:38:12.461Z"
+    },
+    {
+      "name": "O04: a story can only be submitted for a completed order",
+      "ok": true,
+      "detail": "{\"code\":1013040002,\"msg\":\"Order does not belong to the current user\"}",
+      "at": "2026-12-25T03:38:12.466Z"
+    },
+    {
+      "name": "O04: the customer submits a story for the completed order",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\",\"storyId\":9015}",
+      "at": "2026-12-25T03:38:12.655Z"
+    },
+    {
+      "name": "O04: a second story for the same order is refused",
+      "ok": true,
+      "detail": "{\"code\":1013040003,\"msg\":\"A case share has already been created for this order\"}",
+      "at": "2026-12-25T03:38:12.660Z"
+    },
+    {
+      "name": "O04: a submitted story is not public before review",
+      "ok": true,
+      "detail": "{\"publicBeforeReview\":null}",
+      "at": "2026-12-25T03:38:12.675Z"
+    },
+    {
+      "name": "O04: an approved story is still not public without an authorisation record",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\",\"publicAfterApproval\":null}",
+      "at": "2026-12-25T03:38:12.797Z"
+    },
+    {
+      "name": "O04: an authorisation without a consent reference is refused",
+      "ok": true,
+      "detail": "{\"code\":400,\"msg\":\"请登记客户及所选参与人员的公开授权凭证\"}",
+      "at": "2026-12-25T03:38:12.855Z"
+    },
+    {
+      "name": "O04: an authorisation pointing at a different order is refused",
+      "ok": true,
+      "detail": "{\"code\":400,\"msg\":\"案例须通过审核并与原已完成旅行订单相符\"}",
+      "at": "2026-12-25T03:38:12.869Z"
+    },
+    {
+      "name": "O04: with review and a consent reference the story becomes public",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\",\"public\":{\"id\":9015,\"title\":\"QA-WINK-20261225 story from a completed trip\"},\"inList\":true}",
+      "at": "2026-12-25T03:38:12.986Z"
+    },
+    {
+      "name": "O04: withdrawing the authorisation hides the story again (also the final state of this QA story)",
+      "ok": false,
+      "detail": "{\"code\":0,\"msg\":\"\",\"publicAfterWithdrawal\":null,\"hide\":{\"code\":400,\"msg\":\"Request parameter missing:id\"}}",
+      "at": "2026-12-25T03:38:13.079Z"
+    }
+  ]
+}

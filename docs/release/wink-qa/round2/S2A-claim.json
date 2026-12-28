@@ -1,0 +1,146 @@
+{
+  "step": "S2A-claim",
+  "base": "http://127.0.0.1:48080",
+  "passed": 22,
+  "failed": 1,
+  "results": [
+    {
+      "name": "a guest request left with the email of an existing member is stored without being attached to that member",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\",\"id\":30,\"stored\":[\"0\",\"qa-wink-20261225-a@example.com\",\"Hangzhou\"]}",
+      "at": "2026-12-25T07:04:46.319Z"
+    },
+    {
+      "name": "a guest request left with an email that has no account does not create a member",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\",\"id\":31,\"membersBefore\":7,\"membersAfter\":7}",
+      "at": "2026-12-25T07:04:46.775Z"
+    },
+    {
+      "name": "nothing was attached to the member by either submission",
+      "ok": true,
+      "detail": "",
+      "at": "2026-12-25T07:04:46.874Z"
+    },
+    {
+      "name": "the old bind endpoint answers but attaches nothing",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\"}",
+      "at": "2026-12-25T07:04:47.096Z"
+    },
+    {
+      "name": "the member is offered the guest requests left with their own email",
+      "ok": true,
+      "detail": "{\"offeredToMember\":[30]}",
+      "at": "2026-12-25T07:04:47.193Z"
+    },
+    {
+      "name": "another member is not offered them",
+      "ok": true,
+      "detail": "{\"offeredToOther\":[]}",
+      "at": "2026-12-25T07:04:47.193Z"
+    },
+    {
+      "name": "a guest cannot list claimable requests",
+      "ok": true,
+      "detail": "{\"code\":401,\"msg\":\"Account not logged in\"}",
+      "at": "2026-12-25T07:04:47.200Z"
+    },
+    {
+      "name": "before claiming, the member cannot open the request detail",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\"}",
+      "at": "2026-12-25T07:04:47.228Z"
+    },
+    {
+      "name": "another member cannot claim them",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\",\"claimed\":0}",
+      "at": "2026-12-25T07:04:47.385Z"
+    },
+    {
+      "name": "a guest cannot claim",
+      "ok": true,
+      "detail": "{\"code\":401,\"msg\":\"Account not logged in\"}",
+      "at": "2026-12-25T07:04:47.496Z"
+    },
+    {
+      "name": "claiming without ids is rejected by validation",
+      "ok": true,
+      "detail": "{\"code\":400,\"msg\":\"The request parameters are incorrect:The request ids cannot be empty\"}",
+      "at": "2026-12-25T07:04:47.525Z"
+    },
+    {
+      "name": "the owner claims their request; unknown ids are skipped",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\",\"claimed\":1}",
+      "at": "2026-12-25T07:04:47.736Z"
+    },
+    {
+      "name": "the claimed request appears in the member's trip requests",
+      "ok": true,
+      "detail": "{\"total\":5}",
+      "at": "2026-12-25T07:04:47.761Z"
+    },
+    {
+      "name": "it is no longer offered for claiming",
+      "ok": true,
+      "detail": "{\"stillOffered\":[]}",
+      "at": "2026-12-25T07:04:47.784Z"
+    },
+    {
+      "name": "the member can now open its detail",
+      "ok": true,
+      "detail": "{\"destination\":\"Hangzhou\",\"email\":\"qa-wink-20261225-a@example.com\"}",
+      "at": "2026-12-25T07:04:47.807Z"
+    },
+    {
+      "name": "a claimed request cannot be taken or opened by another member",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\",\"claimed\":0}",
+      "at": "2026-12-25T07:04:47.976Z"
+    },
+    {
+      "name": "the unclaimed request with the other email is still unowned",
+      "ok": true,
+      "detail": "",
+      "at": "2026-12-25T07:04:48.083Z"
+    },
+    {
+      "name": "a request submitted while logged in is attached to that member directly",
+      "ok": false,
+      "detail": "{\"code\":400,\"msg\":\"The request parameters are incorrect:The email cannot be empty\",\"id\":null}",
+      "at": "2026-12-25T07:04:48.100Z"
+    },
+    {
+      "name": "converting a guest consultation succeeds, stays unowned and creates no member",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\",\"inquiryId\":32,\"stored\":[\"0\",\"qa-wink-20261225-consult-a278@example.com\",\"Xiamen\"]}",
+      "at": "2026-12-25T07:04:49.141Z"
+    },
+    {
+      "name": "an admin pre-order by email is attached to the member who has that account",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\",\"preOrderId\":12}",
+      "at": "2026-12-25T07:04:49.588Z"
+    },
+    {
+      "name": "an admin pre-order by email without an account stays unowned and creates no member",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\",\"preOrderId\":13}",
+      "at": "2026-12-25T07:04:49.815Z"
+    },
+    {
+      "name": "cleanup: the two draft pre-orders are deleted",
+      "ok": true,
+      "detail": "",
+      "at": "2026-12-25T07:04:50.178Z"
+    },
+    {
+      "name": "the admin list returns unowned requests with an empty member (the list page shows them as 未认领)",
+      "ok": true,
+      "detail": "{\"unownedInList\":4}",
+      "at": "2026-12-25T07:04:50.231Z"
+    }
+  ]
+}

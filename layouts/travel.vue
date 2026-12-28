@@ -4,6 +4,8 @@ import IwTravelFooter from '~/components/iw/TravelFooter.vue'
 defineOptions({
 	name: 'TravelLayout',
 })
+
+const content = useWinkContent()
 </script>
 
 <template>
@@ -16,6 +18,9 @@ defineOptions({
 		<AppHeader mode="travel" />
 		<UserBreadcrumb v-if="$route.meta.showBread" />
 		<main id="travel-main" tabindex="-1" class="app-container__main">
+			<p v-if="content['iw.reviewNotice']" class="travel-layout__notice">
+				{{ content['iw.reviewNotice'] }}
+			</p>
 			<slot></slot>
 		</main>
 		<IwTravelFooter />
@@ -41,6 +46,14 @@ defineOptions({
 	display: flex;
 	flex-flow: column nowrap;
 	min-height: 100vh;
+}
+
+.travel-layout__notice {
+	padding: var(--iw-space-2) var(--iw-space-4);
+	text-align: center;
+	font-size: var(--iw-small);
+	color: var(--iw-brand);
+	background: var(--iw-mist);
 }
 
 .app-container__main {

@@ -1,0 +1,32 @@
+{
+  "step": "A03-page-text",
+  "base": "http://10.10.10.37:48080",
+  "passed": 4,
+  "failed": 0,
+  "results": [
+    {
+      "name": "setup: the page text iw.price.host is found in the admin list",
+      "ok": true,
+      "detail": "{\"total\":240,\"text\":{\"id\":123,\"scene\":\"price\",\"code\":\"iw.price.host\",\"name\":\"陪侍页首屏\",\"content\":\"A hosted day from $110\",\"defaultContent\":\"A hosted day from $110\",\"sort\":4,\"status\":0},\"publicBefore\":\"A hosted day from $110\"}",
+      "at": "2026-12-25T03:42:59.403Z"
+    },
+    {
+      "name": "A03: an edited price text reaches the public site",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\",\"public\":\"QA-WINK-20261225 From $99\"}",
+      "at": "2026-12-25T03:42:59.559Z"
+    },
+    {
+      "name": "A03: a disabled text is no longer returned (the site falls back to its built-in default)",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\",\"stillReturned\":false,\"builtInDefault\":\"A hosted day from $110\"}",
+      "at": "2026-12-25T03:42:59.643Z"
+    },
+    {
+      "name": "RESTORE: the price text is back to its original content and status",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\",\"public\":\"A hosted day from $110\",\"adminStatus\":0}",
+      "at": "2026-12-25T03:42:59.719Z"
+    }
+  ]
+}

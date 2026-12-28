@@ -1,0 +1,26 @@
+{
+  "step": "O02-duplicate",
+  "base": "http://10.10.10.37:48080",
+  "passed": 2,
+  "failed": 1,
+  "results": [
+    {
+      "name": "O02: re-sending an active request with identical details returns the same request",
+      "ok": false,
+      "detail": "{\"code\":400,\"msg\":\"A host request already covers this time\",\"returned\":null,\"rows\":\"5\"}",
+      "at": "2026-12-25T03:25:27.140Z"
+    },
+    {
+      "name": "O02: an active request covering the same slot with different details is refused",
+      "ok": true,
+      "detail": "{\"code\":400,\"msg\":\"A host request already covers this time\"}",
+      "at": "2026-12-25T03:25:27.247Z"
+    },
+    {
+      "name": "O02: a request overlapping only one of the days of the same slot is refused",
+      "ok": true,
+      "detail": "{\"code\":400,\"msg\":\"A host request already covers this time\"}",
+      "at": "2026-12-25T03:25:27.256Z"
+    }
+  ]
+}

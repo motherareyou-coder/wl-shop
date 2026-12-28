@@ -1,0 +1,35 @@
+POST /api/member/auth/account-login 0
+login member /en/user/my-travel
+travel PASS 14 ['My travel']
+escorts PASS 14 ['My travel']
+quotes PASS 14 ['My travel']
+orders PASS 14 ['My travel']
+claimed PASS 14 ['Chengdu, Chongqing']
+both PASS 14 ['Chengdu']
+independent PASS 14 ['Chengdu']
+withdrawn PASS 14 ['Chengdu']
+pending PASS 14 ['Pre-order PO20261227093539564e90']
+paid PASS 14 ['Pre-order PO202612270903036954a3']
+result PASS 14 ['Payment confirmed']
+trip-order PASS 14 ['Order ORD20261227093456097463']
+host-order PASS 14 ['Order ORD20261227093456e578d2']
+complete PASS 14 ['Order ORD202612270935088d9e84']
+member share http://localhost:3000/en/share/travel-order/8 Design preview · Sample hosts, stories and bookings
+
+PRIVATE TRIP
+
+Chengdu
+
+22 Dec 2026
+
+Itinerary
+
+QA · Tea houses in Chengdu, past trip
+
+Want a trip like this?
+
+wink plans private China trips, tailored to you
+shared PASS 14 ['Chengdu']
+add PASS 14 ['Spend a day\nwith a local']
+apply PASS 14 ['Share your city']
+errors []

@@ -1,0 +1,244 @@
+## home
+POST /api/travel/consultation/create 0 True
+PASS home True
+errors []
+
+## quick
+POST /api/travel/consultation/create 0 True
+PASS quick True
+errors []
+
+## guest
+prefill Chengdu, Chongqing
+POST /api/travel/inquiry/create 0 41
+PASS guest 41
+PASS reset
+errors []
+
+## claim
+POST /api/member/auth/account-login 0
+login member /en/user/my-travel
+POST /api/travel/inquiry/claim 0 1
+PASS claim 1
+PASS detail
+errors []
+
+## own
+POST /api/member/auth/account-login 0
+login member /en/companion
+PASS login draft
+POST /api/travel/escort-inquiry/create 0 11
+PASS own 11
+errors []
+
+## full
+POST /api/member/auth/account-login 0
+login member /en/full
+POST /api/travel/inquiry/create 0 42
+PASS full 42
+errors []
+
+## add
+POST /api/member/auth/account-login 0
+login member /en/user/preorder/26
+POST /api/travel/escort-inquiry/create 0 12
+PASS add 12
+PASS linked to trip
+errors []
+
+## withdraw
+POST /api/member/auth/account-login 0
+login member /en/user/escort/12
+PUT /api/travel/escort-inquiry/withdraw 0 True
+PASS withdraw True
+readback Closed
+errors []
+
+## moment
+POST /api/member/auth/account-login 0
+login host /en/staff/14
+BLOCK /api/member/service-provider/add-view-count 123
+POST /api/member/moment/create 0 26
+PASS publish
+POST /api/member/auth/account-login 0
+login member /en/staff/14
+BLOCK /api/member/service-provider/add-view-count 123
+POST /api/member/moment/like 0 True
+DELETE /api/member/moment/unlike 0 True
+POST /api/member/moment/comment 0 26
+PASS like unlike comment
+errors []
+BLOCK /api/member/service-provider/add-view-count 123
+POST /api/member/moment/comment 0 27
+PASS reply
+DELETE /api/member/moment/delete 0 True
+BLOCK /api/member/service-provider/add-view-count 123
+PASS delete reload
+errors []
+
+## caseqa
+POST /api/member/auth/account-login 0
+login member /en/user/travel-order/8
+POST /api/promotion/case-share/create 0 9017
+PASS consent and submission
+PASS readback
+errors []
+POST /api/member/auth/account-login 0
+login host /en/staff/apply
+application actions ['View public profile\nEdit profile\nWithdraw application']
+DELETE /api/member/service-provider/cancel-mine 0 True
+PASS withdrawn [(14, 1), (14, 3)]
+errors []
+
+## pay
+POST /api/member/auth/account-login 0
+login host /en/staff/apply
+errors []
+POST /api/member/auth/account-login 0
+login member /en/user/my-travel
+preorder 23 1 [(15, 0, 188000)]
+PUT /api/travel/pre-order/confirm 0 True
+preorder 23 2 [(15, 2, 188000)]
+preorder 24 1 [(16, 1, 12800)]
+POST /api/travel/payment/create 0
+POST /api/pay/order/submit 0
+PASS mock paid [(21, 'mock')]
+preorder 24 1 [(16, 6, 12800)]
+PUT /api/travel/pre-order/confirm 0 True
+preorder 24 2 [(16, 6, 12800)]
+errors []
+
+## balance
+POST /api/member/auth/account-login 0
+login member /en/user/travel-order/15
+buttons ['Report a balance payment']
+line Chengdu
+Balance due
+
+Local host for your own itinerary · 16 Dec 2026
+
+16 Dec 2026 · Morning
+
+City walk · Staff #10
+
+$229.99
+Payment method
+Online deposit
+Deposit percentage
+30%
+Deposit
+$69.00
+Remaining balance
+$160.99
+Amount
+$229.99
+Report a balance payment
+PUT /api/travel/order/confirm-remaining 0 True
+PASS submitted, no repeat first $229.99
+Payment method
+Online deposit
+Deposit percentage
+30%
+Deposit
+$69.00
+Remaining balance
+$160.99
+Balance payment review
+Pending Review
+Amount
+$229.99
+errors []
+
+## balanceAgain
+POST /api/member/auth/account-login 0
+login member /en/user/travel-order/15
+buttons ['Report a balance payment']
+line u
+Balance due
+
+Local host for your own itinerary · 16 Dec 2026
+
+16 Dec 2026 · Morning
+
+City walk · Staff #10
+
+CNY 229.99
+Payment method
+Online deposit
+Deposit percentage
+30%
+Deposit
+CNY 69.00
+Remaining balance
+CNY 160.99
+Balance payment review
+Rejected
+Audit Remark
+QA-UI retry
+Amount
+CNY 229.99
+Report a balance payment
+PUT /api/travel/order/confirm-remaining 0 True
+PASS submitted, no repeat again ayment method
+Online deposit
+Deposit percentage
+30%
+Deposit
+CNY 69.00
+Remaining balance
+CNY 160.99
+Balance payment review
+Pending Review
+Amount
+CNY 229.99
+errors []
+
+## paid
+POST /api/member/auth/account-login 0
+login member /en/user/travel-order/15
+buttons []
+line Chengdu
+Completed
+
+Local host for your own itinerary · 16 Dec 2026
+
+16 Dec 2026 · Morning
+
+City walk · Staff #10
+
+CNY 229.99
+Payment method
+Online deposit
+Deposit percentage
+30%
+Deposit
+CNY 69.00
+Remaining balance
+CNY 160.99
+Balance payment review
+Approved
+Amount
+CNY 229.99
+PASS completed Completed
+errors []
+
+## verify
+POST /api/member/auth/account-login 0
+login member /en/user/preorder/26
+PUT /api/travel/pre-order/confirm 0 True
+PASS receipt and confirm
+PASS CNY across paid order
+errors []
+
+## finalui
+PASS no private lookup on guest visit
+POST /api/member/auth/account-login 0
+login member /en/user/travel-order/8
+PASS sharing text only ['Trip Itinerary', '', 'Chengdu · 22 Dec 2026 – 24 Dec 2026']
+PASS empty and invalid receipt refused
+PASS full-payment line does not show split amounts
+errors []
+POST /api/member/auth/account-login 0
+login api /en/user/preorder/36
+timeline ['Planner note · 27 Dec 2026\n\nQA-WINK-2612262139-0e25 QA follow-up\n\nQA-WINK-2612262139-0e25 Itinerary discussed, no external notification']
+errors []

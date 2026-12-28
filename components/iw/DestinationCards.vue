@@ -41,7 +41,7 @@ const meta = await useFileMetaMap(props.items.map(place => place.picUrl))
 						{{ place.name }}
 					</h3>
 					<p v-if="place.description">
-						{{ place.description.split('·').at(-1) }}
+						{{ place.description.split('·')[0] }}
 					</p>
 				</div>
 				<IwIcon name="out" />

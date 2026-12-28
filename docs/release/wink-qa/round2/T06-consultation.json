@@ -1,0 +1,176 @@
+{
+  "step": "T06-consultation",
+  "base": "http://10.10.10.37:48080",
+  "passed": 25,
+  "failed": 3,
+  "results": [
+    {
+      "name": "guest submits a consultation without logging in",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\",\"id\":5,\"memberUserId\":\"0\",\"status\":\"0\",\"sourcePage\":\"/en\"}",
+      "at": "2026-12-25T03:17:54.050Z"
+    },
+    {
+      "name": "replaying the same requestKey keeps a single row",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\"}",
+      "at": "2026-12-25T03:17:54.230Z"
+    },
+    {
+      "name": "same email with a new requestKey is stored as a separate consultation (documented design)",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\",\"id\":\"7\"}",
+      "at": "2026-12-25T03:17:54.543Z"
+    },
+    {
+      "name": "server rejects malformed email",
+      "ok": true,
+      "detail": "{\"code\":400,\"msg\":\"The request parameters are incorrect:must be a well-formed email address\",\"stored\":0}",
+      "at": "2026-12-25T03:17:54.655Z"
+    },
+    {
+      "name": "server rejects blank name",
+      "ok": true,
+      "detail": "{\"code\":400,\"msg\":\"The request parameters are incorrect:must not be blank\",\"stored\":0}",
+      "at": "2026-12-25T03:17:54.771Z"
+    },
+    {
+      "name": "server rejects requestKey too short",
+      "ok": true,
+      "detail": "{\"code\":400,\"msg\":\"The request parameters are incorrect:must match \\\"[a-zA-Z0-9-]{20,64}\\\"\",\"stored\":0}",
+      "at": "2026-12-25T03:17:54.776Z"
+    },
+    {
+      "name": "server rejects nonexistent preferred host",
+      "ok": true,
+      "detail": "{\"code\":400,\"msg\":\"This host is not available for requests\",\"stored\":0}",
+      "at": "2026-12-25T03:17:54.889Z"
+    },
+    {
+      "name": "admin queue (status = new) lists the consultation with contact details",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\",\"total\":4,\"item\":{\"id\":5,\"name\":\"QA WINK Guest\",\"email\":\"qa-wink-20261225-consult-21e6@example.com\",\"destination\":\"Beijing\",\"sourcePage\":\"/en\",\"status\":0}}",
+      "at": "2026-12-25T03:17:54.899Z"
+    },
+    {
+      "name": "conversion is refused when the contact was not verified",
+      "ok": true,
+      "detail": "{\"code\":400,\"msg\":\"The request parameters are incorrect:must be true\"}",
+      "at": "2026-12-25T03:17:54.909Z"
+    },
+    {
+      "name": "conversion is refused for a start date in the past",
+      "ok": true,
+      "detail": "{\"code\":400,\"msg\":\"The request parameters are incorrect:must be a date in the present or in the future\"}",
+      "at": "2026-12-25T03:17:54.909Z"
+    },
+    {
+      "name": "DEFECT F1: admin can convert a consultation whose email has no member account",
+      "ok": false,
+      "detail": "{\"code\":500,\"msg\":\"System exception\",\"expected\":\"code 0 and status 1\",\"actual\":\"code 500 (org.springframework.transaction.UnexpectedRollbackException); consultation stays in the new queue\",\"rootCause\":\"createUserIfAbsentForBiz passes no register IP; member_user.register_ip is NOT NULL without default under STRICT_TRANS_TABLES\"}",
+      "at": "2026-12-25T03:17:55.312Z"
+    },
+    {
+      "name": "the failed conversion leaves no half-written inquiry or CRM clue behind",
+      "ok": true,
+      "detail": "",
+      "at": "2026-12-25T03:17:55.521Z"
+    },
+    {
+      "name": "admin converts a consultation whose email has a member account into a formal inquiry",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\",\"inquiryId\":26,\"destination\":\"Shanghai\",\"startDate\":\"2026-12-30\",\"travelerCount\":\"1\",\"memberUserId\":\"319\",\"needEscort\":\"\\\\0\"}",
+      "at": "2026-12-25T03:17:56.165Z"
+    },
+    {
+      "name": "the original message is carried into the formal inquiry",
+      "ok": true,
+      "detail": "",
+      "at": "2026-12-25T03:17:56.266Z"
+    },
+    {
+      "name": "a CRM clue is created with the formal inquiry",
+      "ok": true,
+      "detail": "{\"clueId\":\"29\"}",
+      "at": "2026-12-25T03:17:56.370Z"
+    },
+    {
+      "name": "converting twice is idempotent (same inquiry id, still one inquiry)",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\"}",
+      "at": "2026-12-25T03:17:56.478Z"
+    },
+    {
+      "name": "converted consultation moves from the new queue to the processed list",
+      "ok": true,
+      "detail": "{\"newQueueIds\":[7,5,3,1],\"processedIds\":[8,4]}",
+      "at": "2026-12-25T03:17:56.491Z"
+    },
+    {
+      "name": "manual CRM sync on an inquiry that already has a clue keeps the same clue",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\"}",
+      "at": "2026-12-25T03:17:56.603Z"
+    },
+    {
+      "name": "admin records a manual follow-up log (direction 1)",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\",\"logId\":6}",
+      "at": "2026-12-25T03:17:56.693Z"
+    },
+    {
+      "name": "admin records a manual follow-up log (direction 2)",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\",\"logId\":7}",
+      "at": "2026-12-25T03:17:56.759Z"
+    },
+    {
+      "name": "follow-up logs are listed with the inquiry",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\",\"count\":2}",
+      "at": "2026-12-25T03:17:56.769Z"
+    },
+    {
+      "name": "member B cannot bind inquiries submitted with an email that is not on B's account",
+      "ok": true,
+      "detail": "{\"code\":400,\"msg\":\"Use the email on your account\"}",
+      "at": "2026-12-25T03:17:56.774Z"
+    },
+    {
+      "name": "guest submits a formal trip inquiry directly (custom form endpoint)",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\",\"unownedInquiryRows\":1}",
+      "at": "2026-12-25T03:17:57.097Z"
+    },
+    {
+      "name": "DEFECT F1 (silent form): a formal inquiry from an email without an account should auto-create the member",
+      "ok": false,
+      "detail": "{\"memberRows\":0,\"note\":\"endpoint returns success; the inquiry stays without a member because auto-creation fails and the error is swallowed\"}",
+      "at": "2026-12-25T03:17:57.293Z"
+    },
+    {
+      "name": "DEFECT F2: member A binds inquiries submitted with the email on A's own account",
+      "ok": false,
+      "detail": "{\"code\":400,\"msg\":\"Use the email on your account\",\"expected\":\"code 0\",\"rootCause\":\"selectEmailOwner compares member_user.email only; email-registered members keep the identifier in account with email NULL\"}",
+      "at": "2026-12-25T03:17:57.298Z"
+    },
+    {
+      "name": "DEFECT F2 (other account's email is still refused)",
+      "ok": true,
+      "detail": "{\"code\":400,\"msg\":\"Use the email on your account\"}",
+      "at": "2026-12-25T03:17:57.399Z"
+    },
+    {
+      "name": "member A sees the inquiry that was converted with A's email in \"my inquiries\"",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\",\"count\":2}",
+      "at": "2026-12-25T03:17:57.405Z"
+    },
+    {
+      "name": "member B cannot open the detail of A's inquiry",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\"}",
+      "at": "2026-12-25T03:17:57.408Z"
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "step": "O02-expiry-jobs",
+  "base": "http://10.10.10.37:48080",
+  "passed": 4,
+  "failed": 4,
+  "results": [
+    {
+      "name": "setup: all four pay jobs are stopped before the test",
+      "ok": true,
+      "detail": "5:2,17:2,18:2,19:2",
+      "at": "2026-12-25T05:32:02.247Z"
+    },
+    {
+      "name": "setup: the stuck pay order has passed its expiry time but is still waiting (expire job stopped)",
+      "ok": true,
+      "detail": "{\"payOrder\":[\"0\",\"0\",\"9\"]}",
+      "at": "2026-12-25T05:32:02.455Z"
+    },
+    {
+      "name": "O02: after the pay order expired but before the pay module closed it, starting again is refused",
+      "ok": true,
+      "detail": "{\"code\":1040003001,\"msg\":\"The pre-order status does not allow this operation\"}",
+      "at": "2026-12-25T05:32:02.572Z"
+    },
+    {
+      "name": "O02: the expire job closes the pay order that passed its expiry time",
+      "ok": false,
+      "detail": "{\"code\":501,\"msg\":\"[定时任务 - 已禁用][参考 https://doc.iocoder.cn/job/ 开启]\",\"payOrder\":[\"0\",\"0\",\"9\"],\"jobLog\":\"1|{\\\"1\\\":\\\"支付过期 0 个\\\",\\\"121\\\":\\\"支付过期 0 个\\\",\\\"122\\\":\\\"支付过期 0 个\\\"}|4415\"}",
+      "at": "2026-12-25T05:32:07.135Z"
+    },
+    {
+      "name": "O02: after the old pay order is closed the customer can pay again with a new pay order",
+      "ok": false,
+      "detail": "{\"code\":1040003001,\"msg\":\"The pre-order status does not allow this operation\",\"newPayOrder\":[],\"line\":[\"3\",\"19\"]}",
+      "at": "2026-12-25T05:32:07.285Z"
+    },
+    {
+      "name": "O02: the new pay order replaces the old one on the line and has its own expiry window",
+      "ok": false,
+      "detail": "",
+      "at": "2026-12-25T05:32:07.397Z"
+    },
+    {
+      "name": "O03: the payment notification job runs cleanly by hand",
+      "ok": false,
+      "detail": "{\"code\":501,\"msg\":\"[定时任务 - 已禁用][参考 https://doc.iocoder.cn/job/ 开启]\",\"jobLog\":\"\"}",
+      "at": "2026-12-25T05:32:11.603Z"
+    },
+    {
+      "name": "RESTORE: all four pay jobs are stopped again",
+      "ok": true,
+      "detail": "5:2,17:2,18:2,19:2",
+      "at": "2026-12-25T05:32:11.810Z"
+    }
+  ]
+}

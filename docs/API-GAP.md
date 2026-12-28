@@ -28,7 +28,7 @@
 | /staff/[id] 朋友圈 | 动态发布/评论/点赞 | `member/moment` 全套：`create`（content+images≤4 张，与我们前端一致）、`comment`（**带 parentId 支持回复**）、`comment-page`、`like`/`unlike`、`my-page` | 字段完美匹配；**见 🆕 缺「按用户查他人动态」** |
 | 首页 Banner | 轮播内容 | `GET promotion/banner/list` | 需运营先配 banner 数据；首页 AppTourBanner 当前静态双 slide |
 | 目的地指南（首页 AppTourGuide） | 文章列表/详情 | `promotion/article/page` `get` `add-browse-count` + `article/comment` | 前端从静态/跳转改为拉文章列表 |
-| /custom 提交后 | 匿名诉求归集到账号 | `POST travel/inquiry/bind-email` | 登录用户提交后调用，线索归集率提升 |
+| /user/my-travel 旅行诉求页 | 认领游客时提交的诉求（2026-12-25 起，不再自动归集） | `GET travel/inquiry/claimable-list` 列出本人邮箱提交过、还没归属的需求；`POST travel/inquiry/claim`（body `{ ids }`）本人认领 | 登录后调用；旧的 `POST travel/inquiry/bind-email` 已停用，只返回成功、不再挂账号 |
 
 ## 三、📝 需补的接口/字段（无新建模块，全部落在已有模块上，按优先级）
 

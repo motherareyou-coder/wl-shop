@@ -1,11 +1,10 @@
 <script setup lang="ts">
 import type { Booking, BookingLine } from '~/types/travel'
-import { fmtYuan } from '~/types/travel'
+import { fmtYuan, parseItinerary } from '~/types/travel'
 
 defineOptions({ name: 'IwBookingDetail' })
 const props = defineProps<{ order?: boolean }>()
 const { t } = useI18n()
-const path = useLocalePath()
 const { date, status, category, period, field } = useBookingLabels()
 const tab = props.order ? 'order' : 'preorder'
 const id = Number(useRoute().params.id)
@@ -16,7 +15,8 @@ const detail = computed(() => result.value?.record)
 const links = computed(() => detail.value?.bookingLinks)
 const tripId = computed(() => props.order ? detail.value?.preOrderId : id)
 const canConfirm = computed(() => !props.order && Number(detail.value?.status) === 1)
-const supportEmail = useSupportEmail()
+const needsReceipt = computed(() => detail.value?.lines?.some(item => Number(item.lineType) === 1 && Number(item.paymentType) === 1))
+const { data: config, pending: loadingConfig, error: configError, refresh: reloadConfig } = await useTravelSupportConfig(tripId.value)
 const closed = ref<number[]>([])
 const protectedService = computed(() => detail.value?.lines?.some(
 	item => [2, 3].includes(Number(item.lineType)) && [4, 5, 6, 7, 8].includes(Number(item.lineStatus)),
@@ -43,6 +43,8 @@ onMounted(async () => {
 	}
 })
 const linked = computed(() => !props.order && Number(detail.value?.status) === 4 && detail.value?.orderId)
+const canRequest = computed(() => detail.value && supportsTravelRequest(detail.value, !!props.order))
+const supportPath = computed(() => `/user/travel-support/new?${props.order || linked.value ? 'orderId' : 'preOrderId'}=${linked.value || id}`)
 const title = computed(() => detail.value ? `${t(`travel.${tab}.titlePrefix`)} ${detail.value.no || detail.value.orderNo || `#${id}`}` : t(`iw.member.${tab}`))
 const cancelLabel = computed(() => t(props.order ? 'travel.order.cancelOrder' : 'travel.preorder.cancel'))
 const action = ref<'cancel' | 'confirm' | 'report'>('confirm')
@@ -51,6 +53,7 @@ const busy = ref(false)
 const message = ref('')
 const remark = ref('')
 const proof = ref('')
+const proofError = ref('')
 const line = ref<BookingLine>()
 const heading = computed(() => {
 	if (action.value === 'cancel')
@@ -62,12 +65,17 @@ function ask(next: typeof action.value, item?: BookingLine) {
 		return
 	action.value = next
 	line.value = item
-	proof.value = remark.value = message.value = ''
+	proofError.value = proof.value = remark.value = message.value = ''
 	dialog.value = true
 }
 async function submit() {
 	if (busy.value || !detail.value)
 		return
+	const link = proof.value.trim()
+	if ((action.value === 'confirm' && needsReceipt.value && !link) || (link && !/^https:\/\/[^\s/]+(?:[/?#]|$)/i.test(link))) {
+		proofError.value = t('iw.member.receiptError')
+		return
+	}
 	busy.value = true
 	message.value = ''
 	try {
@@ -94,25 +102,43 @@ async function submit() {
 	}
 }
 
+// 订单详情只对下单会员开放。分享可预览的行程文本，避免向收件人发送需本人登录的地址。
+const preview = ref(false)
 const copied = ref(false)
-const copyLink = ref('')
+const copyFailed = ref(false)
+const shareText = ref('')
+function reviewItinerary() {
+	const rows = detail.value?.lines || []
+	shareText.value = [t('share.defaultTitle'), ...rows.map((item) => {
+		const days = parseItinerary(item.itineraryDetail)
+		return [
+			[item.destination || field('lt', item.lineType), period(item.startDate, item.endDate)].filter(Boolean).join(' · '),
+			...days.filter(day => day.title).map(day => day.title),
+		].join('\n')
+	})].join('\n\n')
+	copied.value = copyFailed.value = false
+	preview.value = true
+}
 async function share() {
-	const url = window.location.origin + path(`/share/travel-order/${id}`)
-	copyLink.value = ''
 	try {
 		if (navigator.share) {
-			await navigator.share({ title: t('share.metaTitle'), url })
+			await navigator.share({ title: t('share.metaTitle'), text: shareText.value })
+			preview.value = false
 		}
 		else {
-			await navigator.clipboard.writeText(url)
+			await navigator.clipboard.writeText(shareText.value)
 			copied.value = true
 		}
 	}
 	catch (e) {
 		if (!(e instanceof DOMException && e.name === 'AbortError'))
-			copyLink.value = url
+			copyFailed.value = true
 	}
 }
+const nativeShare = ref(false)
+onMounted(() => {
+	nativeShare.value = typeof navigator.share === 'function'
+})
 </script>
 
 <template>
@@ -120,20 +146,40 @@ async function share() {
 		<template #actions>
 			<div v-if="detail" class="booking-actions">
 				<span class="booking-status">{{ status(tab, detail.status) }}</span>
-				<IwButton v-if="order" variant="outline" @click="share">
-					{{ t(copied ? 'travel.order.copied' : 'iw.member.share') }} <IwIcon name="out" />
+				<IwButton variant="link" arrow :to="$path('/user/travel-support')">
+					{{ t('travelSupport.title') }}
+				</IwButton>
+				<IwButton v-if="order && detail.lines?.length" variant="outline" @click="reviewItinerary">
+					{{ t('iw.member.share') }} <IwIcon name="out" />
 				</IwButton>
 			</div>
 		</template>
 		<IwLoadState :pending="pending" :error="!!error" :missing="!detail" @retry="refresh()">
 			<div v-if="detail" class="booking-columns">
 				<div class="booking-stack">
-					<div v-if="copyLink" class="iw-panel">
-						<p role="status">
-							{{ t('iw.member.shareFailed') }}
-						</p>
-						<IwInput v-model="copyLink" :label="t('iw.member.copy')" readonly />
+					<IwSupportContact
+						v-if="order && detail.status === 1" :config="config" :pending="loadingConfig" :error="!!configError"
+						:link="$path(`${supportPath}&kind=URGENT`)" @retry="reloadConfig()"
+					>
+						{{ t('travelSupport.urgentRequest') }}
+					</IwSupportContact>
+					<div v-if="order && detail.status === 2 && detail.lines?.some(canRateTravelLine)" class="booking-actions">
+						<IwButton :to="$path(`${supportPath}&kind=REVIEW`)" variant="outline" arrow>
+							{{ t('travelSupport.kind.REVIEW') }}
+						</IwButton>
 					</div>
+					<IwDialog v-if="order" v-model="preview" :title="t('iw.member.share')">
+						<div class="booking-stack">
+							<p>{{ t('iw.member.shareHint') }}</p>
+							<IwInput v-model="shareText" type="textarea" rows="6" :label="t('iw.member.copy')" readonly />
+							<p v-if="copyFailed || copied" role="status">
+								{{ t(copied ? 'travel.order.copied' : 'iw.member.shareFailed') }}
+							</p>
+							<IwButton @click="share">
+								{{ t(nativeShare ? 'travel.order.share' : 'iw.member.copyText') }}
+							</IwButton>
+						</div>
+					</IwDialog>
 					<section v-if="detail.itinerarySummary" class="iw-panel booking-stack plan">
 						<h2 class="iw-title">
 							{{ t('travel.common.itineraryOverview') }}
@@ -142,8 +188,11 @@ async function share() {
 							{{ detail.itinerarySummary }}
 						</p>
 					</section>
-					<IwServiceLine v-for="item in detail.lines" :key="item.id" :line="item" :order="order" :pre-order-id="id" :status="detail.status" @report="ask('report', $event)" />
-						<IwStorySubmission v-if="order && detail.status === 2" :key="detail.id" :order-id="detail.id" />
+					<IwServiceLine
+						v-for="item in detail.lines" :key="item.id" :line="item" :order="!!order" :pre-order-id="id"
+						:status="detail.status" :support-path="canRequest && item.lineStatus !== 9 ? supportPath : undefined" @report="ask('report', $event)"
+					/>
+					<IwStorySubmission v-if="order && detail.status === 2" :key="detail.id" :order-id="detail.id" />
 					<p v-if="!detail.lines?.length && !detail.itinerarySummary" class="iw-panel">
 						{{ t('iw.member.unavailable') }}
 					</p>
@@ -168,13 +217,19 @@ async function share() {
 								{ label: t('travel.common.payeeInfo'), value: detail.thirdPartyInfo },
 							]"
 						/>
+						<IwSupportRules :config="config" />
+						<IwButton v-if="configError" variant="link" @click="reloadConfig()">
+							{{ t('iw.retryLoad') }}
+						</IwButton>
 						<IwButton v-if="canConfirm" :loading="busy" @click="ask('confirm')">
 							{{ t(detail.orderType === 1 ? 'bookingFlow.confirmTrip' : 'travel.preorder.confirm') }}
 						</IwButton>
 						<IwButton v-if="canCancel" class="booking-danger" variant="link" :disabled="busy" @click="ask('cancel')">
 							{{ cancelLabel }}
 						</IwButton>
-						<a v-if="protectedService && supportEmail" class="iw-link" :href="`mailto:${supportEmail}`">{{ t('wink.afterSales') }}</a>
+						<IwButton v-if="canRequest || linked" variant="link" :to="$path(supportPath)" arrow>
+							{{ t('wink.afterSales') }}
+						</IwButton>
 						<template v-if="linked">
 							<p>{{ t('travel.preorder.convertedNotice') }}</p>
 							<IwButton :to="$path(`/user/travel-order/${detail.orderId}`)" arrow>
@@ -188,8 +243,12 @@ async function share() {
 						</IwButton>
 					</section>
 					<section v-if="links && (links.escorts.length || (tripId && links.availableSegments.length))" class="iw-panel booking-stack">
-						<h2 class="iw-title">{{ t('bookingFlow.hosts') }}</h2>
-						<p class="booking-meta">{{ t('bookingFlow.independent') }}</p>
+						<h2 class="iw-title">
+							{{ t('bookingFlow.hosts') }}
+						</h2>
+						<p class="booking-meta">
+							{{ t('bookingFlow.independent') }}
+						</p>
 						<article v-for="item in links.escorts" :key="item.inquiryId" class="booking-stack linked-quote">
 							<div class="booking-row">
 								<strong>{{ item.destination }}</strong>
@@ -226,12 +285,21 @@ async function share() {
 							{{ t('iw.member.cancelWarning') }}
 						</p>
 						<template v-else>
+							<IwSupportRules v-if="action === 'confirm'" :config="config" />
 							<template v-if="action === 'report'">
 								<p>{{ t('iw.member.remainingHelp') }}</p>
 								<strong v-if="line?.remainingAmount != null">{{ t('iw.member.remaining') }} · {{ fmtYuan(line.remainingAmount) }}</strong>
 							</template>
 							<IwInput v-else v-model="remark" :label="t('travel.preorder.remark')" type="textarea" />
-							<IwInput v-model="proof" type="url" :label="t(action === 'report' ? 'travel.order.proofOptional' : 'travel.preorder.proofUrl')" />
+							<p v-if="action === 'confirm' && needsReceipt" class="booking-meta">
+								{{ t('iw.member.receiptHint') }}
+							</p>
+							<IwInput
+								v-if="action === 'report' || needsReceipt" v-model="proof" type="url" :required="action === 'confirm'"
+								:error="proofError" placeholder="https://"
+								:label="t(action === 'report' ? 'travel.order.proofOptional' : 'travel.preorder.proofUrl')"
+								@update:model-value="proofError = ''"
+							/>
 						</template>
 						<p v-if="message" class="iw-error" role="alert">
 							{{ message }}

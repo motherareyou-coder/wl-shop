@@ -3,25 +3,27 @@ import type { BookingLine } from '~/types/travel'
 import { fmtYuan } from '~/types/travel'
 
 defineOptions({ name: 'IwServiceLine' })
-const props = defineProps<{ line: BookingLine, order: boolean, preOrderId: number, status: number }>()
+const props = defineProps<{ line: BookingLine, order: boolean, preOrderId: number, status: number, supportPath?: string }>()
 defineEmits<{ report: [line: BookingLine] }>()
 const { t } = useI18n()
 const { date, period, field } = useBookingLabels()
 const canReport = computed(() => {
 	const line = props.line
 	return props.order && Number(line.lineType) !== 1 && Number(line.lineStatus) === 5
-		&& (line.remainingAuditStatus == null || Number(line.remainingAuditStatus) === 2)
+		&& Number(line.paymentType) === 2
+		&& (!line.remainingConfirmedTime || Number(line.remainingAuditStatus) === 2)
 })
 const amounts = computed(() => {
 	const line = props.line
+	const deposit = Number(line.paymentType) === 2
 	return [
 		{ label: t('travel.preorder.payMethod'), value: line.paymentType ? field('pt', line.paymentType) : '' },
 		{ label: t('travel.preorder.thirdPartyPayee'), value: line.thirdPartyName },
-		{ label: t('travel.preorder.prepayRatio'), value: line.prepaymentRatio != null ? `${line.prepaymentRatio}%` : '' },
-		{ label: t('travel.preorder.prepayAmount'), value: line.prepaymentAmount != null ? fmtYuan(line.prepaymentAmount) : '' },
-		{ label: t('travel.preorder.remainingAmount'), value: line.remainingAmount != null ? fmtYuan(line.remainingAmount) : '' },
-		{ label: t('travel.order.remainingAudit'), value: line.remainingAuditStatus != null ? field('audit', line.remainingAuditStatus) : '' },
-		{ label: t('travel.order.auditRemark'), value: line.remainingAuditRemark },
+		{ label: t('travel.preorder.prepayRatio'), value: deposit && line.prepaymentRatio != null ? `${line.prepaymentRatio}%` : '' },
+		{ label: t('travel.preorder.prepayAmount'), value: deposit && line.prepaymentAmount != null ? fmtYuan(line.prepaymentAmount) : '' },
+		{ label: t('travel.preorder.remainingAmount'), value: deposit && line.remainingAmount != null ? fmtYuan(line.remainingAmount) : '' },
+		{ label: t('travel.order.remainingAudit'), value: deposit && line.remainingConfirmedTime && line.remainingAuditStatus != null ? field('audit', line.remainingAuditStatus) : '' },
+		{ label: t('travel.order.auditRemark'), value: deposit && line.remainingAuditStatus === 2 ? line.remainingAuditRemark : undefined },
 	]
 })
 </script>
@@ -65,6 +67,11 @@ const amounts = computed(() => {
 		<div v-if="canReport">
 			<IwButton variant="outline" @click="$emit('report', line)">
 				{{ t('iw.member.balance') }}
+			</IwButton>
+		</div>
+		<div v-if="supportPath">
+			<IwButton variant="link" arrow :to="$path(`${supportPath}&lineId=${line.id}`)">
+				{{ t('travelSupport.helpLine') }}
 			</IwButton>
 		</div>
 	</article>

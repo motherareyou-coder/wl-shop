@@ -69,8 +69,11 @@ onMounted(() => {
 	gtag('event', 'screen_view', { screen_name: 'staff-detail' })
 })
 
-const cities = await useDestinations()
+const [cities, notes] = await Promise.all([useDestinations(), useTravelUpdates(picks.momentIds)])
+const highlights = notes.filter(note => note.providerId === id && note.userId === detail.value.userId)
+const gallery = detail.value.lifePhotos.filter(photo => photo !== detail.value.avatar && !highlights.some(note => note.images.includes(photo)))
 const city = cities.find(item => item.name.toLowerCase() === detail.value.baseLocation.toLowerCase())
+const relatedPlaces = city ? [city] : picks.destinations.slice(0, 2)
 const interests = [...new Set([...detail.value.specialties, ...detail.value.skills, ...detail.value.serviceTypes])]
 const story = picks.stories[0]
 </script>
@@ -114,14 +117,24 @@ const story = picks.stories[0]
 					<NuxtLink class="btn" :to="`${$path('/companion')}?host=${id}#cp-form`">
 						{{ $t('explore.dates') }} <IwIcon name="right" />
 					</NuxtLink>
-					<NuxtLink v-if="city" class="link" :to="$path(destinationPath(city))">
-						{{ $t('explore.exploreCity', { city: city.name }) }} <IwIcon name="right" />
+					<NuxtLink v-for="item in relatedPlaces" :key="item.id" class="link" :to="$path(destinationPath(item))">
+						{{ $t('explore.exploreCity', { city: item.name }) }} <IwIcon name="right" />
 					</NuxtLink>
 				</div>
 				<small>{{ $t('explore.dateInfo') }}</small>
 			</div>
 		</div>
-		<IwMoments v-if="detail.userId" :id="detail.id" :key="id" :user-id="detail.userId" :name="detail.name" :city="detail.baseLocation" />
+		<IwMoments v-if="detail.userId" :id="detail.id" :key="id" :user-id="detail.userId" :name="detail.name" :city="detail.baseLocation" :highlights="highlights" />
+		<section v-if="gallery.length" class="host-album">
+			<h2>{{ $t('explore.photos') }}</h2>
+			<div class="host-album__photos">
+				<TripPhoto
+					v-for="(src, i) in gallery" :key="src" :src="src"
+					:alt="$t('iw.people.photo', { n: i + 1, name: detail.name })"
+					sizes="(max-width: 720px) 84vw, 36vw"
+				/>
+			</div>
+		</section>
 		<section v-if="story" class="lo-trip">
 			<NuxtLink class="lo-photo" :to="$path(`/case/${story.id}`)">
 				<TripPhoto v-if="story.picUrl" :src="story.picUrl" :alt="story.title" />
@@ -149,3 +162,9 @@ const story = picks.stories[0]
 		</section>
 	</div>
 </template>
+
+<style scoped>
+.host-album { margin-top: var(--lo-space); }
+.host-album__photos { display: grid; grid-auto-flow: column; grid-auto-columns: min(84vw, 420px); overflow-x: auto; gap: var(--iw-gutter); scroll-snap-type: x proximity; margin-top: var(--iw-space-5); }
+.host-album__photos img { width: 100%; aspect-ratio: 3/2; object-fit: cover; border-radius: var(--iw-r-card); scroll-snap-align: start; }
+</style>

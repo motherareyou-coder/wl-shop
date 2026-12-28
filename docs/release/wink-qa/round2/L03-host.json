@@ -1,0 +1,158 @@
+{
+  "step": "L03-host",
+  "base": "http://10.10.10.37:48080",
+  "passed": 23,
+  "failed": 2,
+  "results": [
+    {
+      "name": "server rejects a blank nickname",
+      "ok": true,
+      "detail": "{\"code\":400,\"msg\":\"The request parameters are incorrect:The nickname cannot be empty\"}",
+      "at": "2026-12-25T03:20:48.008Z"
+    },
+    {
+      "name": "member applies to become a host",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\",\"providerId\":8,\"auditStatus\":0,\"shelfStatus\":0,\"db\":\"0/0\"}",
+      "at": "2026-12-25T03:20:48.539Z"
+    },
+    {
+      "name": "a pending applicant is not public",
+      "ok": true,
+      "detail": "{\"publicGet\":null}",
+      "at": "2026-12-25T03:20:48.559Z"
+    },
+    {
+      "name": "admin rejects the application and the applicant sees the reason",
+      "ok": false,
+      "detail": "{\"code\":0,\"msg\":\"\",\"auditStatus\":2}",
+      "at": "2026-12-25T03:20:49.766Z"
+    },
+    {
+      "name": "applicant re-applies on the same record and goes back to pending",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\",\"id\":8,\"auditStatus\":0,\"years\":4}",
+      "at": "2026-12-25T03:20:50.306Z"
+    },
+    {
+      "name": "admin approves the application and the host becomes public",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\",\"auditStatus\":1,\"publicNickname\":\"QA-WINK-20261225 Host\",\"inPublicList\":true,\"publicKeys\":[\"id\",\"userId\",\"nickname\",\"avatar\",\"intro\",\"skills\",\"serviceTypes\",\"baseLocation\",\"lifePhotos\",\"auditStatus\",\"status\",\"viewCount\",\"createTime\",\"role\",\"rating\",\"serviceCount\",\"years\",\"languages\",\"specialties\",\"cities\"]}",
+      "at": "2026-12-25T03:20:52.973Z"
+    },
+    {
+      "name": "reviewing an already reviewed application is refused",
+      "ok": true,
+      "detail": "{\"code\":1004015002,\"msg\":\"Service provider is not in wait audit status\"}",
+      "at": "2026-12-25T03:20:52.980Z"
+    },
+    {
+      "name": "host withdraws the application and drops out of the public listing",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\",\"auditStatus\":3}",
+      "at": "2026-12-25T03:20:55.625Z"
+    },
+    {
+      "name": "withdrawing and applying again needs a new review (pending, still hidden)",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\",\"auditStatus\":0}",
+      "at": "2026-12-25T03:20:56.908Z"
+    },
+    {
+      "name": "BEHAVIOUR: editing the profile of an approved host sends it back to review and hides it",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\",\"auditStatus\":0}",
+      "at": "2026-12-25T03:20:57.439Z"
+    },
+    {
+      "name": "admin takes the host off the shelf: hidden while still approved",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\"}",
+      "at": "2026-12-25T03:20:57.631Z"
+    },
+    {
+      "name": "admin puts the host back on the shelf: public again",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\"}",
+      "at": "2026-12-25T03:20:57.716Z"
+    },
+    {
+      "name": "two simultaneous first-time applications leave one record",
+      "ok": true,
+      "detail": "{\"codes\":[0,0],\"msgs\":[\"\",\"\"],\"rowsForA\":1,\"ids\":\"9\"}",
+      "at": "2026-12-25T03:20:58.233Z"
+    },
+    {
+      "name": "cleanup: the second applicant's test record is removed again",
+      "ok": true,
+      "detail": "{\"rowsForA\":0}",
+      "at": "2026-12-25T03:20:58.548Z"
+    },
+    {
+      "name": "approved host publishes a moment tied to a destination",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\",\"momentId\":19,\"visibleOnHostPage\":true}",
+      "at": "2026-12-25T03:20:58.679Z"
+    },
+    {
+      "name": "a new moment is not in the recommended feed until an admin recommends it",
+      "ok": true,
+      "detail": "",
+      "at": "2026-12-25T03:20:58.686Z"
+    },
+    {
+      "name": "admin recommends the moment: it appears in the discover feed",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\"}",
+      "at": "2026-12-25T03:20:58.800Z"
+    },
+    {
+      "name": "admin hides the moment: gone from the host page and the feed",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\"}",
+      "at": "2026-12-25T03:20:58.976Z"
+    },
+    {
+      "name": "BEHAVIOUR: a member who is not a host can save a moment, but it is not shown publicly",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\",\"momentId\":20,\"visible\":false}",
+      "at": "2026-12-25T03:20:59.231Z"
+    },
+    {
+      "name": "a member comments and replies; guests can read the thread with the author nickname",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\",\"replyId\":15,\"guestCount\":2,\"firstNickname\":\"QA-WINK-20261225 member A\"}",
+      "at": "2026-12-25T03:21:00.132Z"
+    },
+    {
+      "name": "a guest cannot comment",
+      "ok": true,
+      "detail": "{\"code\":401,\"msg\":\"Account not logged in\"}",
+      "at": "2026-12-25T03:21:00.134Z"
+    },
+    {
+      "name": "the host cannot delete a comment written by someone else",
+      "ok": true,
+      "detail": "{\"code\":1004014006,\"msg\":\"Can only delete your own comment\"}",
+      "at": "2026-12-25T03:21:00.139Z"
+    },
+    {
+      "name": "the author deletes the comment and its reply goes with it",
+      "ok": false,
+      "detail": "{\"code\":0,\"msg\":\"\"}",
+      "at": "2026-12-25T03:21:00.433Z"
+    },
+    {
+      "name": "like and unlike round trip is reflected for the member",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\",\"hasLikedAfterLike\":true,\"likeCountAfterLike\":1,\"hasLikedAfterUnlike\":false,\"likeCountAfterUnlike\":0}",
+      "at": "2026-12-25T03:21:00.731Z"
+    },
+    {
+      "name": "liking again after unliking works (no stale unique-index failure)",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\",\"likeCount\":1}",
+      "at": "2026-12-25T03:21:00.906Z"
+    }
+  ]
+}

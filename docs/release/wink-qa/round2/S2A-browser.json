@@ -1,0 +1,103 @@
+{
+  "shop": "http://127.0.0.1:3100",
+  "api": "http://127.0.0.1:48080",
+  "passed": 19,
+  "failed": 0,
+  "results": [
+    {
+      "name": "setup: a guest request with member A's email is submitted through the API",
+      "ok": true,
+      "detail": "code 0 id 34"
+    },
+    {
+      "name": "member A signs in through the login page",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "my-travel opens for the member",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "the claim panel lists the guest request sent with this email",
+      "ok": true,
+      "detail": "One request was sent with this email before you signed in\n\nThey are not on your account yet. If you sent them, add them here to see replies and status.\n\nWuxi\n15"
+    },
+    {
+      "name": "no red error toast about the account email any more",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no untranslated text key is visible",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no script error on the page",
+      "ok": true,
+      "detail": "[('console-error', 'Failed to load resource: the server responded with a status of 503 (Service Unavailable)'), ('console-error', 'Failed to load resource: the server responded with a status of 503 (Service Unavailable)'), ('console-error', 'Failed to load resource: the server responded with a status of 503 (Service Unavailable)')]"
+    },
+    {
+      "name": "the claim panel causes no horizontal overflow at 10 widths",
+      "ok": true,
+      "detail": "{320: 0, 390: 0, 720: 0, 721: 0, 834: 0, 1024: 0, 1025: 0, 1194: 0, 1440: 0, 1920: 0}"
+    },
+    {
+      "name": "the claim button is at least 44 px high on a phone",
+      "ok": true,
+      "detail": "{'x': 37, 'y': 699.0625, 'width': 316, 'height': 48}"
+    },
+    {
+      "name": "the panel heading is an h2 under the page h1 (no skipped level)",
+      "ok": true,
+      "detail": "H2"
+    },
+    {
+      "name": "the claim list is a real list",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "claiming removes the panel and confirms it",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the claimed request shows up in the trip request list",
+      "ok": true,
+      "detail": "Request #34 · Submitted 25 Dec 2026\n\nWuxi\n\n15 Apr 2027\n2 travellers\n\nSubmitted\nView details"
+    },
+    {
+      "name": "after a reload the panel stays away and the request is still in the list",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the claim button works from the keyboard",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no script error during the claims",
+      "ok": true,
+      "detail": "[('console-error', 'Failed to load resource: the server responded with a status of 503 (Service Unavailable)'), ('console-error', 'Failed to load resource: the server responded with a status of 503 (Service Unavailable)'), ('console-error', 'Failed to load resource: the server responded with a status of 503 (Service Unavailable)')]"
+    },
+    {
+      "name": "a member without guest requests sees no claim panel",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "and no error toast",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no script error for member B",
+      "ok": true,
+      "detail": "[('console-error', 'Failed to load resource: the server responded with a status of 503 (Service Unavailable)')]"
+    }
+  ]
+}

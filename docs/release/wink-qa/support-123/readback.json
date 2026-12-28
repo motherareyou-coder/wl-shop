@@ -1,0 +1,361 @@
+{
+  "cases": [
+    {
+      "id": 1,
+      "kind": "REFUND",
+      "status": "RESOLVED",
+      "pre_order_id": 37,
+      "order_id": null,
+      "escalated": 0
+    },
+    {
+      "id": 3,
+      "kind": "REFUND",
+      "status": "RESOLVED",
+      "pre_order_id": 38,
+      "order_id": 17,
+      "escalated": 0
+    },
+    {
+      "id": 4,
+      "kind": "COMPLAINT",
+      "status": "CLOSED",
+      "pre_order_id": 39,
+      "order_id": 18,
+      "escalated": 1
+    },
+    {
+      "id": 5,
+      "kind": "REVIEW",
+      "status": "CLOSED",
+      "pre_order_id": 39,
+      "order_id": 18,
+      "escalated": 0
+    },
+    {
+      "id": 7,
+      "kind": "CHANGE",
+      "status": "RESOLVED",
+      "pre_order_id": 44,
+      "order_id": 23,
+      "escalated": 1
+    },
+    {
+      "id": 8,
+      "kind": "URGENT",
+      "status": "OPEN",
+      "pre_order_id": 43,
+      "order_id": 22,
+      "escalated": 1
+    },
+    {
+      "id": 9,
+      "kind": "COMPLAINT",
+      "status": "PROPOSED",
+      "pre_order_id": 40,
+      "order_id": 19,
+      "escalated": 0
+    },
+    {
+      "id": 10,
+      "kind": "COMPLAINT",
+      "status": "NEW",
+      "pre_order_id": 42,
+      "order_id": 21,
+      "escalated": 1
+    },
+    {
+      "id": 11,
+      "kind": "REFUND",
+      "status": "RESOLVED",
+      "pre_order_id": 42,
+      "order_id": 21,
+      "escalated": 0
+    },
+    {
+      "id": 12,
+      "kind": "REFUND",
+      "status": "RESOLVED",
+      "pre_order_id": 41,
+      "order_id": 20,
+      "escalated": 0
+    },
+    {
+      "id": 13,
+      "kind": "REFUND",
+      "status": "RESOLVED",
+      "pre_order_id": 45,
+      "order_id": null,
+      "escalated": 0
+    },
+    {
+      "id": 14,
+      "kind": "REFUND",
+      "status": "RESOLVED",
+      "pre_order_id": 39,
+      "order_id": 18,
+      "escalated": 0
+    },
+    {
+      "id": 15,
+      "kind": "CHANGE",
+      "status": "RESOLVED",
+      "pre_order_id": 48,
+      "order_id": 25,
+      "escalated": 1
+    }
+  ],
+  "refunds": [
+    {
+      "id": 1,
+      "order_id": 27,
+      "refund_price": 10000,
+      "status": 10,
+      "channel_code": "mock"
+    },
+    {
+      "id": 2,
+      "order_id": 28,
+      "refund_price": 3000,
+      "status": 10,
+      "channel_code": "mock"
+    },
+    {
+      "id": 3,
+      "order_id": 32,
+      "refund_price": 500,
+      "status": 10,
+      "channel_code": "mock"
+    },
+    {
+      "id": 4,
+      "order_id": 31,
+      "refund_price": 10000,
+      "status": 10,
+      "channel_code": "mock"
+    },
+    {
+      "id": 5,
+      "order_id": 31,
+      "refund_price": 10000,
+      "status": 10,
+      "channel_code": "mock"
+    },
+    {
+      "id": 6,
+      "order_id": 35,
+      "refund_price": 3000,
+      "status": 10,
+      "channel_code": "mock"
+    }
+  ],
+  "executions": [
+    {
+      "item_id": 1,
+      "attempt": 1,
+      "status": "DONE",
+      "online_amount": 10000,
+      "offline_amount": 0,
+      "waived_remaining": 0,
+      "pay_refund_id": 1
+    },
+    {
+      "item_id": 2,
+      "attempt": 1,
+      "status": "DONE",
+      "online_amount": 3000,
+      "offline_amount": 7000,
+      "waived_remaining": 0,
+      "pay_refund_id": 2
+    },
+    {
+      "item_id": 7,
+      "attempt": 1,
+      "status": "CONFLICT",
+      "online_amount": 0,
+      "offline_amount": 0,
+      "waived_remaining": 0,
+      "pay_refund_id": null
+    },
+    {
+      "item_id": 7,
+      "attempt": 2,
+      "status": "DONE",
+      "online_amount": 0,
+      "offline_amount": 0,
+      "waived_remaining": 0,
+      "pay_refund_id": null
+    },
+    {
+      "item_id": 11,
+      "attempt": 1,
+      "status": "DONE",
+      "online_amount": 500,
+      "offline_amount": 0,
+      "waived_remaining": 0,
+      "pay_refund_id": 3
+    },
+    {
+      "item_id": 12,
+      "attempt": 1,
+      "status": "DONE",
+      "online_amount": 10000,
+      "offline_amount": 0,
+      "waived_remaining": 0,
+      "pay_refund_id": 4
+    },
+    {
+      "item_id": 13,
+      "attempt": 1,
+      "status": "DONE",
+      "online_amount": 10000,
+      "offline_amount": 0,
+      "waived_remaining": 0,
+      "pay_refund_id": 5
+    },
+    {
+      "item_id": 14,
+      "attempt": 1,
+      "status": "DONE",
+      "online_amount": 3000,
+      "offline_amount": 0,
+      "waived_remaining": 7000,
+      "pay_refund_id": 6
+    },
+    {
+      "item_id": 15,
+      "attempt": 1,
+      "status": "DONE",
+      "online_amount": 0,
+      "offline_amount": 222,
+      "waived_remaining": 0,
+      "pay_refund_id": null
+    },
+    {
+      "item_id": 16,
+      "attempt": 1,
+      "status": "CONFLICT",
+      "online_amount": 0,
+      "offline_amount": 0,
+      "waived_remaining": 0,
+      "pay_refund_id": null
+    },
+    {
+      "item_id": 16,
+      "attempt": 2,
+      "status": "DONE",
+      "online_amount": 0,
+      "offline_amount": 0,
+      "waived_remaining": 0,
+      "pay_refund_id": null
+    }
+  ],
+  "receipts": [
+    {
+      "ticket_id": 3,
+      "item_id": 2,
+      "category": "OFFLINE",
+      "amount": 7000
+    },
+    {
+      "ticket_id": 4,
+      "item_id": 4,
+      "category": "ADVANCE",
+      "amount": 4580
+    },
+    {
+      "ticket_id": 4,
+      "item_id": 4,
+      "category": "COMPENSATION",
+      "amount": 1500
+    },
+    {
+      "ticket_id": 4,
+      "item_id": 4,
+      "category": "COUPON",
+      "amount": 0
+    },
+    {
+      "ticket_id": 4,
+      "item_id": 4,
+      "category": "RECOVERY",
+      "amount": 4580
+    },
+    {
+      "ticket_id": 14,
+      "item_id": 15,
+      "category": "OFFLINE",
+      "amount": 222
+    }
+  ],
+  "fourth_day": [
+    {
+      "id": 25,
+      "time_slot": 2,
+      "service_provider_id": 10
+    },
+    {
+      "id": 26,
+      "time_slot": 3,
+      "service_provider_id": 10
+    },
+    {
+      "id": 27,
+      "time_slot": 2,
+      "service_provider_id": 10
+    },
+    {
+      "id": 28,
+      "time_slot": 3,
+      "service_provider_id": 10
+    },
+    {
+      "id": 29,
+      "time_slot": 2,
+      "service_provider_id": 10
+    },
+    {
+      "id": 30,
+      "time_slot": 3,
+      "service_provider_id": 10
+    },
+    {
+      "id": 31,
+      "time_slot": 2,
+      "service_provider_id": 10
+    },
+    {
+      "id": 32,
+      "time_slot": 3,
+      "service_provider_id": 11
+    }
+  ],
+  "settlement": [
+    {
+      "assignmentId": 18,
+      "providerId": 11,
+      "disputed": false,
+      "revision": 3,
+      "fee": 17500,
+      "received": 14000,
+      "deducted": 14000,
+      "paid": 3500,
+      "adjusted": -500,
+      "balance": -500,
+      "state": "REVIEW"
+    },
+    {
+      "assignmentId": 19,
+      "providerId": 13,
+      "disputed": true,
+      "revision": 0,
+      "fee": 0,
+      "received": 0,
+      "deducted": 0,
+      "paid": 0,
+      "adjusted": 0,
+      "balance": 0,
+      "state": "HOLD"
+    }
+  ]
+}

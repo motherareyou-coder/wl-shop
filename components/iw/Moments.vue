@@ -1,12 +1,20 @@
 <script setup lang="ts">
 import type { MomentVO } from '~/composables/useMomentApi'
+import type { LocalStory } from '~/composables/useTravelCatalog'
+
+import IwLocalStoryCard from './LocalStoryCard.vue'
 
 defineOptions({ name: 'IwMoments' })
-const props = defineProps<{ id: number, userId: number, name: string, city?: string, post?: MomentVO }>()
+const props = defineProps<{ id: number, userId: number, name: string, city?: string, post?: MomentVO, highlights?: LocalStory[] }>()
 const id = props.id
 const route = useRoute()
 const destinations = await useDestinations()
 const postPlace = ref<number>()
+const { t } = useI18n()
+const postPlaces = computed(() => [
+	{ value: undefined, label: t('wink.noPlace') },
+	...destinations.map(place => ({ value: place.id, label: place.name })),
+])
 const focusedPost = Number(route.query.moment)
 const featured = Number.isSafeInteger(focusedPost) && focusedPost > 0
 	? (await useTravelUpdates([focusedPost])).find(item => item.providerId === id)
@@ -23,6 +31,16 @@ const failed = ref(false)
 const notify = useSiteFeedback()
 const remoteComments = ref<Record<number, ReturnType<typeof mapComment>[]>>({})
 const commentsFailed = ref(new Set<number>())
+
+// ===== 本人态：仅陪侍师本人（登录用户 = 该陪侍师绑定的会员）可发布 / 回复 / 删除 =====
+// 身份依据：member/service-provider 公开接口返回的 userId 即陪侍师绑定的会员编号
+const ready = ref(false)
+const isOwner = computed(() => ready.value && !!userStore.id && userStore.id === props.userId)
+
+// Only publicly recommended posts have a standalone story URL. Keep other updates
+// and the owner's publishing, moderation and reply controls in the original feed.
+const highlights = computed(() => isOwner.value || props.post ? [] : props.highlights || [])
+const inlinePosts = computed(() => remoteMoments.value.filter(m => !highlights.value.some(note => note.id === m.id)))
 
 async function loadComments(momentId: number) {
 	commentsFailed.value.delete(momentId)
@@ -51,7 +69,7 @@ async function loadMoments() {
 		if (featured && !remoteMoments.value.some(item => item.id === featured.id))
 			remoteMoments.value.unshift(featured)
 		// 并发拉取每条动态的评论
-		await Promise.all(remoteMoments.value.map(m => loadComments(m.id)))
+		await Promise.all(inlinePosts.value.map(m => loadComments(m.id)))
 	}
 	catch {
 		remoteMoments.value = []
@@ -145,11 +163,6 @@ async function submitComment(momentId: number) {
 	if (sent && commentInputs.value[momentId]?.trim() === text)
 		commentInputs.value[momentId] = ''
 }
-
-// ===== 本人态：仅陪侍师本人（登录用户 = 该陪侍师绑定的会员）可发布 / 回复 / 删除 =====
-// 身份依据：member/service-provider 公开接口返回的 userId 即陪侍师绑定的会员编号
-const ready = ref(false)
-const isOwner = computed(() => ready.value && !!userStore.id && userStore.id === props.userId)
 
 const msgPublishOk = $t('travel.moments.publishSuccess')
 const msgDeleteOk = $t('travel.moments.deleteSuccess')
@@ -261,21 +274,24 @@ onBeforeUnmount(resetPublish)
 </script>
 
 <template>
-	<section v-if="isOwner || loading || failed || remoteMoments.length" class="local-feed" :class="{ discussion: post }">
+	<section v-if="isOwner || loading || failed || remoteMoments.length || highlights.length" class="local-feed" :class="{ discussion: post }">
 		<header v-if="!post" class="lo-heading">
 			<h2>{{ city || name }} <em>{{ $t('explore.eyes') }}</em></h2>
 			<NuxtLink class="link" :to="$path('/stories')">
 				{{ $t('explore.allNotes') }} <IwIcon name="right" />
 			</NuxtLink>
 		</header>
+		<div v-if="highlights.length" class="lo-stream local-feed__stories">
+			<IwLocalStoryCard
+				v-for="note in highlights" :id="`moment-${note.id}`" :key="note.id"
+				:note="note" :place="destinations.find(item => item.id === note.destinationId)?.name || city"
+			/>
+		</div>
 		<div class="posts">
 			<form v-if="!post && isOwner" class="iw-panel" @submit.prevent="publishMoment">
 				<label v-if="destinations.length" class="iw-field">
 					{{ $t('wink.postPlace') }}
-					<select v-model="postPlace" class="iw-input">
-						<option :value="undefined">{{ $t('wink.noPlace') }}</option>
-						<option v-for="place in destinations" :key="place.id" :value="place.id">{{ place.name }}</option>
-					</select>
+					<IwSelect v-model="postPlace" :items="postPlaces" :label="$t('wink.postPlace')" name="postPlace" />
 				</label>
 				<IwInput v-model="publishText" type="textarea" :label="$t('travel.moments.publishPlaceholder')" required />
 				<div v-if="publishFiles.length" class="photos">
@@ -300,7 +316,7 @@ onBeforeUnmount(resetPublish)
 				{{ $t('iw.loadingPosts') }}
 			</p>
 			<IwNotice v-if="failed" kind="error" :message="$t('iw.member.unable')" @retry="loadMoments" />
-			<article v-for="m in remoteMoments" :id="`moment-${m.id}`" :key="m.id" :class="{ 'iw-panel': !post }">
+			<article v-for="m in inlinePosts" :id="`moment-${m.id}`" :key="m.id" :class="{ 'iw-panel': !post }">
 				<template v-if="!post">
 					<small>{{ m.date }}</small>
 					<p>{{ m.text }}</p>
@@ -331,14 +347,14 @@ onBeforeUnmount(resetPublish)
 				</div>
 				<form v-if="isOwner && replyTarget?.momentId === m.id" class="row" @submit.prevent="submitReply">
 					<span>@{{ replyTarget.author }}</span>
-					<input v-model="replyInput" class="iw-input" :aria-label="$t('travel.moments.replyPlaceholder')" :placeholder="$t('travel.moments.replyPlaceholder')">
+					<input v-model="replyInput" maxlength="500" class="iw-input" :aria-label="$t('travel.moments.replyPlaceholder')" :placeholder="$t('travel.moments.replyPlaceholder')">
 					<IwButton type="submit" :disabled="!replyInput.trim() || commentBusy.has(m.id)">
 						{{ $t('travel.moments.reply') }}
 					</IwButton>
 				</form>
 				<form class="row" @submit.prevent="submitComment(m.id)">
 					<textarea v-if="post" v-model="commentInputs[m.id]" class="iw-input" rows="3" maxlength="500" :aria-label="$t('travel.moments.placeholder')" :placeholder="$t('travel.moments.placeholder')"></textarea>
-					<input v-else v-model="commentInputs[m.id]" class="iw-input" :aria-label="$t('travel.moments.placeholder')" :placeholder="$t('travel.moments.placeholder')">
+					<input v-else v-model="commentInputs[m.id]" maxlength="500" class="iw-input" :aria-label="$t('travel.moments.placeholder')" :placeholder="$t('travel.moments.placeholder')">
 					<IwButton type="submit" :disabled="!commentInputs[m.id]?.trim()" :loading="commentBusy.has(m.id)">
 						{{ $t('travel.moments.post') }}
 					</IwButton>
@@ -351,6 +367,11 @@ onBeforeUnmount(resetPublish)
 
 <style scoped>
 .local-feed { margin-top: var(--lo-space); }
+.local-feed__stories { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.local-feed__stories + .posts:not(:empty) { margin-top: var(--iw-gutter); }
+@media screen and (max-width: 720px) {
+	.local-feed__stories { grid-template-columns: minmax(0, 1fr); }
+}
 .local-feed.discussion { display: block; margin: 0; padding: 0; border: 0; }
 .discussion .comment { display: grid; gap: 4px; margin-bottom: 14px; font-size: var(--iw-body); }
 .discussion .comment strong { color: var(--iw-ink); }
@@ -358,6 +379,8 @@ onBeforeUnmount(resetPublish)
 .discussion textarea { flex-basis: 100%; resize: vertical; }
 .posts { display: grid; gap: var(--iw-gutter); max-width: 780px; margin-inline: auto; overflow-wrap: anywhere; }
 .iw-panel { min-width: 0; }
+.posts > form .iw-field + .iw-field { margin-top: var(--iw-space-4); }
+.comment .iw-link { margin-inline-start: var(--iw-space-2); }
 .row { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
 .row span { display: inline-flex; gap: 8px; align-items: center; }
 .iw-input { flex: 1 1 190px; }

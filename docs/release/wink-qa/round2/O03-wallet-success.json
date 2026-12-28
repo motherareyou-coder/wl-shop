@@ -1,0 +1,110 @@
+{
+  "step": "O03-wallet-success",
+  "base": "http://10.10.10.37:48080",
+  "passed": 14,
+  "failed": 3,
+  "results": [
+    {
+      "name": "setup: second quote for member A (afternoons, same host as the mornings quote) is sent and confirmed",
+      "ok": true,
+      "detail": "{\"quotePreOrderId\":9,\"lineId\":11,\"send\":{\"code\":0,\"msg\":\"\"},\"confirm\":{\"code\":0,\"msg\":\"\"}}",
+      "at": "2026-12-25T03:35:37.377Z"
+    },
+    {
+      "name": "O03: a third-party travel line (paid offline to the agency) cannot start an online payment",
+      "ok": true,
+      "detail": "{\"code\":1040003001,\"msg\":\"The pre-order status does not allow this operation\"}",
+      "at": "2026-12-25T03:35:37.385Z"
+    },
+    {
+      "name": "setup: wallet channel group temporarily bound to the travel app",
+      "ok": true,
+      "detail": "{\"travelChannels\":[\"wallet\"]}",
+      "at": "2026-12-25T03:35:37.466Z"
+    },
+    {
+      "name": "O03: wallet payment marks the pay order, its extension and the quote line as paid",
+      "ok": false,
+      "detail": "{\"code\":0,\"msg\":\"\",\"payOrderId\":20,\"payOrderStatus\":\"10\",\"channel\":\"wallet\",\"extensionStatus\":\"10\",\"lineStatus\":\"6\",\"walletAfter\":0,\"notifyTask\":\"10/1\"}",
+      "at": "2026-12-25T03:35:40.861Z"
+    },
+    {
+      "name": "O03: the customer sees the paid status and the exact amount",
+      "ok": true,
+      "detail": "{\"status\":10,\"payPrice\":24000}",
+      "at": "2026-12-25T03:35:40.868Z"
+    },
+    {
+      "name": "O03: the business callback was delivered to the travel module",
+      "ok": true,
+      "detail": "{\"notifyTaskStatusTimes\":\"10/1\"}",
+      "at": "2026-12-25T03:35:40.868Z"
+    },
+    {
+      "name": "O03: replaying the business callback is a no-op",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\"}",
+      "at": "2026-12-25T03:35:41.073Z"
+    },
+    {
+      "name": "O03: a callback whose pay order does not belong to the line is refused",
+      "ok": true,
+      "detail": "{\"code\":1040003001,\"msg\":\"The pre-order status does not allow this operation\"}",
+      "at": "2026-12-25T03:35:41.186Z"
+    },
+    {
+      "name": "O03: a callback for another line is refused",
+      "ok": false,
+      "detail": "{\"code\":0,\"msg\":\"\"}",
+      "at": "2026-12-25T03:35:41.186Z"
+    },
+    {
+      "name": "BEHAVIOUR: a callback for an unknown line is acknowledged and ignored",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\"}",
+      "at": "2026-12-25T03:35:41.190Z"
+    },
+    {
+      "name": "O03: a paid line cannot start a second payment",
+      "ok": true,
+      "detail": "{\"code\":1040003001,\"msg\":\"The pre-order status does not allow this operation\"}",
+      "at": "2026-12-25T03:35:41.196Z"
+    },
+    {
+      "name": "O02: a paid companion quote cannot be cancelled by the customer",
+      "ok": true,
+      "detail": "{\"code\":400,\"msg\":\"Please contact support to cancel a paid service.\"}",
+      "at": "2026-12-25T03:35:41.303Z"
+    },
+    {
+      "name": "O03: paying the companion quote leaves the source trip unchanged",
+      "ok": true,
+      "detail": "{\"sourceTrip\":\"2/140000\"}",
+      "at": "2026-12-25T03:35:41.406Z"
+    },
+    {
+      "name": "SECURITY S1: another member should not be able to read the pay order",
+      "ok": false,
+      "detail": "{\"code\":0,\"msg\":\"\",\"leakedFields\":21,\"price\":24000,\"merchantOrderId\":\"11\"}",
+      "at": "2026-12-25T03:35:41.410Z"
+    },
+    {
+      "name": "O02: another member cannot cancel the paid quote",
+      "ok": true,
+      "detail": "{\"code\":1040003000,\"msg\":\"Pre-order does not exist\"}",
+      "at": "2026-12-25T03:35:41.510Z"
+    },
+    {
+      "name": "RESTORE: wallet channel group is bound back to the mall app",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\",\"mallChannels\":[\"wallet\",\"mock\",\"paypal\",\"cryptocurrencies\"]}",
+      "at": "2026-12-25T03:35:41.711Z"
+    },
+    {
+      "name": "NOTE: with the group restored, the travel app has no payment channel left (one group per platform in this pay module)",
+      "ok": true,
+      "detail": "{\"travelChannels\":[]}",
+      "at": "2026-12-25T03:35:41.711Z"
+    }
+  ]
+}

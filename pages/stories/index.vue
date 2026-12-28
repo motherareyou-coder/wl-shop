@@ -15,9 +15,6 @@ useSEO({
 	noIndex: !notes.length,
 	breadcrumbs: [{ name: t('explore.home'), url: domain }, { name: t('explore.local'), url: domain + route.path }],
 })
-function postLink(id: number) {
-	return localePath(`/stories/${id}`)
-}
 </script>
 
 <template>
@@ -43,29 +40,10 @@ function postLink(id: number) {
 			</NuxtLink>
 		</nav>
 		<div v-if="notes.length" class="lo-stream">
-			<article v-for="note in notes" :key="note.id" class="lo-note">
-				<NuxtLink v-if="note.images[0]" class="lo-photo" :to="postLink(note.id)">
-					<TripPhoto :src="note.images[0]" :alt="note.author || t('explore.local')" />
-					<span class="lo-place"><IwIcon name="pin" /> {{ places.find(item => item.id === note.destinationId)?.name || note.author }}</span>
-				</NuxtLink>
-				<div class="lo-details">
-					<div class="lo-credit">
-						<NuxtLink class="lo-byline" :to="localePath(`/staff/${note.providerId}`)">
-							<IwIcon name="person" /> {{ note.author }}
-						</NuxtLink>
-						<time>{{ note.date }}</time>
-					</div>
-					<NuxtLink class="lo-read" :to="postLink(note.id)">
-						<p>{{ note.text }}</p>
-					</NuxtLink>
-					<div class="lo-last">
-						<span class="lo-reactions"><IwIcon name="heart" /> {{ note.likes }} <IwIcon name="chat" /> {{ note.commentCount }}</span>
-						<NuxtLink class="link" :to="postLink(note.id)">
-							{{ t('explore.read') }} <IwIcon name="right" />
-						</NuxtLink>
-					</div>
-				</div>
-			</article>
+			<IwLocalStoryCard
+				v-for="note in notes" :key="note.id"
+				:note="note" :place="places.find(item => item.id === note.destinationId)?.name"
+			/>
 		</div>
 		<div v-else class="lo-empty">
 			<h2>{{ t('explore.noNotes') }}</h2>

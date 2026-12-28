@@ -1,0 +1,332 @@
+{
+  "tenant": 123,
+  "pages": {
+    "workbench": {
+      "visible": {
+        "待处理": true,
+        "紧急 / 升级": true,
+        "待审批": true,
+        "待执行 / 追偿": true,
+        "待复核": true,
+        "售后规则": true
+      },
+      "overflow": false,
+      "messages": 0
+    },
+    "all": {
+      "visible": {
+        "工单 #9": true,
+        "工单 #4": true
+      },
+      "overflow": false,
+      "messages": 0
+    },
+    "ticket-9": {
+      "visible": {
+        "旅行售后工单": true,
+        "工单 #9": true,
+        "沟通与内部记录": true,
+        "服务与处理方案": true,
+        "退款与凭证": true,
+        "原单规则与依据": true
+      },
+      "overflow": false,
+      "messages": 0
+    },
+    "ticket-9-plan": {
+      "visible": {
+        "服务与处理方案": true
+      },
+      "overflow": false,
+      "messages": 0
+    },
+    "ticket-9-finance": {
+      "visible": {
+        "处理项与退款进度": true,
+        "原路应退": true
+      },
+      "overflow": false,
+      "messages": 0
+    },
+    "ticket-4": {
+      "visible": {
+        "旅行售后工单": true,
+        "工单 #4": true,
+        "沟通与内部记录": true,
+        "服务与处理方案": true,
+        "退款与凭证": true,
+        "原单规则与依据": true
+      },
+      "overflow": false,
+      "messages": 0
+    },
+    "ticket-4-plan": {
+      "visible": {
+        "服务与处理方案": true
+      },
+      "overflow": false,
+      "messages": 0
+    },
+    "ticket-4-finance": {
+      "visible": {
+        "处理项与退款进度": true,
+        "原路应退": true
+      },
+      "overflow": false,
+      "messages": 0
+    },
+    "policy": {
+      "visible": {
+        "售后规则与联系渠道": true,
+        "常用联系渠道": true,
+        "紧急求助渠道": true
+      },
+      "overflow": false,
+      "messages": 0
+    },
+    "finance-queue": {
+      "visible": {
+        "待执行 / 追偿": true
+      },
+      "overflow": false,
+      "messages": 0
+    },
+    "settlement": {
+      "visible": {
+        "已履约排班": true,
+        "导出可结清单": true,
+        "登记线下结算": true,
+        "应结净额": true
+      },
+      "overflow": false,
+      "messages": 0
+    },
+    "settlement-only-21": {
+      "visible": {
+        "订单 #21": true,
+        "已履约排班": true
+      },
+      "overflow": false,
+      "messages": 0
+    },
+    "settlement-21": {
+      "visible": {
+        "地陪结算明细": true,
+        "已核实尾款": true,
+        "本行待分配": true,
+        "排班 #18": true
+      },
+      "overflow": false,
+      "messages": 0
+    },
+    "settlement-21-19": {
+      "visible": {
+        "地陪结算明细": true,
+        "已核实尾款": true,
+        "本行待分配": true,
+        "排班 #19": true
+      },
+      "overflow": false,
+      "messages": 0
+    }
+  },
+  "api": [
+    [
+      "/admin-api/system/dict-data/simple-list",
+      200,
+      0
+    ],
+    [
+      "/admin-api/system/auth/get-permission-info",
+      200,
+      0
+    ],
+    [
+      "/admin-api/system/notify-message/get-unread-count",
+      200,
+      0
+    ],
+    [
+      "/admin-api/system/notify-message/get-unread-count",
+      200,
+      0
+    ],
+    [
+      "/admin-api/travel/after-sale/page",
+      200,
+      0
+    ],
+    [
+      "/admin-api/system/user/simple-list",
+      200,
+      0
+    ],
+    [
+      "/admin-api/travel/after-sale/page",
+      200,
+      0
+    ],
+    [
+      "/admin-api/travel/after-sale/get",
+      200,
+      0
+    ],
+    [
+      "/admin-api/travel/after-sale/get",
+      200,
+      0
+    ],
+    [
+      "/admin-api/travel/after-sale/config",
+      200,
+      0
+    ],
+    [
+      "/admin-api/travel/after-sale/page",
+      200,
+      0
+    ],
+    [
+      "/admin-api/system/notify-message/get-unread-count",
+      200,
+      0
+    ],
+    [
+      "/admin-api/travel/settlement/page",
+      200,
+      0
+    ],
+    [
+      "/admin-api/travel/settlement/page",
+      200,
+      0
+    ],
+    [
+      "/admin-api/travel/settlement/history",
+      200,
+      0
+    ],
+    [
+      "/admin-api/travel/settlement/line",
+      200,
+      0
+    ],
+    [
+      "/admin-api/travel/settlement/history",
+      200,
+      0
+    ],
+    [
+      "/admin-api/travel/settlement/line",
+      200,
+      0
+    ]
+  ],
+  "blocked": [],
+  "exceptions": [],
+  "failed": [],
+  "routes": {
+    "travel/afterSale/index": "/mall/travel/after-sale",
+    "travel/settlement/index": "/mall/travel/settlement"
+  },
+  "permissions": [
+    "travel:after-sale:approve",
+    "travel:after-sale:config",
+    "travel:after-sale:evidence",
+    "travel:after-sale:finance",
+    "travel:after-sale:handle",
+    "travel:after-sale:query",
+    "travel:settlement:adjust",
+    "travel:settlement:export",
+    "travel:settlement:query",
+    "travel:settlement:register",
+    "travel:settlement:verify"
+  ],
+  "active": 2,
+  "all": 13,
+  "ticket9": {
+    "id": 9,
+    "category": "COMPLAINT",
+    "state": "PROPOSED",
+    "items": 1,
+    "receipts": 0
+  },
+  "ticket4": {
+    "id": 4,
+    "category": "COMPLAINT",
+    "state": "CLOSED",
+    "items": 2,
+    "receipts": 4
+  },
+  "finance": 0,
+  "settlement_total": 9,
+  "settlement_targets": [
+    {
+      "assignmentId": 18,
+      "lineId": 23,
+      "orderId": 21,
+      "state": "REVIEW"
+    },
+    {
+      "assignmentId": 19,
+      "lineId": 23,
+      "orderId": 21,
+      "state": "HOLD"
+    },
+    {
+      "assignmentId": 12,
+      "lineId": 20,
+      "orderId": 18,
+      "state": "PENDING"
+    },
+    {
+      "assignmentId": 13,
+      "lineId": 20,
+      "orderId": 18,
+      "state": "PENDING"
+    },
+    {
+      "assignmentId": 10,
+      "lineId": 18,
+      "orderId": 17,
+      "state": "PENDING"
+    },
+    {
+      "assignmentId": 9,
+      "lineId": 17,
+      "orderId": 16,
+      "state": "PENDING"
+    },
+    {
+      "assignmentId": 8,
+      "lineId": 16,
+      "orderId": 15,
+      "state": "PENDING"
+    },
+    {
+      "assignmentId": 7,
+      "lineId": 15,
+      "orderId": 14,
+      "state": "PENDING"
+    },
+    {
+      "assignmentId": 5,
+      "lineId": 12,
+      "orderId": 11,
+      "state": "PENDING"
+    }
+  ],
+  "scope_21": {
+    "count": 2,
+    "all_match": true,
+    "18": [
+      2,
+      3
+    ],
+    "19": [
+      2,
+      0
+    ]
+  },
+  "errors": []
+}

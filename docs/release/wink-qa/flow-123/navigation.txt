@@ -1,0 +1,36 @@
+1440 /en/destinations/chengdu-26
+1440 /en/trips/10007
+1440 /en/case/9016
+1440 /en/staff/10
+1440 /en/stories/24
+1440 /en/staff/10
+1440 /en/companion?host=10#cp-form
+1440 /en/full?host=10
+1440 /en/stories/21
+1440 /en/staff/11
+1440 /en/companion?host=11#cp-form
+1440 city + language + empty reset OK
+1440 /en/case?categoryId=126
+1440 /en/trips/10007
+1440 /en/custom?journey=10007#custom-form
+1440 /en/custom?destinationId=126&destination=Chengdu#custom-form
+1440 name/email, outgoing intercepted 1
+1440 PASS tenant {'123'} blocked ['/api/member/service-provider/add-view-count', '/api/promotion/case-share/add-browse-count', '/api/promotion/travel-catalog/trip-browse', '/api/travel/consultation/create']
+390 /en/destinations/chengdu-26
+390 /en/trips/10007
+390 /en/case/9016
+390 /en/staff/10
+390 /en/stories/24
+390 /en/staff/10
+390 /en/companion?host=10#cp-form
+390 /en/full?host=10
+390 /en/stories/21
+390 /en/staff/11
+390 /en/companion?host=11#cp-form
+390 city + language + empty reset OK
+390 /en/case?categoryId=126
+390 /en/trips/10007
+390 /en/custom?journey=10007#custom-form
+390 /en/custom?destinationId=126&destination=Chengdu#custom-form
+390 name/email, outgoing intercepted 1
+390 PASS tenant {'123'} blocked ['/api/member/service-provider/add-view-count', '/api/promotion/case-share/add-browse-count', '/api/promotion/travel-catalog/trip-browse', '/api/travel/consultation/create']

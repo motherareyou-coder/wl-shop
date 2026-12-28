@@ -1,5 +1,6 @@
 // 只含接口字段名，防止停用文案时重新显示本地值，也防止后台字段覆盖任意界面键。
 export const managedTextKeys = [
+	'iw.reviewNotice',
 	'iw.why',
 	'iw.whyIntro',
 	'iw.reason1',

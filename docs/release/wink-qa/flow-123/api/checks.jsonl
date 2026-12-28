@@ -1,0 +1,137 @@
+{"at": "2026-12-27T09:03:03", "test": "UI pending trip confirmation", "passed": true, "id": 23, "no": "PO20261227090301ea9687", "memberUserId": 333, "orderId": null, "status": 1, "orderType": 1, "totalAmount": 188000, "thirdPartyAmount": 188000, "onlineAmount": 0, "lines": [{"id": 15, "lineType": 1, "amount": 188000, "lineStatus": 0, "travelInquiryId": null, "escortInquiryId": null, "payOrderId": null, "paymentType": 1}]}
+{"at": "2026-12-27T09:03:03", "test": "UI pending mock payment", "passed": true, "id": 24, "no": "PO202612270903036954a3", "memberUserId": 333, "orderId": null, "status": 1, "orderType": 2, "totalAmount": 12800, "thirdPartyAmount": 0, "onlineAmount": 12800, "lines": [{"id": 16, "lineType": 3, "amount": 12800, "lineStatus": 1, "travelInquiryId": null, "escortInquiryId": null, "payOrderId": null, "paymentType": 3}]}
+{"at": "2026-12-27T09:03:39", "test": "Invalid contact address rejected", "passed": true, "code": 400, "why": "The request parameters are incorrect:不是一个合法的电子邮件地址"}
+{"at": "2026-12-27T09:03:40", "test": "Short consultation replay has one record", "passed": true, "consultationId": 11}
+{"at": "2026-12-27T09:03:40", "test": "New consultation in admin queue", "passed": true, "consultationId": 11}
+{"at": "2026-12-27T09:03:40", "test": "Contact verification required", "passed": true, "code": 400, "why": "The request parameters are incorrect:只能为true"}
+{"at": "2026-12-27T09:34:56", "test": "Admin confirmed UI order 23", "passed": true, "id": 23, "no": "PO20261227090301ea9687", "memberUserId": 333, "orderId": 6, "status": 4, "orderType": 1, "totalAmount": 188000, "thirdPartyAmount": 188000, "onlineAmount": 0, "lines": [{"id": 15, "lineType": 1, "amount": 188000, "lineStatus": 2, "travelInquiryId": null, "escortInquiryId": null, "payOrderId": null, "paymentType": 1}]}
+{"at": "2026-12-27T09:34:56", "test": "Cannot complete future service 23", "passed": true, "code": 400, "why": "请确认每项服务日期完整，且已过最后一个服务日（中国时间）"}
+{"at": "2026-12-27T09:34:56", "test": "Admin confirmed UI order 24", "passed": true, "id": 24, "no": "PO202612270903036954a3", "memberUserId": 333, "orderId": 7, "status": 4, "orderType": 2, "totalAmount": 12800, "thirdPartyAmount": 0, "onlineAmount": 12800, "lines": [{"id": 16, "lineType": 3, "amount": 12800, "lineStatus": 6, "travelInquiryId": null, "escortInquiryId": null, "payOrderId": null, "paymentType": 3}]}
+{"at": "2026-12-27T09:34:56", "test": "Cannot complete future service 24", "passed": true, "code": 400, "why": "请确认每项服务日期完整，且已过最后一个服务日（中国时间）"}
+{"at": "2026-12-27T09:35:09", "test": "Past UI trip confirmed and fulfilled", "passed": true, "id": 25, "no": "PO20261227093456b0af3a", "memberUserId": 333, "orderId": 8, "status": 4, "orderType": 1, "totalAmount": 99000, "thirdPartyAmount": 99000, "onlineAmount": 0, "lines": [{"id": 17, "lineType": 1, "amount": 99000, "lineStatus": 2, "travelInquiryId": null, "escortInquiryId": null, "payOrderId": null, "paymentType": 1}], "orderStatus": "2"}
+{"at": "2026-12-27T09:35:27", "test": "New inquiry appears under the right signed-in member", "passed": false, "inquiryId": 40, "member": 335}
+{"at": "2026-12-27T09:36:01", "test": "Guest inquiry not visible before claim", "passed": true, "inquiryId": 40}
+{"at": "2026-12-27T09:36:01", "test": "Member claims own unassigned inquiry", "passed": true, "inquiryId": 40}
+{"at": "2026-12-27T09:36:01", "test": "Claim repeated safely", "passed": true, "inquiryId": 40}
+{"at": "2026-12-27T09:36:01", "test": "New inquiry appears under the right signed-in member", "passed": true, "inquiryId": 40, "member": 335}
+{"at": "2026-12-27T09:36:02", "test": "Operations can retrieve the internal follow-up", "passed": true, "logId": 8}
+{"at": "2026-12-27T09:36:02", "test": "Traveler sees issued itinerary, agency charge, and inquiry reference", "passed": true, "id": 27, "no": "PO20261227093601bece25", "memberUserId": 335, "orderId": null, "status": 1, "orderType": 1, "totalAmount": 145000, "thirdPartyAmount": 145000, "onlineAmount": 0, "lines": [{"id": 19, "lineType": 1, "amount": 145000, "lineStatus": 0, "travelInquiryId": 40, "escortInquiryId": null, "payOrderId": null, "paymentType": 1}]}
+{"at": "2026-12-27T09:36:02", "test": "Agency charge cannot use platform checkout", "passed": true, "code": 1040003001, "why": "The pre-order status does not allow this operation"}
+{"at": "2026-12-27T09:36:02", "test": "Anonymous order listing refused", "passed": true, "code": 401, "why": "Account not logged in"}
+{"at": "2026-12-27T09:36:20", "test": "Linked host request uses original trip and deduplicates", "passed": true, "preOrder": 27, "escort": 10}
+{"at": "2026-12-27T09:36:20", "test": "Host service outside the trip rejected", "passed": true, "code": 400, "why": "Choose an available date and location within your trip"}
+{"at": "2026-12-27T09:36:20", "test": "Host service outside destination rejected", "passed": true, "code": 400, "why": "Choose an available date and location within your trip"}
+{"at": "2026-12-27T09:36:20", "test": "Too many travelers rejected", "passed": true, "code": 400, "why": "The request parameters are incorrect:最大不能超过50"}
+{"at": "2026-12-27T09:36:21", "test": "User confirms third-party trip with a pending optional host", "passed": true, "preOrder": 27}
+{"at": "2026-12-27T09:36:21", "test": "New host quote is a separate order with immutable amount", "passed": true, "id": 28, "no": "PO20261227093621dfba7d", "memberUserId": 335, "orderId": null, "status": 0, "orderType": 2, "totalAmount": 28000, "thirdPartyAmount": 0, "onlineAmount": 28000, "lines": [{"id": 20, "lineType": 2, "amount": 28000, "lineStatus": 0, "travelInquiryId": null, "escortInquiryId": 10, "payOrderId": null, "paymentType": 3}]}
+{"at": "2026-12-27T09:36:21", "test": "Cannot send host quote before scheduling", "passed": true, "code": 400, "why": "请先确认地陪人员及排班"}
+{"at": "2026-12-27T09:36:21", "test": "Incomplete multi-day schedule rejected", "passed": true, "code": 400, "why": "请为申请的每个服务日期和时段安排地陪，全天需覆盖上午和下午"}
+{"at": "2026-12-27T09:36:22", "test": "Customer sees linked quote after complete schedule", "passed": true, "quote": 28, "trip": 27, "provider": 10, "days": 2}
+{"at": "2026-12-27T09:36:22", "test": "Traveler can confirm the quote independently", "passed": true, "trip": 27, "quote": 28}
+{"at": "2026-12-27T09:36:22", "test": "Cannot issue unpaid host order", "passed": true, "code": 400, "why": "独立地陪单须收到支付结果后才可转正式订单"}
+{"at": "2026-12-27T09:37:56", "test": "Before moderation, story is hidden", "passed": true, "story": 9017}
+{"at": "2026-12-27T09:37:56", "test": "No public content until explicit authorization", "passed": true, "story": 9017}
+{"at": "2026-12-27T09:37:56", "test": "Consent reference required", "passed": true, "code": 400, "why": "请登记客户及所选参与人员的公开授权凭证"}
+{"at": "2026-12-27T09:37:57", "test": "Authorized QA story visible in tenant catalog", "passed": true, "story": 9017, "order": 8, "withCover": true, "destination": 126, "trip": 10007}
+{"at": "2026-12-27T09:38:24", "test": "Mock order, extension, callback and travel line agree", "passed": true, "payOrder": 21, "appId": 10, "amountFen": 12800, "channel": "mock", "line": 16, "states": ["10", "12800", "mock", "10", "mock", "10", "1", "6"]}
+{"at": "2026-12-27T09:38:24", "test": "Pay creation deduplicated while pending", "passed": true, "payOrder": 22, "preOrder": 28, "line": 20}
+{"at": "2026-12-27T09:38:25", "test": "User sees successful mock payment at quoted price", "passed": true, "preOrder": 28, "line": 20, "payOrder": 22, "amountFen": 28000}
+{"at": "2026-12-27T09:38:25", "test": "Mock order, extension, callback and travel line agree", "passed": true, "payOrder": 22, "appId": 10, "amountFen": 28000, "channel": "mock", "line": 20, "states": ["10", "28000", "mock", "10", "mock", "10", "1", "6"]}
+{"at": "2026-12-27T09:38:25", "test": "Paid line cannot be charged twice", "passed": true, "code": 1040003001, "why": "The pre-order status does not allow this operation"}
+{"at": "2026-12-27T09:38:25", "test": "Paid order cannot be cancelled unilaterally", "passed": true, "code": 400, "why": "Please contact support to cancel a paid service."}
+{"at": "2026-12-27T09:38:25", "test": "Original trip unaffected by add-on payment", "passed": true, "trip": 27, "quote": 28}
+{"at": "2026-12-27T09:38:26", "test": "Issued formal order for 28", "passed": true, "id": 28, "no": "PO20261227093621dfba7d", "memberUserId": 335, "orderId": 9, "status": 4, "orderType": 2, "totalAmount": 28000, "thirdPartyAmount": 0, "onlineAmount": 28000, "lines": [{"id": 20, "lineType": 2, "amount": 28000, "lineStatus": 6, "travelInquiryId": null, "escortInquiryId": 10, "payOrderId": null, "paymentType": 3}]}
+{"at": "2026-12-27T09:38:26", "test": "Future service cannot be fulfilled early", "passed": true, "code": 400, "why": "请确认每项服务日期完整，且已过最后一个服务日（中国时间）"}
+{"at": "2026-12-27T09:38:26", "test": "Issued formal order for 27", "passed": true, "id": 27, "no": "PO20261227093601bece25", "memberUserId": 335, "orderId": 10, "status": 4, "orderType": 1, "totalAmount": 145000, "thirdPartyAmount": 145000, "onlineAmount": 0, "lines": [{"id": 19, "lineType": 1, "amount": 145000, "lineStatus": 2, "travelInquiryId": 40, "escortInquiryId": null, "payOrderId": null, "paymentType": 1}]}
+{"at": "2026-12-27T09:38:26", "test": "Future service cannot be fulfilled early", "passed": true, "code": 400, "why": "请确认每项服务日期完整，且已过最后一个服务日（中国时间）"}
+{"at": "2026-12-27T09:38:59", "test": "Trip and host amounts separated on a combined itinerary", "passed": true, "id": 29, "no": "PO20261227093859057568", "memberUserId": 335, "orderId": null, "status": 1, "orderType": 3, "totalAmount": 115000, "thirdPartyAmount": 99000, "onlineAmount": 16000, "lines": [{"id": 21, "lineType": 1, "amount": 99000, "lineStatus": 0, "travelInquiryId": null, "escortInquiryId": null, "payOrderId": null, "paymentType": 1}, {"id": 22, "lineType": 2, "amount": 16000, "lineStatus": 1, "travelInquiryId": null, "escortInquiryId": null, "payOrderId": null, "paymentType": 3}]}
+{"at": "2026-12-27T09:39:00", "test": "Pay creation deduplicated while pending", "passed": true, "payOrder": 23, "preOrder": 29, "line": 22}
+{"at": "2026-12-27T09:39:02", "test": "User sees successful mock payment at quoted price", "passed": true, "preOrder": 29, "line": 22, "payOrder": 23, "amountFen": 16000}
+{"at": "2026-12-27T09:39:02", "test": "Mock order, extension, callback and travel line agree", "passed": true, "payOrder": 23, "appId": 10, "amountFen": 16000, "channel": "mock", "line": 22, "states": ["10", "16000", "mock", "10", "mock", "10", "1", "6"]}
+{"at": "2026-12-27T09:39:02", "test": "Paid line cannot be charged twice", "passed": true, "code": 1040003001, "why": "The pre-order status does not allow this operation"}
+{"at": "2026-12-27T09:39:02", "test": "Paid order cannot be cancelled unilaterally", "passed": true, "code": 400, "why": "Please contact support to cancel a paid service."}
+{"at": "2026-12-27T09:39:02", "test": "Official order retains both services and split amounts", "passed": true, "preOrder": 29, "orderId": 11}
+{"at": "2026-12-27T09:39:02", "test": "Paid formal order cannot be cancelled by user", "passed": true, "code": 400, "why": "Please contact support to cancel a paid service."}
+{"at": "2026-12-27T09:39:02", "test": "Finished travel and paid host services fulfilled together", "passed": true, "orderId": 11, "preOrder": 29, "status": 2, "lineStates": [8, 8]}
+{"at": "2026-12-27T09:39:02", "test": "Duplicate fulfillment rejected", "passed": true, "code": 1040006001, "why": "Travel order confirmation failed: status not allowed"}
+{"at": "2026-12-27T09:39:03", "test": "Offline charge with no receipt cannot be fulfilled", "passed": true, "code": 400, "why": "旅行安排缺少确认收款记录或付款凭证"}
+{"at": "2026-12-27T09:39:37", "test": "Cannot post a story on an unfinished trip", "passed": true, "code": 1013040002, "why": "Order does not belong to the current user"}
+{"at": "2026-12-27T09:39:37", "test": "Duplicate story for the same order refused", "passed": true, "code": 1013040003, "why": "A case share has already been created for this order"}
+{"at": "2026-12-27T09:39:37", "test": "Pending moderation is private", "passed": true, "story": 9018}
+{"at": "2026-12-27T09:39:37", "test": "Review alone does not authorize publication", "passed": true, "story": 9018}
+{"at": "2026-12-27T09:39:37", "test": "Story binding to a different order rejected", "passed": true, "code": 400, "why": "案例须通过审核并与原已完成旅行订单相符"}
+{"at": "2026-12-27T09:39:37", "test": "Authorized case references the assigned local host", "passed": true, "story": 9018, "assignment": 5, "order": 11, "provider": 10}
+{"at": "2026-12-27T09:39:37", "test": "Story listed in guests catalog", "passed": true, "story": 9018}
+{"at": "2026-12-27T09:39:38", "test": "Withdrawing consent hides the detail", "passed": true, "story": 9018}
+{"at": "2026-12-27T09:41:23", "test": "Cannot post a story on an unfinished trip", "passed": true, "code": 1013040002, "why": "Order does not belong to the current user"}
+{"at": "2026-12-27T09:41:23", "test": "Duplicate story for the same order refused", "passed": true, "code": 1013040003, "why": "A case share has already been created for this order"}
+{"at": "2026-12-27T09:41:23", "test": "Story binding to a different order rejected", "passed": true, "code": 400, "why": "案例须通过审核并与原已完成旅行订单相符"}
+{"at": "2026-12-27T09:41:23", "test": "Authorized case references the assigned local host", "passed": true, "story": 9018, "assignment": 5, "order": 11, "provider": 10}
+{"at": "2026-12-27T09:41:23", "test": "Story listed in guests catalog", "passed": true, "story": 9018}
+{"at": "2026-12-27T09:41:24", "test": "Liking and unliking the story restores count", "passed": true, "story": 9018, "likes": 1, "after": 0}
+{"at": "2026-12-27T09:41:24", "test": "A second QA account can comment and the author can reply", "passed": true, "story": 9018, "comment": 11, "reply": 12}
+{"at": "2026-12-27T09:41:24", "test": "Deleting a root comment hides its thread", "passed": true, "story": 9018, "comment": 11}
+{"at": "2026-12-27T09:41:24", "test": "Withdrawing consent hides the detail", "passed": true, "story": 9018}
+{"at": "2026-12-27T09:42:27", "test": "Independent host request withdrawn before quote", "passed": true, "escort": 13}
+{"at": "2026-12-27T09:42:27", "test": "Closed inquiry cannot be withdrawn twice", "passed": true, "code": 400, "why": "Request cannot be withdrawn"}
+{"at": "2026-12-27T09:42:27", "test": "Closed inquiry cannot be quoted", "passed": true, "code": 400, "why": "请核对会员、诉求状态与出行日期"}
+{"at": "2026-12-27T09:42:27", "test": "Unsent quote remains hidden on customer inquiry", "passed": true, "escort": 14, "preOrder": 31}
+{"at": "2026-12-27T09:42:28", "test": "Cannot withdraw after an issued quote", "passed": true, "code": 400, "why": "Request cannot be withdrawn"}
+{"at": "2026-12-27T09:42:28", "test": "Unsent quote remains hidden on customer inquiry", "passed": true, "escort": 15, "preOrder": 32}
+{"at": "2026-12-27T09:42:28", "test": "Another active booking occupies the same guide and timeslot", "passed": true, "code": 400, "why": "地陪不可用、排班不在申请范围内或已有相冲突的服务"}
+{"at": "2026-12-27T09:42:28", "test": "Cancelling unpaid standalone quote releases guide slot", "passed": true, "preOrder": 31}
+{"at": "2026-12-27T09:42:28", "test": "Second standalone quote becomes bookable after cancellation", "passed": true, "id": 32, "no": "PO20261227094228b56360", "memberUserId": 335, "orderId": null, "status": 1, "orderType": 2, "totalAmount": 19600, "thirdPartyAmount": 0, "onlineAmount": 19600, "lines": [{"id": 25, "lineType": 3, "amount": 19600, "lineStatus": 1, "travelInquiryId": null, "escortInquiryId": 15, "payOrderId": null, "paymentType": 3}]}
+{"at": "2026-12-27T09:42:28", "test": "Cannot withdraw after an issued quote", "passed": true, "code": 400, "why": "Request cannot be withdrawn"}
+{"at": "2026-12-27T09:42:29", "test": "Pay creation deduplicated while pending", "passed": true, "payOrder": 24, "preOrder": 32, "line": 25}
+{"at": "2026-12-27T09:42:30", "test": "User sees successful mock payment at quoted price", "passed": true, "preOrder": 32, "line": 25, "payOrder": 24, "amountFen": 19600}
+{"at": "2026-12-27T09:42:30", "test": "Mock order, extension, callback and travel line agree", "passed": true, "payOrder": 24, "appId": 10, "amountFen": 19600, "channel": "mock", "line": 25, "states": ["10", "19600", "mock", "10", "mock", "10", "1", "6"]}
+{"at": "2026-12-27T09:42:30", "test": "Paid line cannot be charged twice", "passed": true, "code": 1040003001, "why": "The pre-order status does not allow this operation"}
+{"at": "2026-12-27T09:42:30", "test": "Paid order cannot be cancelled unilaterally", "passed": true, "code": 400, "why": "Please contact support to cancel a paid service."}
+{"at": "2026-12-27T09:42:30", "test": "Host-only booking converted to official order", "passed": true, "id": 32, "no": "PO20261227094228b56360", "memberUserId": 335, "orderId": 13, "status": 4, "orderType": 2, "totalAmount": 19600, "thirdPartyAmount": 0, "onlineAmount": 19600, "lines": [{"id": 25, "lineType": 3, "amount": 19600, "lineStatus": 6, "travelInquiryId": null, "escortInquiryId": 15, "payOrderId": null, "paymentType": 3}]}
+{"at": "2026-12-27T09:43:02", "test": "Deposit rounded to fen and balance covers service total", "passed": true, "preOrder": 33, "totalFen": 22999, "depositFen": 6900, "remainingFen": 16099}
+{"at": "2026-12-27T09:43:02", "test": "Pay creation deduplicated while pending", "passed": true, "payOrder": 25, "preOrder": 33, "line": 26}
+{"at": "2026-12-27T09:43:03", "test": "User sees successful mock payment at quoted price", "passed": true, "preOrder": 33, "line": 26, "payOrder": 25, "amountFen": 6900}
+{"at": "2026-12-27T09:43:04", "test": "Mock order, extension, callback and travel line agree", "passed": true, "payOrder": 25, "appId": 10, "amountFen": 6900, "channel": "mock", "line": 26, "states": ["10", "6900", "mock", "10", "mock", "10", "1", "5"]}
+{"at": "2026-12-27T09:43:04", "test": "Paid line cannot be charged twice", "passed": true, "code": 1040003001, "why": "The pre-order status does not allow this operation"}
+{"at": "2026-12-27T09:43:04", "test": "Paid order cannot be cancelled unilaterally", "passed": true, "code": 400, "why": "Please contact support to cancel a paid service."}
+{"at": "2026-12-27T09:43:04", "test": "Cannot fulfill a deposit-only order", "passed": true, "code": 400, "why": "随行服务须完成收款，每项服务须有对应的支付记录"}
+{"at": "2026-12-27T09:43:04", "test": "Balance approval requires customer confirmation", "passed": true, "code": 1040006001, "why": "Travel order confirmation failed: status not allowed"}
+{"at": "2026-12-27T09:43:04", "test": "Rejected balance remains unpaid", "passed": true, "orderId": 14, "orderLine": 15}
+{"at": "2026-12-27T09:43:04", "test": "Corrected simulated receipt approved", "passed": true, "orderId": 14, "orderLine": 15}
+{"at": "2026-12-27T09:43:04", "test": "Duplicate approval rejected", "passed": true, "code": 1040006001, "why": "Travel order confirmation failed: status not allowed"}
+{"at": "2026-12-27T09:43:04", "test": "Partially prepaid service completed after mock balance review", "passed": true, "orderId": 14, "orderLine": 15}
+{"at": "2026-12-27T09:44:13", "test": "UI story publication and authorization both withdrawn", "passed": true, "story": 9017}
+{"at": "2026-12-27T09:44:14", "test": "Host application withdrawn by member", "passed": true, "member": 334, "provider": 14}
+{"at": "2026-12-27T09:45:40", "test": "Existing official trip accepts an extra host request", "passed": true, "trip": 27, "order": 10, "request": 16}
+{"at": "2026-12-27T09:45:41", "test": "All-day booking requires afternoon as well as morning", "passed": true, "code": 400, "why": "请为申请的每个服务日期和时段安排地陪，全天需覆盖上午和下午"}
+{"at": "2026-12-27T09:45:41", "test": "Full-day quote issued with two half-day assignments", "passed": true, "quote": 34, "slots": [18, 19]}
+{"at": "2026-12-27T09:45:41", "test": "Cancelling confirmed unpaid add-on leaves original formal trip intact", "passed": true, "trip": 27, "cancelled": 34, "originalOrder": 10}
+{"at": "2026-12-27T09:45:42", "test": "Rebooking then withdrawing free slot preserves source trip", "passed": true, "trip": 27, "withdrawn": 17}
+{"at": "2026-12-27T09:45:42", "test": "Unpaid agency order can be cancelled", "passed": true, "order": 12, "status": 3}
+{"at": "2026-12-27T09:45:42", "test": "Cancelled trip cannot be completed", "passed": true, "code": 1040006001, "why": "Travel order confirmation failed: status not allowed"}
+{"at": "2026-12-27T09:49:20", "test": "Mock order, extension, callback and travel line agree", "passed": true, "payOrder": 26, "appId": 10, "amountFen": 6900, "channel": "mock", "line": 28, "states": ["10", "6900", "mock", "10", "mock", "10", "1", "5"]}
+{"at": "2026-12-27T09:49:21", "test": "UI balance awaits first proof despite initial audit status zero", "passed": true, "preOrder": 35, "order": 15, "line": 16, "audit": 0, "proofTime": null, "paymentFen": 6900, "balanceFen": 16099}
+{"at": "2026-12-27T09:50:54", "test": "Verified consultation converts only once", "passed": true, "consultation": 11, "inquiry": 43, "root": "loopback"}
+{"at": "2026-12-27T09:50:54", "test": "Converted inquiry visible to consultation owner", "passed": true, "inquiry": 43, "member": 335}
+{"at": "2026-12-27T09:50:54", "test": "Handled queue linked to converted inquiry", "passed": true, "consultation": 11, "inquiry": 43}
+{"at": "2026-12-27T09:50:55", "test": "CRM clue belongs to QA tenant with an active owner", "passed": true, "inquiry": 43, "clueId": 36, "ownerTenant": "123", "root": "loopback"}
+{"at": "2026-12-27T09:50:56", "test": "CRM clue belongs to QA tenant with an active owner", "passed": true, "inquiry": 40, "clueId": 36, "ownerTenant": "123", "root": "loopback"}
+{"at": "2026-12-27T09:50:56", "test": "CRM backfill reuses clue for same email", "passed": true, "inquiry": 40, "clueId": 36}
+{"at": "2026-12-27T09:50:56", "test": "CRM clue belongs to QA tenant with an active owner", "passed": true, "inquiry": 44, "clueId": 36, "ownerTenant": "123", "root": "loopback"}
+{"at": "2026-12-27T09:50:56", "test": "New inquiry gets the existing CRM link automatically", "passed": true, "inquiry": 44, "clueId": 36}
+{"at": "2026-12-27T09:51:33", "test": "Admin can read back follow-up for inquiry", "passed": true, "linked": 43, "log": 9}
+{"at": "2026-12-27T09:51:35", "test": "Quote links to converted inquiry", "passed": true, "inquiry": 43, "preOrder": 36}
+{"at": "2026-12-27T09:51:35", "test": "Admin can read back follow-up for preorder", "passed": true, "linked": 36, "log": 10}
+{"at": "2026-12-27T09:51:35", "test": "Member sees the appropriate pre-order communication", "passed": true, "preOrder": 36, "log": 10}
+{"at": "2026-12-27T09:51:35", "test": "Other QA member has no access to communication", "passed": true, "preOrder": 36}
+{"at": "2026-12-27T09:54:59", "test": "UI balance reject via staff review", "passed": true, "order": 15, "line": 16, "proofLength": 35, "audit": 2}
+{"at": "2026-12-27T09:55:56", "test": "UI balance approve via staff review", "passed": true, "order": 15, "line": 16, "proofLength": 35, "audit": 1}
+{"at": "2026-12-27T09:55:57", "test": "UI balance finished and service fulfilled", "passed": true, "order": 15, "line": 16}
+{"at": "2026-12-27T14:40:56", "test": "Live QA consultation retry deduplicated", "passed": true, "consultation": 15}
+{"at": "2026-12-27T14:40:56", "test": "Live consultation conversion idempotent", "passed": true, "inquiry": 45, "consultation": 15}
+{"at": "2026-12-27T14:40:56", "test": "Guest conversion does not invent a member", "passed": true, "inquiry": 45}
+{"at": "2026-12-27T14:40:56", "test": "Live fresh CRM assignment remains in tenant", "passed": true, "inquiry": 45, "clue": 37, "owner": 133}
+{"at": "2026-12-27T14:40:57", "test": "Live fresh inquiry joins existing CRM lead", "passed": true, "inquiry": 46, "clue": 37}
+{"at": "2026-12-27T14:40:57", "test": "Existing signed member still receives communication", "passed": true, "preOrder": 36}
+{"at": "2026-12-27T14:41:04", "test": "No CRM expression or rollback errors in deployed log during final retest", "passed": true, "matchedErrors": 0}
+{"at": "2026-12-27T14:41:06", "test": "QA sessions and grants revoked, members disabled, CRM staff retained", "passed": true, "actual": ["0", "0", "0", "0", "0", "0"], "revoked": 2}

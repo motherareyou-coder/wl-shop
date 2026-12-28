@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>wink · 旅行售后流程评审</title>
+<link rel="stylesheet" href="../../../../assets/css/iswink/tokens.css">
+<style>
+* { box-sizing:border-box }
+body { margin:0; color:var(--iw-ink); background:var(--iw-paper); font:500 16px/1.7 var(--iw-sans) }
+header,main { width:min(1160px,100% - var(--iw-inset,48px)*2); margin:auto }
+header,nav,.controls { display:flex; align-items:center; flex-wrap:wrap; gap:8px }
+header { min-height:80px; justify-content:space-between; border-bottom:1px solid var(--iw-border); font-size:14px; color:var(--iw-muted) }
+header img { width:90px; height:auto }
+main { padding:clamp(22px,4vw,52px) 0 }
+h1,h2,h3,p,ol { margin:0 }
+h1 { font-size:var(--iw-heading); line-height:1.3; margin-bottom:12px }
+h2 { font-size:var(--iw-title); line-height:1.45 }
+h3 { font-size:17px; margin:6px 0 }
+p { color:var(--iw-muted) }
+button,a { min-height:var(--iw-target); color:var(--iw-brand); display:inline-flex; align-items:center; justify-content:center; font:620 14px/1.4 var(--iw-sans) }
+button { border:1px solid var(--iw-border); background:var(--iw-surface); padding:8px 16px; border-radius:var(--iw-r-control); cursor:pointer }
+button:hover { border-color:var(--iw-brand) }
+button[aria-pressed=true] { background:var(--iw-brand); color:white; border-color:var(--iw-brand) }
+:focus-visible { outline:3px solid var(--iw-focus); outline-offset:3px }
+nav { padding:28px 0 22px }
+.box { padding:clamp(20px,3vw,36px); border:1px solid var(--iw-border); background:white; border-radius:var(--iw-r-cover); box-shadow:var(--iw-elevation) }
+.flow { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:40px; margin-top:26px; list-style:none; padding:0 }
+.flow li { position:relative; background:var(--iw-mist); padding:22px; border-radius:var(--iw-r-card) }
+.flow li:not(:last-child)::after { content:"→"; position:absolute; inset:50% -40px auto auto; width:40px; text-align:center; font-size:22px; color:var(--iw-brand); transform:translateY(-50%) }
+small { font-size:13px; font-weight:620; color:var(--iw-brand); letter-spacing:.04em }
+li p,.outcome p { font-size:15px }
+.controls { padding-top:24px; gap:8px }
+.controls strong { margin-right:8px }
+.controls button[aria-pressed=true] { color:var(--iw-hover); background:var(--iw-selected); border-color:var(--iw-brand) }
+.outcome { display:grid; grid-template-columns:1fr 1fr; gap:26px; padding-top:20px }
+.outcome div { border-left:3px solid var(--iw-brand); padding-left:14px }
+.outcome div:last-child { border-color:var(--iw-honey) }
+footer { display:flex; flex-wrap:wrap; gap:4px 20px; margin-top:12px; font-size:14px }
+footer p { align-self:center; margin-right:auto; font-size:13px }
+@media(max-width:1024px) {
+ .flow { gap:26px }
+ .flow li { padding:14px }
+ .flow li:not(:last-child)::after { right:-26px; width:26px }
+}
+@media(max-width:720px) {
+ h1 { text-wrap:balance }
+ .flow,.outcome { grid-template-columns:1fr }
+ .flow li:not(:last-child)::after { content:"↓"; inset:auto auto -26px 50%; height:26px; font-size:18px; line-height:26px; transform:translateX(-50%) }
+ nav { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); padding:18px 0 }
+ nav button:last-child { grid-column:1/-1 }
+ button { padding-inline:8px }
+ .controls strong { width:100% }
+ .controls button { flex:1 }
+ header { font-size:12px; min-height:62px }
+ header img { width:74px }
+}
+</style>
+</head>
+<body class="iw">
+<header><img src="../../../../assets/brand/iswink/iswink.svg" alt="wink"><span>旅行服务保障　/　方案评审</span></header>
+<main>
+<h1>旅客找 wink，平台跟进到结果</h1>
+<p>选择一个场景，再切换地陪的结算状态，查看客服、运营和财务分别怎么处理。</p>
+<nav aria-label="售后场景"></nav>
+<section class="box" aria-label="处理流程">
+ <div aria-live="polite">
+  <h2 id="title"></h2>
+  <ol class="flow"></ol>
+ </div>
+ <div class="controls" role="group" aria-label="平台向地陪结算的状态">
+  <strong>地陪报酬</strong>
+  <button type="button" aria-pressed="true">尚未结算</button>
+  <button type="button" aria-pressed="false">已线下结算</button>
+ </div>
+ <div class="outcome" aria-live="polite">
+  <div><h3>旅客看到的结果</h3><p id="traveller"></p></div>
+  <div><h3>平台内部处理</h3><p id="finance"></p></div>
+ </div>
+</section>
+<footer><p>仅用于核对流程，不提交申请或触发付款。金额示例取自验收单 35。</p><a href="./AFTER-SALES.md">方案与验收清单</a><a href="../../../release/TRAVEL-FLOWS.html">当前业务流程图</a></footer>
+</main>
+<script>
+const scenarios = [
+ {
+  name:'定金与尾款退款', title:'旅客付了 229.99 元，平台只收了 69 元，如何全额退回？',
+  steps:[
+   ['客服核对收款','核实已付定金 69 元、当面尾款 160.99 元，以及实际收款人和已退金额。'],
+   ['按来源分别退回','假设全额退款已获批准且此前未退。平台原支付单退 69 元，另跟进 160.99 元的线下退回。'],
+   ['分别核实到账结果','线上退款按支付结果核对。尾款核对退回凭证，遇到特殊情况可另行审批垫付。']
+  ],
+  result:'同一编号展示两笔进度。若仅定金退回，显示已退 69 元、余下 160.99 元待核实。',
+  before:'暂缓争议明细，核对该地陪实际代收减已退的净额，按核定报酬和责任认定计算差额。避免重复抵扣。',
+  after:'保留原付款凭证。查明实际退回人和已抵扣金额，再另建调整记录。旅客退款无需等待地陪与平台再次结算。'
+ },
+ {
+  name:'取消半天陪同', title:'只取消第四天下午，其他行程能否照常继续？',
+  steps:[
+   ['选定服务段','旅客在原订单选中第四天下午。若陪同是另订的，直接关联该地陪单。'],
+   ['列清影响与费用','核对预订时的规则、该时段安排以及可退余额。列出退费和保留项目供旅客确认。'],
+   ['调整排班与退款','确认后释放对应时段，按退款结果核对剩余应收。检查保留部分仍可转单和履约。']
+  ],
+  result:'只显示所选半天的取消与退款进度。原旅行、其他地陪和当天上午的安排保持有效。',
+  before:'仅暂缓该半天的报酬，按实际履约和已确认的取消安排核对。其他时段可以正常结算。',
+  after:'只为该半天建立复核与调整记录，保留原批次、报酬及凭证。其他项目无需重算。'
+ },
+ {
+  name:'改期或换地陪', title:'新地陪还没确认，原安排会被取消吗？',
+  steps:[
+   ['保留现有安排','客服记录日期、时段、语言和人选要求，核实旧订单以及需要更改的范围。'],
+   ['提供替代方案','运营核对人员档期与差价。旅客可确认、拒绝或要求重新协商。'],
+   ['确认后切换','核实新档期和差价处理条件。若档期已被占用，保留原安排并重新提案。']
+  ],
+  result:'看到新旧服务、费用差异和处理进度。确认成功后更新行程，既有服务历史可追溯。',
+  before:'按实际履约人员和时段分别核算。原人选未履行的部分不自动计入其报酬。',
+  after:'保留原结算明细，分别核实原人员的调整依据和替换人员的实际服务，防止同一服务重复支付。'
+ },
+ {
+  name:'旅行社投诉', title:'旅行社收的费用，由谁负责跟进退款？',
+  steps:[
+   ['wink 统一受理','客服记录原合同与收款凭证，核实争议范围。旅客无需自行协调多个服务方。'],
+   ['旅行社直接退款','平台跟进旅行社的退款方案和凭证。例外垫付须审批，独立记录后续追偿。'],
+   ['核实结果和补偿','核对旅客实际收到的款项。额外补偿单独审批，不重复支付已经垫付的部分。']
+  ],
+  result:'一个工单持续更新旅行社处理进度、退款及补偿结果。若对方案有异议，可申请复核。',
+  before:'仅涉及旅行社的争议不影响地陪结算。若投诉也涉及陪同服务，另建对应处理项。',
+  after:'不改已结地陪的付款记录。旅行社退款、平台垫付追偿和额外补偿各自对账。'
+ },
+ {
+  name:'紧急协助', title:'旅客已到集合地点，地陪没有出现',
+  steps:[
+   ['优先联系值班人员','进行中行程提供已开通的紧急联系方式，尽量带入集合信息，无需先填完整投诉表。'],
+   ['先恢复当日安排','客服核实情况，协调替代人员或其他方案。需要升级时记录接手人和最新进度。'],
+   ['补齐工单并跟进','记录实际到场与服务时间。旅客仍可提出退款、投诉或补偿申请，分别跟进结果。']
+  ],
+  result:'先获知当前联系人及替代安排，后续可在同一工单查看责任核实和处理进度。',
+  before:'标记争议时段，核实原人员与替代人员的实际履约。只对受影响明细暂缓结算。',
+  after:'原付款保留，单独复核出勤和应付差异，记录调整原因与凭证。不得自动扣减其他时段。'
+ }
+]
+const controls = [...document.querySelectorAll('.controls button')]
+let selected = 0
+let paid = false
+function render() {
+ const current = scenarios[selected]
+ document.querySelectorAll('nav button').forEach((item,i) => item.setAttribute('aria-pressed', String(i === selected)))
+ controls.forEach((item,i) => item.setAttribute('aria-pressed', String(Boolean(i) === paid)))
+ document.querySelector('#title').textContent = current.title
+ document.querySelector('ol').replaceChildren(...current.steps.map(([name, note],i) => {
+  const li = document.createElement('li')
+  for (const [tag,value] of [['small','0'+(i+1)],['h3',name],['p',note]]) {
+   const node = document.createElement(tag)
+   node.textContent = value
+   li.append(node)
+  }
+  return li
+ }))
+ document.querySelector('#traveller').textContent = current.result
+ document.querySelector('#finance').textContent = paid ? current.after : current.before
+}
+scenarios.forEach((item,i) => {
+ const button = document.createElement('button')
+ button.type = 'button'
+ button.textContent = item.name
+ button.addEventListener('click', () => { selected = i; render() })
+ document.querySelector('nav').append(button)
+})
+controls.forEach((button,i) => button.addEventListener('click', () => { paid = Boolean(i); render() }))
+render()
+</script>
+</body>
+</html>

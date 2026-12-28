@@ -1,0 +1,537 @@
+{
+  "tenant": 123,
+  "at": "2026-12-27T14:48:18",
+  "monetaryUnits": "CNY fen",
+  "payments": [
+    {
+      "payId": 21,
+      "appId": 10,
+      "amount": 12800,
+      "channel": "mock",
+      "orderStatus": 10,
+      "extensionChannel": "mock",
+      "extensionStatus": 10,
+      "callbackStatus": 10,
+      "callbacks": 1,
+      "preOrder": 24,
+      "line": 16,
+      "lineStatus": 6
+    },
+    {
+      "payId": 22,
+      "appId": 10,
+      "amount": 28000,
+      "channel": "mock",
+      "orderStatus": 10,
+      "extensionChannel": "mock",
+      "extensionStatus": 10,
+      "callbackStatus": 10,
+      "callbacks": 1,
+      "preOrder": 28,
+      "line": 20,
+      "lineStatus": 6
+    },
+    {
+      "payId": 23,
+      "appId": 10,
+      "amount": 16000,
+      "channel": "mock",
+      "orderStatus": 10,
+      "extensionChannel": "mock",
+      "extensionStatus": 10,
+      "callbackStatus": 10,
+      "callbacks": 1,
+      "preOrder": 29,
+      "line": 22,
+      "lineStatus": 6
+    },
+    {
+      "payId": 24,
+      "appId": 10,
+      "amount": 19600,
+      "channel": "mock",
+      "orderStatus": 10,
+      "extensionChannel": "mock",
+      "extensionStatus": 10,
+      "callbackStatus": 10,
+      "callbacks": 1,
+      "preOrder": 32,
+      "line": 25,
+      "lineStatus": 6
+    },
+    {
+      "payId": 25,
+      "appId": 10,
+      "amount": 6900,
+      "channel": "mock",
+      "orderStatus": 10,
+      "extensionChannel": "mock",
+      "extensionStatus": 10,
+      "callbackStatus": 10,
+      "callbacks": 1,
+      "preOrder": 33,
+      "line": 26,
+      "lineStatus": 5
+    },
+    {
+      "payId": 26,
+      "appId": 10,
+      "amount": 6900,
+      "channel": "mock",
+      "orderStatus": 10,
+      "extensionChannel": "mock",
+      "extensionStatus": 10,
+      "callbackStatus": 10,
+      "callbacks": 1,
+      "preOrder": 35,
+      "line": 28,
+      "lineStatus": 5
+    }
+  ],
+  "preorders": [
+    {
+      "id": 23,
+      "member": 333,
+      "orderType": 1,
+      "status": 4,
+      "total": 188000,
+      "thirdParty": 188000,
+      "online": 0,
+      "orderId": 6
+    },
+    {
+      "id": 24,
+      "member": 333,
+      "orderType": 2,
+      "status": 4,
+      "total": 12800,
+      "thirdParty": 0,
+      "online": 12800,
+      "orderId": 7
+    },
+    {
+      "id": 25,
+      "member": 333,
+      "orderType": 1,
+      "status": 4,
+      "total": 99000,
+      "thirdParty": 99000,
+      "online": 0,
+      "orderId": 8
+    },
+    {
+      "id": 26,
+      "member": 333,
+      "orderType": 1,
+      "status": 2,
+      "total": 129000,
+      "thirdParty": 129000,
+      "online": 0,
+      "orderId": null
+    },
+    {
+      "id": 27,
+      "member": 335,
+      "orderType": 1,
+      "status": 4,
+      "total": 145000,
+      "thirdParty": 145000,
+      "online": 0,
+      "orderId": 10
+    },
+    {
+      "id": 28,
+      "member": 335,
+      "orderType": 2,
+      "status": 4,
+      "total": 28000,
+      "thirdParty": 0,
+      "online": 28000,
+      "orderId": 9
+    },
+    {
+      "id": 29,
+      "member": 335,
+      "orderType": 3,
+      "status": 4,
+      "total": 115000,
+      "thirdParty": 99000,
+      "online": 16000,
+      "orderId": 11
+    },
+    {
+      "id": 30,
+      "member": 335,
+      "orderType": 1,
+      "status": 4,
+      "total": 120000,
+      "thirdParty": 120000,
+      "online": 0,
+      "orderId": 12
+    },
+    {
+      "id": 31,
+      "member": 335,
+      "orderType": 2,
+      "status": 5,
+      "total": 9800,
+      "thirdParty": 0,
+      "online": 9800,
+      "orderId": null
+    },
+    {
+      "id": 32,
+      "member": 335,
+      "orderType": 2,
+      "status": 4,
+      "total": 19600,
+      "thirdParty": 0,
+      "online": 19600,
+      "orderId": 13
+    },
+    {
+      "id": 33,
+      "member": 335,
+      "orderType": 2,
+      "status": 4,
+      "total": 22999,
+      "thirdParty": 0,
+      "online": 22999,
+      "orderId": 14
+    },
+    {
+      "id": 34,
+      "member": 335,
+      "orderType": 2,
+      "status": 5,
+      "total": 38000,
+      "thirdParty": 0,
+      "online": 38000,
+      "orderId": null
+    },
+    {
+      "id": 35,
+      "member": 333,
+      "orderType": 2,
+      "status": 4,
+      "total": 22999,
+      "thirdParty": 0,
+      "online": 22999,
+      "orderId": 15
+    },
+    {
+      "id": 36,
+      "member": 335,
+      "orderType": 1,
+      "status": 5,
+      "total": 88000,
+      "thirdParty": 88000,
+      "online": 0,
+      "orderId": null
+    }
+  ],
+  "orders": [
+    {
+      "id": 6,
+      "member": 333,
+      "preOrder": 23,
+      "status": 0,
+      "total": 188000,
+      "thirdParty": 188000,
+      "online": 0,
+      "fulfilled": 0,
+      "lineStatuses": 8
+    },
+    {
+      "id": 7,
+      "member": 333,
+      "preOrder": 24,
+      "status": 0,
+      "total": 12800,
+      "thirdParty": 0,
+      "online": 12800,
+      "fulfilled": 0,
+      "lineStatuses": 6
+    },
+    {
+      "id": 8,
+      "member": 333,
+      "preOrder": 25,
+      "status": 2,
+      "total": 99000,
+      "thirdParty": 99000,
+      "online": 0,
+      "fulfilled": 1,
+      "lineStatuses": 8
+    },
+    {
+      "id": 9,
+      "member": 335,
+      "preOrder": 28,
+      "status": 0,
+      "total": 28000,
+      "thirdParty": 0,
+      "online": 28000,
+      "fulfilled": 0,
+      "lineStatuses": 6
+    },
+    {
+      "id": 10,
+      "member": 335,
+      "preOrder": 27,
+      "status": 0,
+      "total": 145000,
+      "thirdParty": 145000,
+      "online": 0,
+      "fulfilled": 0,
+      "lineStatuses": 8
+    },
+    {
+      "id": 11,
+      "member": 335,
+      "preOrder": 29,
+      "status": 2,
+      "total": 115000,
+      "thirdParty": 99000,
+      "online": 16000,
+      "fulfilled": 1,
+      "lineStatuses": "8,8"
+    },
+    {
+      "id": 12,
+      "member": 335,
+      "preOrder": 30,
+      "status": 3,
+      "total": 120000,
+      "thirdParty": 120000,
+      "online": 0,
+      "fulfilled": 0,
+      "lineStatuses": 8
+    },
+    {
+      "id": 13,
+      "member": 335,
+      "preOrder": 32,
+      "status": 0,
+      "total": 19600,
+      "thirdParty": 0,
+      "online": 19600,
+      "fulfilled": 0,
+      "lineStatuses": 6
+    },
+    {
+      "id": 14,
+      "member": 335,
+      "preOrder": 33,
+      "status": 2,
+      "total": 22999,
+      "thirdParty": 0,
+      "online": 22999,
+      "fulfilled": 1,
+      "lineStatuses": 8
+    },
+    {
+      "id": 15,
+      "member": 333,
+      "preOrder": 35,
+      "status": 2,
+      "total": 22999,
+      "thirdParty": 0,
+      "online": 22999,
+      "fulfilled": 1,
+      "lineStatuses": 8
+    }
+  ],
+  "deposits": [
+    {
+      "orderId": 14,
+      "id": 15,
+      "deposit": 6900,
+      "remaining": 16099,
+      "confirmed": 1,
+      "audit": 1,
+      "status": 8
+    },
+    {
+      "orderId": 15,
+      "id": 16,
+      "deposit": 6900,
+      "remaining": 16099,
+      "confirmed": 1,
+      "audit": 1,
+      "status": 8
+    }
+  ],
+  "hostRequests": [
+    {
+      "id": 10,
+      "member": 335,
+      "originalInquiry": 40,
+      "sourcePreOrder": 27,
+      "ownItinerary": 0,
+      "quote": 28,
+      "status": 2
+    },
+    {
+      "id": 11,
+      "member": 333,
+      "originalInquiry": null,
+      "sourcePreOrder": null,
+      "ownItinerary": 1,
+      "quote": null,
+      "status": 0
+    },
+    {
+      "id": 12,
+      "member": 333,
+      "originalInquiry": null,
+      "sourcePreOrder": 26,
+      "ownItinerary": 0,
+      "quote": null,
+      "status": 3
+    },
+    {
+      "id": 13,
+      "member": 335,
+      "originalInquiry": null,
+      "sourcePreOrder": null,
+      "ownItinerary": 1,
+      "quote": null,
+      "status": 3
+    },
+    {
+      "id": 14,
+      "member": 335,
+      "originalInquiry": null,
+      "sourcePreOrder": null,
+      "ownItinerary": 1,
+      "quote": 31,
+      "status": 2
+    },
+    {
+      "id": 15,
+      "member": 335,
+      "originalInquiry": null,
+      "sourcePreOrder": null,
+      "ownItinerary": 1,
+      "quote": 32,
+      "status": 2
+    },
+    {
+      "id": 16,
+      "member": 335,
+      "originalInquiry": 40,
+      "sourcePreOrder": 27,
+      "ownItinerary": 0,
+      "quote": 34,
+      "status": 2
+    },
+    {
+      "id": 17,
+      "member": 335,
+      "originalInquiry": 40,
+      "sourcePreOrder": 27,
+      "ownItinerary": 0,
+      "quote": null,
+      "status": 3
+    }
+  ],
+  "stories": [
+    {
+      "id": 9017,
+      "orderId": 8,
+      "author": 333,
+      "audit": 1,
+      "shelf": 1,
+      "authorization": 1
+    },
+    {
+      "id": 9018,
+      "orderId": 11,
+      "author": 335,
+      "audit": 1,
+      "shelf": 1,
+      "authorization": 1
+    }
+  ],
+  "provider": [
+    {
+      "id": 14,
+      "member": 334,
+      "audit": 3
+    }
+  ],
+  "consultation": [
+    {
+      "id": 11,
+      "status": 1,
+      "inquiry": 43,
+      "member": 335
+    },
+    {
+      "id": 15,
+      "status": 1,
+      "inquiry": 45,
+      "member": null
+    }
+  ],
+  "inquiries": [
+    {
+      "id": 40,
+      "member": 335,
+      "clue": 36
+    },
+    {
+      "id": 43,
+      "member": 335,
+      "clue": 36
+    },
+    {
+      "id": 44,
+      "member": 335,
+      "clue": 36
+    },
+    {
+      "id": 45,
+      "member": null,
+      "clue": 37
+    },
+    {
+      "id": 46,
+      "member": null,
+      "clue": 37
+    }
+  ],
+  "crm": [
+    {
+      "id": 36,
+      "owner": 133,
+      "tenant": 123,
+      "active": 1
+    },
+    {
+      "id": 37,
+      "owner": 133,
+      "tenant": 123,
+      "active": 1
+    }
+  ],
+  "cleanup": [
+    {
+      "staffActive": 1,
+      "membersDisabled": 3,
+      "rolesLeft": 0,
+      "grantsLeft": 0,
+      "accessLeft": 0,
+      "refreshLeft": 0
+    }
+  ],
+  "channel": [
+    {
+      "id": 53,
+      "appId": 10,
+      "code": "mock",
+      "active": 1
+    }
+  ]
+}

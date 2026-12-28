@@ -13,11 +13,12 @@ useSEO({
 	breadcrumbs: [{ name: t('home'), url: domain }],
 })
 
+const user = useUserStore()
 const id = parseRouteId(useRoute().params.id)
 const { date, category } = useBookingLabels()
 // 只序列化行程摘要和公开展示字段，避免将费用、联系人或服务人员带到分享内容。
-const { data, pending, error, refresh } = await useAsyncData(`itinerary-${id}`, async () => {
-	if (!id)
+const { data, pending, error, refresh } = await useAsyncData(`itinerary-${user.id || 0}-${id}`, async () => {
+	if (!id || !user.accessToken)
 		return { available: false }
 	const order = await $api<Booking>('travel/order/get', { params: { id } })
 	if (!order || Number(order.id) !== id)

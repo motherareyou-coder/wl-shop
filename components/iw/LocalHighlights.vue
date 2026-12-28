@@ -35,15 +35,17 @@ const guides = props.guides.slice(0, 3)
 					</div>
 					<h3 class="iw-title">
 						<NuxtLink :to="$path(`/stories/${post.id}`)">
-							{{ names.get(post.destinationId) || post.author }}
+							{{ post.title || names.get(post.destinationId) || post.author }}
 						</NuxtLink>
 					</h3>
 					<p class="excerpt">
-						{{ post.text }}
+						{{ post.text.split(/\r?\n/)[0] }}
 					</p>
 					<div class="story-end">
 						<NuxtLink class="byline" :to="$path(`/staff/${post.providerId}`)">
-							<IwIcon name="person" /><span>{{ post.author }}<small>{{ names.get(post.destinationId) }}</small></span>
+							<span v-if="post.avatar" class="portrait"><TripPhoto :src="post.avatar" alt="" sizes="44px" /></span>
+							<IwIcon v-else name="person" />
+							<span>{{ post.author }}<small>{{ names.get(post.destinationId) }}</small></span>
 						</NuxtLink>
 						<NuxtLink class="reactions" :aria-label="$t('explore.local')" :to="$path(`/stories/${post.id}`)">
 							<IwIcon name="heart" /> {{ post.likes }} <IwIcon name="chat" /> {{ post.commentCount }}

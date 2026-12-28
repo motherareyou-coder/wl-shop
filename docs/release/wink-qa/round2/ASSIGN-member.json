@@ -1,0 +1,110 @@
+{
+  "step": "ASSIGN-member",
+  "base": "http://127.0.0.1:48080",
+  "passed": 17,
+  "failed": 0,
+  "results": [
+    {
+      "name": "a pre-order created by email for a customer without an account is unowned",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\",\"preOrderId\":15}",
+      "at": "2026-12-25T08:00:32.389Z"
+    },
+    {
+      "name": "looking up that email finds no member",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\"}",
+      "at": "2026-12-25T08:00:32.925Z"
+    },
+    {
+      "name": "assigning a member that does not exist is refused",
+      "ok": true,
+      "detail": "{\"code\":400,\"msg\":\"会员不存在\"}",
+      "at": "2026-12-25T08:00:33.086Z"
+    },
+    {
+      "name": "a member cannot call the admin assign endpoint",
+      "ok": true,
+      "detail": "{\"code\":404,\"msg\":\"The requested address does not exist:app-api/travel/pre-order/assign-member\"}",
+      "at": "2026-12-25T08:00:34.227Z"
+    },
+    {
+      "name": "the customer registers with that email",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\",\"userId\":323}",
+      "at": "2026-12-25T08:00:34.622Z"
+    },
+    {
+      "name": "registration alone does not attach the pre-order (no automatic linking)",
+      "ok": true,
+      "detail": "",
+      "at": "2026-12-25T08:00:34.733Z"
+    },
+    {
+      "name": "the operator finds the registered customer by the pre-order email",
+      "ok": true,
+      "detail": "{\"id\":323,\"nickname\":\"User809301\",\"account\":\"qa-wink-20261225-assign-3aeb@example.com\"}",
+      "at": "2026-12-25T08:00:34.764Z"
+    },
+    {
+      "name": "the operator assigns the pre-order to the customer",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\"}",
+      "at": "2026-12-25T08:00:35.032Z"
+    },
+    {
+      "name": "the pre-order now shows the member",
+      "ok": true,
+      "detail": "{\"memberUserId\":323}",
+      "at": "2026-12-25T08:00:35.108Z"
+    },
+    {
+      "name": "after the operator sends it, the pre-order appears in the customer's pre-orders",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\",\"inCustomerList\":true}",
+      "at": "2026-12-25T08:00:35.422Z"
+    },
+    {
+      "name": "an assigned pre-order cannot be re-assigned to another member through this endpoint",
+      "ok": true,
+      "detail": "{\"code\":400,\"msg\":\"预订单已归属其他会员，不能在这里改挂\"}",
+      "at": "2026-12-25T08:00:35.601Z"
+    },
+    {
+      "name": "assigning the same member again is harmless",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\"}",
+      "at": "2026-12-25T08:00:35.821Z"
+    },
+    {
+      "name": "setup: a second unowned pre-order was confirmed on the customer's behalf and an order was generated",
+      "ok": true,
+      "detail": "{\"preOrderId\":16,\"orderId\":\"4\",\"code\":0,\"msg\":\"\"}",
+      "at": "2026-12-25T08:00:36.768Z"
+    },
+    {
+      "name": "assigning a pre-order whose order exists links both the pre-order and the order to the member",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\",\"preOrderOwner\":\"324\",\"orderOwner\":\"324\"}",
+      "at": "2026-12-25T08:00:37.533Z"
+    },
+    {
+      "name": "the customer sees the linked order in \"My travel → Travel orders\"",
+      "ok": true,
+      "detail": "{\"total\":1}",
+      "at": "2026-12-25T08:00:37.567Z"
+    },
+    {
+      "name": "a cancelled pre-order cannot be assigned",
+      "ok": true,
+      "detail": "{\"code\":400,\"msg\":\"预订单已取消，不能关联会员\",\"preOrderId\":17}",
+      "at": "2026-12-25T08:00:37.908Z"
+    },
+    {
+      "name": "the admin list returns unowned pre-orders with an empty member (the page shows them as 未归属)",
+      "ok": true,
+      "detail": "{\"preOrderId\":18,\"memberUserId\":null}",
+      "at": "2026-12-25T08:00:38.042Z"
+    }
+  ]
+}

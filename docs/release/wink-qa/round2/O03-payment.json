@@ -1,0 +1,104 @@
+{
+  "step": "O03-payment",
+  "base": "http://10.10.10.37:48080",
+  "passed": 9,
+  "failed": 7,
+  "results": [
+    {
+      "name": "O03: the customer starts payment for the companion quote",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\",\"payOrderId\":19,\"payPrice\":20000,\"appId\":9,\"status\":0,\"db\":{\"payOrderStatus\":\"0\",\"price\":\"20000\",\"app\":\"9\",\"merchantOrderId\":\"9\"}}",
+      "at": "2026-12-25T03:30:52.602Z"
+    },
+    {
+      "name": "O03: the quote line moves to \"paying\" and keeps the pay order id",
+      "ok": true,
+      "detail": "{\"line\":[\"3\",\"19\",\"2\",\"3\",\"20000\"]}",
+      "at": "2026-12-25T03:30:52.902Z"
+    },
+    {
+      "name": "O03: asking for payment again before expiry returns the same pay order",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\"}",
+      "at": "2026-12-25T03:30:52.911Z"
+    },
+    {
+      "name": "O03: paying with an empty wallet fails without marking anything paid",
+      "ok": true,
+      "detail": "{\"code\":1007002004,\"msg\":\"Initiating payment error, error code: 1007007001, error message: Insufficient wallet balance\",\"balanceBefore\":0,\"payOrderStatus\":\"0\",\"lineStatus\":\"3\"}",
+      "at": "2026-12-25T03:30:53.867Z"
+    },
+    {
+      "name": "setup: admin adds 200.00 to the QA member's wallet",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\",\"balance\":20000}",
+      "at": "2026-12-25T03:30:54.235Z"
+    },
+    {
+      "name": "O03: wallet payment succeeds and the callback marks the pay order and the quote line paid",
+      "ok": false,
+      "detail": "{\"code\":0,\"msg\":\"\",\"submitData\":{\"status\":0,\"displayMode\":null,\"displayContent\":null},\"payOrderStatus\":\"0\",\"price\":\"20000\",\"lineStatus\":\"3\",\"walletAfter\":0}",
+      "at": "2026-12-25T03:30:56.406Z"
+    },
+    {
+      "name": "O03: the customer sees the paid status",
+      "ok": false,
+      "detail": "{\"code\":0,\"msg\":\"\",\"status\":0,\"payPrice\":20000}",
+      "at": "2026-12-25T03:30:56.415Z"
+    },
+    {
+      "name": "O03: the payment extension and the business notification task are recorded as successful",
+      "ok": false,
+      "detail": "{\"extensionStatus\":\"\",\"notifyTasks\":\"NULL\"}",
+      "at": "2026-12-25T03:30:56.602Z"
+    },
+    {
+      "name": "O03: replaying the same callback is accepted and changes nothing",
+      "ok": false,
+      "detail": "{\"code\":1040003001,\"msg\":\"The pre-order status does not allow this operation\"}",
+      "at": "2026-12-25T03:30:56.902Z"
+    },
+    {
+      "name": "O03: a callback with a pay order id that does not belong to the line is refused",
+      "ok": true,
+      "detail": "{\"code\":1040003001,\"msg\":\"The pre-order status does not allow this operation\"}",
+      "at": "2026-12-25T03:30:57.099Z"
+    },
+    {
+      "name": "O03: a callback for another line is refused and leaves data unchanged",
+      "ok": true,
+      "detail": "{\"code\":1040003001,\"msg\":\"The pre-order status does not allow this operation\"}",
+      "at": "2026-12-25T03:30:57.284Z"
+    },
+    {
+      "name": "O03: a callback for an unknown line is refused",
+      "ok": false,
+      "detail": "{\"code\":0,\"msg\":\"\"}",
+      "at": "2026-12-25T03:30:57.288Z"
+    },
+    {
+      "name": "O03: a paid line cannot start a second payment",
+      "ok": false,
+      "detail": "{\"code\":0,\"msg\":\"\"}",
+      "at": "2026-12-25T03:30:57.295Z"
+    },
+    {
+      "name": "O03: paying the companion quote leaves the source trip (status, amount) unchanged",
+      "ok": true,
+      "detail": "{\"sourceTrip\":{\"status\":\"1\",\"total\":\"60000\",\"orderId\":\"0\"}}",
+      "at": "2026-12-25T03:30:57.391Z"
+    },
+    {
+      "name": "O02: a paid companion quote cannot be cancelled by the customer",
+      "ok": true,
+      "detail": "{\"code\":400,\"msg\":\"Payment has started. Please contact support to cancel.\"}",
+      "at": "2026-12-25T03:30:57.489Z"
+    },
+    {
+      "name": "SECURITY: another member should not be able to read the pay order",
+      "ok": false,
+      "detail": "{\"code\":0,\"msg\":\"\",\"leaked\":[\"appId\",\"channelId\",\"channelCode\",\"merchantOrderId\",\"subject\",\"body\",\"notifyUrl\",\"price\",\"channelFeeRate\",\"channelFeePrice\",\"status\",\"userIp\",\"expireTime\",\"successTime\",\"extensionId\",\"no\",\"refundPrice\",\"channelUserId\",\"channelOrderNo\",\"id\",\"createTime\"],\"price\":20000,\"status\":0}",
+      "at": "2026-12-25T03:30:57.496Z"
+    }
+  ]
+}

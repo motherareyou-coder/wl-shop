@@ -1,0 +1,92 @@
+{
+  "step": "A03-config-roundtrip",
+  "base": "http://10.10.10.37:48080",
+  "passed": 7,
+  "failed": 7,
+  "results": [
+    {
+      "name": "A03: admin creates a hero banner",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\",\"bannerId\":13}",
+      "at": "2026-12-25T03:42:34.502Z"
+    },
+    {
+      "name": "A03: the new banner is returned to the public site at position 1 (first by sort)",
+      "ok": false,
+      "detail": "{\"order\":[7,8,13]}",
+      "at": "2026-12-25T03:42:34.507Z"
+    },
+    {
+      "name": "A03: an edited title and alt text reach the public site",
+      "ok": true,
+      "detail": "{\"title\":\"QA-WINK-20261225 banner updated\",\"altText\":\"QA-WINK-20261225 banner alt text updated\"}",
+      "at": "2026-12-25T03:42:34.597Z"
+    },
+    {
+      "name": "A03: a disabled banner is no longer returned to the public site",
+      "ok": true,
+      "detail": "{\"order\":[7,8]}",
+      "at": "2026-12-25T03:42:34.677Z"
+    },
+    {
+      "name": "A03: enabling it again brings the banner back",
+      "ok": false,
+      "detail": "",
+      "at": "2026-12-25T03:42:34.758Z"
+    },
+    {
+      "name": "RESTORE: the QA banner is deleted and the original hero banners are unchanged",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\",\"before\":2,\"after\":2}",
+      "at": "2026-12-25T03:42:34.853Z"
+    },
+    {
+      "name": "setup: the page text holding the public starting price is found",
+      "ok": false,
+      "detail": "{\"text\":{}}",
+      "at": "2026-12-25T03:42:34.869Z"
+    },
+    {
+      "name": "A03: an edited price text reaches the public site",
+      "ok": false,
+      "detail": "{\"code\":400,\"msg\":\"The request parameters are incorrect:编号不能为空\"}",
+      "at": "2026-12-25T03:42:34.885Z"
+    },
+    {
+      "name": "A03: a disabled text is no longer returned (the site falls back to its built-in default)",
+      "ok": false,
+      "detail": "{\"code\":400,\"msg\":\"The request parameters are incorrect:出现页面不能为空\",\"stillReturned\":false}",
+      "at": "2026-12-25T03:42:34.896Z"
+    },
+    {
+      "name": "RESTORE: the price text is back to its original content and status",
+      "ok": false,
+      "detail": "{\"code\":400,\"msg\":\"The request parameters are incorrect:编号不能为空\"}",
+      "at": "2026-12-25T03:42:34.908Z"
+    },
+    {
+      "name": "A03: a manual rule moves a trip to the front of the home feed",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\",\"before\":[11,10,8,7,9014,9013],\"after\":[9013,11,10,8,7,9014],\"rulesBefore\":0}",
+      "at": "2026-12-25T03:42:35.090Z"
+    },
+    {
+      "name": "A03: an exclusion rule removes a trip from the home feed",
+      "ok": false,
+      "detail": "{\"code\":0,\"msg\":\"\",\"after\":[9013,10,8,7,9014,9012]}",
+      "at": "2026-12-25T03:42:35.314Z"
+    },
+    {
+      "name": "RESTORE: disabling the QA rules returns the home feed to its original order",
+      "ok": true,
+      "detail": "{\"before\":[11,10,8,7,9014,9013],\"after\":[11,10,8,7,9014,9013]}",
+      "at": "2026-12-25T03:42:35.823Z"
+    },
+    {
+      "name": "A02: the admin preview of a destination still answers",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\"}",
+      "at": "2026-12-25T03:42:35.838Z"
+    }
+  ]
+}

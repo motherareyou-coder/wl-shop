@@ -1,0 +1,20 @@
+{
+  "step": "S2A-logged-in",
+  "base": "http://127.0.0.1:48080",
+  "passed": 2,
+  "failed": 0,
+  "results": [
+    {
+      "name": "a request submitted while logged in is attached to that member directly",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\",\"id\":33,\"memberUserId\":\"320\"}",
+      "at": "2026-12-25T07:05:11.587Z"
+    },
+    {
+      "name": "it is not offered for claiming",
+      "ok": true,
+      "detail": "",
+      "at": "2026-12-25T07:05:11.616Z"
+    }
+  ]
+}

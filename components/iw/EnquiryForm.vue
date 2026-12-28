@@ -2,7 +2,7 @@
 import type { Booking } from '~/types/travel'
 
 defineOptions({ name: 'IwEnquiryForm' })
-const props = defineProps<{ full?: boolean, host?: string, providers?: { id: number, name: string, cities: string[] }[] }>()
+const props = defineProps<{ full?: boolean, host?: string, places: { id: number, name: string }[], providers?: { id: number, name: string, cities: string[] }[] }>()
 const destination = defineModel<string>('destination', { default: '' })
 const activity = defineModel<string>('activity', { default: '' })
 const services = defineModel<string[]>('services', { required: true })
@@ -54,15 +54,37 @@ const form = reactive({
 	own: false,
 	outline: '',
 })
+const firstDay = computed(() => segment.value && segment.value.startDate > today.value ? segment.value.startDate : today.value)
+const firstEndDay = computed(() => form.startDate > firstDay.value ? form.startDate : firstDay.value)
+
+function dateError(date: string, end = false) {
+	if (!date)
+		return attempted.value && !(end && props.full) ? t('iw.enquiry.dateError') : ''
+	if (date < today.value)
+		return t('iw.enquiry.past')
+	if (segment.value && (date < segment.value.startDate || date > segment.value.endDate))
+		return t('bookingFlow.within')
+	return end && date < form.startDate ? t('iw.enquiry.order') : ''
+}
 watch(segment, (item) => {
 	if (item) {
 		destination.value = item.destination
+		invalidDates.start = invalidDates.end = false
 		form.startDate = item.startDate
 		form.endDate = item.endDate
 	}
 }, { immediate: true })
 const includeHost = ref(true)
 const hostOptions = computed(() => (props.providers || []).filter(person => person.name?.trim()))
+const hostItems = computed(() => [
+	{ value: undefined, label: t('bookingFlow.match') },
+	...hostOptions.value.map(({ id, name, cities }) => ({ value: id, label: [name, cities?.join(', ')].filter(Boolean).join(' · ') })),
+])
+const slots = computed(() => [1, 2, 3].map(value => ({ value, label: field('ts', value) })))
+const budgets = computed(() => [
+	{ value: '', label: t('iw.enquiry.unsure') },
+	...budgetOptions.value.map(value => ({ value, label: value })),
+])
 const preference = computed(() => props.host && t('iw.enquiry.preferred', { name: props.host }))
 
 function updateToday() {
@@ -98,15 +120,15 @@ watch(() => props.host, () => {
 })
 
 const errors = computed(() => {
+	const dates = { start: dateError(form.startDate), end: dateError(form.endDate, true) }
 	if (!attempted.value)
-		return {}
+		return { ...dates }
 	const count = Number(form.travelerCount)
 	return {
-		email: props.full && !/^[^\s@]+@[^\s@][^\s.@]*\.[^\s@]+$/.test(form.email.trim()) ? t('iw.invalidEmail') : '',
+		email: props.full && !/^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/.test(form.email.trim()) ? t('iw.invalidEmail') : '',
 		city: !destination.value.trim() ? t('iw.enquiry.cityError') : '',
-		start: !form.startDate ? t('iw.enquiry.dateError') : form.startDate < today.value ? t('iw.enquiry.past') : segment.value && form.startDate < segment.value.startDate ? t('bookingFlow.within') : '',
-		end: !props.full && !form.endDate ? t('iw.enquiry.dateError') : form.endDate && form.endDate < form.startDate ? t('iw.enquiry.order') : segment.value && form.endDate > segment.value.endDate ? t('bookingFlow.within') : '',
-		count: !Number.isInteger(count) || count < 1 || count > 50 ? t('iw.enquiry.sizeError') : '',
+		...dates,
+		count: !/^[1-9]\d?$/.test(form.travelerCount) || count > 50 ? t('iw.enquiry.sizeError') : '',
 	}
 })
 
@@ -148,6 +170,7 @@ async function submit() {
 		...source.value,
 		preOrderId: sourceId.value,
 		preferredProviderId: includeHost.value && props.host ? source.value.preferredProviderId : form.hostId,
+		destinationId: segment.value ? source.value.destinationId : findDestinationId(props.places, destination.value),
 		destination: segment.value?.destination || destination.value.trim(),
 		startDate: form.startDate,
 		endDate: form.endDate || undefined,
@@ -225,7 +248,7 @@ async function submit() {
 				<label class="check"><input v-model="includeHost" type="checkbox">{{ preference }}</label>
 				<small>{{ $t('iw.enquiry.availability') }}</small>
 			</div>
-			<IwInput v-if="full" v-model="form.email" :label="$t('iw.email')" type="email" autocomplete="email" :placeholder="$t('iw.emailHint')" :error="errors.email" required />
+			<IwInput v-if="full" v-model="form.email" :label="$t('iw.email')" type="email" maxlength="254" autocomplete="email" :placeholder="$t('iw.emailHint')" :error="errors.email" required />
 			<div v-if="sourceId" class="wide booking-stack">
 				<strong>{{ $t('bookingFlow.add') }}</strong>
 				<small>{{ $t('bookingFlow.independent') }}</small>
@@ -239,38 +262,28 @@ async function submit() {
 					</IwButton>
 				</template>
 			</div>
-			<IwInput v-else v-model="destination" :wide="!full" :label="$t('iw.destination')" :placeholder="$t('iw.where')" :error="errors.city" required />
+			<IwDestinationInput v-else v-model="destination" :places="places" :wide="!full" :label="$t('iw.destination')" :placeholder="$t('iw.where')" :error="errors.city" required />
 			<IwDatePicker
-				v-model="form.startDate" v-model:invalid-entry="invalidDates.start" :min="today" :label="$t('iw.enquiry.start')"
+				v-model="form.startDate" v-model:invalid-entry="invalidDates.start" :min="firstDay" :max="segment?.endDate" :label="$t('iw.enquiry.start')"
 				:placeholder="$t('travel.custom.startDatePlaceholder')" :error="errors.start" required
 			/>
 			<IwDatePicker
-				v-model="form.endDate" v-model:invalid-entry="invalidDates.end" :min="form.startDate || today" :label="$t('iw.enquiry.end')"
+				v-model="form.endDate" v-model:invalid-entry="invalidDates.end" :min="firstEndDay" :max="segment?.endDate" :label="$t('iw.enquiry.end')"
 				:placeholder="$t('travel.custom.endDatePlaceholder')" :error="errors.end" :required="!full"
 			/>
-			<IwInput v-model="form.travelerCount" type="number" min="1" max="50" inputmode="numeric" :label="$t('iw.enquiry.group')" :error="errors.count" required />
+			<IwInput v-model="form.travelerCount" name="travelerCount" inputmode="numeric" :label="$t('iw.enquiry.group')" :error="errors.count" required />
 			<label v-if="!preference && hostOptions.length" class="iw-field wide">
 				{{ $t('bookingFlow.prefer') }}
-				<select v-model="form.hostId" class="iw-input">
-					<option :value="undefined">{{ $t('bookingFlow.match') }}</option>
-					<option v-for="person in hostOptions" :key="person.id" :value="person.id">
-						{{ person.name }}{{ person.cities?.length ? ` · ${person.cities.join(', ')}` : '' }}
-					</option>
-				</select>
+				<IwSelect v-model="form.hostId" :items="hostItems" :label="$t('bookingFlow.prefer')" name="hostId" />
 				<small>{{ $t('iw.enquiry.availability') }}</small>
 			</label>
 			<label v-if="!full" class="iw-field">
 				{{ $t('bookingFlow.time') }}
-				<select v-model.number="form.timeSlot" class="iw-input">
-					<option v-for="slot in 3" :key="slot" :value="slot">{{ field('ts', slot) }}</option>
-				</select>
+				<IwSelect v-model="form.timeSlot" :items="slots" :label="$t('bookingFlow.time')" name="timeSlot" />
 			</label>
 			<label v-if="full && budgetOptions.length" class="iw-field">
 				{{ $t('iw.enquiry.budget') }}
-				<select v-model="form.budget" class="iw-input">
-					<option value="">{{ $t('iw.enquiry.unsure') }}</option>
-					<option v-for="budget in budgetOptions" :key="budget">{{ budget }}</option>
-				</select>
+				<IwSelect v-model="form.budget" :items="budgets" :label="$t('iw.enquiry.budget')" name="budget" />
 			</label>
 			<div v-if="help.length" class="wide iw-field" role="group" :aria-label="$t(full ? 'iw.enquiry.interests' : 'iw.enquiry.hostHelp')">
 				{{ $t(full ? 'iw.enquiry.interests' : 'iw.enquiry.hostHelp') }}
@@ -315,6 +328,8 @@ small { color: var(--iw-muted); font-size: var(--iw-small); }
 .options, .submit { flex-wrap: wrap; }
 .submit { justify-content: space-between; gap: var(--iw-space-4); }
 .submit small { flex: 1 1 210px; }
+.planner-form > .iw-field { min-width: 0; }
+.iw-choice:focus-within { outline: 2px solid var(--iw-focus); outline-offset: 2px; }
 .check { cursor: pointer; font-size: var(--iw-small); min-height: var(--iw-target); }
 .iw-choice { padding: 8px 12px; }
 .iw-choice.active { color: var(--iw-hover); border-color: var(--iw-brand); background: var(--iw-selected); }

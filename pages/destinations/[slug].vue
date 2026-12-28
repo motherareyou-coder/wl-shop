@@ -12,6 +12,8 @@ const [picks, meta] = await Promise.all([
 	useDiscovery({ destinationId: place.id, limit: 8 }),
 	useFileMetaMap([place.picUrl]),
 ])
+const hosts = await useFeaturedHosts(picks.providerIds.slice(0, 4))
+const hostLink = `${$path('/staff')}?city=${encodeURIComponent(place.name)}`
 const listTitle = $t('wink.destinations')
 const breadcrumbs = [{ label: listTitle, to: '/destinations' }, { label: place.name }]
 const planner = `${$path('/custom')}?destinationId=${place.id}&destination=${encodeURIComponent(place.name)}#custom-form`
@@ -38,13 +40,13 @@ useSEO({
 			</div>
 			<div>
 				<div class="j-label">
-					{{ $t('explore.destinations') }}
+					{{ place.description?.includes('·') ? place.description.split('·')[0].trim() : $t('explore.destinations') }}
 				</div>
 				<h1 class="j-title">
 					{{ place.name }}
 				</h1>
 				<p v-if="place.description" class="j-lead">
-					{{ place.description }}
+					{{ place.description.split('·').slice(place.description.includes('·') ? 1 : 0).join('·').trim() }}
 				</p>
 				<div class="j-actions actions">
 					<NuxtLink :to="`${$path('/case')}?categoryId=${place.id}`" class="btn light">
@@ -87,19 +89,41 @@ useSEO({
 			</div>
 		</section>
 		<IwTravelStories class="related-stories" :items="picks.stories.slice(0, 2)" embedded />
-		<section class="j-plan j-space">
+		<section v-if="picks.momentIds.length || hosts.length" class="j-plan j-space">
 			<div>
 				<h2 class="j-heading">
 					{{ $t('explore.through') }} <em>{{ $t('wink.home.eyes') }}</em>
 				</h2>
-				<p>{{ $t('explore.cityNotes', { city: place.name }) }}</p>
+				<p v-if="picks.momentIds.length">
+					{{ $t('explore.cityNotes', { city: place.name }) }}
+				</p>
+				<p v-else>
+					{{ $t('explore.hostsIntro') }}
+				</p>
+				<div v-if="hosts.length" class="city-hosts">
+					<NuxtLink v-for="host in hosts" :key="host.id" class="city-hosts__link" :to="$path(`/staff/${host.id}`)">
+						<IwPortrait :item="host" bare /> {{ host.name }}
+					</NuxtLink>
+				</div>
 			</div>
-			<NuxtLink v-if="picks.momentIds.length" class="btn" :to="`${$path('/stories')}?city=${place.id}`">
-				{{ $t('explore.local') }} <IwIcon name="right" />
-			</NuxtLink>
-			<NuxtLink v-else class="btn" :to="`${$path('/staff')}?city=${encodeURIComponent(place.name)}`">
-				{{ $t('wink.findHost') }} <IwIcon name="right" />
-			</NuxtLink>
+			<div class="j-actions">
+				<NuxtLink v-if="picks.momentIds.length" class="btn" :to="`${$path('/stories')}?city=${place.id}`">
+					{{ $t('explore.local') }} <IwIcon name="right" />
+				</NuxtLink>
+				<NuxtLink v-if="hosts.length" :class="picks.momentIds.length ? 'link' : 'btn'" :to="hostLink">
+					{{ $t('wink.findHost') }} <IwIcon name="right" />
+				</NuxtLink>
+			</div>
 		</section>
+		<IwJourneyPlan v-else :city="place" />
 	</div>
 </template>
+
+<style scoped>
+.city-hosts { display: flex; flex-wrap: wrap; gap: var(--iw-space-4); margin-top: var(--iw-space-4); }
+.city-hosts__link { display: inline-flex; gap: var(--iw-space-2); align-items: center; min-height: 44px; color: var(--iw-brand); font-weight: var(--iw-medium); }
+.city-hosts__link:hover { text-decoration: underline; }
+.city-hosts__link .portrait { width: 40px; height: 40px; overflow: hidden; border-radius: 50%; }
+.city-hosts__link :deep(.portrait img) { width: 100%; height: 100%; object-fit: cover; }
+.city-hosts__link :deep(.initials) { font-size: var(--iw-small); }
+</style>

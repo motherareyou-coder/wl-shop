@@ -1,0 +1,39 @@
+BLOCK /api/promotion/case-share/add-browse-count 123
+newcase PASS 14 ['QA-UI · A slow day in Chengdu']
+home PASS 14 ['Your China trip,\nyour way.']
+destinations PASS 14 ['Where will you go first?']
+city PASS 14 ['Chengdu']
+emptycity PASS 14 ['Harbin']
+ideas PASS 14 ['Trip ideas in China']
+BLOCK /api/promotion/travel-catalog/trip-browse 123
+trip PASS 14 ['Chengdu to Chongqing with kids']
+BLOCK /api/promotion/case-share/add-browse-count 123
+case PASS 14 ['Chengdu to Chongqing with kids']
+guides PASS 14 ['China travel guides']
+BLOCK /api/promotion/mall-article/add-browse-count 123
+guide PASS 14 ['Chengdu with Kids: Pandas, Teahouses and a 4-Day Plan']
+stories PASS 14 ['Stories from local hosts']
+note PASS 14 ['My favourite table under the trees']
+staff PASS 14 ['Find your local host']
+BLOCK /api/member/service-provider/add-view-count 123
+host PASS 14 ['Hi, I’m Mei']
+custom PASS 14 ['Plan your\nprivate trip']
+quick PASS 14 ['Plan your\nprivate trip']
+full PASS 14 ['A trip with a\nlocal host']
+companion PASS 14 ['Spend a day\nwith a local']
+how PASS 14 ['How it works']
+help PASS 14 ['Help centre']
+privacy PASS 14 ['Privacy Policy']
+terms PASS 14 ['User Agreement']
+GET /api/travel/order/get 401  error
+guest share http://localhost:3000/en/share/travel-order/8 Design preview · Sample hosts, stories and bookings
+
+TRAVEL SERVICE
+
+Itinerary unavailable
+
+We couldn’t load this information.
+
+Try again
+shared-guest PASS 14 ['Itinerary unavailable']
+errors []

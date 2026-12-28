@@ -1,0 +1,56 @@
+{
+  "step": "CONFIG-mail-templates",
+  "base": "http://10.10.10.37:48080",
+  "passed": 8,
+  "failed": 0,
+  "results": [
+    {
+      "name": "create mail template TRAVEL_PRE_ORDER_SENT",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\",\"db\":\"19:5:0\"}",
+      "at": "2026-12-25T05:27:51.380Z"
+    },
+    {
+      "name": "create mail template TRAVEL_USER_CONFIRMED",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\",\"db\":\"20:5:0\"}",
+      "at": "2026-12-25T05:27:51.712Z"
+    },
+    {
+      "name": "create mail template TRAVEL_ORDER_CREATED",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\",\"db\":\"21:5:0\"}",
+      "at": "2026-12-25T05:27:51.987Z"
+    },
+    {
+      "name": "create mail template TRAVEL_PAYMENT_SUCCESS",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\",\"db\":\"22:5:0\"}",
+      "at": "2026-12-25T05:27:52.255Z"
+    },
+    {
+      "name": "template TRAVEL_PRE_ORDER_SENT contains every placeholder the code sends",
+      "ok": true,
+      "detail": "{\"missing\":[]}",
+      "at": "2026-12-25T05:27:52.365Z"
+    },
+    {
+      "name": "template TRAVEL_USER_CONFIRMED contains every placeholder the code sends",
+      "ok": true,
+      "detail": "{\"missing\":[]}",
+      "at": "2026-12-25T05:27:52.471Z"
+    },
+    {
+      "name": "template TRAVEL_ORDER_CREATED contains every placeholder the code sends",
+      "ok": true,
+      "detail": "{\"missing\":[]}",
+      "at": "2026-12-25T05:27:52.572Z"
+    },
+    {
+      "name": "template TRAVEL_PAYMENT_SUCCESS contains every placeholder the code sends",
+      "ok": true,
+      "detail": "{\"missing\":[]}",
+      "at": "2026-12-25T05:27:52.675Z"
+    }
+  ]
+}

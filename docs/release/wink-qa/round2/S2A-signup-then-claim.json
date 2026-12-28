@@ -1,0 +1,44 @@
+{
+  "step": "S2A-signup-then-claim",
+  "base": "http://127.0.0.1:48080",
+  "passed": 6,
+  "failed": 0,
+  "results": [
+    {
+      "name": "setup: inquiry 31 exists with an email that has no account",
+      "ok": true,
+      "detail": "qa-wink-20261225-fresh-a278@example.com",
+      "at": "2026-12-25T07:19:53.607Z"
+    },
+    {
+      "name": "the customer can sign up with the email they left as a guest (no placeholder account blocks it)",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\"}",
+      "at": "2026-12-25T07:19:54.348Z"
+    },
+    {
+      "name": "the earlier guest request is offered for claiming",
+      "ok": true,
+      "detail": "{\"offered\":[31]}",
+      "at": "2026-12-25T07:19:54.404Z"
+    },
+    {
+      "name": "it is not attached silently before the customer claims it",
+      "ok": true,
+      "detail": "",
+      "at": "2026-12-25T07:19:54.528Z"
+    },
+    {
+      "name": "claiming attaches it to the new account",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\",\"claimed\":1,\"listSize\":1}",
+      "at": "2026-12-25T07:19:54.626Z"
+    },
+    {
+      "name": "signing up again with the same email is refused like any other registered account",
+      "ok": true,
+      "detail": "{\"code\":1004003008,\"msg\":\"The account has been used\"}",
+      "at": "2026-12-25T07:19:54.687Z"
+    }
+  ]
+}

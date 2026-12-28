@@ -50,16 +50,29 @@ async function submit() {
 
 <template>
 	<section class="iw-panel booking-stack">
-		<h2 class="iw-title">{{ $t('wink.submitStory') }}</h2>
+		<h2 class="iw-title">
+			{{ $t('wink.submitStory') }}
+		</h2>
 		<IwNotice v-if="state === 'error'" kind="error" :message="$t('iw.member.unable')" @retry="load" />
-		<p v-else-if="state === 'sent'" role="status">{{ $t('wink.submitted') }}</p>
+		<p v-else-if="state === 'sent'" role="status">
+			{{ $t('wink.submitted') }}
+		</p>
 		<form v-else-if="state === 'ready'" class="booking-stack" @submit.prevent="submit">
 			<p>{{ $t('wink.review') }}</p>
 			<IwInput v-model="title" :label="$t('wink.storyTitle')" maxlength="100" required />
 			<IwInput v-model="body" type="textarea" :label="$t('wink.experience')" maxlength="5000" required />
-			<label><input v-model="agreed" type="checkbox" required> {{ $t('wink.permission') }}</label>
-			<p v-if="failed" role="alert" class="iw-error">{{ $t('iw.failed') }}</p>
-			<IwButton type="submit" :loading="busy" :disabled="!agreed || !title.trim() || !body.trim()">{{ $t('wink.send') }}</IwButton>
+			<label class="consent"><input v-model="agreed" type="checkbox" required> {{ $t('wink.permission') }}</label>
+			<p v-if="failed" role="alert" class="iw-error">
+				{{ $t('iw.failed') }}
+			</p>
+			<IwButton type="submit" :loading="busy" :disabled="!agreed || !title.trim() || !body.trim()">
+				{{ $t('wink.send') }}
+			</IwButton>
 		</form>
 	</section>
 </template>
+
+<style scoped>
+.consent { display: flex; align-items: center; gap: var(--iw-space-3); min-height: var(--iw-target); cursor: pointer; }
+.consent input { flex: none; width: 16px; height: 16px; accent-color: var(--iw-brand); }
+</style>

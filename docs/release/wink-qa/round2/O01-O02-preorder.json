@@ -1,0 +1,248 @@
+{
+  "step": "O01-O02-preorder",
+  "base": "http://10.10.10.37:48080",
+  "passed": 36,
+  "failed": 4,
+  "results": [
+    {
+      "name": "setup: trip A1 (member A, 1400.00, third-party) was sent and is visible to its member",
+      "ok": true,
+      "detail": "{\"id\":3,\"total\":140000,\"status\":1}",
+      "at": "2026-12-25T03:24:08.403Z"
+    },
+    {
+      "name": "setup: trip A2 created and sent",
+      "ok": true,
+      "detail": "{\"id\":4,\"code\":0}",
+      "at": "2026-12-25T03:24:08.766Z"
+    },
+    {
+      "name": "customer asks for a companion inside the trip (linked to trip A1)",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\",\"escortInquiryId\":4}",
+      "at": "2026-12-25T03:24:09.011Z"
+    },
+    {
+      "name": "re-sending the identical request returns the same request instead of a duplicate",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\"}",
+      "at": "2026-12-25T03:24:09.124Z"
+    },
+    {
+      "name": "an overlapping request for the same slot with different details is refused",
+      "ok": false,
+      "detail": "{\"code\":0,\"msg\":\"\"}",
+      "at": "2026-12-25T03:24:09.283Z"
+    },
+    {
+      "name": "a request outside the trip dates is refused",
+      "ok": true,
+      "detail": "{\"code\":400,\"msg\":\"Choose an available date and location within your trip\"}",
+      "at": "2026-12-25T03:24:09.291Z"
+    },
+    {
+      "name": "a request for a city that is not on the trip is refused",
+      "ok": true,
+      "detail": "{\"code\":400,\"msg\":\"Choose an available date and location within your trip\"}",
+      "at": "2026-12-25T03:24:09.297Z"
+    },
+    {
+      "name": "more than 50 travellers is refused by validation",
+      "ok": true,
+      "detail": "{\"code\":400,\"msg\":\"The request parameters are incorrect:must be less than or equal to 50\"}",
+      "at": "2026-12-25T03:24:09.302Z"
+    },
+    {
+      "name": "a memberUserId in the body is ignored (saved under the logged-in member)",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\",\"id\":6}",
+      "at": "2026-12-25T03:24:09.507Z"
+    },
+    {
+      "name": "O01: the source trip can still be confirmed while a companion request is attached",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\",\"status\":2,\"total\":140000}",
+      "at": "2026-12-25T03:24:09.602Z"
+    },
+    {
+      "name": "admin quotes an independent companion price for the request",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\",\"quotePreOrderId\":5}",
+      "at": "2026-12-25T03:24:09.790Z"
+    },
+    {
+      "name": "quoting twice is idempotent and the amount cannot be changed",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\",\"returned\":5}",
+      "at": "2026-12-25T03:24:09.801Z"
+    },
+    {
+      "name": "O01: the quote is its own pre-order linked to the source trip in both directions",
+      "ok": true,
+      "detail": "{\"quote\":{\"id\":5,\"orderType\":2,\"status\":0,\"total\":28000,\"links\":{\"sourcePreOrderId\":3,\"independentHost\":true,\"availableSegments\":[],\"escorts\":[]}},\"sourceEscorts\":[{\"inquiryId\":6,\"destination\":\"Beijing\",\"startDate\":\"2027-01-13\",\"endDate\":\"2027-01-13\",\"timeSlot\":2,\"status\":0,\"quotePreOrderId\":null,\"quoteStatus\":null,\"orderId\":null,\"orderStatus\":null,\"amount\":null},{\"inquiryId\":5,\"destination\":\"Beijing\",\"startDate\":\"2027-01-11\",\"endDate\":\"2027-01-12\",\"timeSlot\":3,\"status\":0,\"quotePreOrderId\":null,\"quoteStatus\":null,\"orderId\":null,\"orderStatus\":null,\"amount\":null},{\"inquiryId\":4,\"destination\":\"Beijing\",\"startDate\":\"2027-01-11\",\"endDate\":\"2027-01-12\",\"timeSlot\":2,\"status\":2,\"quotePreOrderId\":5,\"quoteStatus\":0,\"orderId\":null,\"orderStatus\":null,\"amount\":28000}]}",
+      "at": "2026-12-25T03:24:09.833Z"
+    },
+    {
+      "name": "O01: request row records source trip, quote and status \"quote created\"",
+      "ok": true,
+      "detail": "{\"db\":\"3/5/2\"}",
+      "at": "2026-12-25T03:24:09.937Z"
+    },
+    {
+      "name": "O01: amounts are independent (trip stays 1400.00, quote is 280.00)",
+      "ok": true,
+      "detail": "{\"tripTotal\":140000,\"tripOnline\":0,\"quoteTotal\":28000,\"quoteOnline\":28000}",
+      "at": "2026-12-25T03:24:09.949Z"
+    },
+    {
+      "name": "a quote cannot be sent before the companion is scheduled",
+      "ok": true,
+      "detail": "{\"code\":400,\"msg\":\"请先确认地陪人员及排班\"}",
+      "at": "2026-12-25T03:24:09.968Z"
+    },
+    {
+      "name": "a quote cannot be sent when a service day is only partly scheduled",
+      "ok": true,
+      "detail": "{\"code\":400,\"msg\":\"请为申请的每个服务日期和时段安排地陪，全天需覆盖上午和下午\"}",
+      "at": "2026-12-25T03:24:10.087Z"
+    },
+    {
+      "name": "admin schedules the companion for both mornings and sends the quote",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\"}",
+      "at": "2026-12-25T03:24:10.279Z"
+    },
+    {
+      "name": "O01: the customer sees the quote, its price and the way back to the source trip",
+      "ok": true,
+      "detail": "{\"quoteStatus\":1,\"quoteTotal\":28000,\"quoteLinks\":{\"sourcePreOrderId\":3,\"independentHost\":true,\"availableSegments\":[],\"escorts\":[]},\"sourceEscorts\":[{\"inquiryId\":6,\"destination\":\"Beijing\",\"startDate\":\"2027-01-13\",\"endDate\":\"2027-01-13\",\"timeSlot\":2,\"status\":0,\"quotePreOrderId\":null,\"quoteStatus\":null,\"orderId\":null,\"orderStatus\":null,\"amount\":null},{\"inquiryId\":5,\"destination\":\"Beijing\",\"startDate\":\"2027-01-11\",\"endDate\":\"2027-01-12\",\"timeSlot\":3,\"status\":0,\"quotePreOrderId\":null,\"quoteStatus\":null,\"orderId\":null,\"orderStatus\":null,\"amount\":null},{\"inquiryId\":4,\"destination\":\"Beijing\",\"startDate\":\"2027-01-11\",\"endDate\":\"2027-01-12\",\"timeSlot\":2,\"status\":2,\"quotePreOrderId\":5,\"quoteStatus\":1,\"orderId\":null,\"orderStatus\":null,\"amount\":28000}]}",
+      "at": "2026-12-25T03:24:10.300Z"
+    },
+    {
+      "name": "a request that already has a quote can no longer be withdrawn",
+      "ok": true,
+      "detail": "{\"code\":400,\"msg\":\"Request cannot be withdrawn\"}",
+      "at": "2026-12-25T03:24:10.305Z"
+    },
+    {
+      "name": "O02: another member is refused when they reads trip A1",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\"}",
+      "at": "2026-12-25T03:24:10.412Z"
+    },
+    {
+      "name": "O02: another member is refused when they confirms trip A1",
+      "ok": true,
+      "detail": "{\"code\":1040003003,\"msg\":\"Pre-order confirmation failed: status not allowed\"}",
+      "at": "2026-12-25T03:24:10.418Z"
+    },
+    {
+      "name": "O02: another member is refused when they cancels trip A1",
+      "ok": true,
+      "detail": "{\"code\":1040003000,\"msg\":\"Pre-order does not exist\"}",
+      "at": "2026-12-25T03:24:10.422Z"
+    },
+    {
+      "name": "O02: another member is refused when they confirms quote C1",
+      "ok": true,
+      "detail": "{\"code\":1040003003,\"msg\":\"Pre-order confirmation failed: status not allowed\"}",
+      "at": "2026-12-25T03:24:10.428Z"
+    },
+    {
+      "name": "O02: another member is refused when they reads request B1",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\"}",
+      "at": "2026-12-25T03:24:10.433Z"
+    },
+    {
+      "name": "O02: another member is refused when they withdraws request B1",
+      "ok": true,
+      "detail": "{\"code\":400,\"msg\":\"Request cannot be withdrawn\"}",
+      "at": "2026-12-25T03:24:10.438Z"
+    },
+    {
+      "name": "O02: another member is refused when they requests a companion on trip A1",
+      "ok": true,
+      "detail": "{\"code\":400,\"msg\":\"Choose an available date and location within your trip\"}",
+      "at": "2026-12-25T03:24:10.444Z"
+    },
+    {
+      "name": "O02: another member is refused when they reads A's inquiry",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\"}",
+      "at": "2026-12-25T03:24:10.449Z"
+    },
+    {
+      "name": "O02: another member is refused when they starts payment for A's trip line",
+      "ok": true,
+      "detail": "{\"code\":1040003010,\"msg\":\"Pre-order line does not exist\"}",
+      "at": "2026-12-25T03:24:10.459Z"
+    },
+    {
+      "name": "O02: another member is refused when they reads payment status of A's trip line",
+      "ok": true,
+      "detail": "{\"code\":1040003010,\"msg\":\"Pre-order line does not exist\"}",
+      "at": "2026-12-25T03:24:10.463Z"
+    },
+    {
+      "name": "O02: another member is refused when they deletes the host's moment",
+      "ok": true,
+      "detail": "{\"code\":1004014001,\"msg\":\"Can only operate your own moment\"}",
+      "at": "2026-12-25T03:24:10.468Z"
+    },
+    {
+      "name": "O02: none of the refused attempts changed A's records",
+      "ok": true,
+      "detail": "2/1/2/0",
+      "at": "2026-12-25T03:24:10.565Z"
+    },
+    {
+      "name": "O02: a guest cannot list pre-orders",
+      "ok": true,
+      "detail": "{\"code\":401,\"msg\":\"Account not logged in\"}",
+      "at": "2026-12-25T03:24:10.568Z"
+    },
+    {
+      "name": "O02: a second quote for the same host, date and slot is refused at send",
+      "ok": true,
+      "detail": "{\"code\":400,\"msg\":\"地陪不可用、排班不在申请范围内或已有相冲突的服务\"}",
+      "at": "2026-12-25T03:24:11.325Z"
+    },
+    {
+      "name": "scheduling the same host twice on overlapping slots of one day is refused",
+      "ok": false,
+      "detail": "{\"code\":0,\"msg\":\"\"}",
+      "at": "2026-12-25T03:24:11.404Z"
+    },
+    {
+      "name": "scheduling a host that does not exist is refused",
+      "ok": false,
+      "detail": "{\"code\":0,\"msg\":\"\"}",
+      "at": "2026-12-25T03:24:11.485Z"
+    },
+    {
+      "name": "setup for the pending-host check (unused trip)",
+      "ok": true,
+      "detail": "{\"code\":0}",
+      "at": "2026-12-25T03:24:11.647Z"
+    },
+    {
+      "name": "customer confirms the companion quote separately from the trip",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\"}",
+      "at": "2026-12-25T03:24:11.758Z"
+    },
+    {
+      "name": "O02: cancelling the companion quote leaves the source trip untouched",
+      "ok": true,
+      "detail": "{\"code\":0,\"msg\":\"\",\"quote\":[\"5\",\"28000\",\"2\",\"0\"],\"trip\":[\"2\",\"140000\",\"1\",\"0\"]}",
+      "at": "2026-12-25T03:24:12.045Z"
+    },
+    {
+      "name": "O02: the slot is free again after the first quote was cancelled",
+      "ok": false,
+      "detail": "{\"code\":400,\"msg\":\"地陪不可用、排班不在申请范围内或已有相冲突的服务\"}",
+      "at": "2026-12-25T03:24:12.055Z"
+    }
+  ]
+}

@@ -21,7 +21,9 @@
 | 旅行诉求 | `/travel/inquiry/create` | POST | 创建旅行诉求（匿名可提交） |
 | | `/travel/inquiry/my-list` | GET | 我的旅行诉求列表 |
 | | `/travel/inquiry/get` | GET | 旅行诉求详情 |
-| | `/travel/inquiry/bind-email` | POST | 绑定邮箱归集匿名诉求 |
+| | `/travel/inquiry/claimable-list` | GET | 当前会员可以认领的匿名诉求（本人邮箱提交过、还没归属） |
+| | `/travel/inquiry/claim` | POST | 认领匿名诉求，body `{ ids }`；只能认领未归属且邮箱属于本人的 |
+| | `/travel/inquiry/bind-email` | POST | 已停用（2026-12-25）：只返回成功，不再挂账号 |
 | 随行诉求 | `/travel/escort-inquiry/create` | POST | 创建随行诉求（需登录） |
 | | `/travel/escort-inquiry/my-page` | GET | 我的随行诉求分页 |
 | | `/travel/escort-inquiry/get` | GET | 随行诉求详情 |
