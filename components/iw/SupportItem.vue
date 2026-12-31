@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { fmtYuan } from '~/types/travel'
 import type { SupportItem } from '~/types/travel-support'
+import { bookingAmount } from '~/utils/money'
 
 defineOptions({ name: 'IwSupportItem' })
-const props = defineProps<{ item: SupportItem }>()
+const props = defineProps<{ item: SupportItem, currency?: string | null }>()
 const { date, field } = useBookingLabels()
 const { t, te } = useI18n()
 function host(name?: string, id?: number) {
@@ -19,6 +19,7 @@ const arranged = computed(() => {
 })
 const amounts = computed(() => {
 	const item = props.item
+	const currency = item.currency ?? props.currency
 	const refundKey = `travelSupport.refundState.${item.refundStatus}`
 	const hasRefund = item.onlineAmount > 0 || item.offlineAmount > 0
 	const refundStatus = item.refundStatus
@@ -26,10 +27,10 @@ const amounts = computed(() => {
 		: item.status === 'EXECUTING' ? t('travelSupport.refundState.PENDING') : ''
 	return [
 		{ label: t('travelSupport.changeTo'), value: arranged.value },
-		{ label: t((item.priceDelta || 0) > 0 ? 'travelSupport.additional' : 'travelSupport.difference'), value: item.priceDelta ? fmtYuan(Math.abs(item.priceDelta)) : '' },
-		{ label: t('travelSupport.online'), value: item.onlineAmount ? fmtYuan(item.onlineAmount) : '' },
-		{ label: t(item.advance ? 'travelSupport.advance' : 'travelSupport.offline'), value: item.offlineAmount ? fmtYuan(item.offlineAmount) : '' },
-		{ label: t('travelSupport.compensation'), value: item.compensation ? fmtYuan(item.compensation) : '' },
+		{ label: t((item.priceDelta || 0) > 0 ? 'travelSupport.additional' : 'travelSupport.difference'), value: item.priceDelta ? bookingAmount(Math.abs(item.priceDelta), currency) : '' },
+		{ label: t('travelSupport.online'), value: item.onlineAmount ? bookingAmount(item.onlineAmount, currency) : '' },
+		{ label: t(item.advance ? 'travelSupport.advance' : 'travelSupport.offline'), value: item.offlineAmount ? bookingAmount(item.offlineAmount, currency) : '' },
+		{ label: t('travelSupport.compensation'), value: item.compensation ? bookingAmount(item.compensation, currency) : '' },
 		{ label: t('travelSupport.coupon'), value: item.coupon },
 		{ label: t('travelSupport.refund'), value: hasRefund ? refundStatus : '' },
 	].filter(row => row.value)

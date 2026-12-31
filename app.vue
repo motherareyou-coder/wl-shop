@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import en from 'element-plus/es/locale/lang/en'
 import zh from 'element-plus/es/locale/lang/zh-cn'
-import { seoConfig } from '~/config/seo.config'
+import { isPrivateSearchPath } from '~/config/seo.config'
 
 const route = useRoute()
 const { t, locale } = useI18n()
@@ -16,13 +16,14 @@ const head = useLocaleHead({
 	addSeoAttributes: true,
 })
 // SEO 模块已经按 property 写入 og:url 和 og:locale。带 id 再渲染一遍会绕过 Unhead 去重。
+const pageQuery = computed(() => guidePageQuery(route.path, route.query.page))
 const alternateMeta = computed(() => head.value.meta?.filter(meta => meta.property !== 'og:url' && meta.property !== 'og:locale'))
 
 // 不收录页面的全局兜底：没有调用 useSEO 的页面（登录、找回密码、营销页等）也要输出 noindex。
 // 路由带语言前缀（/en/user/...），noIndexRoutes 里配的是不带前缀的路径，比对前先去掉前缀
 const isNoIndex = computed(() => {
 	const path = route.path.replace(/^\/[a-z]{2}(?=\/|$)/, '') || '/'
-	return seoConfig.noIndexRoutes.some(rule => path === rule || path.startsWith(`${rule}/`))
+	return isPrivateSearchPath(path)
 })
 
 // 路由元信息里带 title 的页面（用户中心等）用它在语言包里的文案兜底；
@@ -58,7 +59,7 @@ useAppStore()
 				<Link
 					:id="link.id"
 					:rel="link.rel"
-					:href="link.href || '/'"
+					:href="pageQuery ? (link.href || '/').split('?')[0] + pageQuery : link.href || '/'"
 					:hreflang="link.hreflang"
 				/>
 			</template>

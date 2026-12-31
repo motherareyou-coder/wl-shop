@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { Basket, Offer } from '../cart/utils'
 import type { Address, OrderDetail, PayOrderSubmit } from '~/types'
+import { STORE_CURRENCY } from '~/utils/money'
 import CouponDialog from '../cart/components/CouponDialog.vue'
 import { skuParams, useCheckOut } from '../cart/utils'
 import AddressList from './components/AddressList.vue'
@@ -60,7 +61,12 @@ const quote = computed(() => data.value?.quote)
 const price = computed(() => order.value || quote.value?.price)
 const appId = computed(() => order.value?.appId || quote.value?.appId || 1)
 const { data: codes, pending: loadingMethods, error: methodError, refresh: reloadMethods } = await useAPI<string[]>('pay/channel/get-enable-code-list', { params: computed(() => ({ appId: appId.value })) })
-const names: Record<string, string> = { paypal: 'PayPal', cryptocurrencies: 'USDT', wallet: t('iw.member.wallet') }
+const names: Record<string, string> = { paypal: 'PayPal', cryptocurrencies: 'USDT' }
+if (codes.value?.includes('wallet')) {
+	const wallet = await $api<{ currency?: string }>('pay/wallet/get').catch(() => null)
+	if (wallet?.currency === STORE_CURRENCY)
+		names.wallet = t('iw.member.wallet')
+}
 if (import.meta.dev)
 	names.mock = t('iw.shop.mock')
 const channels = computed(() => (codes.value || []).filter(code => Object.hasOwn(names, code)).map(key => ({ key, label: names[key] })))
@@ -75,7 +81,7 @@ const created = ref<number>()
 const paymentLink = ref('')
 const canSubmit = computed(() => !busy.value && !created.value && !loadingMethods.value && !methodError.value && !!channel.value
 	&& price.value?.payPrice != null && (orderId
-	? order.value?.status === 0 && !!order.value.payOrderId
+	? order.value?.status === 0 && order.value.currency === STORE_CURRENCY && !!order.value.payOrderId
 	: !calculating.value && !quoteError.value && !!address.value && !!lines.value.length))
 async function submit() {
 	if (!canSubmit.value)
@@ -83,7 +89,7 @@ async function submit() {
 	busy.value = true
 	failed.value = false
 	try {
-		const record = order.value || await $api<{ id: number, payOrderId: number }>('trade/order/create', {
+		const record = order.value || await $api<{ id: number, payOrderId: number, currency?: string | null }>('trade/order/create', {
 			method: 'post',
 			body: {
 				items: skuParams(lines.value, !!promotion),
@@ -104,6 +110,8 @@ async function submit() {
 			await router.push(path(`/user/orderview/${record.id}`))
 			return
 		}
+		if (record.currency !== STORE_CURRENCY)
+			throw new Error('Unexpected order currency')
 		const result = await $api<PayOrderSubmit>('pay/order/submit', {
 			method: 'post',
 			body: { id: record.payOrderId, channelCode: channel.value, channelExtras: {} },
@@ -163,7 +171,7 @@ async function submit() {
 							<span class="booking-meta">{{ t('iw.shop.delivery') }}</span>
 						</div>
 						<template v-if="order">
-							<IwShopItem v-for="item in order.items" :key="item.id" :item="item" />
+							<IwShopItem v-for="item in order.items" :key="item.id" :item="item" :currency="order.currency" />
 							<p v-if="order.userRemark" class="booking-copy">
 								{{ order.userRemark }}
 							</p>
@@ -193,10 +201,13 @@ async function submit() {
 							{{ t('travel.common.retry') }}
 						</IwButton>
 					</div>
-					<IwShopTotals v-else :price="price" :promotions="quote?.promotions" />
+					<IwShopTotals v-else :price="price" :currency="order ? order.currency ?? null : STORE_CURRENCY" :promotions="quote?.promotions" />
 					<h3>{{ t('iw.shop.payment') }}</h3>
 					<IwLoadState :pending="loadingMethods" :error="!!methodError" @retry="reloadMethods()">
-						<IwChoices v-if="channels.length" v-model="channel" :label="t('iw.shop.payment')" :items="channels" />
+						<p v-if="order && order.currency !== STORE_CURRENCY" role="status">
+							{{ t('iw.shop.currencyReview') }}
+						</p>
+						<IwChoices v-else-if="channels.length" v-model="channel" :label="t('iw.shop.payment')" :items="channels" />
 						<p v-else role="status">
 							{{ t('iw.shop.noPayment') }}
 						</p>

@@ -22,11 +22,11 @@ HOST = dict(id=25, destination="Shanghai", startDate="2027-06-22", endDate="2027
             createTime="2027-01-18", travelerCount=1, status="CONTACTING", isOwnItinerary=True,
             languageNeeds='["English"]', serviceTypes='["Cultural walks", "Food"]',
             ownItineraryDesc="Explore the old town in the morning and visit a local market.")
-LINE = dict(id=33, **DATES, lineType=3, paymentType=2, lineStatus=1, amount=140000, prepaymentRatio=20,
+LINE = dict(id=33, currency="USD", **DATES, lineType=3, paymentType=2, lineStatus=1, amount=140000, prepaymentRatio=20,
             prepaymentAmount=28000, remainingAmount=112000, itineraryDetail=json.dumps(DAYS),
             assignments=[dict(id=45, serviceDate="2027-05-13", serviceProviderId=52, serviceType="River cruise",
                               timeSlot=1, actualPrice=14000)])
-PREORDER = dict(id=31, no="P-50031", status=1, orderType=3, lines=[LINE], createTime="2027-01-12",
+PREORDER = dict(id=31, currency="USD", no="P-50031", status=1, orderType=3, lines=[LINE], createTime="2027-01-12",
                 itinerarySummary=SUMMARY, totalAmount=140000)
 ORDER = dict(PREORDER, id=41, no="T-60041", status=1, onlineAmount=28000, thirdPartyAmount=112000,
              lines=[dict(LINE, id=43, lineStatus=5)])
@@ -36,10 +36,10 @@ LOGS = [
 ]
 ITEM = dict(id=53, spuId=78, spuName="Li River postcard collection", count=2, price=1200, payPrice=2400,
             afterSaleStatus=0, commentStatus=False, properties=[dict(valueName="Set of six")])
-SHOP = dict(id=51, no="S-70051", status=20, createTime="2027-01-10", items=[ITEM],
+SHOP = dict(id=51, currency="USD", no="S-70051", status=20, createTime="2027-01-10", items=[ITEM],
             receiverName="Alex", receiverAreaName="Guilin", receiverDetailAddress="Hotel reception",
             totalPrice=2400, deliveryPrice=500, payPrice=2900, logisticsNo="TEST-001", logisticsName="Local delivery")
-PAYMENT = dict(appId=501, appKey="travel", payPrice=LINE["prepaymentAmount"], payOrderId=101, status=0)
+PAYMENT = dict(appId=501, currency="USD", appKey="travel", payPrice=LINE["prepaymentAmount"], payOrderId=101, status=0)
 HOST_TEXTS = {
     "iw.service.hostFaq[0].q": "Can I book a host for one day?",
     "iw.service.hostFaq[0].a": "Select the same start and end date.",
@@ -69,7 +69,7 @@ def fixture(key, query):
     if key == "product/favorite/get-count":
         return 3
     if key == "pay/wallet/get":
-        return {"balance": 1200}
+        return {"balance": 1200, "currency": "USD"}
     if key == "travel/inquiry/my-list":
         return [REQUEST, dict(REQUEST, id=22, destination="Beijing", status="NEW", preOrderId=None,
                               startDate="2027-08-01", endDate="2027-08-06", travelerCount=4)]
@@ -94,7 +94,7 @@ def fixture(key, query):
             return {"list": [item] if page == 1 else [], "total": 21}
         return {"list": [item], "total": 1}
     if key == "pay/order/get":
-        return {"id": 101, "no": "QA-PAY", "status": 10}
+        return {"id": 101, "no": "QA-PAY", "status": 10, "currency": "USD"}
     if key == "trade/order/page":
         rows = [SHOP] if query.get("status", ["20"])[0] == "20" else []
         return {"list": rows, "total": len(rows)}

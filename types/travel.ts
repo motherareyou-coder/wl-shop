@@ -73,6 +73,7 @@ export interface EscortInquiryCreateReq {
 
 /* ===== 预订单 ===== */
 export interface PreOrder {
+	currency?: string | null
 	id: number
 	orderNo?: string
 	status: PreOrderStatus
@@ -85,6 +86,7 @@ export interface PreOrder {
 }
 
 export interface PreOrderLine {
+	currency?: string | null
 	id: number
 	preOrderId: number
 	lineType: 'TRAVEL' | 'ESCORT'
@@ -94,6 +96,7 @@ export interface PreOrderLine {
 }
 
 export interface PreOrderLineAssignment {
+	currency?: string | null
 	id: number
 	preOrderLineId: number
 	serviceMemberId?: number
@@ -119,6 +122,7 @@ export interface PreOrderConfirmReq {
 
 /* ===== 订单 ===== */
 export interface TravelOrder {
+	currency?: string | null
 	id: number
 	orderNo?: string
 	status: OrderStatus
@@ -131,6 +135,7 @@ export interface TravelOrder {
 }
 
 export interface OrderLine {
+	currency?: string | null
 	id: number
 	orderId: number
 	lineType: 'TRAVEL' | 'ESCORT'
@@ -141,6 +146,7 @@ export interface OrderLine {
 }
 
 export interface OrderLineAssignment {
+	currency?: string | null
 	id: number
 	orderLineId: number
 	serviceMemberId?: number
@@ -172,6 +178,7 @@ export interface PaymentCreateReq {
 }
 
 export interface PaymentCreateResp {
+	currency?: string | null
 	expireTime?: number
 	appId: number
 	status: 0 | 10 | 20 | 30
@@ -298,14 +305,6 @@ export const COMM_LOG_DIR_MAP: Record<number, string> = {
 
 /* ===== 辅助函数 ===== */
 
-/** 分转元（货币符号默认 $，可传参覆盖；生产建议用 useCurrency().fmt 配合） */
-// 旅行预订单、排班和付款的单位均为人民币分。预算偏好与商城的货币设置不参与结算。
-export function fmtYuan(cents?: number | null, symbol = 'CNY\u00A0'): string {
-	if (cents == null)
-		return '--'
-	return `${symbol}${(cents / 100).toFixed(2)}`
-}
-
 /** 解析行程 JSON（itineraryDetail 字段） */
 export function parseItinerary(json?: string): Array<{ day?: number, title?: string, desc?: string }> {
 	if (!json)
@@ -336,6 +335,7 @@ export function parseJsonArray(json?: string): string[] {
 export type BookingTab = 'travel' | 'escort' | 'preorder' | 'order'
 
 export interface BookingLine {
+	currency?: string | null
 	id: number
 	lineType: number
 	lineStatus?: number
@@ -351,6 +351,7 @@ export interface BookingLine {
 		timeSlot: number
 		serviceProviderId?: number
 		serviceType?: string
+		currency?: string | null
 		actualPrice?: number
 	}[]
 	paymentType?: number
@@ -368,6 +369,7 @@ export interface BookingLinks {
 	sourcePreOrderId?: number
 	availableSegments: { destination: string, startDate: string, endDate: string }[]
 	escorts: {
+		currency?: string | null
 		inquiryId: number
 		destination: string
 		startDate: string
@@ -383,6 +385,7 @@ export interface BookingLinks {
 }
 
 export interface Booking {
+	currency?: string | null
 	preOrderId?: number
 	bookingLinks?: BookingLinks
 	id: number

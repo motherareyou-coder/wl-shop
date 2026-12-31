@@ -61,7 +61,7 @@ export default {
 		postPlace: 'Where was this?',
 		noPlace: 'No destination selected',
 		seeAll: 'All posts',
-		estimate: 'Estimated trip cost',
+		estimate: 'Estimated trip cost (USD)',
 		travelService: 'Trip arrangements',
 		contact: 'Contact the team',
 	},
@@ -196,6 +196,8 @@ export default {
 			shipping: 'Delivery',
 			orderNote: 'Order note (optional)',
 			payment: 'Payment method',
+			currencyPending: '{amount} (currency pending)',
+			currencyReview: 'This order needs a currency review before payment. Please contact support.',
 			noPayment: 'We couldn’t find an available payment method for this order.',
 			mock: 'Test payment',
 			agreement: 'I’ve checked the delivery address, items and order total.',
@@ -416,7 +418,8 @@ export default {
 			payment: 'Payment details',
 			deposit: 'Pay deposit',
 			amount: 'Amount due',
-			paymentHelp: 'Check the service and amount before continuing.',
+			paymentHelp: 'Check the service and the amount in USD before continuing.',
+			legacyQuote: 'This quote cannot be paid online. Please contact your planner for a new quote in USD.',
 			waiting: 'Waiting for payment confirmation…',
 			success: 'Payment confirmed',
 			unpayable: 'Payment is unavailable for this service. Check the pre-order for details.',
@@ -1770,7 +1773,7 @@ export default {
 			destPlaceholder: 'Choose or type a place',
 			peoplePh: 'e.g. 3 including children',
 			styleLabel: 'Travel Style',
-			budgetEach: 'Budget (per person)',
+			budgetEach: 'Budget per person (USD)',
 			// 目的地卡（名称、一句话介绍、封面图）来自后台分类树，语言包里不再放目的地文案
 			plannerNote: 'A planner will review your ideas and reply by email. You can send this request without creating an account.',
 			// 带着某条行程进定制页时（?journey=<行程编号>）预填的说明
@@ -1823,7 +1826,7 @@ export default {
 			// 示例行程说明：没有关联真实订单的行程都标注这句，不冒充客户真实出行记录
 			sampleNote: 'This is a sample itinerary written by the wink planning team to show what a trip can look like. It is not the record of a specific customer\'s booking. Tell us your dates, group size and interests, and we will adjust the route and send you a firm quote.',
 			// 预算是估算：对外必须说明是起价估算、不含国际航班
-			budgetNote: 'Estimated starting price for the private group stated above, excluding international flights. Your exact quote depends on travel dates, hotel level and group size.',
+			budgetNote: 'Estimated starting price in USD for the private group stated above, excluding international flights. Your exact quote depends on travel dates, hotel level and group size.',
 			ctaTitle: 'Start From This Itinerary',
 			ctaDesc: 'Tell us your dates and interests, and a planner will adapt this route for you',
 			ctaBtn: 'Customize for Free',

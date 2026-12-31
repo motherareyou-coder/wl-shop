@@ -2,7 +2,7 @@
 import type { Quote, Totals } from '~/pages/user/cart/utils'
 
 defineOptions({ name: 'IwShopTotals' })
-const props = defineProps<{ price: Totals, promotions?: Quote['promotions'] }>()
+const props = defineProps<{ price: Totals, currency?: string | null, promotions?: Quote['promotions'] }>()
 const { t } = useI18n()
 const items = computed(() => {
 	const p = props.price
@@ -22,10 +22,10 @@ const items = computed(() => {
 	<div class="booking-stack">
 		<div v-for="(entry, index) in items" :key="index" class="booking-row">
 			<span class="booking-meta">{{ entry.label }}</span>
-			<span><template v-if="!entry.positive">−</template><ProductPrice :data="entry.amount" plain /></span>
+			<span><template v-if="!entry.positive">−</template><ProductPrice :currency="currency" :data="entry.amount" plain /></span>
 		</div>
 		<div class="booking-row booking-total">
-			{{ t('iw.member.total') }} <strong><ProductPrice :data="price.payPrice" plain /></strong>
+			{{ t('iw.member.total') }} <strong><ProductPrice :currency="currency" :data="price.payPrice" plain /></strong>
 		</div>
 	</div>
 </template>

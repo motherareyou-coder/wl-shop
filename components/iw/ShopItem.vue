@@ -2,7 +2,7 @@
 import type { OrderItem } from '~/types'
 
 defineOptions({ name: 'IwShopItem' })
-defineProps<{ item: OrderItem }>()
+defineProps<{ item: OrderItem, currency?: string | null }>()
 </script>
 
 <template>
@@ -20,7 +20,7 @@ defineProps<{ item: OrderItem }>()
 			</div>
 		</NuxtLink>
 		<div>
-			<ProductPrice :data="item.payPrice ?? item.price" plain />
+			<ProductPrice :data="item.payPrice ?? item.price" :currency="currency ?? null" plain />
 			<slot></slot>
 		</div>
 	</div>

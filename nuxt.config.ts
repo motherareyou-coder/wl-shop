@@ -106,17 +106,13 @@ export default defineNuxtConfig({
 	},
 	// 页面上的 noindex 需要爬虫能读取。接口、管理端和本地样稿无需抓取。
 	robots: {
+		header: false, // 由页面根据业务数据决定 robots，避免通用 index 响应头与 noindex 冲突
+		sitemap: '/sitemap_index.xml',
 		allow: '/',
 		disallow: ['/admin', '/app-api/', '/api/', '/components/', '/design-preview/'],
 	},
-	// 只收录公开英文路由。动态目录在请求阶段获取，避免构建时的数据快照永久过期。
-	sitemap: {
-		enabled: process.env.NODE_ENV === 'production',
-		cacheMaxAgeSeconds: 3600,
-		autoLastmod: false,
-		excludeAppSources: true,
-		sources: ['/api/travel-sitemap'],
-	},
+	// 使用 server/routes 的 XML 入口，保证数据不完整时能返回 503，避免插件把源错误缓存为空地图。
+	sitemap: { enabled: false },
 	imports: {
 		presets: [
 			{
@@ -387,7 +383,6 @@ export default defineNuxtConfig({
 			// SSR模式下走 /app-api (nitro.routeRules代理)，非SSR模式走 /api (vite.server.proxy代理)
 			apiBaseProxyPath: process.env.ENABLE_SSR === 'true' ? (process.env.NUXT_API_PROXY_PATH || '/app-api') : '/api',
 			tenantId: process.env.NUXT_PUBLIC_TENANT_ID || '1',
-			currency: process.env.NUXT_PUBLIC_CURRENCY || '$',
 			domain: process.env.DOMAIN_URL || '',
 			shortDomain: process.env.DOMAIN || '',
 			kefuWsUrl: process.env.NUXT_PUBLIC_KEFU_WS_URL || '',

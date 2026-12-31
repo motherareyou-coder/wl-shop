@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { Booking, BookingLine } from '~/types/travel'
-import { fmtYuan, parseItinerary } from '~/types/travel'
+import { parseItinerary } from '~/types/travel'
+import { bookingAmount, isUsdBooking } from '~/utils/money'
 
 defineOptions({ name: 'IwBookingDetail' })
 const props = defineProps<{ order?: boolean }>()
@@ -14,7 +15,9 @@ const { data: result, pending, error, refresh } = await useMemberRecord<Booking>
 const detail = computed(() => result.value?.record)
 const links = computed(() => detail.value?.bookingLinks)
 const tripId = computed(() => props.order ? detail.value?.preOrderId : id)
-const canConfirm = computed(() => !props.order && Number(detail.value?.status) === 1)
+const openQuote = computed(() => !props.order && Number(detail.value?.status) === 1)
+const usd = computed(() => isUsdBooking(detail.value))
+const canConfirm = computed(() => openQuote.value && usd.value)
 const needsReceipt = computed(() => detail.value?.lines?.some(item => Number(item.lineType) === 1 && Number(item.paymentType) === 1))
 const { data: config, pending: loadingConfig, error: configError, refresh: reloadConfig } = await useTravelSupportConfig(tripId.value)
 const closed = ref<number[]>([])
@@ -190,7 +193,7 @@ onMounted(() => {
 					</section>
 					<IwServiceLine
 						v-for="item in detail.lines" :key="item.id" :line="item" :order="!!order" :pre-order-id="id"
-						:status="detail.status" :support-path="canRequest && item.lineStatus !== 9 ? supportPath : undefined" @report="ask('report', $event)"
+						:status="detail.status" :currency="detail.currency" :allow-payment="usd" :support-path="canRequest && item.lineStatus !== 9 ? supportPath : undefined" @report="ask('report', $event)"
 					/>
 					<IwStorySubmission v-if="order && detail.status === 2" :key="detail.id" :order-id="detail.id" />
 					<p v-if="!detail.lines?.length && !detail.itinerarySummary" class="iw-panel">
@@ -204,12 +207,12 @@ onMounted(() => {
 						</h2>
 						<IwFacts
 							v-if="detail.onlineAmount != null || detail.thirdPartyAmount != null" stacked :items="[
-								{ label: t('travel.order.onlinePay'), value: detail.onlineAmount != null ? fmtYuan(detail.onlineAmount) : '' },
-								{ label: t('travel.order.thirdPartyPay'), value: detail.thirdPartyAmount != null ? fmtYuan(detail.thirdPartyAmount) : '' },
+								{ label: t('travel.order.onlinePay'), value: detail.onlineAmount != null ? bookingAmount(detail.onlineAmount, detail.currency) : '' },
+								{ label: t('travel.order.thirdPartyPay'), value: detail.thirdPartyAmount != null ? bookingAmount(detail.thirdPartyAmount, detail.currency) : '' },
 							]"
 						/>
 						<div class="booking-total booking-row">
-							<span>{{ t('travel.common.total') }}</span><strong>{{ fmtYuan(detail.totalAmount) }}</strong>
+							<span>{{ t('travel.common.total') }}</span><strong>{{ bookingAmount(detail.totalAmount, detail.currency) }}</strong>
 						</div>
 						<IwFacts
 							v-if="detail.thirdPartyName || detail.thirdPartyInfo" :items="[
@@ -221,6 +224,9 @@ onMounted(() => {
 						<IwButton v-if="configError" variant="link" @click="reloadConfig()">
 							{{ t('iw.retryLoad') }}
 						</IwButton>
+						<p v-if="openQuote && !usd" class="booking-meta">
+							{{ t('iw.member.legacyQuote') }}
+						</p>
 						<IwButton v-if="canConfirm" :loading="busy" @click="ask('confirm')">
 							{{ t(detail.orderType === 1 ? 'bookingFlow.confirmTrip' : 'travel.preorder.confirm') }}
 						</IwButton>
@@ -257,7 +263,7 @@ onMounted(() => {
 								</span>
 							</div>
 							<p>{{ period(item.startDate, item.endDate) }}<span v-if="item.timeSlot"> · {{ field('ts', item.timeSlot) }}</span></p>
-							<strong v-if="item.amount != null">{{ fmtYuan(item.amount) }}</strong>
+							<strong v-if="item.amount != null">{{ bookingAmount(item.amount, item.currency) }}</strong>
 							<IwButton v-if="item.orderId" variant="outline" :to="$path(`/user/travel-order/${item.orderId}`)" arrow>
 								{{ t('bookingFlow.order') }}
 							</IwButton>
@@ -288,7 +294,7 @@ onMounted(() => {
 							<IwSupportRules v-if="action === 'confirm'" :config="config" />
 							<template v-if="action === 'report'">
 								<p>{{ t('iw.member.remainingHelp') }}</p>
-								<strong v-if="line?.remainingAmount != null">{{ t('iw.member.remaining') }} · {{ fmtYuan(line.remainingAmount) }}</strong>
+								<strong v-if="line?.remainingAmount != null">{{ t('iw.member.remaining') }} · {{ bookingAmount(line.remainingAmount, line.currency ?? detail.currency) }}</strong>
 							</template>
 							<IwInput v-else v-model="remark" :label="t('travel.preorder.remark')" type="textarea" />
 							<p v-if="action === 'confirm' && needsReceipt" class="booking-meta">

@@ -468,6 +468,7 @@ export interface Price {
 }
 
 export interface OrderDetail {
+	currency?: string | null
 	/**
 	 * 订单调价（总）
 	 */
@@ -787,6 +788,7 @@ export interface TradeConfig {
  * AfterSale，用户 App - 交易售后 Response VO
  */
 export interface AfterSale {
+	currency?: string | null
 	/**
 	 * 补充描述
 	 */
@@ -899,6 +901,7 @@ export interface AfterSale {
  * PayWallet APP - 用户钱包 Response VO
  */
 export interface PayWallet {
+	currency?: string | null
 	/**
 	 * 钱包余额，单位分
 	 */
@@ -918,6 +921,7 @@ export interface PayWallet {
  * PayWalletTransaction，用户 APP - 钱包流水分页 Response VO
  */
 export interface PayWalletTransaction {
+	currency?: string | null
 	/**
 	 * 业务分类
 	 */

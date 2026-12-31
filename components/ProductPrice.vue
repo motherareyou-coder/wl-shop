@@ -1,44 +1,28 @@
-<script setup>
-import Big from 'big.js'
+<script setup lang="ts">
+import { moneyParts, STORE_CURRENCY } from '~/utils/money'
 
 defineOptions({ name: 'ProductPrice' })
 
-const props = defineProps({
-	plain: { type: Boolean, default: () => false },
-	unit: { type: String },
-})
-
-const { currency } = useRuntimeConfig().public
-const unit = ref((currency || '£'))
-const data = defineModel('data')
-watchEffect(() => {
-	unit.value = props.unit ?? unit.value
-})
-
-const isNumber = ref(true)
-const price = computed(() => {
-	if (Number.isNaN(Number(data.value)) || data.value == void 0) {
-		// eslint-disable-next-line vue/no-side-effects-in-computed-properties
-		isNumber.value = false
-		return data.value ?? ''
-	}
-	else {
-		// eslint-disable-next-line vue/no-side-effects-in-computed-properties
-		isNumber.value = true
-		const b = new Big(data.value).div(100)
-		return b.abs().toFixed(2)
-	}
-})
+// 目录商品统一 USD。历史记录传入单据币种，显式 null 表示币种未经核实。
+const props = withDefaults(defineProps<{
+	plain?: boolean
+	data?: number | string | null
+	currency?: string | null
+}>(), { currency: STORE_CURRENCY })
+const price = computed(() => moneyParts(props.data, props.currency))
 </script>
 
 <template>
-	<template v-if="props.plain">
-		{{ unit + price }}
+	<template v-if="price && !price.unit">
+		{{ $t('iw.shop.currencyPending', { amount: price.sign + price.amount }) }}
+	</template>
+	<template v-else-if="plain">
+		{{ price ? price.sign + price.unit + price.amount : '—' }}
 	</template>
 	<strong v-else class="price notranslate">
-		<small v-if="isNumber">{{ data < 0 ? '-' : '' }}{{ unit }}</small>
+		<small v-if="price">{{ price.sign }}{{ price.unit }}</small>
 		<slot>
-			{{ price }}
+			{{ price?.amount || '—' }}
 		</slot>
 	</strong>
 </template>

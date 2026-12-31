@@ -3,11 +3,12 @@ defineOptions({ name: 'TravelDestinations' })
 definePageMeta({ layout: 'travel' })
 
 const { data, error, refresh } = await useDestinationDirectory()
+useDirectoryStatus(error.value)
 const { domain } = useRuntimeConfig().public
 const route = useRoute()
 useSEO({
 	routeKey: 'destinations',
-	noIndex: !data.value?.length,
+	get noIndex() { return !!error.value || !data.value?.length },
 	breadcrumbs: [{ name: 'Home', url: domain }, { name: $t('wink.destinations'), url: domain + route.path }],
 })
 </script>

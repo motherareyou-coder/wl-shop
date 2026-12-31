@@ -21,6 +21,8 @@ export function contentImageUrls(html: unknown): string[] {
 }
 
 export interface RichPhotoMeta {
+	width?: number
+	height?: number
 	alt?: string
 	credit?: string
 }
@@ -41,7 +43,14 @@ export function withRichPhotos(safeHtml: string, meta: Record<string, RichPhotoM
 		const alt = String(lookup(src)?.alt || lookup(original)?.alt || tagAlt || '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').trim()
 		const escapedAlt = alt.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 		const srcset = photoSrcset(original)
-		return `<figure class="rich-photo"><img src="${original}"${srcset ? ` srcset="${srcset}" sizes="${sizes}"` : ''}${escapedAlt ? ` alt="${escapedAlt}"` : ''} loading="lazy" decoding="async" referrerpolicy="no-referrer">${escapedAlt ? `<figcaption>${escapedAlt}</figcaption>` : ''}</figure>`
+		const photo = lookup(src) || lookup(original)
+		const width = Number(photo?.width)
+		const height = Number(photo?.height)
+		// 没有原图尺寸时先预留横图空间，加载完成后按图片自身比例排版，不裁掉内容。
+		const size = Number.isSafeInteger(width) && Number.isSafeInteger(height) && width > 0 && height > 0
+			? `width="${width}" height="${height}"`
+			: 'width="1200" height="800" style="aspect-ratio:auto 3/2"'
+		return `<figure class="rich-photo"><img ${size} src="${original}"${srcset ? ` srcset="${srcset}" sizes="${sizes}"` : ''} alt="${escapedAlt}" loading="lazy" decoding="async" referrerpolicy="no-referrer">${escapedAlt ? `<figcaption>${escapedAlt}</figcaption>` : ''}</figure>`
 	}
 	let html = safeHtml.replace(/<p>(?:<br>)?<img src="([^"]+)"(?: alt="([^"]*)")?>(?:<br>)?<\/p>/g, (paragraph: string, src: string, alt: string) => build(src, alt) ?? paragraph)
 	html = html.replace(/<img src="([^"]+)"(?: alt="([^"]*)")?>/g, (tag: string, src: string, alt: string) => build(src, alt) ?? tag)

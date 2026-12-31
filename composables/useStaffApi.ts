@@ -103,10 +103,14 @@ export async function useTravelTeam() {
 			const page = await nuxt.$api<{ list: unknown[], total: number }>('member/service-provider/public-page', {
 				params: { pageNo, pageSize },
 			})
-			const previousSize = all.size
-			for (const item of (page?.list || []).map(mapStaff))
+			if (!Array.isArray(page?.list) || !Number.isSafeInteger(page.total) || page.list.length !== Math.min(pageSize, page.total - all.size))
+				throw new Error('Incomplete host directory')
+			for (const item of page.list.map(mapStaff)) {
+				if (!item.id || all.has(item.id))
+					throw new Error('Invalid host directory')
 				all.set(item.id, item)
-			if (all.size === previousSize || page.list.length < pageSize || pageNo * pageSize >= page.total)
+			}
+			if (all.size === page.total)
 				break
 		}
 		return [...all.values()]

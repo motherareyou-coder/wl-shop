@@ -27,6 +27,7 @@ export interface SupportRequest {
 }
 
 export interface SupportItem extends SupportTarget {
+	currency?: string | null
 	id: number
 	destination?: string
 	lineType: number
@@ -60,6 +61,7 @@ export interface SupportMessage {
 }
 
 export interface SupportTicket {
+	currency?: string | null
 	id: number
 	kind: SupportKind
 	reason: string

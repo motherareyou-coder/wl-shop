@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { CombinationActivityDetail, ProductDetail, SeckillActivity, SKU } from '~/types'
+import { STORE_CURRENCY } from '~/utils/money'
 import CombinationRecord from './components/CombinationRecord.vue'
 import Offers from './components/Offers.vue'
 import Review from './components/Review/index.vue'
@@ -142,7 +143,6 @@ function checkUser() {
 	}
 	return true
 }
-const { currency } = useRuntimeConfig().public
 // SEO 优化 - 使用统一的 useSEO
 const price = computed(() => {
 	return curSku.value?.seckillPrice ?? curSku.value?.combinationPrice ?? (curSku.value?.vipPrice || curSku.value?.price || info.value?.price)
@@ -167,9 +167,9 @@ useSEO({
 	routeKey: 'productDetail',
 	product: productData.value || undefined,
 	type: 'product',
-	price: curSku.value?.price,
-	currency,
-	availability: curSku.value?.stock > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+	get price() { return price.value },
+	currency: STORE_CURRENCY,
+	get availability() { return curSku.value?.stock > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock' },
 	brand: info.value?.brandName,
 	image: info.value?.picUrl,
 	breadcrumbs: [

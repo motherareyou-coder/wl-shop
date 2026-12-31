@@ -52,11 +52,33 @@ const childTabs = computed(() => {
 
 // 选了一级分类时，挂在它各个子分类下的攻略一起算
 const categoryIds = computed(() => new Set(categoryWithDescendants(selectedPath.value.at(-1) || null)))
-const visibleGuides = computed(() => {
+const matches = computed(() => {
 	if (!selectedId.value)
 		return guides.value
 	return guides.value.filter(g => categoryIds.value.has(g.categoryId))
 })
+
+// 行程栏：选了分类时只放归属到该分类的行程（导航点进来的分类可以只有行程、没有攻略，这里不再是死胡同）；
+// trips 是 useAllTrips 返回的普通数组
+const relatedTrips = computed(() => {
+	const relevant = trips.filter(trip => [...trip.categoryIds, ...trip.destinationIds || []].some(id => categoryIds.value.has(id)))
+	return relevant.slice(0, 4)
+})
+
+const pageSize = 30
+const page = computed(() => route.query.page === undefined ? 1 : parseRouteId(route.query.page) || 0)
+const pageCount = computed(() => Math.max(1, Math.ceil(matches.value.length / pageSize)))
+const invalid = computed(() => {
+	if (Array.isArray(route.query.page) || !page.value || page.value > pageCount.value || (route.query.page !== undefined && String(page.value) !== route.query.page))
+		return true
+	if (route.query.categoryId === undefined)
+		return false
+	return Array.isArray(route.query.categoryId) || !selectedId.value || (!matches.value.length && !relatedTrips.value.length)
+})
+const visibleGuides = computed(() => invalid.value ? [] : matches.value.slice((page.value - 1) * pageSize, page.value * pageSize))
+function pageLink(number: number) {
+	return { path: route.path, query: { ...route.query, page: number > 1 ? String(number) : undefined } }
+}
 
 function selectCategory(key: string) {
 	const id = Number(key)
@@ -70,23 +92,19 @@ const groups = computed(() => groupTabs.value.map(tab => ({ key: String(tab.id),
 const topics = computed(() => childTabs.value.map(tab => ({ key: String(tab.id), label: tab.name })))
 const topicItems = computed(() => topics.value.map(topic => ({ value: topic.key, label: topic.label })))
 
-// 行程栏：选了分类时只放归属到该分类的行程（导航点进来的分类可以只有行程、没有攻略，这里不再是死胡同）；
-// trips 是 useAllTrips 返回的普通数组
-const relatedTrips = computed(() => {
-	const relevant = trips.filter(trip => [...trip.categoryIds, ...trip.destinationIds || []].some(id => categoryIds.value.has(id)))
-	return relevant.slice(0, 4)
-})
-
+const unavailable = computed(() => !!error.value || (!!selectedId.value && !!categoryError.value))
+useDirectoryStatus(unavailable.value, invalid.value)
 useSEO({
 	routeKey: 'articleList',
 	get title() {
-		return isFiltered.value ? `${selectedName.value} - China Travel Guides` : undefined
+		const base = isFiltered.value ? `${selectedName.value} - China Travel Guides` : t('seo.articleList.title')
+		return page.value > 1 ? `${base} · ${t('iw.member.pageLabel', { page: page.value })}` : base
 	},
 	get description() {
 		return isFiltered.value ? `China travel guides about ${selectedName.value}, written by the wink planning team.` : undefined
 	},
 	get noIndex() {
-		return selectedId.value > 0 && !visibleGuides.value.some(guide => guide.indexable)
+		return unavailable.value || invalid.value || selectedId.value > 0 || !visibleGuides.value.some(guide => guide.indexable)
 	},
 	get breadcrumbs() {
 		return [
@@ -136,13 +154,22 @@ useSEO({
 			</p>
 			<IwNotice v-else-if="error" kind="error" :message="t('iw.member.unable')" @retry="refresh()" />
 			<div v-else-if="visibleGuides.length" class="j-card-grid" :class="{ 'j-single': visibleGuides.length === 1, 'j-pair': visibleGuides.length === 2 }">
-				<IwGuideTile v-for="item in visibleGuides" :key="item.id" :guide="item" />
+				<IwGuideTile v-for="(item, index) in visibleGuides" :key="item.id" directory :eager="index === 0" :guide="item" />
 			</div>
 			<IwNotice v-else-if="!categoryError" :message="t('iw.journal.noMatch')">
-				<IwButton v-if="selectedId" variant="link" arrow @click="selectCategory('0')">
+				<IwButton v-if="selectedId || invalid" variant="link" arrow @click="selectCategory('0')">
 					{{ t('iw.journal.all') }}
 				</IwButton>
 			</IwNotice>
+			<nav v-if="visibleGuides.length && pageCount > 1" class="j-pages" :aria-label="t('iw.journal.all')">
+				<NuxtLink v-if="page > 1" :to="pageLink(page - 1)" class="link" rel="prev">
+					{{ t('iw.member.previous') }}
+				</NuxtLink>
+				<span>{{ t('iw.member.page', { page, count: pageCount }) }}</span>
+				<NuxtLink v-if="page < pageCount" :to="pageLink(page + 1)" class="link" rel="next">
+					{{ t('iw.member.next') }}
+				</NuxtLink>
+			</nav>
 		</section>
 		<section v-if="isFiltered && relatedTrips.length" class="j-space">
 			<header class="j-top">
@@ -162,6 +189,8 @@ useSEO({
 </template>
 
 <style scoped>
+.j-pages { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 20px; margin-top: 24px; }
+.j-pages .link { display: inline-flex; align-items: center; min-height: 44px; }
 .topics { max-width: 100%; margin-bottom: 24px; }
 .topics.iw-field { width: min(100%, 380px); }
 </style>

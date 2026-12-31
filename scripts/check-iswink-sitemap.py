@@ -2,6 +2,7 @@
 import argparse
 import json
 import os
+import re
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from subprocess import Popen, DEVNULL
@@ -9,6 +10,7 @@ from threading import Thread
 from time import sleep
 from urllib.parse import parse_qs, urlsplit
 from urllib.request import urlopen
+from urllib.error import HTTPError
 from xml.etree import ElementTree
 
 
@@ -16,6 +18,7 @@ def run(server, port):
     assert server.is_file()
     hits = []
     leaked = []
+    mode = "fault"
 
     class Api(BaseHTTPRequestHandler):
         def log_message(self, *args):
@@ -24,26 +27,40 @@ def run(server, port):
         def do_GET(self):
             request = urlsplit(self.path)
             query = parse_qs(request.query)
-            page = int(query["pageNo"][0])
-            kind = request.path.split("/")[-2]
+            page = int(query.get("pageNo", ["1"])[0])
+            kind = request.path.rsplit("/", 1)[1]
             if self.headers.get("Cookie") or self.headers.get("Authorization"):
                 leaked.append(kind)
             hits.append((kind, page))
-            rows = []
-            if kind == "mall-article":
-                for n in range(1, 104):
-                    rows.append(dict(id=n, title="Test", content="Words " * (55 if n != 102 else 2)))
-                rows[100]["id"] = 100
-            elif kind == "case-share":
-                rows = [dict(id=n, title="Sample", introduction="A trip") for n in range(1, 101)]
-            elif kind == "service-provider":
+            if kind == "page":
+                if mode == "article-fault" and page == 2:
+                    self.send_error(503)
+                    return
+                rows = [dict(id=n, title=f"Guide number {n}", content="Words " * (55 if n != 102 else 2))
+                        for n in range(1, 104)]
+            elif kind == "trip-page":
+                if mode == "fault" and page == 2:
+                    self.send_error(503)
+                    return
+                rows = [dict(id=n, title="Sample", introduction="A trip") for n in range(1, 103)]
+                if mode == "repeat":
+                    rows[100]["id"] = 100
+                if mode == "remove":
+                    rows = []
+            elif kind == "public-page":
                 rows = [dict(id=1, nickname="Empty"), dict(id=2, nickname="Sample", intro="Public bio")]
-            total = len(rows)
-            if kind == "case-share":
-                total = 900  # A broken upstream repeats page one instead of advancing.
+            elif kind in ("destinations", "story-list", "top", "trip-list", "list"):
+                rows = []
+            elif kind == "discover":
+                if mode == "story-fault" and "/member/moment/" in request.path:
+                    self.send_error(503)
+                    return
+                rows = []
             else:
-                rows = rows[(page-1)*100:page*100]
-            body = json.dumps(dict(code=0, data=dict(list=rows, total=total))).encode()
+                self.send_error(404)
+                return
+            data = rows if kind in ("destinations", "story-list", "top", "trip-list", "list") else dict(list=rows[(page-1)*100:page*100], total=len(rows))
+            body = json.dumps(dict(code=0, data=data)).encode()
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
             self.send_header("Content-Length", str(len(body)))
@@ -69,21 +86,64 @@ def run(server, port):
             else:
                 raise RuntimeError("Nuxt startup timed out")
             from urllib.request import Request
+            def sitemap():
+                with urlopen(root + "/__sitemap__/en-US.xml", timeout=30) as response:
+                    assert "no-store" in response.headers["cache-control"]
+                    paths = [urlsplit(loc.text).path for loc in ElementTree.parse(response).findall("./*/{*}loc")]
+                    assert len(paths) == len(set(paths))
+                    return set(paths)
+
+            for mode in ("fault", "repeat"):
+                try:
+                    sitemap()
+                except HTTPError as error:
+                    assert error.code == 503 and "no-store" in error.headers["cache-control"]
+                else:
+                    raise AssertionError("cached incomplete sitemap")
+            mode = "healthy"
             with urlopen(Request(root + "/api/travel-sitemap", headers={"Cookie": "dummy=local",
                          "Authorization": "Bearer local-only"}), timeout=35) as response:
                 entries = json.load(response)
-            assert len(entries) == len({row["loc"] for row in entries})
-            with urlopen(root + "/__sitemap__/en-US.xml", timeout=30) as response:
-                xml = ElementTree.fromstring(response.read())
-            paths = [urlsplit(element.text).path for element in xml.findall("./*/{*}loc")]
-            assert not leaked and len(set(paths)) == len(paths)
-            assert sorted(hits) == sorted([("mall-article", 1), ("mall-article", 2), ("case-share", 1),
-                                           ("case-share", 2), ("service-provider", 1)]), hits
-            expected = {"/en/articles/" + str(n) for n in range(1, 101)} | {"/en/articles/103"}
-            assert set(p for p in paths if p.startswith("/en/articles/") and "planning" not in p) == expected
-            assert len([p for p in paths if p.startswith("/en/case/")]) == 100
+            paths = sitemap()
+            assert paths == {row["loc"] for row in entries} and len(paths) == len(entries)
+            assert not leaked and ("trip-page", 2) in hits and ("page", 2) in hits
+            assert {p for p in paths if p.startswith("/en/articles/")} == {
+                "/en/articles/" + str(n) for n in range(1, 104) if n != 102}
+            assert len([p for p in paths if p.startswith("/en/trips/")]) == 102
             assert [p for p in paths if p.startswith("/en/staff/")] == ["/en/staff/2"]
-            print("OK 101 articles, 100 routes, 1 profile, duplicate IDs, repeated page, short content and request headers")
+            # Independent, crawlable catalogue pages including guides past the first API page.
+            seen = set()
+            for number in range(1, 5):
+                page_path = "/en/articles" + (f"?page={number}" if number > 1 else "")
+                with urlopen(root + page_path, timeout=35) as response:
+                    html = response.read().decode()
+                    assert response.status == 200
+                    assert re.search(fr'<link[^>]+rel="canonical"[^>]+href="[^"]+{re.escape(page_path)}"', html)
+                    assert ('rel="prev"' in html) == (number > 1)
+                    assert ('rel="next"' in html) == (number < 4)
+                    ids = set(re.findall(r'href="/en/articles/(\d+)"', html))
+                    assert len(ids) == (30 if number < 4 else 13) and not ids.intersection(seen)
+                    seen.update(ids)
+            assert seen == {str(n) for n in range(1, 104)}
+            for mode, url, status in (("healthy", "/en/articles?page=5", 404),
+                                     ("article-fault", "/en/articles", 503),
+                                     ("story-fault", "/en/stories/24", 503)):
+                try:
+                    urlopen(root + url, timeout=35)
+                except HTTPError as error:
+                    assert error.code == status, (url, error.code)
+                    if mode == "article-fault":
+                        assert "no-store" in error.headers["cache-control"]
+                else:
+                    raise AssertionError(url)
+            for mode in ("fault", "repeat"):
+                assert sitemap() == paths
+            mode = "remove"
+            removed = sitemap()
+            assert "/en/case" not in removed and not any(p.startswith("/en/trips/") for p in removed)
+            mode = "fault"
+            assert sitemap() == removed
+            print("OK cold failure, hot fallback, duplicate IDs, 2nd API page, removal, thin content, headers, SSR pagination and errors")
         finally:
             if child.poll() is None:
                 child.terminate()

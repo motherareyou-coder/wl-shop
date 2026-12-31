@@ -1,5 +1,9 @@
 # wink 英文站 SEO 与 GEO 年度执行计划
 
+编辑从[英文内容运营手册](./content/SEO-GEO-PLAYBOOK.md)开始，按十二周排期分工，在管理端使用可选的「SEO / GEO 预检」。现场改稿、人工核对和复查记录按手册执行。
+
+> 2026-12-30 已完成[工程调整与三端本地回归](./SEO-USD-QA.md)。[调整前实测](./SEO-TECH-AUDIT.md)和配套工作簿以当时 90 个地址为基准。新地图包含帮助及服务流程页，当前样本为 92 个，发布时按实际批准清单核对。
+
 **决策基准为 2026-12-28，适用 iswink.com 的英语入境游业务。** GEO 指生成式搜索优化。按客源国观察表现，按中国目的地组织服务与内容。第一年先验证英语市场，不复制多国或多语页面。
 
 ## 经营决策
@@ -53,7 +57,7 @@
 | 地图 | robots 指向 `https://www.iswink.com/sitemap_index.xml`，子图展开 90 个不重复路径。80 条内容加首页、三个服务、四个目录和两篇政策。只是本次快照，审核或下线后会变 |
 | 入口及模板 | 根路径 301 到 `/en`。首页、定制、地陪、组合、两个城市、线路 10、攻略 49/50/71、地陪 2 等样本 200，均有一个 H1、规范地址。登录、商品列表、空动态列表 noindex，非法线路编号 404 加 noindex |
 | 需改进 | 攻略 49、50、71 的 Article 均缺 datePublished 和 dateModified。`/en/case/10` 302 到 `/en/trips/10`，攻略 49 初始 HTML 仍链接前者。`/en/case?days=999` 为空却仍 index, follow，canonical 为 `/en/case`。分类参数页规范地址也指向基础目录 |
-| 证据边界 | 读取 38 组不同的公开上游请求，未执行页面 JS、未发送询单、未实测支付与邮件。未逐页检查全部 90 个最终响应、真机交互、真实爬虫或境外网络。预取缓存不能用于推断真实延迟 |
+| 首轮证据边界 | 12 月 28 日读取 38 组不同的公开上游请求。12 月 29 日的[第二轮复测](./SEO-TECH-AUDIT.md)已覆盖 90 个地图页和四种视口的浏览器抽样。未发送询单、未实测支付与邮件、真机交互、真实爬虫或境外网络。预取缓存不能用于推断真实延迟 |
 
 ### 默认租户的内容盘点
 
@@ -91,13 +95,13 @@ P0 与内容准备可同时推进。**T 是英文站通过 P0、获准公开咨�
 
 ### 工程调整顺序
 
-1. **修链接与索引规则。** 旧指南和套餐按 [路由配置](../../nuxt.config.ts)验收。当前[旧案例入口](../../pages/case/%5Bid%5D.vue)只在能查到迁移映射时 302。核准永久迁移后对这些 ID 改为服务端 301 或 308，保留查询和页面回跳。其余有授权的成交案例维持 `/en/case/{id}`，撤回后从详情、推荐、地图和缓存同步撤下。[Google 跳转指南](https://developers.google.com/search/docs/crawling-indexing/301-redirects)
-2. **目录质量。** [资格判断](../../utils/travelIndex.ts)现以标题、简介、攻略可见字符等筛选。追加审核、有效授权、是否仍可提供、是否有实质内容的判断，详情和地图共用。`/en/how-it-works`、`/en/help` 有公开模板，复核后可加入地图。`/en/stories/{id}` 属地陪动态，区别于成交案例。短动态默认不争取收录，精选且授权的独立原文再开放。收录策略同时覆盖菜单、内链、地图与实际 HTTP 输出。
-3. **筛选与增长。** `categoryId`、`days`、`city`、`style`、表单预填参数不单独进图。等价页指向干净主地址，实质不同但无独立价值的筛选或空结果用 noindex，别把不相关的空结果合并到城市页。可公开客户端路由须让爬虫看见 noindex，订单和账户继续靠权限保护。[Google 的 noindex 说明](https://developers.google.com/search/docs/crawling-indexing/block-indexing)  当前[攻略列表](../../composables/useGuideApi.ts)默认只取第一页 100 条。接近上限前提供 SSR 分页、独立规范地址和可跟随的下一页链接，用第 101 篇验收。[分页指南](https://developers.google.com/search/docs/specialty/ecommerce/pagination-and-incremental-page-loading)
-4. **品牌、价格和信任。** 前台品牌用 wink，域名保留 iswink.com，经营主体按签约事实单列。核定 `Organization.name`、`legalName`、站点名、作者、客服联系及政策的一致关系。[动态 llms.txt](../../server/routes/llms.txt.get.ts)仍写 iswink 和 CNY 线路估算，应改为已确认口径并补目的地入口，或移除易变价格。线路估算、咨询预算均与正式报价分开，预订和订单按实际 CNY 金额展示。不得把估算标成可直接购买的 Offer。
-5. **作者、日期与地图。** [文章页](../../pages/articles/%5Bid%5D.vue)将已格式化日期传给 [useSEO](../../composables/useSEO.ts)，后者另拼时区，需兼容完整 ISO 时间。线路及案例当前统一写规划团队，攻略统一按机构输出，须与真实作者、可见署名一致。默认租户的 33 条线路、27 篇攻略分页结果均未返回有效 `updateTime`。增加实质变动时间、核验时间，浏览量和例行复查不刷新 `lastmod`。地图库接口故障时警报，严防缓存把分段缺失当作正式撤稿。参考 [Article](https://developers.google.com/search/docs/appearance/structured-data/article) 和 [Sitemap](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap)。
-6. **恢复自动验收。** [启动检查](../../scripts/check-iswink-launch.py)还要求旧 packages 和 planning 地址入图，[分页检查](../../scripts/check-iswink-sitemap.py)仍模拟 case-share 并按旧案例路径计数。先改成 trip-page、destinations、story-list，再覆盖 101 条、重复分页、薄内容、故障、授权撤销、无身份头。按[部署检查](../design/iswink/LAUNCH-QA.md)跑本地回归，前台改动按项目断点实测。性能看移动与桌面真实用户第 75 百分位，LCP ≤ 2.5 秒、INP ≤ 200 毫秒、CLS ≤ 0.1，数据不足时单列实验室结果。[官方指标](https://developers.google.com/search/docs/appearance/core-web-vitals)
-7. **更新旧开发约定。** [现有规范](../SEO_GEO_GUIDELINES.md)中的旧路径、robots 与 noindex 同步屏蔽、FAQ 富结果和固定字符数等，建议另行修订。按本项目编辑标准复核标题、摘要，勿把长度、FAQ 标记或 llms.txt 当成平台排名条件。已确认的业务事实只从后台维护。
+1. **核对迁移和内链。** 旧指南和套餐按[路由配置](../../nuxt.config.ts)验收。[旧案例入口](../../pages/case/%5Bid%5D.vue)只在查到迁移映射时 301 到正式线路。正文渲染直连线路。运营修改原文时同步清理旧链接。其余有授权的成交案例维持 `/en/case/{id}`，撤回后从详情、推荐、地图和缓存同步撤下。[Google 跳转指南](https://developers.google.com/search/docs/crawling-indexing/301-redirects)
+2. **目录质量。** [资格判断](../../utils/travelIndex.ts)现以标题、简介、攻略可见字符等筛选。追加审核、有效授权、是否仍可提供、是否有实质内容的判断，详情和地图共用。`/en/how-it-works`、`/en/help` 已入图，发布前复核服务承诺。`/en/stories/{id}` 属地陪动态，区别于成交案例。短动态默认不争取收录，精选且授权的独立原文再开放。收录策略同时覆盖菜单、内链、地图与实际 HTTP 输出。
+3. **筛选与增长。** `categoryId`、`days`、`city`、`style`、表单预填参数不单独进图。等价页指向干净主地址，有结果但无独立价值的筛选按策略用 noindex。非法或无匹配结果的组合返回真实 404，并提供清除筛选入口。接口故障另按临时错误处理。[筛选导航指南](https://developers.google.com/crawling/docs/faceted-navigation) 可公开客户端路由须让爬虫看见 noindex，订单和账户继续靠权限保护。[Google 的 noindex 说明](https://developers.google.com/search/docs/crawling-indexing/block-indexing)  [攻略目录](../../composables/useGuideApi.ts)每批读取 100 条，页面每 30 条分页。回归保留超过 100 篇的样本，核对各页规范地址和链接。[分页指南](https://developers.google.com/search/docs/specialty/ecommerce/pagination-and-incremental-page-loading)
+4. **品牌、价格和信任。** 使用 wink 和 iswink.com，经营主体按签约事实单列。站名、客服、署名、政策和[站点说明](../../server/routes/llms.txt.get.ts)同步核对。新估算、预算、报价、订单、收款和结算统一用美元，明确每人或每组的计价基础。线路估算不能标成可直接购买的 Offer。历史单据保留原币，迁移按[三端发布记录](./SEO-USD-QA.md)执行。
+5. **作者、日期与地图。** 页面可见署名和 Article 同步，请编辑逐页核实署名。日期兼容 ISO 和后台时间。33 条线路与 27 篇攻略的样本没有可靠的实质变更日期，先保留发布时间。后续由编辑补充实质更新记录，浏览量和例行检查不刷新 `lastmod`。监控地图 503 和目录条数突变。[Article](https://developers.google.com/search/docs/appearance/structured-data/article) · [Sitemap](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap)
+6. **发布前后验收。** 每次发布运行[启动检查](../../scripts/check-iswink-launch.py)、[分页和故障检查](../../scripts/check-iswink-sitemap.py)与[价格检查](../../scripts/check-iswink-usd.mjs)。另按[部署检查](../design/iswink/LAUNCH-QA.md)核实首发范围和权限。公开后分设备看真实用户第 75 百分位，目标为 LCP ≤ 2.5 秒、INP ≤ 200 毫秒、CLS ≤ 0.1，样本不足时单列实验室结果。[官方指标](https://developers.google.com/search/docs/appearance/core-web-vitals)
+7. **按实际可见内容复验。** 按[开发规范](../SEO_GEO_GUIDELINES.md)检查标题和摘要。搜索收录和 AI 引荐分别按实际数据评估，FAQ 标记、字符数和 llms.txt 仅作编辑参考。
 
 **15 篇原文迁移清单。** 下表左右均为当前默认租户 ID。目标须由旧号查 `legacyCaseId` 后确认，不能假定其他租户同号。每批先预览、抽验点击再发布，后续匿名回读目标页面和地图。旧正文可按版本回退。
 
@@ -166,7 +170,7 @@ P0 与内容准备可同时推进。**T 是英文站通过 P0、获准公开咨�
 
 ### 从一次访问到一个有效需求
 
-- **保留既有事件。** 在首页、快捷咨询、定制、地陪及组合表单确认成功后记录一次 `generate_lead`。新增站内入口点击、表单开始、登录返回、失败原因类别等事件。区分线路和真实案例的详情浏览，当前两者都报 `case-detail`。
+- **保留既有事件。** 首页、快捷咨询、定制、地陪及组合表单确认成功后记录 `generate_lead`。按提交入口、首访渠道和公开落地页拆分。上线验收时检查失败重试是否重复上报。后续评估增加表单开始和失败原因分类。
 - **首访和提交分开存。** 在允许的统计范围内保存经净化的首次入口路径、内容类型与公开 ID、初次渠道、来源主机和提交页面。跨页面和登录回跳保留。现有 `sourcePage` 保持原义。以不含个人信息的内部关联键把短咨询、正式询单、CRM、报价和订单联系起来。后端保留去重映射，不向统计平台发送姓名、邮箱、电话、自由文本、完整查询串、私人订单号或凭证。
 - **分类互斥。** 首次接触按普通自然搜索、能辨识的 AI 引荐、其他及未知归类。Google 搜索中的 AI 功能无法逐单可靠拆出时仍放在 Google 自然搜索。ChatGPT 等用实际来源主机或已校验来源标记，用户自述单列辅助判断。站内跳转不用 UTM 覆盖原来源。GSC 查询只作聚合分析，不反推某位顾客搜过什么。
 - **建议判定。** 同一联系人、同一趟旅行合并为一条需求。可联系、有意向时间与目的地、服务匹配且经客服确认才算有效。仅留邮箱记待补充。短咨询转正式、重试及同趟加选不重复计获客。新咨询录入后一个工作日内分派为内部目标，暂不对外承诺。销售记录已发报价和未成交原因，财务按真实确认及收款凭证核成交，取消退款另记。模拟单、合作方、员工和垃圾咨询剔除。

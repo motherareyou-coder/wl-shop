@@ -153,3 +153,11 @@ export const seoConfig: SEOConfig = {
 		},
 	},
 }
+
+export function isPrivateSearchPath(path: string) {
+	const lower = path.toLowerCase()
+	return seoConfig.noIndexRoutes.some((rule) => {
+		const prefix = rule.toLowerCase()
+		return lower === prefix || lower.startsWith(`${prefix}/`)
+	})
+}

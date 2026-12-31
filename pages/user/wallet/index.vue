@@ -19,7 +19,7 @@ const { data, pending, error, refresh } = await useAPI<PayWallet>('pay/wallet/ge
 				<div class="totals">
 					<button v-for="choice in ['1', '0']" :key="choice" class="iw-panel" type="button" :aria-pressed="points === (choice === '0')" @click="show(1, { type: choice, flow: undefined, from: undefined, to: undefined })">
 						<span class="iw-label">{{ t(choice === '0' ? 'iw.shop.points' : 'iw.shop.balance') }}</span>
-						<strong class="iw-heading"><ProductPrice v-if="choice === '1'" :data="data?.balance" plain /><template v-else>{{ user.user.point ?? '—' }}</template></strong>
+						<strong class="iw-heading"><ProductPrice v-if="choice === '1'" :data="data?.balance" :currency="data?.currency ?? null" plain /><template v-else>{{ user.user.point ?? '—' }}</template></strong>
 					</button>
 				</div>
 			</IwLoadState>

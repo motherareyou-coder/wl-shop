@@ -46,23 +46,9 @@ export interface GuideCategory {
 }
 
 /** 后端时间兼容：createTime 可能是 'YYYY-MM-DD HH:mm:ss' 或秒级 / 毫秒级时间戳 */
-function toDate(value: any): Date | null {
-	if (value === undefined || value === null || value === '')
-		return null
-	if (typeof value === 'number') {
-		const d = new Date(value)
-		return Number.isNaN(d.getTime()) ? null : d
-	}
-	const raw = String(value).trim()
-	if (/^\d+$/.test(raw)) {
-		// 秒级时间戳
-		const d = new Date(Number(raw) < 1e12 ? Number(raw) * 1000 : Number(raw))
-		return Number.isNaN(d.getTime()) ? null : d
-	}
-	// 日期字符串按北京时间解析
-	const hasTime = raw.includes(' ')
-	const d = new Date(hasTime ? `${raw.replace(' ', 'T')}+08:00` : `${raw}T00:00:00+08:00`)
-	return Number.isNaN(d.getTime()) ? null : d
+function toDate(value: unknown): Date | null {
+	const iso = contentDate(value)
+	return iso ? new Date(iso) : null
 }
 
 /** 发布时间 → '11 Dec 2026'。固定用上海时区，服务端和浏览器输出一致 */
@@ -86,7 +72,7 @@ function mapSummary(raw: any, content: string): GuideSummary {
 		categoryId: raw.categoryId,
 		categoryName: raw.categoryName || '',
 		title: raw.title || '',
-		author: raw.author || '',
+		author: String(raw.author || '').trim().replace(/^iswink Planning Team$/i, 'wink Planning Team'),
 		picUrl: raw.picUrl || '',
 		introduction: raw.introduction || '',
 		keyWords: raw.keyWords || '',
@@ -140,7 +126,7 @@ export function useGuideCategories() {
 			}
 		}
 		return Array.isArray(tree) ? tree.map(withRoutes) : []
-	}, { dedupe: 'defer' })
+	}, { dedupe: 'defer', getCachedData: reuseCachedData })
 }
 
 export function flattenCategories(tree: any[]): GuideCategory[] {
@@ -180,27 +166,31 @@ function reuseCachedData(key: string, nuxtApp: any) {
 	return nuxtApp.payload.data[key] ?? nuxtApp.static.data[key]
 }
 
-/**
- * 已启用的攻略列表（服务端渲染用），按置顶 → 最新排序。
- * 接口异常时返回空数组（页面显示空态），不会让整页报错
- */
+// 跨一级、二级分类过滤需要完整目录。分批读取，SSR 载荷只保留摘要。
 export async function useGuidePage(params: { categoryId?: number, pageSize?: number } = {}, key = 'guides-all') {
-	const { data, error, pending, refresh } = await useAPI<any>('promotion/mall-article/page', {
-		params: {
-			pageNo: 1,
-			// 后端单页上限 100 条；攻略超过这个量级后再做分页
-			pageSize: params.pageSize ?? 100,
-			categoryId: params.categoryId,
-		},
-		key,
-		// 列表只需要摘要：在 transform 里丢掉正文，页面传给浏览器的数据才不会带上全文
-		transform: res => ((res?.list || []) as unknown[]).map(mapGuideSummary),
-		getCachedData: reuseCachedData,
-	})
-	const guides = computed<GuideSummary[]>(() => {
-		const list = error.value ? [] : ((data.value || []) as GuideSummary[])
-		return [...list].sort((a, b) => Number(b.isTop) - Number(a.isTop) || b.id - a.id)
-	})
+	const nuxt = useNuxtApp()
+	const { data, error, pending, refresh } = await useAsyncData(key, async () => {
+		const pageSize = params.pageSize ?? 100
+		const items = new Map<number, GuideSummary>()
+		let total: number | undefined
+		for (let pageNo = 1; ; pageNo++) {
+			const page = await nuxt.$api<{ list: unknown[], total: number }>('promotion/mall-article/page', {
+				params: { pageNo, pageSize, categoryId: params.categoryId },
+			})
+			total ??= page?.total
+			if (!Array.isArray(page?.list) || !Number.isSafeInteger(page.total) || page.total !== total || page.list.length !== Math.min(pageSize, page.total - items.size))
+				throw new Error('Incomplete guide directory')
+			for (const item of page.list.map(mapGuideSummary)) {
+				if (!item.id || items.has(item.id))
+					throw new Error('Invalid guide directory')
+				items.set(item.id, item)
+			}
+			if (items.size === page.total || params.pageSize)
+				break
+		}
+		return [...items.values()].sort((a, b) => Number(b.isTop) - Number(a.isTop) || b.id - a.id)
+	}, { getCachedData: reuseCachedData, dedupe: 'defer' })
+	const guides = computed<GuideSummary[]>(() => error.value ? [] : data.value || [])
 	return { guides, error, pending, refresh }
 }
 

@@ -118,7 +118,7 @@ async function logout() {
 				</NuxtLink>
 				<NuxtLink class="row" :to="$path('/user/wallet?type=1')">
 					<IwIcon name="wallet" />{{ t('iw.member.wallet') }}
-					<span><ProductPrice v-if="wallet.data.value?.balance != null" :data="wallet.data.value.balance" plain /></span><IwIcon name="right" />
+					<span><ProductPrice v-if="wallet.data.value?.balance != null" :data="wallet.data.value.balance" :currency="wallet.data.value.currency ?? null" plain /></span><IwIcon name="right" />
 				</NuxtLink>
 				<NuxtLink class="row" :to="$path(app.isMobile ? '/user/points' : '/user/wallet?type=0')">
 					<IwIcon name="spark" />{{ t('iw.member.points') }}<span>{{ profile.point }}</span><IwIcon name="right" />

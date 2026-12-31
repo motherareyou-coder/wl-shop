@@ -64,17 +64,17 @@
 
 ### 2.2 Meta 标签规范
 - **MUST**：所有可收录页面**必须调用 `useSEO()`**，禁止裸用 `useHead`/`useSeoMeta` 写 title/description。
-- **MUST**：title 长度 50-60 字符（中文 30 字以内），含核心关键词，品牌名放末尾。
-- **MUST**：description 长度 150-160 字符，自然语言通顺句，含核心关键词，禁止关键词堆砌。
+- **MUST**　标题准确概括正文并区分页面，品牌名只出现一次。英文 50–60 字符可作编辑参考。
+- **MUST**　摘要用自然语言回答本页能解决什么问题，避免堆砌。英文 150–160 字符可作编辑参考。
 - **MUST**：keywords 现代搜索引擎已基本忽略，仅作为冗余信号，3-5 个即可，勿堆砌。
 - **MUST**：`app.vue` 顶层必须有兜底 meta（已恢复，见 ISSUES S-04）。
 
 ### 2.3 robots.txt / sitemap.xml 规范
 - **MUST**：`noindex` 页面（用户中心、登录、购物车、结算）通过 `seoConfig.noIndexRoutes` 统一管理，自动加 `noindex, nofollow`。
-- **MUST**：新增"不收录"路由时，同步更新 `config/seo.config.ts` 的 `noIndexRoutes` 和 `nuxt.config.ts` 的 `robots.disallow`。
-- **MUST**：sitemap 只收录公开路由。它由 `server/api/travel-sitemap.get.ts` 在请求阶段生成（`nuxt.config.ts` 里 `excludeAppSources: true`、`sources: ['/api/travel-sitemap']`），不使用构建时的页面清单；哪些行程、攻略可收录由 `utils/travelIndex.ts` 判断。商城的展示入口（`NUXT_PUBLIC_SHOP_ENTRY_ENABLED`）、交易权限和搜索收录是三个独立开关，不要用其中一个推断另一个。
-- **MUST**：sitemap 动态接口（行程/攻略 ID）必须返回有效数据，接口异常时 catch 返回空数组。
-- **SHOULD**：sitemap 的 `changefreq`/`priority` 按 `seoConfig.customRoutes` 配置，首页 1.0/daily，详情页 0.8/weekly。
+- **MUST**　新增不收录页面时，检查 `config/seo.config.ts` 和实际响应。公开可访问的页面要让爬虫看到 noindex，避免与响应头冲突。私人数据由服务端权限保护。
+- **MUST**　公开页面的地图源和 XML 共同使用 `server/utils/travelSitemap.ts`，按租户及语言读取，当前只启用英语。`utils/travelIndex.ts` 与详情页共用内容门槛。商城入口、交易权限、搜索收录分别核对。
+- **MUST**　逐页核对总数、ID 与接口状态，成功空目录应立即撤下。上游失败时同目录可短暂回退至完整快照，超过 5 分钟或无快照须返回不可缓存的 503。运行 `scripts/check-iswink-sitemap.py` 回归。
+- **SHOULD**　仅用可信时间生成 `lastmod`，浏览量变化不刷新内容日期。
 
 ### 2.4 `<h1>` 规范（重申）
 - **MUST**：每页**唯一** `<h1>`。
@@ -154,13 +154,13 @@ AI 引擎引用你的内容取决于三个条件：
   ```
 - **MUST**：关键信息放在 `<p>`/`<article>`/`<section>` 里，**不藏在图片、Canvas、JS 渲染**中。
 - **MUST**：FAQ 类内容要同时满足两点：页面上有真实的问答文字（可见内容），并输出对应的 **FAQPage 结构化数据**（与可见文字一致）。
-- **说明**：Google 自 2023 年起只在少数权威站点展示 FAQ 富结果，FAQ 结构化数据的作用是帮助搜索引擎理解内容，**不要把它当作 AI 引用的保证**。本项目首页与 /custom 的 FAQ 由组件 `AppTourFaq` / `CustomFaq` 输出。
+- FAQ 内容须与访客可读的问答一致。没有可见问答时省略标记。用实际曝光、引用和引荐记录评估表现。
 - **MUST**：商品评分/评价数据喂给 **aggregateRating**（见 §3.2）。
 - **SHOULD**：在内容中明确"定义"概念（如 "A private custom tour is a trip planned for one group only…"），AI 倾向引用定义性表述。
 
 ### 4.3 llms.txt 规范
-- **SHOULD**：`public/llms.txt` 保持存在（2026-12-10 已添加），内容只写站点定位、主要页面入口和 sitemap 地址，不写未经核实的内容。
-- **说明**：Google 搜索官方文档对 AI 功能的要求只有一条——页面已被收录且有资格显示摘要，"没有额外的技术要求"；Google 搜索团队也公开表示不读取 llms.txt。它是成本很低的补充，**不是 AI 可见性的手段**，不要为它投入额外精力。
+- **SHOULD**　[动态 llms.txt](../server/routes/llms.txt.get.ts)只写已核实的定位、服务入口、地图和计价口径。新价格单位为美元，示例行程须注明适用人数与估算性质。
+- 该文件仅作辅助说明。页面正文、规范地址、可访问性和内链仍须独立验收。
 - **SHOULD**：新增重要内容板块时，同步更新 llms.txt。
 
 ### 4.3-1 AI 可见性的实际依据（2026-12-10 核对）
@@ -455,16 +455,16 @@ Review 涉及页面/SEO/数据的 PR 时，检查：
 
 | 页面 | routeKey | schema | 必传字段 | 备注 |
 |---|---|---|---|---|
-| 首页 `/` | home | Organization | breadcrumbs | FAQ / HowTo 由页面组件输出 |
+| 首页 `/en` | home | Organization | 无单层面包屑 | 仅在有可见问答时输出 FAQ |
 | 定制 `/custom` | custom | - | - | FAQ / HowTo 由页面组件输出 |
 | 当地陪同 `/companion` | companion | - | - | - |
 | 全套服务 `/full` | full | - | - | - |
 | 行程列表 `/case` | caseList | - | - | 示例行程与已核实行程在页面上有标记 |
-| 行程详情 `/case/[id]` | caseDetail | - | - | - |
+| 线路 `/en/trips/[id]`、案例 `/en/case/[id]` | 按详情类型 | Article | 可见署名和真实日期 | 旧 ID 仅在已迁移时永久跳转 |
 | 服务团队 `/staff`、`/staff/[id]` | staffList / staffDetail | - | - | - |
 | 攻略列表 `/articles`、攻略详情 `/articles/[id]` | articleList / articleDetail | Article（详情） | title/description/keywords/image/breadcrumbs | 无结果时 noindex |
-| 套餐 `/packages`、`/packages/[id]` | packages / packageDetail | - | - | - |
-| 商品列表 `/product-list` | productList | - | categoryData/searchQuery | 商城入口默认关闭 |
+| 目的地 `/en/destinations`、`/en/destinations/[slug]` | 按目录或详情 | - | 标题、摘要、规范地址 | 原 packages 路由仅保留迁移跳转 |
+| 商品列表 `/product-list` | productList | - | categoryData/searchQuery | 入口按运行配置，当前 noindex |
 | 商品详情 `/product/[id]` | productDetail | Product | product/price/currency/availability/brand/breadcrumbs | 没有真实评分时不输出 aggregateRating |
 | 秒杀 `/seckill`、拼团 `/combination`、砍价 `/bargin`、优惠券 `/coupon` | seckill / combination / bargain / coupon | - | - | - |
 | 隐私 `/privacy`、条款 `/terms` | privacy / terms | - | - | - |

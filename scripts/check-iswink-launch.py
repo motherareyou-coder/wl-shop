@@ -99,11 +99,11 @@ def run(args):
     assert len(set(urls)) == len(urls) and len(urls)>0
     assert all(url.startswith(domain + "/en") and not urlsplit(url).query for url in urls)
     paths = [urlsplit(url).path for url in urls]
-    for path in ["/en","/en/custom","/en/companion","/en/full","/en/packages","/en/privacy","/en/terms"]:
+    for path in ["/en","/en/custom","/en/companion","/en/full","/en/help","/en/how-it-works","/en/privacy","/en/terms"]:
         assert path in paths, path
-    assert len([p for p in paths if p.startswith("/en/packages/")]) == 6
-    assert "/en/articles" in paths
-    assert len([p for p in paths if p.startswith("/en/articles/planning/")]) == 3
+    assert not any(p.startswith(("/en/packages", "/en/articles/planning/", "/en/user/", "/en/share/")) for p in paths)
+    for kind, prefix in [("case", "trips"), ("staff", "staff"), ("articles", "articles"), ("destinations", "destinations")]:
+        assert ("/en/" + kind in paths) == any(p.startswith("/en/" + prefix + "/") for p in paths), kind
     if args.sample_guides:
         assert "/en/articles/9001" in paths
         for short in ["/en/articles/9002", "/en/articles/9003"]:
@@ -137,18 +137,18 @@ def run(args):
         for key in ("canonical","og:url","en","x-default"):
             if meta.get(key)!=[domain + path]:
                 failures.append(key)
-        if any("alt" not in img or not img.get("width") or not img.get("height") for img in doc.images):
+        if any("alt" not in img or ((not img.get("width") or not img.get("height")) and "aspect-ratio:" not in img.get("style","")) for img in doc.images):
             failures.append("image attributes")
         if re.search(r"\b(?:iw|journeys|tour|travel|seo|planning|policies)\.\w+\.\w+", " ".join(doc.copy)):
             failures.append("untranslated text")
         if re.search(r"[\u4e00-\u9fff]", " ".join(doc.copy)):
             notices.append([path,"Chinese text"])
-        required = ["WebPage","BreadcrumbList"]
+        required = ["WebPage"] if path == "/en" else ["WebPage", "BreadcrumbList"]
         if path=="/en":
             required+=["Organization","WebSite"]
         if path in ("/en/custom","/en/full","/en/companion"):
             required.append("Service")
-        if path.startswith(("/en/case/","/en/articles/","/en/packages/")):
+        if path.startswith(("/en/case/","/en/articles/","/en/trips/")):
             required.append("Article")
         if path.startswith("/en/staff/"):
             required.append("ProfilePage")
@@ -183,12 +183,14 @@ def run(args):
             broken.add(("internal",p))
     if broken:
         issues.append(["links",sorted(broken)])
-    redirects = {"/":"/en","/zh":"/en","/zh/custom":"/en/custom","/en/packages/1":"/en/packages/silk-road"}
+    redirects = {"/":"/en","/zh":"/en","/zh/custom":"/en/custom","/en/packages/1":"/en/case",
+                 "/en/articles/planning/first-trip-to-china":"/en/articles/70",
+                 "/en/articles/049":"/en/articles/49","/en/TrIps/010":"/en/trips/10","/en/staff/0002":"/en/staff/2"}
     for p,target in redirects.items():
         status,_,headers=request(p)
         if status!=301 or urlsplit(headers.get("location","")).path!=target:
             issues.append([p,"redirect",status,headers.get("location")])
-    for p in ["/en/packages/not-a-route","/en/articles/not-a-number","/en/articles/planning/no-guide",
+    for p in ["/en/articles/not-a-number","/en/trips/invalid",
               "/en/case/no-such-id","/en/staff/invalid","/en/product/invalid","/en/unknown"]:
         status, data, _ = request(p)
         doc = Document()
@@ -206,6 +208,14 @@ def run(args):
     for p in ["/images/og-default.jpg","/logo.png","/favicon.svg"]:
         if request(p)[0]!=200:
             issues.append([p,"missing asset"])
+    for path in ["/en/case?days=99999", "/en/staff?city=Nowhere1234", "/en/articles?categoryId=9999999"]:
+        status,data,headers=request(path)
+        doc=Document()
+        doc.feed(data.decode())
+        if status != 404 or "noindex" not in str(doc.tags.get("robots")):
+            issues.append([path, "empty filter must return 404 and noindex", status])
+        if headers.get("x-robots-tag") and "noindex" not in headers["x-robots-tag"]:
+            issues.append([path, "conflicting X-Robots-Tag"])
     result=dict(urls=paths,issues=issues,notices=notices,extra_links=sorted(extras),sitemap=location)
     print(len(paths), "URLs",len(issues),"issues",len(notices),"notes")
     print(json.dumps(dict(Counter(str(x[1]) for x in issues)),ensure_ascii=False)[:550])

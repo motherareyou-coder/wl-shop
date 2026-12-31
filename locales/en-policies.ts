@@ -63,7 +63,7 @@ export default {
 			{
 				id: 'proposal',
 				title: 'Check your proposal',
-				text: 'Before agreeing to a service, check who is providing it, the dates, group size, itinerary, inclusions and exclusions. Confirm any planning fee, the currency, the total for your group and when each payment is due.',
+				text: 'Before agreeing to a service, check who is providing it, the dates, group size, itinerary, inclusions and exclusions. New quotes are in US dollars (USD). Confirm any planning fee, the total for your group and when each payment is due.',
 				more: 'A budget selected in a form is your preference. Refer to the written quote for the actual price and its validity. Resolve differences between the quote and the order before paying.',
 			},
 			{

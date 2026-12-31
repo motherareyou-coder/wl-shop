@@ -148,9 +148,9 @@ async function submit() {
 					<h2 class="iw-title">
 						{{ t('iw.shop.orderReference', { no: order?.no }) }}
 					</h2>
-					<IwShopItem :item="item" />
+					<IwShopItem :item="item" :currency="order?.currency" />
 					<div v-if="!review" class="booking-row booking-total">
-						{{ t('iw.shop.refund') }} <strong><ProductPrice :data="item.payPrice" plain /></strong>
+						{{ t('iw.shop.refund') }} <strong><ProductPrice :data="item.payPrice" :currency="order?.currency ?? null" plain /></strong>
 					</div>
 				</aside>
 			</div>

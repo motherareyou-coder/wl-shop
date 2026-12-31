@@ -39,7 +39,11 @@ export function useDestinationDirectory() {
 	return useAPI<WinkDestination[]>(`${catalogApi}/destinations`, {
 		key: 'wink-destinations',
 		dedupe: 'defer',
-		transform: rows => Array.isArray(rows) ? rows.filter(item => item.slug && item.id) : [],
+		transform: (rows) => {
+			if (!Array.isArray(rows))
+				throw new Error('Invalid destination directory')
+			return rows.filter(item => item.slug && item.id)
+		},
 	})
 }
 
@@ -70,7 +74,7 @@ export async function useDiscovery(params: { destinationId?: number, tripId?: nu
 }
 
 // 推荐只提供 ID。展示前重新校验公开状态，并按后台顺序排列。
-export async function useFeaturedHosts(ids: number[]) {
+export async function useFeaturedHosts(ids: number[], required = false) {
 	const { mapStaff } = useStaffApi()
 	if (!ids.length)
 		return []
@@ -78,11 +82,13 @@ export async function useFeaturedHosts(ids: number[]) {
 		key: `wink-providers-${ids.join('-')}`,
 		params: { ids: ids.join(','), pageNo: 1, pageSize: ids.length },
 	})
+	if (required && (error.value || !Array.isArray(data.value?.list)))
+		throw createError({ statusCode: 503, statusMessage: 'Hosts temporarily unavailable', fatal: true })
 	const list = (error.value ? [] : data.value?.list || []).map(mapStaff) as ReturnType<typeof mapStaff>[]
 	return ids.flatMap(id => list.filter(item => item.id === id))
 }
 
-export async function useTravelUpdates(ids: number[], destinationId?: number) {
+export async function useTravelUpdates(ids: number[], destinationId?: number, required = false) {
 	const { mapMoment } = useMomentApi()
 	if (!ids.length)
 		return []
@@ -90,6 +96,8 @@ export async function useTravelUpdates(ids: number[], destinationId?: number) {
 		key: `wink-moments-${destinationId || 0}-${ids.join('-')}`,
 		params: { ids: ids.join(','), destinationId, pageNo: 1, pageSize: ids.length },
 	})
+	if (required && (error.value || !Array.isArray(data.value?.list)))
+		throw createError({ statusCode: 503, statusMessage: 'Story temporarily unavailable', fatal: true })
 	const list: any[] = error.value ? [] : data.value?.list || []
 	return ids.flatMap(id => list.filter(item => item.id === id && item.providerId)
 		.map((item) => {

@@ -5,7 +5,7 @@ defineOptions({ name: 'AppTourCustom' })
 const { t } = useI18n()
 const consult = useTripConsultation()
 const destinations = await useDestinations()
-const { gtag } = useGtag()
+const trackLead = useTripLead()
 const initial = { name: '', contact: '', destination: '', people: '', requirement: '' }
 const form = reactive({ ...initial })
 const submitting = ref(false)
@@ -38,7 +38,7 @@ async function submit(event: Event) {
 			travelerCount: form.people ? Number(form.people) : undefined,
 			message: form.requirement.trim() || undefined,
 		})
-		gtag('event', 'generate_lead', { source: 'home-consultation' })
+		trackLead('home-consultation')
 		tried.value = false
 		Object.assign(form, initial)
 		sent.value = true

@@ -1,4 +1,4 @@
-import { seoConfig } from '~/config/seo.config'
+import { isPrivateSearchPath, seoConfig } from '~/config/seo.config'
 import type { Category, Product } from '~/types'
 
 /** 评分：只有页面展示了真实评价时才允许输出，避免给搜索引擎假的评分数据 */
@@ -54,25 +54,6 @@ interface SEOOptions {
 
 type Schema = Record<string, any>
 
-/** 时间（秒/毫秒时间戳或日期字符串）→ ISO 8601；无效时返回 undefined，宁可不写也不写错 */
-function toIsoDate(value?: string | number): string | undefined {
-	if (value === undefined || value === null || value === '')
-		return undefined
-	const raw = String(value).trim()
-	const num = Number(raw)
-	if (raw !== '' && Number.isFinite(num)) {
-		// 后端 createTime 秒级、毫秒级时间戳都有，统一成毫秒
-		const ms = num < 1e12 ? num * 1000 : num
-		const fromNumber = new Date(ms)
-		if (!Number.isNaN(fromNumber.getTime()))
-			return fromNumber.toISOString()
-	}
-	// 日期字符串按北京时间解析：'YYYY-MM-DD HH:mm:ss' 和只有日期的 'YYYY-MM-DD' 两种
-	const hasTime = raw.includes(' ')
-	const fromDate = new Date(hasTime ? `${raw.replace(' ', 'T')}+08:00` : `${raw}T00:00:00+08:00`)
-	return Number.isNaN(fromDate.getTime()) ? undefined : fromDate.toISOString()
-}
-
 /** 去掉对象里值为 undefined 的键，避免输出 "key": undefined */
 function compact<T extends Schema>(obj: T): T {
 	return Object.fromEntries(Object.entries(obj).filter(([, v]) => v !== undefined)) as T
@@ -110,7 +91,7 @@ export function useSEO(options: SEOOptions = {}) {
 			return true
 		const prefix = `/${locale.value}`
 		const path = route.path.startsWith(`${prefix}/`) ? route.path.slice(prefix.length) : route.path
-		return seoConfig.noIndexRoutes.some(rule => path === rule || path.startsWith(`${rule}/`))
+		return isPrivateSearchPath(path)
 	})
 
 	const routeConfig = computed(() => {
@@ -202,7 +183,7 @@ export function useSEO(options: SEOOptions = {}) {
 	const canonical = computed(() => {
 		if (options.canonical)
 			return options.canonical
-		return `${domain}${route.path.replace(/\/$/, '')}`
+		return `${domain}${route.path.replace(/\/$/, '')}${guidePageQuery(route.path, route.query.page)}`
 	})
 
 	// 结构化数据：统一输出成一个 @graph。注意必须挂在 script 下 ——
@@ -247,13 +228,15 @@ export function useSEO(options: SEOOptions = {}) {
 					'@type': 'Brand',
 					'name': options.product.brandName || siteName,
 				},
-				'offers': {
-					'@type': 'Offer',
-					'price': (options.price || 0) / 100,
-					'priceCurrency': options.currency === '$' ? 'USD' : options.currency || 'USD',
-					'availability': options.availability || 'https://schema.org/InStock',
-					'url': canonical.value,
-				},
+				'offers': options.price != null && Number.isSafeInteger(options.price) && options.price >= 0
+					? {
+							'@type': 'Offer',
+							'price': options.price / 100,
+							'priceCurrency': 'USD',
+							'availability': options.availability || 'https://schema.org/InStock',
+							'url': canonical.value,
+						}
+					: undefined,
 				'category': options.product.categoryName,
 				'aggregateRating': rating && rating.reviewCount > 0
 					? { '@type': 'AggregateRating', 'ratingValue': rating.ratingValue, 'reviewCount': rating.reviewCount }
@@ -263,7 +246,8 @@ export function useSEO(options: SEOOptions = {}) {
 
 		if (options.type === 'article') {
 			const article = options.article
-			const published = toIsoDate(article?.datePublished)
+			const published = contentDate(article?.datePublished)
+			const modified = contentDate(article?.dateModified)
 			graph.push(compact({
 				'@type': 'Article',
 				'headline': article?.headline || title.value,
@@ -274,7 +258,7 @@ export function useSEO(options: SEOOptions = {}) {
 					? { '@type': article.authorIsOrganization ? 'Organization' : 'Person', 'name': article.author }
 					: undefined,
 				'datePublished': published,
-				'dateModified': toIsoDate(article?.dateModified) || published,
+				'dateModified': modified && (!published || modified > published) ? modified : undefined,
 				'mainEntityOfPage': canonical.value,
 				'inLanguage': locale.value,
 			}))
@@ -295,14 +279,14 @@ export function useSEO(options: SEOOptions = {}) {
 			})
 		}
 
-		if (options.breadcrumbs && options.breadcrumbs.length > 0) {
+		if (options.breadcrumbs && options.breadcrumbs.length > 1) {
 			graph.push({
 				'@type': 'BreadcrumbList',
 				'itemListElement': options.breadcrumbs.map((item, index) => ({
 					'@type': 'ListItem',
 					'position': index + 1,
 					'name': item.name,
-					'item': item.url,
+					'item': index === 0 && item.url.replace(/\/$/, '') === domain.replace(/\/$/, '') ? `${domain}/${locale.value}` : item.url,
 				})),
 			})
 		}
@@ -327,6 +311,7 @@ export function useSEO(options: SEOOptions = {}) {
 			{ name: 'author', content: siteName },
 			{ name: 'robots', content: shouldNoIndex.value ? 'noindex, nofollow' : 'index, follow' },
 			{ property: 'og:title', content: title.value },
+			{ property: 'og:url', content: canonical.value },
 			{ property: 'og:description', content: description.value },
 			{ property: 'og:image', content: image.value },
 			{ property: 'og:type', content: options.type === 'profile' ? 'profile' : (options.type || 'website') },

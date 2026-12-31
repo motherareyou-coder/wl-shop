@@ -7,8 +7,10 @@ const route = useRoute()
 const { domain } = useRuntimeConfig().public
 // 人员卡片没有头像时用常驻城市的分类封面垫底：和页头的分类树一起等，否则服务端渲染时照片还没出来（水合不一致）
 const [, { team, pending, error, refresh }] = await Promise.all([useGuideCategories(), useTravelTeam(), useAllTrips()])
+const filters = ['city', 'interest', 'lang']
+const hasFilter = computed(() => filters.some(key => route.query[key] !== undefined))
 useSEO({
-	get noIndex() { return !team.value.some(person => person.name.trim() && person.bio.trim()) },
+	get noIndex() { return !!error.value || hasFilter.value || !team.value.some(person => person.name.trim() && person.bio.trim()) },
 	routeKey: 'staffList',
 	breadcrumbs: [
 		{ name: 'Home', url: domain },
@@ -78,6 +80,8 @@ function includesTag(tags: string[] | undefined, tag: string) {
 }
 
 const filteredStaff = computed(() => {
+	if (filters.some(key => route.query[key] !== undefined && (typeof route.query[key] !== 'string' || !route.query[key]?.trim())))
+		return []
 	const query = searchQuery.value.trim().toLowerCase()
 	return team.value.filter((person) => {
 		const { languages, serviceTypes, specialties, skills, cities, role, name, baseLocation } = person
@@ -94,6 +98,7 @@ const filteredStaff = computed(() => {
 			.some(field => field.toLowerCase().includes(query))
 	})
 })
+useDirectoryStatus(error.value, hasFilter.value && !filteredStaff.value.length)
 </script>
 
 <template>
@@ -137,9 +142,9 @@ const filteredStaff = computed(() => {
 				<span><IwIcon name="shield" /> {{ t('explore.checked') }}</span>
 			</div>
 			<div v-if="filteredStaff.length" class="lo-cards">
-				<NuxtLink v-for="member in filteredStaff" :key="member.id" class="lo-person staff-card" :to="$path(`/staff/${member.id}`)">
+				<NuxtLink v-for="(member, index) in filteredStaff" :key="member.id" class="lo-person staff-card" :to="$path(`/staff/${member.id}`)">
 					<div class="lo-portrait">
-						<IwPortrait :item="member" bare />
+						<IwPortrait :item="member" :eager="index === 0" bare />
 						<span v-if="member.baseLocation" class="lo-place"><IwIcon name="pin" /> {{ member.baseLocation }}</span>
 					</div>
 					<h2>{{ member.name }} <span class="lo-badge"><IwIcon name="shield" /></span> <IwIcon name="right" /></h2>

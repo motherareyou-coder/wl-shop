@@ -3,7 +3,7 @@ import type { CaseShareVO } from '~/composables/useCaseShareApi'
 import type { WinkDestination } from '~/composables/useTravelCatalog'
 
 defineOptions({ name: 'IwJourneyTile' })
-const props = defineProps<{ trip: CaseShareVO, cities: WinkDestination[] }>()
+const props = defineProps<{ trip: CaseShareVO, cities: WinkDestination[], directory?: boolean, eager?: boolean }>()
 const { t, te } = useI18n()
 const caption = computed(() => {
 	const type = props.trip.type || ''
@@ -15,16 +15,16 @@ const caption = computed(() => {
 <template>
 	<NuxtLink class="j-card" :to="$path(`/trips/${trip.id}`)">
 		<div class="j-visual">
-			<TripPhoto v-if="trip.picUrl" :src="trip.picUrl" :alt="trip.title" sizes="(max-width:720px) 94vw, (max-width:1024px) 46vw, 31vw" />
+			<TripPhoto v-if="trip.picUrl" :eager="eager" :src="trip.picUrl" :alt="trip.title" sizes="(max-width:720px) 94vw, (max-width:1024px) 46vw, 31vw" />
 			<span v-if="trip.days" class="j-stamp"><IwIcon name="clock" /> {{ $t('explore.days', { n: trip.days }) }}</span>
 		</div>
 		<div class="j-card-text">
 			<div v-if="caption" class="j-label">
 				{{ caption }}
 			</div>
-			<h3 class="j-subhead">
+			<component :is="directory ? 'h2' : 'h3'" class="j-subhead">
 				{{ tripDisplayName(trip) }}
-			</h3>
+			</component>
 			<p v-if="trip.introduction">
 				{{ trip.introduction }}
 			</p>

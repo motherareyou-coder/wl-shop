@@ -51,7 +51,7 @@ async function withdraw() {
 			<img v-for="url in item.applyPicUrls" :key="url" :src="url" :alt="item.spuName" width="92" height="92" loading="lazy">
 		</div>
 		<div v-if="item.refundPrice != null" class="booking-row booking-total">
-			<span>{{ t('iw.member.refund') }}</span><strong><ProductPrice :data="item.refundPrice" plain /></strong>
+			<span>{{ t('iw.member.refund') }}</span><strong><ProductPrice :data="item.refundPrice" :currency="item.currency ?? null" plain /></strong>
 		</div>
 		<div class="booking-row">
 			<IwButton v-if="!details" :to="$path(`/user/aftersaleview/${item.id}`)" variant="outline" arrow>

@@ -7,7 +7,7 @@ const destination = defineModel<string>('destination', { default: '' })
 const activity = defineModel<string>('activity', { default: '' })
 const services = defineModel<string[]>('services', { required: true })
 const { t } = useI18n()
-const { gtag } = useGtag()
+const trackLead = useTripLead()
 const user = useUserStore()
 const router = useRouter()
 const route = useRoute()
@@ -205,7 +205,7 @@ async function submit() {
 			})
 		}
 		submitted.value = true
-		gtag('event', 'generate_lead', { source: props.full ? 'full-service-page' : 'companion-page' })
+		trackLead(props.full ? 'full-service-page' : 'companion-page')
 		await nextTick()
 		successEl.value?.focus()
 	}
@@ -222,9 +222,9 @@ async function submit() {
 	<section :id="full ? 'full-form' : 'cp-form'" ref="section" class="enquiry" tabindex="-1">
 		<div v-if="submitted" ref="successEl" class="iw-panel success" tabindex="-1" role="status">
 			<IwIcon name="check" />
-			<h3 class="iw-title">
+			<h2 class="iw-title">
 				{{ $t('iw.sent') }}
-			</h3>
+			</h2>
 			<p>{{ $t(full ? 'iw.enquiry.bothNext' : 'iw.enquiry.hostNext') }}</p>
 			<IwButton v-if="sourceId" :to="$path(`/user/preorder/${sourceId}`)" arrow>
 				{{ $t('bookingFlow.trip') }}

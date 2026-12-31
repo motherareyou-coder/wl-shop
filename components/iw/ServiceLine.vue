@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import type { BookingLine } from '~/types/travel'
-import { fmtYuan } from '~/types/travel'
+import { bookingAmount } from '~/utils/money'
 
 defineOptions({ name: 'IwServiceLine' })
-const props = defineProps<{ line: BookingLine, order: boolean, preOrderId: number, status: number, supportPath?: string }>()
+const props = defineProps<{ line: BookingLine, currency?: string | null, allowPayment: boolean, order: boolean, preOrderId: number, status: number, supportPath?: string }>()
 defineEmits<{ report: [line: BookingLine] }>()
 const { t } = useI18n()
 const { date, period, field } = useBookingLabels()
+const unit = computed(() => props.line.currency ?? props.currency)
 const canReport = computed(() => {
 	const line = props.line
 	return props.order && Number(line.lineType) !== 1 && Number(line.lineStatus) === 5
@@ -20,8 +21,8 @@ const amounts = computed(() => {
 		{ label: t('travel.preorder.payMethod'), value: line.paymentType ? field('pt', line.paymentType) : '' },
 		{ label: t('travel.preorder.thirdPartyPayee'), value: line.thirdPartyName },
 		{ label: t('travel.preorder.prepayRatio'), value: deposit && line.prepaymentRatio != null ? `${line.prepaymentRatio}%` : '' },
-		{ label: t('travel.preorder.prepayAmount'), value: deposit && line.prepaymentAmount != null ? fmtYuan(line.prepaymentAmount) : '' },
-		{ label: t('travel.preorder.remainingAmount'), value: deposit && line.remainingAmount != null ? fmtYuan(line.remainingAmount) : '' },
+		{ label: t('travel.preorder.prepayAmount'), value: deposit && line.prepaymentAmount != null ? bookingAmount(line.prepaymentAmount, unit.value) : '' },
+		{ label: t('travel.preorder.remainingAmount'), value: deposit && line.remainingAmount != null ? bookingAmount(line.remainingAmount, unit.value) : '' },
 		{ label: t('travel.order.remainingAudit'), value: deposit && line.remainingConfirmedTime && line.remainingAuditStatus != null ? field('audit', line.remainingAuditStatus) : '' },
 		{ label: t('travel.order.auditRemark'), value: deposit && line.remainingAuditStatus === 2 ? line.remainingAuditRemark : undefined },
 	]
@@ -51,15 +52,15 @@ const amounts = computed(() => {
 						<span v-if="slot.serviceType">{{ slot.serviceType }} · </span>{{ slot.serviceProviderId ? `${t('travel.preorder.staffNo')} #${slot.serviceProviderId}` : t('travel.preorder.toBeAssigned') }}
 					</p>
 				</div>
-				<span v-if="slot.actualPrice != null">{{ fmtYuan(slot.actualPrice) }}</span>
+				<span v-if="slot.actualPrice != null">{{ bookingAmount(slot.actualPrice, slot.currency ?? unit) }}</span>
 			</div>
 		</div>
 		<IwFacts v-if="amounts.some(a => a.value)" :items="amounts" />
 		<div v-if="line.amount != null" class="booking-total booking-row">
 			<span>{{ t('travel.preorder.amount') }}</span>
-			<strong>{{ fmtYuan(line.amount) }}</strong>
+			<strong>{{ bookingAmount(line.amount, unit) }}</strong>
 		</div>
-		<div v-if="!order && canPayLine(status, line)">
+		<div v-if="!order && allowPayment && canPayLine(status, line)">
 			<IwButton arrow :to="`${$path(`/user/payment/${line.id}`)}?preOrderId=${preOrderId}`">
 				{{ t(line.paymentType === 2 ? 'iw.member.deposit' : 'travel.preorder.goPay') }}
 			</IwButton>

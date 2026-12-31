@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { ExpressTrack, OrderDetail, OrderItem } from '~/types'
+import { STORE_CURRENCY } from '~/utils/money'
 import { getStatusText } from '../orderlist/utils'
 
 defineOptions({ name: 'ShopOrderDetail' })
@@ -102,7 +103,7 @@ function openItem(item: OrderItem, review: boolean) {
 						<h2 class="iw-title">
 							{{ t('iw.member.items') }}
 						</h2>
-						<IwShopItem v-for="item in info.items" :key="item.id" :item="item">
+						<IwShopItem v-for="item in info.items" :key="item.id" :item="item" :currency="info.currency">
 							<IwButton v-if="[10, 20].includes(item.afterSaleStatus)" variant="link" :to="$path(`/user/aftersaleview/${item.afterSaleId}`)">
 								{{ t('iw.member.returnStatus') }}
 							</IwButton>
@@ -137,10 +138,10 @@ function openItem(item: OrderItem, review: boolean) {
 					</h2>
 					<div v-for="entry in costs" :key="entry.label" class="booking-row">
 						<span>{{ t(`iw.member.${entry.label}`) }}</span>
-						<span><template v-if="entry.negative">−</template><ProductPrice :data="entry.price" plain /></span>
+						<span><template v-if="entry.negative">−</template><ProductPrice :currency="info.currency ?? null" :data="entry.price" plain /></span>
 					</div>
 					<div class="booking-total booking-row">
-						<span>{{ t('iw.member.total') }}</span><strong><ProductPrice :data="info.payPrice" plain /></strong>
+						<span>{{ t('iw.member.total') }}</span><strong><ProductPrice :currency="info.currency ?? null" :data="info.payPrice" plain /></strong>
 					</div>
 					<p v-if="timedOut" role="alert" class="iw-error">
 						{{ t('travel.payment.timeout') }}
@@ -149,7 +150,10 @@ function openItem(item: OrderItem, review: boolean) {
 						<p v-if="info.payExpireTime" class="booking-meta">
 							{{ t('iw.member.payBy', { date: dayjs(info.payExpireTime).format('D MMM YYYY HH:mm') }) }}
 						</p>
-						<IwButton :to="`${$path('/user/checkout')}?orderId=${id}`">
+						<p v-if="info.currency !== STORE_CURRENCY" class="booking-meta">
+							{{ t('iw.shop.currencyReview') }}
+						</p>
+						<IwButton v-else :to="`${$path('/user/checkout')}?orderId=${id}`">
 							{{ t('iw.member.checkout') }}
 						</IwButton>
 						<IwButton variant="link" class="booking-danger" @click="ask('cancel')">

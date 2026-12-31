@@ -6,7 +6,12 @@ export function useTripDirectory() {
 	return useAPI<any>(`${catalogApi}/trip-list`, {
 		key: 'trips-all',
 		dedupe: 'defer',
-		transform: res => (Array.isArray(res) ? res : []).map(mapCase),
+		getCachedData: (key, app) => app.payload.data[key] ?? app.static.data[key],
+		transform: (res) => {
+			if (!Array.isArray(res))
+				throw new Error('Invalid trip directory')
+			return res.map(mapCase)
+		},
 	})
 }
 

@@ -2,7 +2,7 @@
 import { flattenCategories } from '~/composables/useGuideApi'
 import { categoryPhotoForText, destinationCategories } from '~/config/destinations'
 import type { BookingRow, BookingTab } from '~/types/travel'
-import { fmtYuan } from '~/types/travel'
+import { bookingAmount } from '~/utils/money'
 
 defineOptions({ name: 'IwBookingList' })
 const props = defineProps<{ tab: BookingTab, page: number }>()
@@ -60,7 +60,7 @@ function photo(name?: string) {
 						<span v-if="row.budget">{{ row.budget }}</span>
 					</p>
 					<p v-else-if="row.totalAmount != null" class="info">
-						{{ t('travel.common.total') }} <strong>{{ fmtYuan(row.totalAmount) }}</strong>
+						{{ t('travel.common.total') }} <strong>{{ bookingAmount(row.totalAmount, row.currency) }}</strong>
 					</p>
 				</div>
 				<span class="booking-status">{{ status(tab, row.status) }}</span>

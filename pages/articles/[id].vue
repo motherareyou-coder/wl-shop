@@ -32,7 +32,12 @@ if (error.value || !raw.value)
 const guide = ref<Guide>(mapGuide(raw.value))
 
 // 正文由后台富文本录入，渲染前净化（v-html 只吃白名单标签）
-const contentHtml = computed(() => toSafeRichText(guide.value.content))
+// 只迁移线路库明确关联的旧案例链接，保留未映射的真实案例、参数及锚点。
+const migrated = new Map(allTrips.filter(trip => trip.legacyCaseId && trip.id > 0).map(trip => [Number(trip.legacyCaseId), trip.id]))
+const contentHtml = computed(() => toSafeRichText(guide.value.content).replace(
+	/href="\/en\/case\/(\d+)(?=["?#])/g,
+	(original, id) => migrated.has(Number(id)) ? `href="/en/trips/${migrated.get(Number(id))}` : original,
+))
 
 const categories = computed<GuideCategory[]>(() => flattenCategories(categoryTree.value))
 const categoryPath = computed(() => findCategoryPath(categories.value, guide.value.categoryId))
@@ -89,7 +94,7 @@ useSEO({
 	article: {
 		headline: guide.value.title,
 		author: guide.value.author || 'wink Planning Team',
-		authorIsOrganization: true,
+		authorIsOrganization: !guide.value.author || guide.value.author === 'wink Planning Team',
 		datePublished: guide.value.dateIso,
 		image: guide.value.picUrl || undefined,
 	},

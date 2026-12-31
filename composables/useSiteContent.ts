@@ -161,7 +161,7 @@ export function useSupportEmail() {
 	const content = useWinkContent()
 	return computed(() => {
 		const address = content.value['iw.supportEmail'] || ''
-		return /^[^\s@?&#]+@[^\s@?&#]+\.[^\s@?&#]+$/.test(address) ? address : ''
+		return /^[^\s@?&#]+@[^\s@?&#]+\.[^\s@?&#.]+$/.test(address) ? address : ''
 	})
 }
 
@@ -182,9 +182,11 @@ export async function useSiteTexts() {
 		key: `site-texts-${tenantId}-${locale}`,
 		baseURL: apiBaseProxyPath,
 		headers: { 'tenant-id': tenantId, 'Accept-Language': locale },
-		transform: (res: any): SiteTextVO[] => res?.code === 0 && Array.isArray(res.data)
-			? res.data.filter((row: SiteTextVO) => row && typeof row.content === 'string' && row.content.trim())
-			: [],
+		transform: (res: any): SiteTextVO[] => {
+			if (res?.code !== 0 || !Array.isArray(res.data))
+				throw new Error('Site text unavailable')
+			return res.data.filter((row: SiteTextVO) => row && typeof row.content === 'string' && row.content.trim())
+		},
 	})
 	const keys = new Set<string>(managedTextKeys)
 	const records: Record<string, string> = {}
@@ -196,8 +198,12 @@ export async function useSiteTexts() {
 	}
 	content.value = records
 	const messages = { ...i18n.getLocaleMessage(locale) }
-	for (const code of managedTextKeys)
+	for (const code of managedTextKeys) {
+		// 故障时只保留对应页面的基础 SEO 标题与描述。价格、承诺、联系方式仍按空值处理。
+		if (error.value && /^seo\.\w+\.(?:title|description)$/.test(code))
+			continue
 		applySiteText(messages, code, escapeSiteText(records[code] || ''))
+	}
 	i18n.setLocaleMessage(locale, messages)
 	return content
 }
@@ -226,6 +232,8 @@ export async function useFileMetaMap(urls: string[]): Promise<Record<string, Fil
 			url: item.url,
 			alt: item.alt || '',
 			credit: item.credit || '',
+			width: item.width,
+			height: item.height,
 		}])),
 		getCachedData: reuseCachedData,
 	})

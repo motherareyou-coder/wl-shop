@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { PayOrderSubmit } from '~/types'
 import type { Booking, PaymentCreateResp } from '~/types/travel'
-import { fmtYuan } from '~/types/travel'
+import { bookingAmount, isUsdBooking, STORE_CURRENCY } from '~/utils/money'
 
 defineOptions({ name: 'TravelPayment' })
 definePageMeta({ layout: 'travel', title: 'Payment', key: route => route.fullPath.split('#')[0] })
@@ -19,7 +19,7 @@ const data = computed(() => result.value?.record)
 const line = computed(() => data.value?.lines?.find(item => Number(item.id) === lineId))
 const prepay = computed(() => Number(line.value?.paymentType) === 2)
 const amount = computed(() => prepay.value ? line.value?.prepaymentAmount : line.value?.amount)
-const payable = computed(() => data.value && Number(data.value.id) === id && line.value && canPayLine(data.value.status, line.value) && Number.isSafeInteger(amount.value) && Number(amount.value) > 0)
+const payable = computed(() => data.value && isUsdBooking(data.value) && Number(data.value.id) === id && line.value && canPayLine(data.value.status, line.value) && Number.isSafeInteger(amount.value) && Number(amount.value) > 0)
 const paid = ref(false)
 const creating = ref(false)
 const loadingMethods = ref(true)
@@ -34,7 +34,7 @@ const refunded = ref(false)
 const closed = ref(false)
 const closing = ref(false)
 const methodsFailed = ref(false)
-const availableMethods: Record<string, string> = { paypal: 'PayPal', cryptocurrencies: 'USDT', wallet: t('iw.member.wallet') }
+const availableMethods: Record<string, string> = { paypal: 'PayPal', cryptocurrencies: 'USDT' }
 if (import.meta.dev)
 	availableMethods.mock = t('iw.shop.mock')
 
@@ -50,7 +50,7 @@ onBeforeUnmount(() => {
 })
 
 function applyStatus(state: PaymentCreateResp) {
-	if (state.payPrice !== amount.value || !state.payOrderId || !state.appId)
+	if (state.currency !== STORE_CURRENCY || state.payPrice !== amount.value || !state.payOrderId || !state.appId)
 		throw new Error('Unexpected payment reference')
 	paid.value = state.status === 10
 	refunded.value = state.status === 20
@@ -95,7 +95,7 @@ async function check(count = 0) {
 }
 
 async function loadMethods() {
-	if (!valid || !line.value || ![2, 3].includes(Number(line.value.paymentType)))
+	if (!valid || !isUsdBooking(data.value) || !line.value || ![2, 3].includes(Number(line.value.paymentType)))
 		return
 	methodsFailed.value = false
 	loadingMethods.value = true
@@ -109,6 +109,11 @@ async function loadMethods() {
 		if (!appId.value)
 			throw new Error('Missing payment application')
 		const codes = await $api<string[]>('pay/channel/get-enable-code-list', { params: { appId: appId.value } })
+		if (codes?.includes('wallet')) {
+			const wallet = await $api<{ currency?: string }>('pay/wallet/get').catch(() => null)
+			if (wallet?.currency === STORE_CURRENCY)
+				availableMethods.wallet = t('iw.member.wallet')
+		}
 		channels.value = (codes || []).filter(code => Object.hasOwn(availableMethods, code)).map(key => ({ key, label: availableMethods[key] }))
 		channel.value = channels.value[0]?.key || ''
 	}
@@ -184,6 +189,7 @@ async function pay() {
 				</div>
 			</div>
 			<IwNotice v-else-if="refunded" :message="t('wink.paymentRefunded')" />
+			<IwNotice v-else-if="line && !isUsdBooking(data)" kind="restricted" :message="t('iw.member.legacyQuote')" />
 			<div v-else-if="line && payable" class="booking-columns">
 				<section class="iw-panel booking-stack">
 					<p class="iw-label">
@@ -198,8 +204,8 @@ async function pay() {
 							{ label: t('travel.escort.serviceDate'), value: period(line.startDate, line.endDate) },
 							{ label: t('travel.payment.payMethod'), value: t(prepay ? 'travel.payment.onlinePrepay' : 'travel.payment.onlineFull') },
 							{ label: t('travel.payment.prepayRatio'), value: prepay && line.prepaymentRatio != null ? `${line.prepaymentRatio}%` : '' },
-							{ label: t('travel.preorder.amount'), value: fmtYuan(line.amount) },
-							{ label: t('travel.preorder.remainingAmount'), value: prepay ? fmtYuan(line.remainingAmount) : '' },
+							{ label: t('travel.preorder.amount'), value: bookingAmount(line.amount, data?.currency) },
+							{ label: t('travel.preorder.remainingAmount'), value: prepay ? bookingAmount(line.remainingAmount, data?.currency) : '' },
 						]"
 					/>
 					<p v-if="prepay" class="booking-meta">
@@ -209,7 +215,7 @@ async function pay() {
 				<aside class="iw-panel booking-stack">
 					<p>{{ t('iw.member.paymentHelp') }}</p>
 					<div class="booking-total booking-row">
-						<span>{{ t('iw.member.amount') }}</span><strong>{{ fmtYuan(amount) }}</strong>
+						<span>{{ t('iw.member.amount') }}</span><strong>{{ bookingAmount(amount, data?.currency) }}</strong>
 					</div>
 					<p v-if="failed || timedOut" role="alert" class="iw-error">
 						{{ t(failed ? 'travel.payment.initFailed' : 'travel.payment.timeout') }}
@@ -233,7 +239,7 @@ async function pay() {
 							{{ t('wink.goPay') }} <IwIcon name="out" />
 						</a>
 						<IwButton v-if="channels.length && !closing" :loading="creating || waiting" @click="pay">
-							{{ t('travel.payment.pay') }} {{ fmtYuan(amount) }}
+							{{ t('travel.payment.pay') }} {{ bookingAmount(amount, data?.currency) }}
 						</IwButton>
 						<IwButton v-if="!creating && !waiting" variant="link" @click="check()">
 							{{ t('wink.checkPayment') }}

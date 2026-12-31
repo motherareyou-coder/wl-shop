@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { OrderDetail } from '~/types'
+import { STORE_CURRENCY } from '~/utils/money'
 
 defineOptions({ name: 'CardPayment' })
 definePageMeta({ layout: 'travel', title: 'Payment' })
@@ -18,15 +19,15 @@ const order = computed(() => data.value?.record)
 				<h2 class="iw-title">
 					{{ order.no }}
 				</h2>
-				<IwShopItem v-for="item in order.items" :key="item.id" :item="item" />
+				<IwShopItem v-for="item in order.items" :key="item.id" :item="item" :currency="order.currency" />
 				<div class="booking-row booking-total">
-					{{ t('iw.member.total') }} <strong><ProductPrice :data="order.payPrice" plain /></strong>
+					{{ t('iw.member.total') }} <strong><ProductPrice :currency="order.currency ?? null" :data="order.payPrice" plain /></strong>
 				</div>
-				<p v-if="order.status === 0">
+				<p v-if="order.status === 0 && order.currency === STORE_CURRENCY">
 					{{ t('iw.shop.cardInfo') }}
 				</p>
 				<div class="booking-actions">
-					<IwButton v-if="order.status === 0" :to="`${$path('/user/checkout')}?orderId=${order.id}`" arrow>
+					<IwButton v-if="order.status === 0 && order.currency === STORE_CURRENCY" :to="`${$path('/user/checkout')}?orderId=${order.id}`" arrow>
 						{{ t('iw.member.checkout') }}
 					</IwButton>
 					<IwButton variant="link" :to="$path(`/user/orderview/${order.id}`)">

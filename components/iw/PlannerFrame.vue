@@ -43,7 +43,7 @@ function link(mode: typeof modes[number]) {
 			<div class="f-trust">
 				<IwIcon name="shield" />
 				<div>
-					<h3>{{ t('explore.care') }}</h3>
+					<h2>{{ t('explore.care') }}</h2>
 					<p v-if="mode !== 'companion'">
 						{{ t('explore.agencyText') }}
 					</p>

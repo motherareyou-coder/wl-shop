@@ -40,7 +40,9 @@ const relatedCases = verified
 const relatedGuides = picks?.guides || []
 const sourceQuery = verified ? `caseId=${id}` : `journey=${id}`
 const customise = `${$path('/custom')}?${sourceQuery}#custom-form`
-const subtitle = detail.value.title.split('·').slice(1, -1).join(' · ').trim()
+const subtitle = detail.value.title.split('·').slice(1).join(' · ').trim()
+const articleDate = contentDate(caseRaw.value.createTime)
+const byline = verified ? detail.value.author : $t('iw.journal.defaultAuthor')
 
 // 标题形如「Yunnan · Kunming, Dali and Lijiang · 8 Days」，第一段是目的地
 const destination = computed(() => String(detail.value.title || '').split('·')[0].trim())
@@ -115,7 +117,7 @@ onMounted(() => {
 	else {
 		$api(`${catalogApi}/trip-browse`, { method: 'put', params: { id } }).catch(() => {})
 	}
-	gtag('event', 'screen_view', { screen_name: 'case-detail' })
+	gtag('event', 'screen_view', { screen_name: verified ? 'case-detail' : 'trip-detail' })
 })
 
 // 动态面包屑：首页 > 行程参考 > [行程名]
@@ -136,9 +138,9 @@ useSEO({
 	type: 'article',
 	article: {
 		headline: detail.value.title || 'Trip Ideas',
-		author: 'wink Planning Team',
-		authorIsOrganization: true,
-		datePublished: detail.value.date,
+		author: byline || undefined,
+		authorIsOrganization: !verified,
+		datePublished: articleDate,
 	},
 	breadcrumbs: [
 		{ name: 'Home', url: domain },
@@ -309,6 +311,9 @@ function avatarText(c: CaseCommentVO) {
 				<h1 class="j-title">
 					{{ detail.title }}
 				</h1>
+				<p v-if="byline || articleDate" class="j-label">
+					{{ byline }} <time v-if="articleDate" :datetime="articleDate">{{ formatGuideDate(articleDate) }}</time>
+				</p>
 				<p class="j-lead">
 					{{ detail.introduction }}
 				</p>
@@ -347,6 +352,9 @@ function avatarText(c: CaseCommentVO) {
 					<h1 class="j-title">
 						{{ destination }} <em v-if="subtitle">{{ subtitle }}</em>
 					</h1>
+					<p class="j-label">
+						{{ byline }} <time v-if="articleDate" :datetime="articleDate">{{ formatGuideDate(articleDate) }}</time>
+					</p>
 					<div class="j-facts">
 						<span v-if="detail.days"><IwIcon name="calendar" /> {{ $t('explore.days', { n: detail.days }) }}</span>
 						<span v-if="pace"><IwIcon name="clock" /> {{ pace }}</span>
@@ -601,7 +609,7 @@ function avatarText(c: CaseCommentVO) {
 .day-content { padding-bottom: 22px; }
 .j-days .day-content :deep(p) { padding-block: 0 8px; }
 .j-details .rich-text { margin-top: 12px; }
-.j-details :deep(.rich-text img), .j-reading :deep(.rich-text img) { max-width: 100%; height: auto; border-radius: var(--iw-r-card); }
+.j-details :deep(.rich-text img), .j-reading :deep(.rich-text img) { width: 100%; max-width: 100%; height: auto; border-radius: var(--iw-r-card); }
 .gallery-title { cursor: pointer; padding-block: 14px; font-weight: var(--iw-bold); color: var(--iw-brand); }
 .case-detail__photo-grid {
 	display: grid;

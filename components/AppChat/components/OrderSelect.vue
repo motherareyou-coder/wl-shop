@@ -56,7 +56,7 @@ const appStore = useAppStore()
 						<div class="order-item__footer__left">
 							<span class="order-item__totalprice">
 								{{ $t('Total') }}
-								<ProductPrice :data="order.payPrice" />
+								<ProductPrice :data="order.payPrice" :currency="order.currency ?? null" />
 							</span>
 						</div>
 						<div class="order-item__footer__right">

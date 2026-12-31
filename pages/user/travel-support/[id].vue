@@ -176,7 +176,7 @@ async function send(action: SupportAction) {
 						<p v-if="ticket.rule && !review" class="booking-copy booking-meta">
 							{{ ticket.rule }}
 						</p>
-						<IwSupportItem v-for="item in ticket.items" :key="item.id" :item="item" />
+						<IwSupportItem v-for="item in ticket.items" :key="item.id" :item="item" :currency="ticket.currency" />
 						<p v-if="ticket.kind === 'REFUND' || ticket.items.some(item => item.offlineAmount || item.onlineAmount)" class="booking-meta">
 							{{ t('travelSupport.refundHint') }}
 						</p>

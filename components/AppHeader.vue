@@ -162,7 +162,7 @@ function handleDelete(p: CartItem) {
 				</nuxt-link>
 			</div>
 			<!-- 分类数据加载中显示骨架屏 -->
-			<div v-if="pending" class="navigation__group-wrapper skeleton-menu">
+			<div v-if="pending && !rawCategories" class="navigation__group-wrapper skeleton-menu">
 				<div v-for="i in 5" :key="i" class="skeleton-menu-item"></div>
 			</div>
 			<AppMenu

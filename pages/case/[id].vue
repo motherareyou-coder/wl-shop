@@ -16,7 +16,7 @@ const { data: target, error } = await useAPI<any>(`${catalogApi}/trip-get`, {
 if (error.value)
 	failDetailPage(error.value, 'Story not found', 'Failed to resolve story')
 if (target.value) {
-	await navigateTo({ path: $path(`/trips/${target.value}`), query: route.query, hash: route.hash }, { redirectCode: 302, replace: true })
+	await navigateTo({ path: $path(`/trips/${target.value}`), query: route.query, hash: route.hash }, { redirectCode: 301, replace: true })
 }
 </script>
 

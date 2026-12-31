@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { OrderDetail } from '~/types'
+import { STORE_CURRENCY } from '~/utils/money'
 import { getQueryFromStatusType, getStatusText, statusOptions } from './utils'
 
 defineOptions({ name: 'OrderListCache' })
@@ -45,11 +46,11 @@ function show(key: string, next = 1) {
 						<p v-if="order.createTime" class="booking-meta">
 							{{ dayjs(order.createTime).format('D MMM YYYY') }}
 						</p>
-						<IwShopItem v-for="item in order.items" :key="item.id" :item="item" />
+						<IwShopItem v-for="item in order.items" :key="item.id" :item="item" :currency="order.currency" />
 						<div class="booking-row booking-total">
-							<p>{{ t('iw.member.total') }} <strong><ProductPrice :data="order.payPrice" plain /></strong></p>
+							<p>{{ t('iw.member.total') }} <strong><ProductPrice :currency="order.currency ?? null" :data="order.payPrice" plain /></strong></p>
 							<div class="booking-actions">
-								<IwButton v-if="order.status === 0" :to="`${$path('/user/checkout')}?orderId=${order.id}`">
+								<IwButton v-if="order.status === 0 && order.currency === STORE_CURRENCY" :to="`${$path('/user/checkout')}?orderId=${order.id}`">
 									{{ t('iw.member.checkout') }}
 								</IwButton>
 								<IwButton variant="link" arrow :to="$path(`/user/orderview/${order.id}`)">

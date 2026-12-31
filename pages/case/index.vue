@@ -13,7 +13,7 @@ definePageMeta({
 const route = useRoute()
 const router = useRouter()
 const { domain } = useRuntimeConfig().public
-const [{ data, pending, error, refresh }, { data: categoryTree }] = await Promise.all([useTripDirectory(), useGuideCategories()])
+const [{ data, pending, error, refresh }, { data: categoryTree, error: categoryError }] = await Promise.all([useTripDirectory(), useGuideCategories()])
 const caseList = computed<CaseShareVO[]>(() => data.value || [])
 
 // 按分类筛选：导航菜单和攻略页用 ?categoryId= 链过来（分类名称来自后台分类树）。
@@ -25,10 +25,17 @@ const selectedCategoryId = computed(() => {
 })
 const selectedCategory = computed(() => findCategoryPath(categories.value, selectedCategoryId.value).at(-1) || null)
 
+const filters = ['categoryId', 'days', 'style']
+const hasFilter = computed(() => filters.some(key => route.query[key] !== undefined))
+const invalidFilter = computed(() => filters.some((key) => {
+	const value = route.query[key]
+	return value !== undefined && (typeof value !== 'string' || !value || (key !== 'style' && !parseRouteId(value)))
+}))
+
 useSEO({
 	routeKey: 'caseList',
 	get noIndex() {
-		return !caseList.value.length
+		return !!error.value || hasFilter.value || !caseList.value.length
 	},
 	get title() {
 		return selectedCategory.value ? `${selectedCategory.value.name} - Trip Ideas` : undefined
@@ -98,12 +105,16 @@ watch(() => route.query, (query) => {
 
 const categoryIds = computed(() => new Set([selectedCategoryId.value, ...categoryWithDescendants(selectedCategory.value)]))
 const filtered = computed(() => caseList.value.filter((trip) => {
+	if (invalidFilter.value)
+		return false
 	if (selectedCategoryId.value && ![...trip.categoryIds, ...trip.destinationIds || []].some(id => categoryIds.value.has(id)))
 		return false
 	if (route.query.days && trip.days !== Number(route.query.days))
 		return false
 	return !route.query.style || styleKey(trip.type) === styleKey(String(route.query.style))
 }))
+useDirectoryStatus(error.value || (route.query.categoryId && categoryError.value), hasFilter.value && !filtered.value.length)
+
 function search() {
 	router.push({
 		path: route.path,
@@ -152,7 +163,7 @@ function search() {
 				</NuxtLink>
 			</div>
 			<div v-if="filtered.length" class="j-card-grid" :class="{ 'j-pair': [2, 4].includes(filtered.length), 'j-single': filtered.length === 1 }">
-				<IwJourneyTile v-for="trip in filtered" :key="trip.id" :trip="trip" :cities="cities" />
+				<IwJourneyTile v-for="(trip, index) in filtered" :key="trip.id" directory :eager="index === 0" :trip="trip" :cities="cities" />
 			</div>
 			<div v-else class="j-empty">
 				<h2 class="j-heading">

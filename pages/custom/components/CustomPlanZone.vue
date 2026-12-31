@@ -30,7 +30,7 @@ const needEscortFlagText = $t('travel.custom.needEscortFlag')
 const msgFillRequired = $t('Please fill in the required fields')
 const msgSubmitOk = $t('Submitted successfully, a planner will contact you soon!')
 
-const { gtag } = useGtag()
+const trackLead = useTripLead()
 
 // 表单字段（邮箱 / 出发日期 / 目的地必填，其余选填；目的地可点上方卡片带入）
 const formRef = ref<FormInstance>()
@@ -112,7 +112,7 @@ async function sendQuick() {
 		})
 		submitted.value = true
 		focusField('.plan-form__success')
-		gtag('event', 'generate_lead', { source: 'custom-consultation' })
+		trackLead('custom-consultation')
 	}
 	catch {
 		quickError.value = t('iw.failed')
@@ -205,7 +205,7 @@ async function submit() {
 			submitted.value = true
 			notify(msgSubmitOk, 'success')
 			focusField('.plan-form__success')
-			gtag('event', 'generate_lead', { source: 'custom-trip-page' })
+			trackLead('custom-trip-page')
 		}
 		catch {
 			quickError.value = t('iw.failed')

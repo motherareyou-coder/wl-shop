@@ -8,9 +8,9 @@ const meta = await useFileMetaMap(props.items.map(place => place.picUrl))
 
 <template>
 	<div v-if="directory" class="j-city-grid">
-		<NuxtLink v-for="place in items" :key="place.id" :to="$path(destinationPath(place))" class="j-city">
+		<NuxtLink v-for="(place, index) in items" :key="place.id" :to="$path(destinationPath(place))" class="j-city">
 			<div class="j-visual">
-				<TripPhoto v-if="place.picUrl" :src="place.picUrl" :alt="meta[place.picUrl]?.alt || place.name" sizes="(max-width: 720px) 90vw, 45vw" />
+				<TripPhoto v-if="place.picUrl" :src="place.picUrl" :alt="meta[place.picUrl]?.alt || place.name" :eager="index === 0" sizes="(max-width: 720px) 90vw, 45vw" />
 			</div>
 			<div>
 				<span v-if="place.description?.includes('·')" class="j-label">{{ place.description.split('·')[0] }}</span>

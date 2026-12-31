@@ -13,7 +13,7 @@ const to = ref(String(route.query.to || ''))
 const rangeError = computed(() => !!from.value && !!to.value && from.value > to.value)
 const filters = computed(() => (props.kind === 'wallet' ? ['all', 'credits', 'debits'] : ['all', 'earned', 'spent']).map((key, i) => ({ key: String(i), label: t(`iw.shop.${key}`) })))
 const urls = { wallet: 'pay/wallet-transaction/page', points: 'member/point/record/page', level: 'member/experience-record/page' }
-type Entry = (PayWalletTransaction | PointRecord | ExperienceRecord) & { id?: number, title?: string, description?: string, price?: number, point?: number, experience?: number }
+type Entry = (PayWalletTransaction | PointRecord | ExperienceRecord) & { id?: number, title?: string, description?: string, price?: number, currency?: string | null, point?: number, experience?: number }
 const { data, pending, error, refresh } = await useShopRecords<Entry>(urls[props.kind], () => {
 	const params: Record<string, unknown> = { pageNo: page.value, pageSize: 10 }
 	if (props.kind !== 'level') {
@@ -71,7 +71,7 @@ function dates(clear = false) {
 							{{ dayjs(row.createTime).format('D MMM YYYY · HH:mm') }}
 						</p>
 					</div>
-					<strong v-if="kind === 'wallet' && row.price != null" :class="{ positive: row.price > 0 }">{{ row.price < 0 ? '−' : '+' }}<ProductPrice :data="row.price" plain /></strong>
+					<strong v-if="kind === 'wallet' && row.price != null" :class="{ positive: row.price > 0 }">{{ row.price < 0 ? '−' : '+' }}<ProductPrice :data="Math.abs(row.price)" :currency="row.currency ?? null" plain /></strong>
 					<strong v-else :class="{ positive: (row.point ?? row.experience ?? 0) > 0 }">{{ row.point ?? row.experience }}</strong>
 				</div>
 			</div>
