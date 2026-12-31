@@ -161,7 +161,7 @@ onMounted(() => {
 			<div v-if="detail" class="booking-columns">
 				<div class="booking-stack">
 					<IwSupportContact
-						v-if="order && detail.status === 1" :config="config" :pending="loadingConfig" :error="!!configError"
+						v-if="order && detail.status === 1 && canRequest" :config="config" :pending="loadingConfig" :error="!!configError"
 						:link="$path(`${supportPath}&kind=URGENT`)" @retry="reloadConfig()"
 					>
 						{{ t('travelSupport.urgentRequest') }}

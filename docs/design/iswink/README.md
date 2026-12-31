@@ -87,7 +87,7 @@ definePageMeta({ layout: 'travel' })
 | 旅行导航 | 下拉沿用暖白背景。只给选中项使用浅青绿。超过 7 个子项分两栏，预览最多 3 条，所有分类保持可达。短视口允许面板内滚动 | [桌面展开](./nav-reference.jpg) · [手机子菜单](./drawer-reference.jpg) · [AppMenu](../../../components/AppMenu/index.vue) |
 | 攻略筛选 | 选项数含全部。超过 6 项用带标签的单选下拉，较短列表保留 IwChoices。分类 ID 写入 URL，刷新和后退可恢复 | [手机筛选](./filter-reference.jpg) · [正式列表](../../../pages/articles/index.vue) |
 | 语言 | 页头和登录页始终保留地球图标。菜单只显示 Nuxt i18n 启用的语言，当前项带对勾，再选一次收起并保留页面位置。旅行服务语言筛选、意向选择独立保留 | [手机语言菜单](./header-language.png) · [LanguageSelect](../../../components/LanguageSelect.vue) |
-| 个人中心 | 1025px 起悬停或点击展开，1024px 及以下直接进入账户页。图标和菜单行至少 44px，使用暖白底、细线边和青绿选中态。退出操作用细线隔开。分类、语言、账户最多展开一个，Escape 收起并回到图标 | [游客](./header-guest.png) · [已登录](./header-member.png) · [IwHeaderMenu](../../../components/iw/HeaderMenu.vue) · [AppHeader](../../../components/AppHeader.vue) |
+| 个人中心 | 点击头像直达登录或账户，1025px 起悬停或使用键盘展开快捷菜单。图标和菜单行至少 44px，使用暖白底、细线边和青绿选中态。退出操作用细线隔开。分类、语言、账户最多展开一个，Escape 收起并回到图标 | [游客](./header-guest.png) · [已登录](./header-member.png) · [IwHeaderMenu](../../../components/iw/HeaderMenu.vue) · [AppHeader](../../../components/AppHeader.vue) |
 | 旅行定制 | 用暖白底和细线分隔表单、示例行程与四步流程。输入框与未选项用白底，选中项用品牌绿底白字。雾色留给常见问题区 | [定制表单](./custom-form-reference.png) · [CustomPlanZone](../../../pages/custom/components/CustomPlanZone.vue) |
 | 日期 | 三种旅行询单复用 IwDatePicker。使用站点语言提示和青绿图标，日期框高 48px，日期格至少 44px。生日和账单筛选保留 IwInput 原生日期 | [起止日期](./enquiry-dates.png) · [手机日历](./calendar-reference.png) · [短屏日历](./calendar-short.jpg) · [控件复测](../../release/UI-CONTROLS.md) |
 

@@ -133,6 +133,8 @@ async function toggleLike(momentId: number) {
 // ===== 评论 / 回复：成功后重拉该条动态的评论 =====
 const commentInputs = ref<Record<number, string>>({})
 const commentBusy = ref<Set<number>>(new Set())
+const editor = ref<HTMLTextAreaElement[]>([])
+const draft = useState<{ id: number, text: string } | null>('story-comment-draft', () => null)
 
 async function postComment(momentId: number, content: string, parentId?: number) {
 	if (commentBusy.value.has(momentId))
@@ -156,7 +158,13 @@ async function postComment(momentId: number, content: string, parentId?: number)
 
 async function submitComment(momentId: number) {
 	const text = (commentInputs.value[momentId] || '').trim()
-	if (!text || !requireLogin())
+	if (!text) {
+		editor.value[0]?.focus()
+		return
+	}
+	if (props.post && !isLoggedIn.value)
+		draft.value = { id: momentId, text }
+	if (!requireLogin())
 		return
 	gtag('event', 'moment_comment', { moment_id: momentId, staff_id: id })
 	const sent = await postComment(momentId, text)
@@ -264,7 +272,16 @@ async function submitReply() {
 
 onMounted(async () => {
 	ready.value = true
+	const restore = props.post && draft.value?.id === props.post.id
+	if (restore && draft.value) {
+		commentInputs.value[draft.value.id] = draft.value.text
+		draft.value = null
+	}
 	await loadMoments()
+	if (props.post && (restore || route.query.reply === '1')) {
+		await nextTick()
+		editor.value[0]?.focus()
+	}
 	if (Number.isSafeInteger(focusedPost)) {
 		await nextTick()
 		document.getElementById(`moment-${focusedPost}`)?.scrollIntoView({ block: 'center' })
@@ -353,11 +370,19 @@ onBeforeUnmount(resetPublish)
 					</IwButton>
 				</form>
 				<form class="row" @submit.prevent="submitComment(m.id)">
-					<textarea v-if="post" v-model="commentInputs[m.id]" class="iw-input" rows="3" maxlength="500" :aria-label="$t('travel.moments.placeholder')" :placeholder="$t('travel.moments.placeholder')"></textarea>
-					<input v-else v-model="commentInputs[m.id]" maxlength="500" class="iw-input" :aria-label="$t('travel.moments.placeholder')" :placeholder="$t('travel.moments.placeholder')">
-					<IwButton type="submit" :disabled="!commentInputs[m.id]?.trim()" :loading="commentBusy.has(m.id)">
-						{{ $t('travel.moments.post') }}
-					</IwButton>
+					<template v-if="post">
+						<label :for="`comment-${m.id}`">{{ $t('travel.moments.addComment') }}</label>
+						<textarea :id="`comment-${m.id}`" ref="editor" v-model="commentInputs[m.id]" class="iw-input" required rows="3" maxlength="500" :placeholder="$t('travel.moments.placeholder')"></textarea>
+						<button class="btn" type="submit" :disabled="commentBusy.has(m.id)" :aria-busy="commentBusy.has(m.id)">
+							{{ $t(isLoggedIn ? 'travel.moments.postComment' : 'travel.moments.loginComment') }} <IwIcon name="right" />
+						</button>
+					</template>
+					<template v-else>
+						<input v-model="commentInputs[m.id]" maxlength="500" class="iw-input" :aria-label="$t('travel.moments.placeholder')" :placeholder="$t('travel.moments.placeholder')">
+						<IwButton type="submit" :disabled="!commentInputs[m.id]?.trim()" :loading="commentBusy.has(m.id)">
+							{{ $t('travel.moments.post') }}
+						</IwButton>
+					</template>
 				</form>
 			</article>
 		</div>
@@ -376,7 +401,11 @@ onBeforeUnmount(resetPublish)
 .discussion .comment { display: grid; gap: 4px; margin-bottom: 14px; font-size: var(--iw-body); }
 .discussion .comment strong { color: var(--iw-ink); }
 .discussion article > .row:first-child { margin-top: 0; }
-.discussion textarea { flex-basis: 100%; resize: vertical; }
+.discussion form:has(textarea) { display: grid; justify-items: start; margin-top: 26px; gap: var(--iw-space-2); }
+.discussion label { font-size: .9375rem; font-weight: var(--iw-bold); }
+.discussion textarea { resize: vertical; scroll-margin-block: 124px; }
+.discussion .btn { margin-top: 6px; cursor: pointer; }
+.discussion .btn:disabled { opacity: .65; cursor: wait; }
 .posts { display: grid; gap: var(--iw-gutter); max-width: 780px; margin-inline: auto; overflow-wrap: anywhere; }
 .iw-panel { min-width: 0; }
 .posts > form .iw-field + .iw-field { margin-top: var(--iw-space-4); }

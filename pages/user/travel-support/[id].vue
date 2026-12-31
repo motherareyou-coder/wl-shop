@@ -45,6 +45,7 @@ const checking = ref(false)
 const refreshError = ref(false)
 const feedback = ref('')
 const failure = ref('')
+const replyError = ref('')
 const invalidEvidence = computed(() => invalidSupportEvidence(evidence.value))
 const invalidAppeal = computed(() => invalidSupportEvidence(appealEvidence.value))
 
@@ -74,7 +75,7 @@ async function check() {
 
 let timer: ReturnType<typeof setInterval>
 function poll() {
-	if (document.visibilityState === 'visible' && !busy.value && !refreshError.value && available.value.length)
+	if (import.meta.client && document.visibilityState === 'visible' && !busy.value && !refreshError.value && available.value.length)
 		check()
 }
 onMounted(() => {
@@ -87,7 +88,7 @@ onBeforeUnmount(() => {
 })
 
 function ask(action: SupportAction) {
-	if (action === 'MESSAGE' || !available.value.includes(action))
+	if (busy.value || checking.value || refreshError.value || action === 'MESSAGE' || !available.value.includes(action))
 		return
 	failure.value = feedback.value = ''
 	decision.value = action
@@ -99,15 +100,17 @@ async function send(action: SupportAction) {
 		return
 	failure.value = feedback.value = ''
 	const isReply = action === 'MESSAGE'
+	const errorMessage = isReply ? replyError : failure
+	errorMessage.value = ''
 	const isAppeal = action === 'APPEAL'
 	const content = isReply ? reply.value.trim() : isAppeal ? appeal.value.trim() : ''
 	const proof = isReply ? evidence.value.trim() : isAppeal ? appealEvidence.value.trim() : ''
 	if ((isReply || isAppeal) && !content) {
-		failure.value = t('travelSupport.explain')
+		errorMessage.value = t('travelSupport.explain')
 		return
 	}
 	if (invalidSupportEvidence(proof)) {
-		failure.value = t('travelSupport.evidenceError')
+		errorMessage.value = t('travelSupport.evidenceError')
 		return
 	}
 	busy.value = true
@@ -124,7 +127,7 @@ async function send(action: SupportAction) {
 			appeal.value = appealEvidence.value = ''
 	}
 	catch {
-		failure.value = t('travelSupport.failedAction')
+		errorMessage.value = t('travelSupport.failedAction')
 	}
 	finally {
 		await check()
@@ -224,6 +227,9 @@ async function send(action: SupportAction) {
 						<form v-if="available.includes('MESSAGE')" class="booking-stack" @submit.prevent="send('MESSAGE')">
 							<IwInput v-model="reply" type="textarea" required rows="4" maxlength="3000" :label="t('travelSupport.reply')" />
 							<IwSupportEvidence v-model="evidence" :invalid="invalidEvidence" />
+							<p v-if="replyError" role="alert" class="iw-error">
+								{{ replyError }}
+							</p>
 							<p v-if="feedback" role="status">
 								{{ feedback }}
 							</p>
@@ -244,6 +250,9 @@ async function send(action: SupportAction) {
 							{{ failure || t('travelSupport.refreshError') }}
 						</p>
 						<div class="booking-actions">
+							<IwButton v-if="refreshError" variant="link" :loading="checking" @click="check">
+								{{ t('travelSupport.reload') }}
+							</IwButton>
 							<IwButton type="submit" :disabled="checking || refreshError" :loading="busy">
 								{{ t(`travelSupport.action.${decision}`) }}
 							</IwButton>

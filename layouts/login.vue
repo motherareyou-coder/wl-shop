@@ -3,6 +3,23 @@ import river from '~/assets/images/iswink/jade-mist.webp'
 
 defineOptions({ name: 'LoginLayout' })
 const year = new Date().getFullYear()
+const route = useRoute()
+const router = useRouter()
+const home = $path('/')
+const restricted = [$path('/login'), $path('/forgetPassword'), $path('/user')]
+function publicPath(value: unknown) {
+	const target = accountReturn(value, '')
+	const path = target.split(/[?#]/)[0]
+	return restricted.some(base => path === base || path.startsWith(`${base}/`)) ? '' : target
+}
+const back = computed(() => publicPath(route.query.redirect) || home)
+function goBack() {
+	const previous = publicPath(router.options.history.state.back)
+	if (previous)
+		router.back()
+	else
+		router.replace(back.value)
+}
 </script>
 
 <template>
@@ -11,7 +28,12 @@ const year = new Date().getFullYear()
 			<NuxtLink :to="$path('/')" :aria-label="$t('iw.auth.home')">
 				<BrandLogo />
 			</NuxtLink>
-			<LanguageSelect />
+			<div class="access__tools">
+				<button type="button" class="iw-link access__back" @click="goBack">
+					<IwIcon name="right" /> {{ $t('iw.auth.back') }}
+				</button>
+				<LanguageSelect />
+			</div>
 		</header>
 		<main class="iw-grid iw-container">
 			<aside>
@@ -38,6 +60,9 @@ const year = new Date().getFullYear()
 <style scoped>
 .access { min-height: 100dvh; display: flex; flex-direction: column; }
 header { min-height: var(--iw-bar); display: flex; align-items: center; justify-content: space-between; }
+.access__tools { display: flex; align-items: center; gap: var(--iw-space-3); }
+.access__back { font-size: var(--iw-small); }
+.access__back .ic { transform: rotate(180deg); }
 header a { display: flex; align-items: center; min-height: var(--iw-target); }
 main { flex: 1; background: var(--iw-surface); border: 1px solid var(--iw-border); border-radius: var(--iw-r-cover); overflow: hidden; }
 aside { position: relative; isolation: isolate; display: flex; align-items: end; grid-column: span 6; padding: clamp(32px, 4vw, 72px); min-height: min(680px, 72vh); color: var(--iw-surface); background: var(--iw-pine); }

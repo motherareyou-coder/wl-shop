@@ -2,16 +2,17 @@
 import { onClickOutside, onKeyStroke, useTimeoutFn } from '@vueuse/core'
 
 // 头部图标入口的下拉（个人中心、语言）。面板留在导航里、不传送到 body，所以沿用 .iw 主题。
-// 悬停、点击和键盘三种操作表现一致，面板样式对齐导航下拉。
+// 面板样式对齐导航下拉。账户图标可在指针点击时直达默认页面。
 defineOptions({ name: 'IwHeaderMenu' })
 
-defineProps<{
+const props = defineProps<{
 	/** 触发按钮的可读名称 */
 	label: string
 	/** IwIcon 的图标名 */
 	icon: 'globe' | 'person'
+	direct?: boolean
 }>()
-const emit = defineEmits<{ open: [] }>()
+const emit = defineEmits<{ open: [], activate: [] }>()
 
 type OpenSource = 'hover' | 'click' | 'keyboard'
 const source = ref<OpenSource>()
@@ -55,6 +56,12 @@ function leave(event: PointerEvent) {
 		scheduleClose()
 }
 function toggle(event: MouseEvent) {
+	// 账户图标单击直达，键盘仍可用 Enter、空格或方向键展开快捷菜单。
+	if (props.direct && event.detail > 0) {
+		close()
+		emit('activate')
+		return
+	}
 	if (open.value && source.value !== 'hover')
 		close()
 	else

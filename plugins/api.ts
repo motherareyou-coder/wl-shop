@@ -1,8 +1,13 @@
 import { TerminalEnum } from '~/types'
 
-// 页面已提供错误文案、返回入口或局部重试的读取接口。
+// 页面已提供错误文案、返回入口或局部重试的接口。
 const inlineErrors = [
+	'travel/inquiry/claimable-list',
+	'travel/inquiry/claim',
+	'travel/inquiry/ignore',
 	'travel/after-sale/config',
+	'travel/after-sale/create',
+	'travel/after-sale/action',
 	'travel/after-sale/list',
 	'travel/after-sale/get',
 	'promotion/travel-catalog/',
@@ -42,8 +47,9 @@ export default defineNuxtPlugin(() => {
 	// 弹提示只能在浏览器里做：服务端渲染时没有 document，调用 ElMessage 会抛
 	// 「Cannot read properties of undefined (reading 'body')」，把后端返回的真实业务错误盖成一个 500，
 	// 页面就没法按「记录不存在 → 404」处理。服务端直接把业务错误抛给调用方。
+	const { challenge, verify } = useTurnstile()
 	const canToast = import.meta.client
-	// 这些只读区域有自己的重试提示或专用错误页，避免再弹出接口原文。
+	// 这些区域有自己的重试提示或专用错误页，避免再弹出接口原文。
 	function showFailure(url: string, message: unknown) {
 		if (!canToast || typeof message !== 'string')
 			return
@@ -55,7 +61,7 @@ export default defineNuxtPlugin(() => {
 
 	const api = $fetch.create({
 		baseURL: apiBaseProxyPath,
-		onRequest({ options }) {
+		async onRequest({ request, options }) {
 			options.params = options.params || {}
 			Object.entries(options.params).forEach(([k, v]) => {
 				if (v === '' || v === null || v === undefined)
@@ -65,6 +71,9 @@ export default defineNuxtPlugin(() => {
 			// 租户不论是否登陆，都需要传入
 			options.headers.set('tenant-id', `${tenantId}`)
 			options.headers.set('terminal', `${getTerminal()}`)
+			const proof = await verify(request, options.method)
+			if (proof)
+				options.headers.set('X-Turnstile-Token', proof)
 			const token = userStore.accessToken
 			if (token) {
 				options.headers.set('Authorization', `${token}`)
@@ -172,6 +181,7 @@ export default defineNuxtPlugin(() => {
 	return {
 		provide: {
 			api,
+			turnstileChallenge: challenge,
 		},
 	}
 })

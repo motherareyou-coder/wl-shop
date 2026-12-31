@@ -118,6 +118,16 @@ def check_header(page):
     page.keyboard.press("Escape")
     expect(panels).to_have_count(0)
     account.click()
+    expect(page).to_have_url(re.compile(r"/en/login\?redirect="))
+    globe = page.locator(".access header").get_by_role("button", name="Language", exact=True)
+    globe.hover()
+    expect(globe).to_have_attribute("aria-expanded", "true")
+    page.keyboard.press("Escape")
+    expect(globe).to_be_focused()
+    page.locator(".access__back").click()
+    expect(account).to_be_visible()
+    account.hover()
+    expect(account).to_have_attribute("aria-expanded", "true")
     language.hover()
     expect(language).to_have_attribute("aria-expanded", "true")
     expect(account).to_have_attribute("aria-expanded", "false")
@@ -146,6 +156,8 @@ def check_home(page, posts):
         page.keyboard.press("Escape")
         expect(panel).not_to_have_class(re.compile("navigation-submenu--open"))
     check_header(page)
+    expect(page.locator(".float-tools button")).to_be_visible()
+    expect(page.locator(".float-tools a")).to_have_attribute("href", "/en/custom#custom-form")
     hero = page.locator(".hero")
     actions = hero.locator(".actions a")
     expect(actions).to_have_count(2)
@@ -204,7 +216,7 @@ def check_home(page, posts):
     page.keyboard.press("Escape")
     expect(page.get_by_role("dialog")).to_have_count(0)
     expect(form.locator('[name=name]')).to_have_value("")
-    expect(page.locator("header.site-header a[href='/en/user']").first).to_be_visible()
+    expect(page.locator("header.site-header .mobile-account a")).to_have_attribute("href", re.compile(r"/en/login\?redirect="))
     menu = page.locator(".navigation__menu-btn")
     menu.click()
     expect(page.locator(".site-slide-menu a[href='/en/companion']").first).to_be_visible()
@@ -323,6 +335,7 @@ def check_custom(page, posts):
     expect(form.locator(".plan-form__pill--on")).to_have_count(0)
     expect(form.locator("input[type=checkbox]")).not_to_be_checked()
     city.fill("Beijing")
+    expect(city).to_have_attribute("aria-expanded", "false")
     enter_date(date, "2099-04-01")
     email.fill("another@example.invalid")
     submit.click()
@@ -335,6 +348,9 @@ def check_custom(page, posts):
 def service_payload(post):
     # The optional ID comes from this tenant's live destination directory.
     data = dict(post)
+    # Each isolated visit opens this public service page without a referrer.
+    assert data.pop("firstLandingPage") == data["sourcePage"]
+    assert data.pop("firstChannel") == "unknown"
     if "destinationId" in data:
         assert type(data["destinationId"]) is int and data.pop("destinationId") > 0
     return data
@@ -430,7 +446,7 @@ def check_service(page, posts, full):
     expect(end).to_have_value("2099-02-05")
     expect(end).to_have_attribute("aria-invalid", "false")
     form.locator("input[name=travelerCount]").fill("2")
-    form.locator("select").last.select_option(index=1)
+    form.locator("select[name=budget]").select_option(index=1)
     form.get_by_label("English", exact=True).check()
     page.set_viewport_size({"width": 390, "height": 844})
     expect(city).to_have_value("Beijing")

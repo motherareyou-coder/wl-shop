@@ -111,6 +111,11 @@ watch(sideShow, (visible) => {
 const route = useRoute()
 const router = useRouter()
 const homePath = $path('/')
+const loginPath = $path('/login')
+const accountPath = $path('/user')
+const accountTarget = computed(() => userStore.accessToken
+	? accountPath
+	: { path: loginPath, query: { redirect: route.fullPath } })
 function logout() {
 	accountMenu.value?.close(true)
 	userStore.logout().then(() => {
@@ -304,10 +309,10 @@ function handleDelete(p: CartItem) {
 						</template>
 					</ClientOnly>
 				</li>
-				<!-- 个人中心：桌面端悬停或点击展开菜单；窄屏直接进入账户页，账户入口在抽屉里也有 -->
+				<!-- 个人中心：点击直达登录或账户，桌面端另有悬停与键盘快捷菜单 -->
 				<li v-if="!showMobileMenu" class="navigation__item shortcut__item">
-					<IwHeaderMenu ref="accountMenu" :label="$t('iw.member.account')" icon="person" @open="closeMenus('account')">
-						<template v-if="userStore.id">
+					<IwHeaderMenu ref="accountMenu" :label="$t('iw.member.account')" icon="person" direct @open="closeMenus('account')" @activate="router.push(accountTarget)">
+						<template v-if="userStore.accessToken">
 							<NuxtLink :to="$path('/user')">
 								<IwIcon name="person" />
 								{{ $t('iw.member.account') }}
@@ -339,7 +344,7 @@ function handleDelete(p: CartItem) {
 					</IwHeaderMenu>
 				</li>
 				<li v-else class="navigation__item shortcut__item mobile-account" :class="{ iw: !isTravel }">
-					<NuxtLink class="iw-icon" :to="$path('/user')" :aria-label="$t('iw.member.account')">
+					<NuxtLink class="iw-icon" :to="accountTarget" :aria-label="$t('iw.member.account')">
 						<IwIcon name="person" />
 					</NuxtLink>
 				</li>

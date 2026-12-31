@@ -29,7 +29,7 @@ function show(key: string, next = 1) {
 		<div class="description">
 			<p>{{ t(`iw.member.${tab}Hint`) }}</p>
 		</div>
-		<ClaimInquiries v-if="tab === 'travel'" :key="revision" @claimed="revision++" />
+		<ClaimInquiries v-if="tab === 'travel'" @claimed="revision++" />
 		<IwBookingList :key="`${tab}-${page}-${revision}`" :tab="tab" :page="page" @change="show(tab, $event)" />
 	</IwAccount>
 </template>

@@ -374,6 +374,8 @@ export default defineNuxtConfig({
 		public: {
 			// 只控制旅行站的商城入口。可由 NUXT_PUBLIC_SHOP_ENTRY_ENABLED 关闭。
 			shopEntryEnabled: true,
+			turnstileEnabled: process.env.NUXT_PUBLIC_TURNSTILE_ENABLED === 'true',
+			turnstileSiteKey: process.env.NUXT_PUBLIC_TURNSTILE_SITE_KEY || '',
 			// 订阅独立于注册和询单。确认收件、退订处理后再开。
 			newsletterEnabled: false,
 			supportEmail: 'iswink@iswink.com',

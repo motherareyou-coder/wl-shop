@@ -1,6 +1,6 @@
 <script setup lang="ts">
 defineOptions({ name: 'IwPlannerFrame' })
-const props = defineProps<{ mode: 'custom' | 'companion' | 'full', host?: string, destination?: string }>()
+const props = defineProps<{ mode: 'custom' | 'companion' | 'full', host?: string, hostId?: number, destination?: string }>()
 const route = useRoute()
 const { t } = useI18n()
 const localePath = useLocalePath()
@@ -17,9 +17,9 @@ const meta = await useFileMetaMap(image ? [image] : [])
 const modes = ['custom', 'full', 'companion'] as const
 function link(mode: typeof modes[number]) {
 	const query = { ...route.query }
-	if (mode === 'custom') {
-		delete query.host
+	if (mode === 'custom' || props.mode !== 'custom') {
 		delete query.preferredProviderId
+		query.host = mode !== 'custom' && props.hostId ? String(props.hostId) : undefined
 	}
 	return { path: localePath(`/${mode}`), query }
 }

@@ -33,7 +33,7 @@ export default {
 				id: 'browser',
 				title: 'Cookies and browser storage',
 				text: 'This site uses cookies and local storage for sign-in, a guest shopping cart and selected preferences. A companion enquiry can be kept in your browser while you sign in. Sign out on shared devices and clear site data if you no longer want it on the device.',
-				more: 'The site uses Google Analytics to understand visits and actions such as submitting an enquiry. Your browser settings let you manage cookies. Clearing site data can sign you out and remove unsent work.',
+				more: 'We use Cloudflare Turnstile to check for automated submissions. The site uses Google Analytics to understand visits and actions such as submitting an enquiry. Your browser settings let you manage cookies. Clearing site data can sign you out and remove unsent work.',
 			},
 			{
 				id: 'email',

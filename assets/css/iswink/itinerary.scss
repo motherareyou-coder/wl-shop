@@ -267,25 +267,35 @@
 /* Directory */
 .lo-filters {
 	display: grid;
-	grid-template-columns: .95fr 1.15fr 1.55fr auto;
-	align-items: start;
-	padding: 16px 24px;
-	border-radius: 18px;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1.4fr) auto;
+	align-items: end;
+	gap: var(--iw-space-4);
+	padding: var(--iw-space-5);
+	border-radius: var(--iw-r-card);
 	border: 1px solid var(--iw-border);
 	background: var(--iw-surface);
-	box-shadow: 0 6px 20px rgb(21 47 45 / 4%);
+	box-shadow: var(--iw-elevation);
 }
-.lo-filters label { position: relative; display: block; min-width: 0; margin-right: 22px; padding-right: 22px; border-right: 1px solid var(--iw-border); }
+.lo-filters label { display: grid; min-width: 0; gap: var(--iw-space-2); }
 .lo-filters label > span:first-child { font-size: var(--iw-small); color: var(--iw-muted); }
-.iw .lo-filters .iw-select .iw-input {
-	background: transparent;
-	font-weight: var(--iw-medium);
-	border: 0;
-	min-height: var(--iw-target);
-	padding: 0 var(--iw-space-6) 0 0;
+.lo-filters label:focus-within > span:first-child { color: var(--iw-brand); }
+.lo-filters .iw-select select { font-weight: var(--iw-medium); }
+.lo-filters .iw-select select:has(option:checked:not(:first-child)) {
+	background-color: var(--iw-selected);
+	color: var(--iw-hover);
+	border-color: var(--iw-brand);
 }
-.lo-filters .iw-select .ic { inset-inline-end: 0; }
-.lo-clear { display: inline-flex; align-self: center; align-items: center; min-height: 44px; color: var(--iw-brand); font-weight: 620; font-size: 14px; }
+@supports (appearance: base-select) {
+	.lo-filters select::picker(select) {
+		min-inline-size: min(14rem, 100vw - var(--iw-space-10));
+		padding: var(--iw-space-2);
+		border-radius: var(--iw-r-card);
+	}
+	.lo-filters option { font-size: var(--iw-small); }
+	.lo-filters option::checkmark { color: var(--iw-brand); }
+}
+.lo-clear { display: inline-flex; align-items: center; justify-content: center; min-height: var(--iw-action-h); color: var(--iw-brand); font-weight: var(--iw-bold); font-size: var(--iw-small); }
+.lo-clear:hover { text-decoration: underline; }
 .lo-shell .lo-meta { margin: 32px 0 16px; }
 .lo-meta strong { font-size: 18px; }
 .lo-meta span { display: inline-flex; align-items: center; }
@@ -351,7 +361,7 @@
 	.lo-person:hover h2, .lo-byline:hover strong, .lo-read:hover :is(h2, h3) { color: var(--iw-brand); }
 }
 @media (max-width: 1024px) {
-	.lo-filters label { margin-right: var(--iw-space-3); padding-right: var(--iw-space-3); }
+	.lo-filters { gap: var(--iw-space-3); padding: var(--iw-space-4); }
 	.lo-cards, .lo-stream { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 	.lo-profile, .lo-trip { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); }
 	.lo-shell .lo-intro { align-items: flex-start; flex-direction: column; gap: 8px; padding-bottom: 18px; }
@@ -371,9 +381,7 @@
 	.lo-shell .lo-meta { gap: 4px 8px; margin: 20px 0 12px; }
 	.lo-shell .lo-meta span { font-size: 13px; }
 	.lo-filters { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; padding: 14px 16px; }
-	.lo-filters label { padding-right: 0; margin: 0; border-right: 0; }
-	.lo-filters label:nth-child(3), .lo-clear { border-top: 1px solid var(--iw-border); padding-top: 6px; }
-	.lo-clear { justify-content: center; align-self: stretch; }
+	.lo-clear { align-self: end; }
 	.lo-profile .lo-portrait { max-width: 390px; aspect-ratio: 1.26; justify-self: center; }
 	.lo-trip .lo-photo { aspect-ratio: 1.44; }
 	.lo-stream { grid-template-columns: minmax(0, 1fr); }
@@ -385,7 +393,7 @@
 @media (max-width: 480px) {
 	.lo-filters { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 8px; padding: 10px 12px; }
 	.lo-filters label:nth-child(3), .lo-filters .lo-clear { grid-column: 1 / -1; }
-	.lo-filters .lo-clear { padding-top: 0; }
+	.lo-filters .lo-clear { min-height: var(--iw-target); }
 	.lo-cards { grid-template-columns: minmax(0, 1fr); gap: 32px; }
 	.lo-person p { margin-bottom: 8px; }
 	.lo-shell .lo-invite .btn { width: 100%; }

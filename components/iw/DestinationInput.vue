@@ -36,6 +36,13 @@ function close() {
 	open.value = false
 	active.value = -1
 }
+// 输入完整城市名后收起候选，避免遮住下一个字段。点击或方向键仍可重新选择。
+function suggest() {
+	if (input.value && findDestinationId(props.places, input.value.value))
+		close()
+	else
+		show()
+}
 function choose(name: string) {
 	value.value = name
 	close()
@@ -77,7 +84,7 @@ function onKey(event: KeyboardEvent) {
 				:aria-activedescendant="visible && active >= 0 ? `${id}-item-${active}` : undefined"
 				:aria-invalid="!!error" :aria-describedby="error ? `${id}-error` : undefined"
 				:placeholder="placeholder" :required="required" maxlength="255"
-				@input="show" @click="show" @keydown="onKey" @blur="close"
+				@input="suggest" @click="show" @keydown="onKey" @blur="close"
 			>
 			<ul v-if="visible" :id="`${id}-list`" ref="menu" role="listbox" :class="{ above }" @mousedown.prevent>
 				<li

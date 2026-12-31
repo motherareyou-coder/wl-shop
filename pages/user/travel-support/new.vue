@@ -66,9 +66,16 @@ const reasons = computed(() => [
 const reason = ref('')
 const content = ref('')
 const evidence = ref('')
+const failure = ref('')
+watch(kind, () => {
+	failure.value = ''
+})
+watch(reasons, (items) => {
+	if (items.length > 1 && !items.some(item => item.value === reason.value))
+		reason.value = ''
+})
 const defaultReason = computed(() => review.value || kind.value === 'URGENT')
 const busy = ref(false)
-const failure = ref('')
 const invalidEvidence = computed(() => !review.value && invalidSupportEvidence(evidence.value))
 const alert = ref<HTMLElement>()
 async function showError(text: string) {
@@ -131,7 +138,7 @@ async function submit() {
 		</template>
 		<div class="booking-stack">
 			<IwSupportContact
-				v-if="!review" :config="config" :pending="loadingConfig" :error="!!configError" @retry="reloadConfig()"
+				v-if="kind === 'URGENT'" :config="config" :pending="loadingConfig" :error="!!configError" @retry="reloadConfig()"
 			/>
 			<IwLoadState :pending="pending" :error="!!error" :missing="!booking" @retry="refresh()">
 				<IwNotice v-if="converted" :message="t('travelSupport.switchOrder')">
@@ -144,7 +151,7 @@ async function submit() {
 						{{ t('travelSupport.title') }}
 					</IwButton>
 				</IwNotice>
-				<form v-else class="booking-columns" @submit.prevent="submit">
+				<form v-else class="booking-columns" :aria-busy="busy" @submit.prevent="submit">
 					<div class="booking-stack">
 						<section class="iw-panel booking-stack">
 							<h2 class="iw-title">
@@ -188,9 +195,9 @@ async function submit() {
 							{{ t('travelSupport.content') }}
 						</h2>
 						<template v-if="!defaultReason">
-							<label v-if="config?.reasons?.length" class="iw-field">
+							<label v-if="loadingConfig || config?.reasons?.length" class="iw-field">
 								{{ t('travelSupport.reason') }}
-								<IwSelect v-model="reason" :label="t('travelSupport.reason')" :items="reasons" required />
+								<IwSelect v-model="reason" :label="t('travelSupport.reason')" :items="reasons" :disabled="loadingConfig" required />
 							</label>
 							<IwInput v-else v-model="reason" :label="t('travelSupport.subject')" required maxlength="200" />
 						</template>
@@ -200,10 +207,11 @@ async function submit() {
 						/>
 						<IwSupportEvidence v-if="!review" v-model="evidence" :invalid="invalidEvidence" />
 						<IwSupportRules v-if="kind === 'REFUND' || kind === 'CHANGE'" :config="config" />
+						<IwNotice v-if="configError && !defaultReason" kind="error" :message="t('travelSupport.configError')" @retry="reloadConfig()" />
 						<p v-if="failure" ref="alert" role="alert" tabindex="-1" class="iw-error">
 							{{ failure }}
 						</p>
-						<IwButton type="submit" :loading="busy" arrow>
+						<IwButton type="submit" :loading="busy" :disabled="loadingConfig && !defaultReason" arrow>
 							{{ t(review ? 'travelSupport.submitReview' : 'travelSupport.submit') }}
 						</IwButton>
 					</section>

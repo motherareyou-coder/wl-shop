@@ -3,6 +3,7 @@ import AppTourAdvantage from './components/tour/AppTourAdvantage.vue'
 import AppTourBanner from './components/tour/AppTourBanner.vue'
 import AppTourCustom from './components/tour/AppTourCustom.vue'
 import AppTourFaq from './components/tour/AppTourFaq.vue'
+import AppTourFloatCta from './components/tour/AppTourFloatCta.vue'
 import AppTourPackages from './components/tour/AppTourPackages.vue'
 
 defineOptions({ name: 'TourHome' })
@@ -31,6 +32,7 @@ useSEO({
 			<AppTourCustom />
 			<AppTourFaq />
 		</div>
+		<AppTourFloatCta />
 	</div>
 </template>
 

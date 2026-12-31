@@ -4,6 +4,8 @@ import zh from 'element-plus/es/locale/lang/zh-cn'
 import { isPrivateSearchPath } from '~/config/seo.config'
 
 const route = useRoute()
+const { $turnstileChallenge } = useNuxtApp()
+watch(() => route.fullPath, () => $turnstileChallenge.value?.finish())
 const { t, locale } = useI18n()
 const { defaultDescription, defaultOgImage } = useRuntimeConfig().public
 
@@ -84,6 +86,7 @@ useAppStore()
 				<NuxtLayout>
 					<NuxtPage />
 				</NuxtLayout>
+				<IwTurnstile v-if="$turnstileChallenge" :challenge="$turnstileChallenge" />
 			</el-config-provider>
 		</Body>
 	</Html>

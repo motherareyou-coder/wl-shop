@@ -1,8 +1,10 @@
 <script setup lang="ts">
+import type { StaffVO } from '~/composables/useStaffApi'
 import type { Booking } from '~/types/travel'
 
 defineOptions({ name: 'IwEnquiryForm' })
-const props = defineProps<{ full?: boolean, host?: string, places: { id: number, name: string }[], providers?: { id: number, name: string, cities: string[] }[] }>()
+const props = defineProps<{ full?: boolean, places: { id: number, name: string }[], providers: StaffVO[] }>()
+const hostId = defineModel<number>('hostId')
 const destination = defineModel<string>('destination', { default: '' })
 const activity = defineModel<string>('activity', { default: '' })
 const services = defineModel<string[]>('services', { required: true })
@@ -46,7 +48,6 @@ const form = reactive({
 	endDate: '',
 	travelerCount: '1',
 	timeSlot: 1,
-	hostId: undefined as number | undefined,
 	email: '',
 	budget: '',
 	langs: [] as string[],
@@ -74,18 +75,24 @@ watch(segment, (item) => {
 		form.endDate = item.endDate
 	}
 }, { immediate: true })
-const includeHost = ref(true)
-const hostOptions = computed(() => (props.providers || []).filter(person => person.name?.trim()))
+const hostOptions = computed(() => props.providers.filter(person => person.name?.trim()))
 const hostItems = computed(() => [
 	{ value: undefined, label: t('bookingFlow.match') },
-	...hostOptions.value.map(({ id, name, cities }) => ({ value: id, label: [name, cities?.join(', ')].filter(Boolean).join(' · ') })),
+	...hostOptions.value.map(({ id, name, cities, baseLocation }) => ({ value: id, label: [name, baseLocation || cities.join(', ')].filter(Boolean).join(' · ') })),
 ])
 const slots = computed(() => [1, 2, 3].map(value => ({ value, label: field('ts', value) })))
 const budgets = computed(() => [
 	{ value: '', label: t('iw.enquiry.unsure') },
 	...budgetOptions.value.map(value => ({ value, label: value })),
 ])
-const preference = computed(() => props.host && t('iw.enquiry.preferred', { name: props.host }))
+const host = computed(() => hostOptions.value.find(person => person.id === hostId.value))
+const languageMismatch = computed(() => host.value?.languages.length && form.langs.some(lang => !host.value?.languages.includes(lang)))
+function chooseHost(id?: number) {
+	hostId.value = id
+	const person = hostOptions.value.find(item => item.id === id)
+	if (person && !sourceId.value && (!props.full || !destination.value.trim()))
+		destination.value = person.baseLocation || person.cities[0] || destination.value
+}
 
 function updateToday() {
 	const now = new Date()
@@ -97,26 +104,23 @@ const draft = useState<{
 	destination: string
 	activity: string
 	services: string[]
-	includeHost: boolean
+	hostId?: number
 	preOrderId?: number
-	host?: string
+	sourceHostId?: number
 } | null>('iw-host-draft', () => null)
 onMounted(() => {
 	updateToday()
 	if (!props.full && draft.value) {
 		const saved = draft.value
 		draft.value = null
-		if (saved.host === props.host && saved.preOrderId === sourceId.value) {
+		if (saved.sourceHostId === source.value.preferredProviderId && saved.preOrderId === sourceId.value) {
 			Object.assign(form, saved.form)
 			destination.value = saved.destination
 			services.value = saved.services
 			activity.value = saved.activity
-			includeHost.value = saved.includeHost
+			hostId.value = saved.hostId
 		}
 	}
-})
-watch(() => props.host, () => {
-	includeHost.value = true
 })
 
 const errors = computed(() => {
@@ -145,8 +149,8 @@ async function submit() {
 			destination: destination.value,
 			activity: activity.value,
 			services: [...services.value],
-			host: props.host,
-			includeHost: includeHost.value,
+			sourceHostId: source.value.preferredProviderId,
+			hostId: host.value?.id,
 			preOrderId: sourceId.value,
 		}
 		const back = `${route.fullPath.split('#')[0]}#cp-form`
@@ -169,13 +173,13 @@ async function submit() {
 	const common = {
 		...source.value,
 		preOrderId: sourceId.value,
-		preferredProviderId: includeHost.value && props.host ? source.value.preferredProviderId : form.hostId,
+		preferredProviderId: host.value?.id,
 		destinationId: segment.value ? source.value.destinationId : findDestinationId(props.places, destination.value),
 		destination: segment.value?.destination || destination.value.trim(),
 		startDate: form.startDate,
 		endDate: form.endDate || undefined,
 		travelerCount: Number(form.travelerCount),
-		specialRequirements: [includeHost.value && preference.value, activity.value, form.notes.trim()].filter(Boolean).join('\n') || undefined,
+		specialRequirements: [host.value && t('iw.enquiry.preferred', { name: host.value.name }), activity.value, form.notes.trim()].filter(Boolean).join('\n') || undefined,
 	}
 	try {
 		if (props.full) {
@@ -244,10 +248,6 @@ async function submit() {
 					<IwIcon name="close" />
 				</button>
 			</div>
-			<div v-if="preference" class="wide">
-				<label class="check"><input v-model="includeHost" type="checkbox">{{ preference }}</label>
-				<small>{{ $t('iw.enquiry.availability') }}</small>
-			</div>
 			<IwInput v-if="full" v-model="form.email" :label="$t('iw.email')" type="email" maxlength="254" autocomplete="email" :placeholder="$t('iw.emailHint')" :error="errors.email" required />
 			<div v-if="sourceId" class="wide booking-stack">
 				<strong>{{ $t('bookingFlow.add') }}</strong>
@@ -272,11 +272,6 @@ async function submit() {
 				:placeholder="$t('travel.custom.endDatePlaceholder')" :error="errors.end" :required="!full"
 			/>
 			<IwInput v-model="form.travelerCount" name="travelerCount" inputmode="numeric" :label="$t('iw.enquiry.group')" :error="errors.count" required />
-			<label v-if="!preference && hostOptions.length" class="iw-field wide">
-				{{ $t('bookingFlow.prefer') }}
-				<IwSelect v-model="form.hostId" :items="hostItems" :label="$t('bookingFlow.prefer')" name="hostId" />
-				<small>{{ $t('iw.enquiry.availability') }}</small>
-			</label>
 			<label v-if="!full" class="iw-field">
 				{{ $t('bookingFlow.time') }}
 				<IwSelect v-model="form.timeSlot" :items="slots" :label="$t('bookingFlow.time')" name="timeSlot" />
@@ -285,6 +280,21 @@ async function submit() {
 				{{ $t('iw.enquiry.budget') }}
 				<IwSelect v-model="form.budget" :items="budgets" :label="$t('iw.enquiry.budget')" name="budget" />
 			</label>
+			<div v-if="hostOptions.length" class="wide">
+				<label class="iw-field">
+					{{ $t('bookingFlow.prefer') }}
+					<IwSelect :model-value="host?.id" :items="hostItems" :label="$t('bookingFlow.prefer')" name="hostId" @update:model-value="chooseHost" />
+				</label>
+				<div v-if="host" class="host-match" aria-live="polite">
+					<NuxtLink class="host-match__photo" :to="$path(`/staff/${host.id}`)" :aria-label="host.name" target="_blank" rel="noopener">
+						<IwPortrait :item="host" bare />
+					</NuxtLink>
+					<div>
+						<strong>{{ [host.name, host.languages.join(', ')].filter(Boolean).join(' · ') }}</strong>
+						<p>{{ $t(languageMismatch ? 'iw.enquiry.languageMismatch' : 'iw.enquiry.availability') }}</p>
+					</div>
+				</div>
+			</div>
 			<div v-if="help.length" class="wide iw-field" role="group" :aria-label="$t(full ? 'iw.enquiry.interests' : 'iw.enquiry.hostHelp')">
 				{{ $t(full ? 'iw.enquiry.interests' : 'iw.enquiry.hostHelp') }}
 				<div class="options">
@@ -319,8 +329,14 @@ async function submit() {
 
 <style scoped>
 .enquiry { scroll-margin-top: calc(var(--iw-bar) + 16px); }
+.enquiry:focus { outline: none; }
+.enquiry:focus-visible .planner-form h2 { color: var(--iw-brand); text-decoration: underline; text-underline-offset: var(--iw-space-2); }
 .planner-form h2 { margin-bottom: 0; }
 form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: var(--iw-space-5); }
+.host-match { display: flex; align-items: center; gap: var(--iw-space-4); padding-top: var(--iw-space-4); font-size: var(--iw-small); line-height: 1.4; overflow-wrap: anywhere; }
+.host-match__photo { flex: none; width: 56px; height: 56px; border-radius: 50%; overflow: hidden; }
+.host-match__photo :deep(img) { width: 100%; height: 100%; object-fit: cover; }
+.host-match__photo :deep(.initials) { font-size: var(--iw-small); }
 .activity { display: flex; align-items: center; justify-content: space-between; padding-left: 16px; background: var(--iw-selected); color: var(--iw-brand); border-radius: var(--iw-r-control); font-size: var(--iw-small); }
 .wide { grid-column: 1 / -1; }
 small { color: var(--iw-muted); font-size: var(--iw-small); }

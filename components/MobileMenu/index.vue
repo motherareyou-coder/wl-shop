@@ -101,7 +101,7 @@ watch(
 				</div>
 				<div class="site-slide-menu__content" :inert="!!currentCat">
 					<nuxt-link
-						:to="$path('/user')"
+						:to="userStore.accessToken ? $path('/user') : { path: $path('/login'), query: { redirect: route.fullPath } }"
 						class="content__user"
 						@click.stop
 					>
